@@ -1,0 +1,679 @@
+/* App Học Tập – máy chủ (tự sinh từ supabase/functions/api/*.mjs). Chạy bằng new Function(crypto, zlib, Buffer, mã) */
+/* ===== excel.mjs ===== */
+/* Đọc / ghi Excel và tải Google Sheet công khai. XLSX (SheetJS) được truyền vào: Deno dùng npm:xlsx, Node dùng gói xlsx. */
+function layId(s) { const m = /[-\w]{25,}/.exec(String(s || '')); return m ? m[0] : ''; }
+
+function taoExcel(XLSX) {
+  function docChuHienThi(buf) {
+    const wb = XLSX.read(buf, { type: 'array', cellDates: false, cellNF: true, cellText: true });
+    return {
+      ten: (wb.Props && wb.Props.Title) || '',
+      tabs: wb.SheetNames.map(n => ({ ten: n, hang: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: true }).map(r => r.map(v => String(v == null ? '' : v))) }))
+    };
+  }
+  function docDuLieuApp(buf) {
+    const wb = XLSX.read(buf, { type: 'array', cellDates: false, cellNF: true });
+    return wb.SheetNames.map(n => {
+      const ws = wb.Sheets[n], ref = ws['!ref'];
+      if (!ref) return { ten: n, hang: [] };
+      const r = XLSX.utils.decode_range(ref), hang = [];
+      for (let i = r.s.r; i <= r.e.r; i++) {
+        const row = [];
+        for (let j = 0; j <= r.e.c; j++) {
+          const c = ws[XLSX.utils.encode_cell({ r: i, c: j })];
+          if (!c || c.v == null) { row.push(''); continue; }
+          if (c.t === 'n' && c.z && XLSX.SSF.is_date(c.z)) {
+            const d = XLSX.SSF.parse_date_code(c.v), p = x => String(x).padStart(2, '0');
+            const ngay = d.y + '-' + p(d.m) + '-' + p(d.d), gio = p(d.H) + ':' + p(d.M) + ':' + p(Math.floor(d.S));
+            row.push(Math.floor(c.v) === c.v ? ngay : (c.v < 1 ? gio : ngay + ' ' + gio));
+          } else if (c.t === 'n' || c.t === 'b') row.push(c.v);
+          else if (c.t === 'e') row.push('');
+          else row.push(String(c.v));
+        }
+        hang.push(row);
+      }
+      while (hang.length && !hang[hang.length - 1].some(v => v !== '')) hang.pop();
+      return { ten: n, hang };
+    });
+  }
+  function xuatDuLieuApp(dsTab) {
+    const wb = XLSX.utils.book_new();
+    dsTab.forEach(t => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(t.hang.length ? t.hang : [[]]), t.ten.slice(0, 31)));
+    return XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+  }
+  return { docChuHienThi, docDuLieuApp, xuatDuLieuApp };
+}
+
+/** Tải Google Sheet (chia sẻ "Bất kỳ ai có đường liên kết") dạng xlsx → Uint8Array. */
+async function taiGoogle(id) {
+  let res;
+  try { res = await fetch('https://docs.google.com/spreadsheets/d/' + encodeURIComponent(id) + '/export?format=xlsx', { redirect: 'follow' }); }
+  catch (e) { throw new Error('Không kết nối được Google (' + e.message + ').'); }
+  const loai = res.headers.get('content-type') || '';
+  if (!res.ok || /text\/html/.test(loai)) throw new Error(res.status === 404 ? 'Không thấy Sheet (sai link?).' : 'Sheet chưa chia sẻ bằng link (Chia sẻ → Bất kỳ ai có đường liên kết → Người xem).');
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/* ===== may.mjs ===== */
+/* Lõi chạy mã Google Apps Script (gs/*.gs) ngoài Google – dùng chung cho Supabase Edge Function (Deno) và GitHub Actions (Node).
+   - Không dùng vm (Supabase không có): mã .gs chạy trong new Function, các dịch vụ Google được truyền vào làm tham số.
+   - Dữ liệu: các "tab" giữ trong bộ nhớ; trước mỗi lần gọi đối chiếu số phiên với Postgres, chỉ tải tab đã đổi;
+     sau lần gọi ghi các tab đã sửa trong 1 giao dịch (luu_thay_doi). Bị lần gọi khác ghi chồng → chạy lại. */
+
+const TZ = 'Asia/Ho_Chi_Minh';
+
+function dinhDangNgay(d, tz, f) {
+  d = d instanceof Date ? d : new Date(d);
+  const p = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: tz || TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', weekday: 'short' })
+    .formatToParts(d).forEach(x => { p[x.type] = x.value; });
+  const thu = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 }[p.weekday];
+  const m = { yyyy: p.year, yy: p.year.slice(2), MM: p.month, dd: p.day, HH: p.hour, mm: p.minute, ss: p.second, u: String(thu), H: String(Number(p.hour)), M: String(Number(p.month)), d: String(Number(p.day)) };
+  return String(f).replace(/yyyy|yy|MM|dd|HH|mm|ss|u|H|M|d/g, k => m[k]);
+}
+const coDau = b => Array.from(b, x => (x > 127 ? x - 256 : x));
+const sangBuffer = x => (x instanceof Uint8Array ? Buffer.from(x) : typeof x === 'string' ? Buffer.from(x, 'utf8') : Buffer.from(Array.from(x, v => v & 255)));
+function chuanGiaTri(x) {
+  if (x == null) return '';
+  if (x instanceof Date) return isNaN(x) ? '' : dinhDangNgay(x, TZ, 'yyyy-MM-dd HH:mm:ss');
+  if (typeof x === 'number' && !isFinite(x)) return '';
+  if (typeof x === 'object') return String(x);
+  return x;
+}
+function a1(s) {
+  const m = /^\s*([A-Z]*)(\d*)(?::([A-Z]*)(\d*))?\s*$/i.exec(String(s).replace(/^'?[^!]*'?!/, ''));
+  if (!m) throw new Error('Vùng không hợp lệ: ' + s);
+  const cot = t => t.toUpperCase().split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+  const c1 = m[1] ? cot(m[1]) : 1, r1 = m[2] ? Number(m[2]) : 1;
+  const c2 = m[3] !== undefined ? (m[3] ? cot(m[3]) : null) : c1, r2 = m[4] !== undefined ? (m[4] ? Number(m[4]) : null) : (m[2] ? r1 : null);
+  return { r: r1, c: c1, nr: r2 == null ? null : r2 - r1 + 1, nc: c2 == null ? null : c2 - c1 + 1 };
+}
+function catDuoi(h) {
+  let n = h.length; while (n && !(h[n - 1] || []).some(v => v !== '' && v != null)) n--;
+  return h.slice(0, n).map(r => { r = r || []; let m = r.length; while (m && (r[m - 1] === '' || r[m - 1] == null)) m--; return r.slice(0, m).map(v => (v == null ? '' : v)); });
+}
+
+/* ---------- Sheet / Range / Book ---------- */
+class Sheet {
+  constructor(book, ten, hang, chiDoc, phien) { this.book = book; this.ten = ten; this.hang = hang || []; this.chiDoc = !!chiDoc; this.phien = phien || 0; this.dongBang = 0; }
+  _ban() { if (this.chiDoc) throw new Error('Sheet "' + this.ten + '" chỉ đọc.'); this.book.ban.add(this); }
+  getName() { return this.ten; }
+  setName(t) { this._ban(); this.book.daXoa.add(this.ten); this.ten = t; return this; }
+  getSheetId() { return this.book.sheets.indexOf(this); }
+  getParent() { return this.book; }
+  getLastRow() { let n = this.hang.length; while (n && !(this.hang[n - 1] || []).some(v => v !== '' && v != null)) n--; return n; }
+  getLastColumn() { const n = this.getLastRow(); let m = 0; for (let i = 0; i < n; i++) { const r = this.hang[i] || []; for (let j = r.length; j > m; j--) if (r[j - 1] !== '' && r[j - 1] != null) { m = j; break; } } return m; }
+  getMaxRows() { return Math.max(1000, this.hang.length); }
+  getMaxColumns() { return Math.max(26, this.getLastColumn()); }
+  getFrozenRows() { return this.dongBang; } setFrozenRows(n) { this.dongBang = n; return this; }
+  insertRowsAfter() { return this; } insertRowsBefore() { return this; } insertColumnsAfter() { return this; }
+  setColumnWidth() { return this; } setColumnWidths() { return this; } autoResizeColumns() { return this; } autoResizeColumn() { return this; }
+  setTabColor() { return this; } hideSheet() { return this; } showSheet() { return this; } activate() { return this; }
+  clear() { this._ban(); this.hang = []; return this; }
+  clearContents() { return this.clear(); }
+  appendRow(r) { this._ban(); this.hang[this.getLastRow()] = r.map(chuanGiaTri); return this; }
+  deleteRow(i) { this._ban(); this.hang.splice(i - 1, 1); return this; }
+  deleteRows(i, n) { this._ban(); this.hang.splice(i - 1, n); return this; }
+  getDataRange() { return this.getRange(1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); }
+  getRange(r, c, nr, nc) {
+    if (typeof r === 'string') {
+      const v = a1(r);
+      return new Range(this, v.r, v.c, v.nr == null ? Math.max(1, this.getLastRow() - v.r + 1) : v.nr, v.nc == null ? Math.max(1, this.getLastColumn() - v.c + 1) : v.nc);
+    }
+    return new Range(this, r, c, nr || 1, nc || 1);
+  }
+  createTextFinder(t) { return this.getDataRange().createTextFinder(t); }
+}
+class Range {
+  constructor(sh, r, c, nr, nc) {
+    if (!(r >= 1 && c >= 1 && nr >= 1 && nc >= 1)) throw new Error('Toạ độ vùng không hợp lệ (' + [r, c, nr, nc].join(',') + ')');
+    Object.assign(this, { sh, r, c, nr, nc });
+  }
+  getRow() { return this.r; } getColumn() { return this.c; } getNumRows() { return this.nr; } getNumColumns() { return this.nc; }
+  getLastRow() { return this.r + this.nr - 1; } getLastColumn() { return this.c + this.nc - 1; } getSheet() { return this.sh; }
+  getValues() {
+    const h = this.sh.hang;
+    return Array.from({ length: this.nr }, (_, i) => { const row = h[this.r - 1 + i] || []; return Array.from({ length: this.nc }, (_, j) => { const v = row[this.c - 1 + j]; return v == null ? '' : v; }); });
+  }
+  getDisplayValues() { return this.getValues().map(r => r.map(v => (typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : String(v)))); }
+  getValue() { return this.getValues()[0][0]; } getDisplayValue() { return this.getDisplayValues()[0][0]; }
+  getFormulas() { return this.getValues().map(r => r.map(() => '')); }
+  setValues(v) {
+    this.sh._ban();
+    if (!Array.isArray(v) || v.length !== this.nr || v.some(x => !Array.isArray(x) || x.length !== this.nc))
+      throw new Error('Số hàng/cột dữ liệu không khớp vùng ' + this.nr + 'x' + this.nc + ' ở tab ' + this.sh.ten);
+    const h = this.sh.hang;
+    v.forEach((row, i) => { const t = h[this.r - 1 + i] || (h[this.r - 1 + i] = []); row.forEach((x, j) => { t[this.c - 1 + j] = chuanGiaTri(x); }); });
+    for (let i = 0; i < h.length; i++) if (!h[i]) h[i] = [];
+    return this;
+  }
+  setValue(x) { return this.setValues(Array.from({ length: this.nr }, () => Array.from({ length: this.nc }, () => x))); }
+  clearContent() { this.sh._ban(); const h = this.sh.hang; for (let i = 0; i < this.nr; i++) { const t = h[this.r - 1 + i]; if (t) for (let j = 0; j < this.nc; j++) t[this.c - 1 + j] = ''; } return this; }
+  clear() { return this.clearContent(); } deleteCells() { return this.clearContent(); }
+  sort(spec) {
+    this.sh._ban();
+    const ds = (Array.isArray(spec) ? spec : [spec]).map(s => (typeof s === 'number' ? { column: s, ascending: true } : s));
+    const v = this.getValues();
+    v.sort((a, b) => { for (const s of ds) { const x = a[s.column - this.c], y = b[s.column - this.c]; if (x < y) return s.ascending === false ? 1 : -1; if (x > y) return s.ascending === false ? -1 : 1; } return 0; });
+    return this.setValues(v);
+  }
+  createTextFinder(t) {
+    const rg = this; let canNguyen = false, viTri = -1;
+    const tim = {
+      matchEntireCell(b) { canNguyen = b !== false; return tim; }, matchCase() { return tim; },
+      findAll() { const kq = []; rg.getValues().forEach((r, i) => r.forEach((v, j) => { const s = String(v); if (canNguyen ? s === String(t) : s.indexOf(t) >= 0) kq.push(new Range(rg.sh, rg.r + i, rg.c + j, 1, 1)); })); return kq; },
+      findNext() { const a = tim.findAll(); viTri++; return a[viTri] || null; }
+    };
+    return tim;
+  }
+  setNumberFormat() { return this; } setNumberFormats() { return this; } setFontWeight() { return this; } setFontWeights() { return this; }
+  setBackground() { return this; } setBackgrounds() { return this; } setFontColor() { return this; } setFontSize() { return this; } setFontFamily() { return this; }
+  setWrap() { return this; } setHorizontalAlignment() { return this; } setVerticalAlignment() { return this; } setNote() { return this; }
+  setDataValidation() { return this; } setBorder() { return this; } merge() { return this; } activate() { return this; }
+  protect() { return { setDescription() { return this; }, setWarningOnly() { return this; } }; }
+  offset(dr, dc, nr, nc) { return new Range(this.sh, this.r + dr, this.c + dc, nr || this.nr, nc || this.nc); }
+  getA1Notation() { const col = n => { let s = ''; while (n > 0) { n--; s = String.fromCharCode(65 + n % 26) + s; n = Math.floor(n / 26); } return s; }; return col(this.c) + this.r + (this.nr > 1 || this.nc > 1 ? ':' + col(this.c + this.nc - 1) + (this.r + this.nr - 1) : ''); }
+}
+class Book {
+  constructor(ten, id, chiDoc) { this.ten = ten; this.id = id; this.sheets = []; this.chiDoc = !!chiDoc; this.ban = new Set(); this.daXoa = new Set(); this.thongBao = null; }
+  getName() { return this.ten; } getId() { return this.id; } getUrl() { return ''; }
+  getSheets() { return this.sheets.slice(); }
+  getSheetByName(n) { return this.sheets.find(s => s.ten === n) || null; }
+  getActiveSheet() { return this.sheets[0] || null; }
+  insertSheet(n, idx) {
+    if (this.chiDoc) throw new Error('Sheet chỉ đọc.');
+    n = n || 'Trang tính ' + (this.sheets.length + 1);
+    if (this.getSheetByName(n)) throw new Error('Đã có tab tên "' + n + '".');
+    const s = new Sheet(this, n, [], false, 0);
+    if (typeof idx === 'number') this.sheets.splice(idx, 0, s); else this.sheets.push(s);
+    this.daXoa.delete(n); this.ban.add(s);
+    return s;
+  }
+  deleteSheet(s) { this.sheets = this.sheets.filter(x => x !== s); this.ban.delete(s); this.daXoa.add(s.ten); }
+  toast(m) { if (this.thongBao) this.thongBao(String(m)); }
+  getSpreadsheetTimeZone() { return TZ; }
+}
+
+/* ---------- zip (docx) ---------- */
+function giaiNen(buf) {
+  buf = Buffer.from(buf);
+  let e = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 70000); i--) if (buf.readUInt32LE(i) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('Không phải tệp zip.');
+  const n = buf.readUInt16LE(e + 10); let off = buf.readUInt32LE(e + 16); const ra = [];
+  for (let k = 0; k < n; k++) {
+    if (buf.readUInt32LE(off) !== 0x02014b50) break;
+    const cm = buf.readUInt16LE(off + 10), csz = buf.readUInt32LE(off + 20), nl = buf.readUInt16LE(off + 28), xl = buf.readUInt16LE(off + 30), kl = buf.readUInt16LE(off + 32), lo = buf.readUInt32LE(off + 42);
+    const ten = buf.subarray(off + 46, off + 46 + nl).toString('utf8');
+    off += 46 + nl + xl + kl;
+    const st = lo + 30 + buf.readUInt16LE(lo + 26) + buf.readUInt16LE(lo + 28), dl = buf.subarray(st, st + csz);
+    if (ten.endsWith('/')) continue;
+    ra.push({ ten, du: cm === 0 ? dl : cm === 8 ? zlib.inflateRawSync(dl) : Buffer.alloc(0) });
+  }
+  return ra;
+}
+
+class CanNhap extends Error { constructor(tieuDe, loiNhac) { super('CAN_NHAP'); this.tieuDe = tieuDe; this.loiNhac = loiNhac; } }
+class ThieuNgoai extends Error { constructor(id) { super('THIEU_NGOAI ' + id); this.id = id; } }
+
+/** Tên các hàm / biến cấp ngoài cùng của mã .gs (để thay cho globalThis[fn]). */
+function tenCapNgoai(code) {
+  const ds = new Set();
+  code.replace(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/gm, (m, n) => ds.add(n));
+  code.replace(/^var\s+([A-Za-z_$][\w$]*)/gm, (m, n) => ds.add(n));
+  return [...ds];
+}
+
+/* ---------- Bộ máy ---------- */
+class May {
+  /** kho: bộ đọc ghi Postgres (xem kho.mjs). gsCode: mã .gs đã ghép. */
+  constructor(kho, gsCode) {
+    this.kho = kho;
+    this.book = new Book('DATABASE APP HỌC TẬP', 'DB_SUPABASE');
+    this.kv = {}; this.kvDoi = {};
+    this.cache = new Map();
+    this.ngoai = new Map();          /* id → {ten, tabs} đã tải trong lần gọi này */
+    this.phien = null;
+    this.daTai = false;
+    this.G = {};
+    this.ctx = this._nap(gsCode);
+  }
+
+  _nap(code) {
+    const may = this;
+    const Button = { OK: 'OK', CANCEL: 'CANCEL', YES: 'YES', NO: 'NO', CLOSE: 'CLOSE' };
+    const ui = {
+      Button, ButtonSet: { OK: 'OK', OK_CANCEL: 'OK_CANCEL', YES_NO: 'YES_NO', YES_NO_CANCEL: 'YES_NO_CANCEL' },
+      createMenu() { const m = { addItem: () => m, addSeparator: () => m, addSubMenu: () => m, addToUi: () => m }; return m; },
+      createAddonMenu() { return ui.createMenu(); },
+      alert(a, b, c) { const p = may.phien; if (p) p.tin.push(b !== undefined && typeof b === 'string' ? a + ': ' + b : String(a)); return Button[c === 'YES_NO' || b === 'YES_NO' ? 'YES' : 'OK']; },
+      prompt(tieuDe, loiNhac) {
+        const p = may.phien;
+        if (loiNhac === undefined || typeof loiNhac !== 'string' || /^(OK|OK_CANCEL|YES_NO)/.test(loiNhac)) { loiNhac = tieuDe; tieuDe = ''; }
+        if (!p || !p.nhap || p.daDung >= p.nhap.length) throw new CanNhap(tieuDe, loiNhac);
+        const v = p.nhap[p.daDung++];
+        return { getSelectedButton: () => (v == null ? Button.CANCEL : Button.OK), getResponseText: () => (v == null ? '' : String(v)) };
+      },
+      showModalDialog(h, t) { if (may.phien) may.phien.hop.push({ tieuDe: String(t || ''), html: h && h.getContent ? h.getContent() : String(h) }); },
+      showModelessDialog(h, t) { ui.showModalDialog(h, t); }, showSidebar(h) { ui.showModalDialog(h, ''); }
+    };
+    const html = s => { const o = { s: String(s || ''), setWidth: () => o, setHeight: () => o, setTitle: () => o, addMetaTag: () => o, setXFrameOptionsMode: () => o, getContent: () => o.s, append: x => { o.s += x; return o; } }; return o; };
+    const blob = (bytes, type, ten) => {
+      const buf = sangBuffer(bytes || []);
+      const b = { getBytes: () => coDau(buf), getDataAsString: cs => buf.toString(/16/i.test(cs || '') ? 'utf16le' : 'utf8'), getName: () => ten || '', setName: t => { ten = t; return b; }, getContentType: () => type || '', _buf: buf };
+      return b;
+    };
+    const props = {
+      getProperty: k => (Object.prototype.hasOwnProperty.call(may.kv, k) ? may.kv[k] : null),
+      setProperty(k, v) { may.kv[k] = String(v); may.kvDoi[k] = String(v); return this; },
+      deleteProperty(k) { delete may.kv[k]; may.kvDoi[k] = null; return this; },
+      getProperties: () => Object.assign({}, may.kv),
+      setProperties(o) { Object.keys(o).forEach(k => this.setProperty(k, o[k])); return this; }
+    };
+    const lock = { tryLock: () => true, waitLock: () => {}, releaseLock: () => {}, hasLock: () => true };
+    const dv = {
+      SpreadsheetApp: {
+        getActive: () => may.book, getActiveSpreadsheet: () => may.book,
+        openById: id => may._moNgoai(String(id)),
+        openByUrl: u => { const m = /[-\w]{25,}/.exec(String(u)); if (!m) throw new Error('Link Sheet không hợp lệ.'); return may._moNgoai(m[0]); },
+        getUi: () => ui, flush: () => {},
+        newDataValidation: () => { const d = { requireCheckbox: () => d, requireValueInList: () => d, setAllowInvalid: () => d, build: () => ({}) }; return d; }
+      },
+      LockService: { getScriptLock: () => lock, getDocumentLock: () => lock, getUserLock: () => lock },
+      PropertiesService: { getScriptProperties: () => props },
+      CacheService: {
+        getScriptCache: () => {
+          const c = may.cache, now = () => Date.now();
+          const get = k => { const e = c.get(k); if (!e) return null; if (e.het < now()) { c.delete(k); return null; } return e.v; };
+          return {
+            get, getAll: ks => { const o = {}; ks.forEach(k => { const v = get(k); if (v != null) o[k] = v; }); return o; },
+            put: (k, v, s) => { c.set(k, { v: String(v), het: now() + Math.min(21600, s || 600) * 1000 }); },
+            putAll: (o, s) => { Object.keys(o).forEach(k => c.set(k, { v: String(o[k]), het: now() + Math.min(21600, s || 600) * 1000 })); },
+            remove: k => { c.delete(k); }, removeAll: ks => ks.forEach(k => c.delete(k))
+          };
+        }
+      },
+      Utilities: {
+        formatDate: (d, tz, f) => dinhDangNgay(d, tz, f),
+        getUuid: () => crypto.randomUUID(),
+        DigestAlgorithm: { SHA_256: 'sha256', SHA_1: 'sha1', MD5: 'md5', SHA_512: 'sha512' }, Charset: { UTF_8: 'utf8', US_ASCII: 'ascii' },
+        computeDigest: (a, s) => coDau(crypto.createHash(a || 'sha256').update(sangBuffer(s)).digest()),
+        computeHmacSha256Signature: (s, k) => coDau(crypto.createHmac('sha256', sangBuffer(k)).update(sangBuffer(s)).digest()),
+        base64Encode: b => sangBuffer(b).toString('base64'),
+        base64EncodeWebSafe: b => sangBuffer(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_'),
+        base64Decode: s => coDau(Buffer.from(String(s), 'base64')),
+        base64DecodeWebSafe: s => coDau(Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64')),
+        newBlob: (b, t, n) => blob(b, t, n),
+        unzip: b => giaiNen(b._buf || sangBuffer(b.getBytes())).map(f => blob(f.du, '', f.ten)),
+        sleep: () => {}
+      },
+      HtmlService: { createHtmlOutput: s => html(s), createHtmlOutputFromFile: () => html(''), createTemplate: s => ({ evaluate: () => html(s) }), XFrameOptionsMode: { ALLOWALL: 'ALLOWALL' } },
+      ContentService: { createTextOutput: s => { const o = { s, setMimeType: () => o, getContent: () => s }; return o; }, MimeType: { JSON: 'json', TEXT: 'text' } },
+      ScriptApp: {
+        getProjectTriggers: () => may._dsLich().map(t => ({ getHandlerFunction: () => t.ham, getUniqueId: () => t.id, _id: t.id })),
+        deleteTrigger: t => { may._luuLich(may._dsLich().filter(x => x.id !== t._id)); },
+        newTrigger: ham => {
+          const t = { ham, gio: 1, id: crypto.randomUUID() };
+          const b = { timeBased: () => b, everyHours: n => { t.gio = n; return b; }, everyMinutes: n => { t.gio = n / 60; return b; }, everyDays: n => { t.gio = 24 * n; return b; }, atHour: () => b, nearMinute: () => b, onWeekDay: () => b, inTimezone: () => b, create: () => { may._luuLich(may._dsLich().concat([t])); return t; } };
+          return b;
+        },
+        getService: () => ({ getUrl: () => '' })
+      },
+      Session: { getScriptTimeZone: () => TZ, getActiveUser: () => ({ getEmail: () => '' }), getEffectiveUser: () => ({ getEmail: () => '' }) },
+      Logger: { log: (...a) => { if (may.phien) may.phien.log.push(a.join(' ')); } },
+      MailApp: { sendEmail: () => { throw new Error('Không gửi email.'); }, getRemainingDailyQuota: () => 0 },
+      module: undefined
+    };
+    const ten = tenCapNgoai(code);
+    const thamSo = Object.keys(dv).concat(['globalThis']);
+    const f = new Function(...thamSo, code + '\n;Object.assign(globalThis, {' + ten.map(n => JSON.stringify(n) + ': typeof ' + n + ' !== "undefined" ? ' + n + ' : undefined').join(',') + '});');
+    f(...Object.keys(dv).map(k => dv[k]), this.G);
+    Object.assign(this.G, dv);
+    return this.G;
+  }
+
+  _dsLich() { try { return JSON.parse(this.kv.__LICH_CHAY || '[]'); } catch (e) { return []; } }
+  _luuLich(ds) { this.kv.__LICH_CHAY = JSON.stringify(ds); this.kvDoi.__LICH_CHAY = this.kv.__LICH_CHAY; }
+
+  _moNgoai(id) {
+    if (id === this.book.id) return this.book;
+    const d = this.ngoai.get(id);
+    if (!d) throw new ThieuNgoai(id);
+    if (d.khong) throw new Error('Chưa có dữ liệu Google Sheet ' + id.slice(0, 10) + '… – cần chia sẻ Sheet bằng link (Người xem) rồi đồng bộ lại.');
+    const b = new Book(d.ten, id, true);
+    d.tabs.forEach(t => b.sheets.push(new Sheet(b, t.ten, t.hang, true)));
+    return b;
+  }
+
+  /** Đối chiếu với Postgres: tải tab mới / đã đổi, bỏ tab đã xoá; tải lại kv. */
+  async dongBo() {
+    const ds = await this.kho.docPhien();
+    const theo = new Map(ds.map(r => [r.ten, r]));
+    const canTai = ds.filter(r => { const s = this.book.getSheetByName(r.ten); return !s || s.phien !== Number(r.phien); }).map(r => r.ten);
+    this.book.sheets = this.book.sheets.filter(s => theo.has(s.ten));
+    if (canTai.length) {
+      const moi = await this.kho.docTab(canTai);
+      moi.forEach(t => {
+        let s = this.book.getSheetByName(t.ten);
+        if (!s) { s = new Sheet(this.book, t.ten, [], false, 0); this.book.sheets.push(s); }
+        s.hang = t.du_lieu || []; s.phien = Number(t.phien);
+      });
+      const thuTu = new Map(ds.map(r => [r.ten, Number(r.thu_tu) || 0]));
+      this.book.sheets.sort((a, b) => (thuTu.get(a.ten) || 0) - (thuTu.get(b.ten) || 0));
+      this.cache.clear();
+    }
+    this.kv = await this.kho.docKv();
+    this.kvDoi = {};
+    this.daTai = true;
+  }
+
+  /** Nạp trước bản sao các Google Sheet ngoài (lớp / phân công) cho lần gọi. */
+  async napNgoai(ids) {
+    const can = [...new Set(ids)].filter(id => !this.ngoai.has(id));
+    if (!can.length) return;
+    const ds = await this.kho.docNgoai(can);
+    const co = new Set();
+    ds.forEach(d => { co.add(d.id); this.ngoai.set(d.id, { ten: d.ten, tabs: d.du_lieu || [], capNhat: d.cap_nhat, nguon: d.nguon }); });
+    can.filter(id => !co.has(id)).forEach(id => this.ngoai.set(id, { khong: true }));
+  }
+
+  _huy() {
+    const b = this.book;
+    b.sheets = b.sheets.filter(s => !(b.ban.has(s) && !s.phien));
+    b.ban.forEach(s => { s.phien = -1; });
+    b.ban.clear(); b.daXoa.clear();
+    this.kvDoi = {};
+    this.cache.clear();
+  }
+
+  async _luu() {
+    const b = this.book;
+    if (!b.ban.size && !b.daXoa.size && !Object.keys(this.kvDoi).length) return;
+    const tabs = [...b.ban].filter(s => b.sheets.includes(s)).map(s => ({ ten: s.ten, thuTu: b.sheets.indexOf(s), phien: s.phien, hang: catDuoi(s.hang) }));
+    const xoa = [...b.daXoa].filter(t => !b.getSheetByName(t));
+    const moi = await this.kho.luu(tabs, xoa, this.kvDoi);
+    tabs.forEach(t => { const s = b.getSheetByName(t.ten); if (s && moi && moi[t.ten] != null) s.phien = Number(moi[t.ten]); });
+    b.ban.clear(); b.daXoa.clear(); this.kvDoi = {};
+  }
+
+  /**
+   * Chạy fn(ctx) trên dữ liệu mới nhất rồi ghi lại. Ghi chồng → chạy lại (tối đa 4 lần).
+   * tuy: { nhap: [...] (trả lời cho getUi().prompt), ngoai: [id...] (Sheet ngoài cần nạp trước) }
+   */
+  async chay(fn, tuy) {
+    tuy = tuy || {};
+    for (let lan = 1; ; lan++) {
+      await this.dongBo();
+      if (tuy.ngoai && tuy.ngoai.length) await this.napNgoai(tuy.ngoai);
+      const p = this.phien = { nhap: tuy.nhap || [], daDung: 0, tin: [], hop: [], log: [] };
+      this.book.thongBao = m => p.tin.push(m);
+      let kq;
+      try { kq = fn(this.G); }
+      catch (e) {
+        this.phien = null; this.book.thongBao = null;
+        this._huy();
+        if (e instanceof ThieuNgoai && lan < 40) { await this.napNgoai([e.id]); continue; }
+        e.phien = p; throw e;
+      }
+      this.phien = null; this.book.thongBao = null;
+      try { await this._luu(); }
+      catch (e) {
+        this._huy();
+        if (/XUNG_DOT/.test(e.message) && lan < 4) { await new Promise(r => setTimeout(r, 50 + Math.random() * 200 * lan)); continue; }
+        throw e;
+      }
+      return { kq, tin: p.tin, hop: p.hop, log: p.log };
+    }
+  }
+  async goi(fnTen, args) { return (await this.chay(G => G.goi(fnTen, args))).kq; }
+  async goiHam(ten, tuy) {
+    return this.chay(G => {
+      if (!/^[A-Za-z_$][\w$]*$/.test(ten) || typeof G[ten] !== 'function') throw new Error('Không có hàm ' + ten);
+      return G[ten]();
+    }, tuy);
+  }
+  /** ID Google Sheet nhắc tới ở tab Lop (+ phân công) – đọc trên dữ liệu đang có trong bộ nhớ. */
+  idNgoai(chiLop) {
+    const ids = new Map();
+    const lop = this.book.getSheetByName('Lop');
+    if (lop) lop.hang.slice(1).forEach(r => { if (!r || (chiLop && String(r[0]).trim() !== String(chiLop).trim())) return; const m = /[-\w]{25,}/.exec(String(r[1] || '')); if (m) ids.set(m[0], 'Lớp ' + r[0]); });
+    const ch = this.book.getSheetByName('CauHinh');
+    if (ch && !chiLop) ch.hang.forEach(r => { if (r && r[0] === 'PHAN_CONG_GV') { const m = /[-\w]{25,}/.exec(String(r[1] || '')); if (m) ids.set(m[0], 'Bảng phân công giáo viên'); } });
+    return ids;
+  }
+}
+
+/* ===== kho.mjs ===== */
+/* Đọc / ghi dữ liệu App Học Tập trên Supabase qua REST (PostgREST) bằng khoá service_role.
+   Dùng được cả trong Edge Function (Deno) và GitHub Actions (Node 22). */
+function taoKho(url, khoa) {
+  url = String(url || '').replace(/\/+$/, '');
+  if (!url || !khoa) throw new Error('Thiếu SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY.');
+  const dau = { apikey: khoa, Authorization: 'Bearer ' + khoa };
+  async function goi(duong, tuy) {
+    tuy = tuy || {};
+    const r = await fetch(url + '/rest/v1/' + duong, {
+      method: tuy.method || 'GET',
+      headers: Object.assign({}, dau, tuy.body !== undefined ? { 'Content-Type': 'application/json' } : {}, tuy.headers || {}),
+      body: tuy.body !== undefined ? JSON.stringify(tuy.body) : undefined
+    });
+    const t = await r.text();
+    if (!r.ok) {
+      let m = t; try { const j = JSON.parse(t); m = j.message || j.hint || t; } catch (e) { }
+      throw new Error(m || ('Lỗi cơ sở dữ liệu ' + r.status));
+    }
+    return t ? JSON.parse(t) : null;
+  }
+  const trong = ds => 'in.(' + ds.map(x => '"' + String(x).replace(/["\\]/g, '\\$&') + '"').join(',') + ')';
+  return {
+    docPhien: () => goi('bang_tab?select=ten,phien,thu_tu'),
+    docTab: async tens => { const ra = []; for (let i = 0; i < tens.length; i += 40) ra.push(...await goi('bang_tab?select=ten,thu_tu,phien,du_lieu&ten=' + encodeURIComponent(trong(tens.slice(i, i + 40))))); return ra; },
+    docKv: async () => { const o = {}; (await goi('kv?select=k,v')).forEach(r => { o[r.k] = r.v; }); return o; },
+    luu: async (tabs, xoa, kv) => {
+      const ra = await goi('rpc/luu_thay_doi', { method: 'POST', body: { p_tab: tabs, p_xoa: xoa, p_kv: kv } });
+      if (xoa && xoa.length) await goi('bang_tab?ten=' + encodeURIComponent(trong(xoa)), { method: 'DELETE' });
+      const kvXoa = Object.keys(kv || {}).filter(k => kv[k] == null);
+      if (kvXoa.length) await goi('kv?k=' + encodeURIComponent(trong(kvXoa)), { method: 'DELETE' });
+      return ra;
+    },
+    docNgoai: async ids => { const ra = []; for (let i = 0; i < ids.length; i += 20) ra.push(...await goi('sheet_ngoai?select=id,ten,nguon,cap_nhat,du_lieu&id=' + encodeURIComponent(trong(ids.slice(i, i + 20))))); return ra; },
+    dsNgoai: () => goi('sheet_ngoai?select=id,ten,nguon,cap_nhat'),
+    ghiNgoai: (id, ten, nguon, tabs) => goi('sheet_ngoai?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [{ id, ten, nguon, cap_nhat: new Date().toISOString(), du_lieu: tabs }] }),
+    xoaNgoai: id => goi('sheet_ngoai?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }),
+    ghiNhatKy: (viec, kq) => goi('nhat_ky', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: [{ viec: String(viec).slice(0, 200), ket_qua: String(kq).slice(0, 2000) }] }).catch(() => {}),
+    docNhatKy: n => goi('nhat_ky?select=luc,viec,ket_qua&order=id.desc&limit=' + (n || 30)),
+    thayTatCa: async dsTab => { /* nhập dữ liệu: xoá hết tab rồi ghi mới */
+      await goi('bang_tab?ten=neq.__khong_co__', { method: 'DELETE' });
+      for (let i = 0; i < dsTab.length; i++) await goi('bang_tab', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: [{ ten: dsTab[i].ten, thu_tu: i, du_lieu: dsTab[i].hang, phien: 1 }] });
+    }
+  };
+}
+
+/* ===== dich-vu.mjs ===== */
+/* Xử lý yêu cầu của trang học sinh/giáo viên và trang quản trị. Dùng chung cho Edge Function và kiểm thử.
+   Yêu cầu: POST, thân là chữ JSON.
+   - App:       { fn, args }                          → { ok, v } | { ok:false, error }
+   - Quản trị:  { quanTri: 'việc', matKhau, ... }      → { ok, ... } | { ok:false, loi } */
+
+const HAM_MENU = [
+  ['caiDat', '1. Cài đặt các tab', 'Tạo tab còn thiếu, thêm dòng cấu hình mới. Không mất dữ liệu.'],
+  ['dongBoNgay', '2. Đồng bộ ngay', 'Tải lại các Google Sheet lớp rồi đọc điểm danh, BTVN, vở, quiz… (làm lần lượt từng lớp).'],
+  ['apDungXacNhan', '3. Áp dụng xác nhận ghép (ChoGhep)', 'Sau khi điền cột GanMa ở tab ChoGhep.'],
+  ['batDongBoTuDong', '4. Bật tự động mỗi giờ', 'GitHub Actions tự đồng bộ + cộng điểm lớp mỗi giờ.'],
+  ['capPinChuaCo', '5. Cấp PIN cho em chưa có', 'Hiện phiếu PIN để in.'],
+  ['datLaiPin', '6. Đặt lại PIN', ''],
+  ['gopHaiMa', '7. Gộp 2 mã của cùng 1 em', ''],
+  ['danhDauNghi', '8. Đánh dấu nghỉ học', ''],
+  ['datMatKhauGV', '9. Đặt mật khẩu giáo viên', ''],
+  ['taoMaGiaoVien', '10. Tạo mã giáo viên từ bảng phân công', 'Cần Sheet phân công chia sẻ bằng link.']
+];
+
+function giaTriO(s) {
+  s = String(s);
+  if (s === 'TRUE' || s === 'FALSE') return s === 'TRUE';
+  if (/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(s)) return Number(s);
+  return s;
+}
+function bangNhau(a, b) { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
+const b64 = u8 => { let s = ''; const b = new Uint8Array(u8); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
+const tuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
+
+function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
+  const may = new May(kho, gsCode);
+  const tai = taiSheet || taiGoogle;
+  let khoaSai = 0;
+
+  async function taiNgoai(id, nhan) {
+    const d = excel.docChuHienThi(await tai(id));
+    await kho.ghiNgoai(id, d.ten || nhan || id, 'google', d.tabs);
+    may.ngoai.delete(id);
+    return d.tabs.length;
+  }
+  async function lamMoi(ids) {
+    const co = new Map((await kho.dsNgoai()).map(x => [x.id, x]));
+    const kq = [];
+    for (const [id, nhan] of ids) {
+      if (co.get(id) && co.get(id).nguon === 'tep') continue;
+      try { kq.push(nhan + ': tải ' + (await taiNgoai(id, nhan)) + ' tab'); } catch (e) { kq.push(nhan + ': ' + e.message); }
+    }
+    return kq;
+  }
+
+  let daKiem = false;
+  async function damBao() { /* lần đầu, cơ sở dữ liệu còn trống → tạo các tab */
+    if (daKiem) return;
+    await may.dongBo();
+    if (!may.book.getSheetByName('CauHinh')) await may.goiHam('caiDat');
+    daKiem = true;
+  }
+
+  async function app(fn, args) {
+    await damBao();
+    if (fn === 'gvCapNhatNgay') {
+      await may.dongBo();
+      const ids = may.idNgoai(String(args[1] || ''));
+      await lamMoi(ids);
+      may.ngoai.clear();
+      return (await may.chay(G => G.goi(fn, args), { ngoai: [...ids.keys()] })).kq;
+    }
+    return may.goi(fn, args);
+  }
+
+  async function quanTri(b) {
+    const viec = String(b.quanTri);
+    if (!matKhauQuanTri) return { ok: false, loi: 'Chưa đặt mật khẩu quản trị (secret MAT_KHAU_QUAN_TRI).' };
+    if (!bangNhau(b.matKhau || '', matKhauQuanTri)) { khoaSai++; await new Promise(r => setTimeout(r, Math.min(5000, 600 * khoaSai))); return { ok: false, canDangNhap: true, loi: 'Sai mật khẩu.' }; }
+    khoaSai = 0;
+    await damBao();
+    if (viec === 'dang-nhap') return { ok: true };
+    if (viec === 'trang-thai') {
+      await may.dongBo();
+      const ngoai = new Map((await kho.dsNgoai()).map(x => [x.id, x])), can = may.idNgoai();
+      const ch = may.book.getSheetByName('CauHinh');
+      return {
+        ok: true, ver: may.G.APP_VER, tabs: may.book.sheets.map(s => ({ ten: s.ten, soHang: Math.max(0, s.getLastRow() - 1) })),
+        lich: may._dsLich().map(t => ({ ham: t.ham, gio: t.gio })), menu: HAM_MENU,
+        lop: (may.book.getSheetByName('Lop') || { hang: [] }).hang.slice(1).filter(r => r && r[0] && String(r[2]).toUpperCase() !== 'FALSE').map(r => String(r[0])),
+        ngoai: [...new Set([...can.keys(), ...ngoai.keys()])].map(id => Object.assign({ id, nhan: can.get(id) || '', coDung: can.has(id) }, ngoai.get(id) ? { ten: ngoai.get(id).ten, nguon: ngoai.get(id).nguon, capNhat: ngoai.get(id).cap_nhat } : {})),
+        nhatKy: await kho.docNhatKy(30),
+        linkApp: ch ? (ch.hang.find(r => r && r[0] === 'LINK_APP') || [])[1] || '' : ''
+      };
+    }
+    if (viec === 'tab') {
+      await may.dongBo();
+      const s = may.book.getSheetByName(String(b.ten || ''));
+      if (!s) throw new Error('Không có tab này.');
+      const tim = String(b.tim || '').toLowerCase(), tu = Math.max(0, Number(b.tu) || 0), so = Math.min(500, Number(b.so) || 100);
+      const n = s.getLastRow(), w = s.getLastColumn(), dau = (s.hang[0] || []).slice(0, w);
+      let ds = [];
+      for (let i = 1; i < n; i++) { const r = s.hang[i] || []; if (!tim || r.some(v => String(v).toLowerCase().indexOf(tim) >= 0)) ds.push(i); }
+      const tong = ds.length; ds = ds.slice(tu, tu + so);
+      return { ok: true, tieuDe: Array.from({ length: w }, (_, j) => dau[j] == null ? '' : dau[j]), tong, hang: ds.map(i => ({ i: i + 1, o: Array.from({ length: w }, (_, j) => { const v = (s.hang[i] || [])[j]; return v == null ? '' : v; }) })) };
+    }
+    if (viec === 'tab-sua') {
+      await may.chay(G => {
+        const s = G.SpreadsheetApp.getActive().getSheetByName(b.ten);
+        if (!s) throw new Error('Không có tab ' + b.ten);
+        (b.sua || []).forEach(x => s.getRange(Number(x.hang), Number(x.cot)).setValue(giaTriO(x.v)));
+        (b.them || []).forEach(r => s.appendRow(r.map(giaTriO)));
+        (b.xoa || []).map(Number).filter(i => i >= 2).sort((a, c) => c - a).forEach(i => s.deleteRow(i));
+        G.PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
+      });
+      await kho.ghiNhatKy('Sửa tab ' + b.ten, (b.sua || []).length + ' ô, thêm ' + (b.them || []).length + ', xoá ' + (b.xoa || []).length);
+      return { ok: true };
+    }
+    if (viec === 'dong-bo-lop') { /* đồng bộ 1 lớp (trang quản trị gọi lần lượt từng lớp) */
+      await may.dongBo();
+      const lop = String(b.lop || ''), ids = may.idNgoai(lop);
+      if (!ids.size) throw new Error('Không thấy link Sheet của lớp ' + lop);
+      const truoc = await lamMoi(ids);
+      may.ngoai.clear();
+      const kq = await may.chay(G => G.dongBo_(lop), { ngoai: [...ids.keys()] });
+      const tom = kq.kq && typeof kq.kq === 'object' ? JSON.stringify(kq.kq).slice(0, 300) : String(kq.kq || '');
+      await kho.ghiNhatKy('Đồng bộ ' + lop, truoc.concat(kq.tin).join(' | ') + (tom ? ' ' + tom : ''));
+      return { ok: true, tin: truoc.concat(kq.tin), kq: kq.kq };
+    }
+    if (viec === 'chay') {
+      const ham = String(b.ham || ''), nhap = Array.isArray(b.nhap) ? b.nhap : [];
+      if (!HAM_MENU.some(m => m[0] === ham)) throw new Error('Không có chức năng ' + ham);
+      if (ham === 'dongBoNgay') return { ok: false, loi: 'Trang quản trị đồng bộ lần lượt từng lớp – hãy tải lại trang quản trị.' };
+      await may.dongBo();
+      const ids = new Map();
+      nhap.forEach(v => { const id = layId(v); if (id) ids.set(id, 'Sheet đã nhập'); });
+      if (ham === 'taoMaGiaoVien') [...may.idNgoai()].filter(x => /phân công/.test(x[1])).forEach(x => ids.set(x[0], x[1]));
+      const truoc = ids.size ? await lamMoi(ids) : [];
+      may.ngoai.clear();
+      try {
+        const kq = await may.goiHam(ham, { nhap, ngoai: [...ids.keys()] });
+        await kho.ghiNhatKy(ham, truoc.concat(kq.tin).join(' | ') || 'xong');
+        return { ok: true, tin: truoc.concat(kq.tin), hop: kq.hop };
+      } catch (e) {
+        if (e instanceof CanNhap || e.message === 'CAN_NHAP') return { ok: true, canNhap: { tieuDe: e.tieuDe, loiNhac: e.loiNhac }, tin: truoc };
+        await kho.ghiNhatKy(ham, 'LỖI: ' + e.message);
+        return { ok: false, loi: e.message, tin: truoc.concat(e.phien ? e.phien.tin : []) };
+      }
+    }
+    if (viec === 'ngoai-tai') {
+      const id = layId(b.id); if (!id) throw new Error('Link/ID Google Sheet không hợp lệ.');
+      return { ok: true, soTab: await taiNgoai(id, b.nhan) };
+    }
+    if (viec === 'ngoai-len') {
+      const id = layId(b.id); if (!id) throw new Error('Thiếu ID Google Sheet.');
+      const d = excel.docChuHienThi(tuB64(b.tep));
+      await kho.ghiNgoai(id, b.ten || d.ten || id, 'tep', d.tabs); may.ngoai.delete(id);
+      return { ok: true, soTab: d.tabs.length };
+    }
+    if (viec === 'ngoai-xoa') { await kho.xoaNgoai(String(b.id)); may.ngoai.delete(String(b.id)); return { ok: true }; }
+    if (viec === 'nhap-du-lieu') {
+      const ds = excel.docDuLieuApp(tuB64(b.tep)).filter(t => t.hang.length);
+      if (!ds.some(t => t.ten === 'CauHinh' || t.ten === 'HocSinh')) throw new Error('Tệp không giống Sheet DATABASE của app (không có tab CauHinh / HocSinh).');
+      await kho.thayTatCa(ds);
+      may.cache.clear();
+      await may.goiHam('caiDat');
+      await may.chay(G => G.PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now())));
+      await kho.ghiNhatKy('Nhập dữ liệu Excel', ds.map(t => t.ten + ' ' + Math.max(0, t.hang.length - 1)).join(', '));
+      return { ok: true, tabs: ds.map(t => ({ ten: t.ten, soHang: Math.max(0, t.hang.length - 1) })) };
+    }
+    if (viec === 'xuat-du-lieu') {
+      await may.dongBo();
+      return { ok: true, ten: 'app-hoc-tap-' + dinhDangNgay(new Date(), null, 'yyyy-MM-dd-HHmm') + '.xlsx', tep: b64(excel.xuatDuLieuApp(may.book.sheets.map(s => ({ ten: s.ten, hang: s.hang })))) };
+    }
+    if (viec === 'xoa-bo-dem') { may.cache.clear(); return { ok: true }; }
+    return { ok: false, loi: 'Không có việc ' + viec };
+  }
+
+  return {
+    may,
+    async xuLy(chu) {
+      let b;
+      try { b = JSON.parse(chu || '{}'); } catch (e) { return { ok: false, error: 'Yêu cầu không hợp lệ.' }; }
+      if (b && b.quanTri) {
+        try { return await quanTri(b); } catch (e) { return { ok: false, loi: e && e.message ? e.message : String(e) }; }
+      }
+      try { return { ok: true, v: await app(String(b.fn || ''), Array.isArray(b.args) ? b.args : []) }; }
+      catch (e) { return { ok: false, error: e && e.message ? e.message : String(e) }; }
+    }
+  };
+}
+
+return { taoDichVu, taoKho, taoExcel, taiGoogle, May };

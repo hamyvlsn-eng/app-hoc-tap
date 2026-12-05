@@ -28,4 +28,11 @@ let qt = fs.readFileSync(path.join(GOC, 'cong-cu', 'quan-tri.html'), 'utf8').rep
 fs.writeFileSync(path.join(DOCS, 'quan-tri.html'), qt);
 fs.writeFileSync(path.join(DOCS, '.nojekyll'), '');
 fs.writeFileSync(path.join(DOCS, 'gs.js'), '/* App Học Tập – logic máy chủ (tự sinh từ ma-nguon/*.gs) */\n' + code);
+/* gói máy chủ: excel + may + kho + dich-vu thành 1 tệp không dùng import (Edge Function tải về và chạy) */
+const API_DIR = path.join(GOC, 'supabase/functions/api');
+let goi = ['excel.mjs', 'may.mjs', 'kho.mjs', 'dich-vu.mjs'].map(f => '/* ===== ' + f + ' ===== */\n' + fs.readFileSync(path.join(API_DIR, f), 'utf8')).join('\n');
+goi = goi.replace(/^import [^\n]*;\n/gm, '').replace(/^export (async function|function|class|const) /gm, '$1 ');
+if (/^\s*(import|export) /m.test(goi)) throw new Error('Còn import/export trong gói máy chủ');
+goi += '\nreturn { taoDichVu, taoKho, taoExcel, taiGoogle, May };\n';
+fs.writeFileSync(path.join(DOCS, 'may-chu.js'), '/* App Học Tập – máy chủ (tự sinh từ supabase/functions/api/*.mjs). Chạy bằng new Function(crypto, zlib, Buffer, mã) */\n' + goi);
 console.log('Đã dựng: gs.mjs (' + code.length + ' ký tự), docs/ → API ' + api);
