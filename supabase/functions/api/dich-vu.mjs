@@ -1,0 +1,187 @@
+/* Xử lý yêu cầu của trang học sinh/giáo viên và trang quản trị. Dùng chung cho Edge Function và kiểm thử.
+   Yêu cầu: POST, thân là chữ JSON.
+   - App:       { fn, args }                          → { ok, v } | { ok:false, error }
+   - Quản trị:  { quanTri: 'việc', matKhau, ... }      → { ok, ... } | { ok:false, loi } */
+import { May, CanNhap, dinhDangNgay } from './may.mjs';
+import { layId, taiGoogle } from './excel.mjs';
+
+export const HAM_MENU = [
+  ['caiDat', '1. Cài đặt các tab', 'Tạo tab còn thiếu, thêm dòng cấu hình mới. Không mất dữ liệu.'],
+  ['dongBoNgay', '2. Đồng bộ ngay', 'Tải lại các Google Sheet lớp rồi đọc điểm danh, BTVN, vở, quiz… (làm lần lượt từng lớp).'],
+  ['apDungXacNhan', '3. Áp dụng xác nhận ghép (ChoGhep)', 'Sau khi điền cột GanMa ở tab ChoGhep.'],
+  ['batDongBoTuDong', '4. Bật tự động mỗi giờ', 'GitHub Actions tự đồng bộ + cộng điểm lớp mỗi giờ.'],
+  ['capPinChuaCo', '5. Cấp PIN cho em chưa có', 'Hiện phiếu PIN để in.'],
+  ['datLaiPin', '6. Đặt lại PIN', ''],
+  ['gopHaiMa', '7. Gộp 2 mã của cùng 1 em', ''],
+  ['danhDauNghi', '8. Đánh dấu nghỉ học', ''],
+  ['datMatKhauGV', '9. Đặt mật khẩu giáo viên', ''],
+  ['taoMaGiaoVien', '10. Tạo mã giáo viên từ bảng phân công', 'Cần Sheet phân công chia sẻ bằng link.']
+];
+
+function giaTriO(s) {
+  s = String(s);
+  if (s === 'TRUE' || s === 'FALSE') return s === 'TRUE';
+  if (/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(s)) return Number(s);
+  return s;
+}
+function bangNhau(a, b) { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
+const b64 = u8 => { let s = ''; const b = new Uint8Array(u8); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
+const tuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
+
+export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
+  const may = new May(kho, gsCode);
+  const tai = taiSheet || taiGoogle;
+  let khoaSai = 0;
+
+  async function taiNgoai(id, nhan) {
+    const d = excel.docChuHienThi(await tai(id));
+    await kho.ghiNgoai(id, d.ten || nhan || id, 'google', d.tabs);
+    may.ngoai.delete(id);
+    return d.tabs.length;
+  }
+  async function lamMoi(ids) {
+    const co = new Map((await kho.dsNgoai()).map(x => [x.id, x]));
+    const kq = [];
+    for (const [id, nhan] of ids) {
+      if (co.get(id) && co.get(id).nguon === 'tep') continue;
+      try { kq.push(nhan + ': tải ' + (await taiNgoai(id, nhan)) + ' tab'); } catch (e) { kq.push(nhan + ': ' + e.message); }
+    }
+    return kq;
+  }
+
+  let daKiem = false;
+  async function damBao() { /* lần đầu, cơ sở dữ liệu còn trống → tạo các tab */
+    if (daKiem) return;
+    await may.dongBo();
+    if (!may.book.getSheetByName('CauHinh')) await may.goiHam('caiDat');
+    daKiem = true;
+  }
+
+  async function app(fn, args) {
+    await damBao();
+    if (fn === 'gvCapNhatNgay') {
+      await may.dongBo();
+      const ids = may.idNgoai(String(args[1] || ''));
+      await lamMoi(ids);
+      may.ngoai.clear();
+      return (await may.chay(G => G.goi(fn, args), { ngoai: [...ids.keys()] })).kq;
+    }
+    return may.goi(fn, args);
+  }
+
+  async function quanTri(b) {
+    const viec = String(b.quanTri);
+    if (!matKhauQuanTri) return { ok: false, loi: 'Chưa đặt mật khẩu quản trị (secret MAT_KHAU_QUAN_TRI).' };
+    if (!bangNhau(b.matKhau || '', matKhauQuanTri)) { khoaSai++; await new Promise(r => setTimeout(r, Math.min(5000, 600 * khoaSai))); return { ok: false, canDangNhap: true, loi: 'Sai mật khẩu.' }; }
+    khoaSai = 0;
+    await damBao();
+    if (viec === 'dang-nhap') return { ok: true };
+    if (viec === 'trang-thai') {
+      await may.dongBo();
+      const ngoai = new Map((await kho.dsNgoai()).map(x => [x.id, x])), can = may.idNgoai();
+      const ch = may.book.getSheetByName('CauHinh');
+      return {
+        ok: true, ver: may.G.APP_VER, tabs: may.book.sheets.map(s => ({ ten: s.ten, soHang: Math.max(0, s.getLastRow() - 1) })),
+        lich: may._dsLich().map(t => ({ ham: t.ham, gio: t.gio })), menu: HAM_MENU,
+        lop: (may.book.getSheetByName('Lop') || { hang: [] }).hang.slice(1).filter(r => r && r[0] && String(r[2]).toUpperCase() !== 'FALSE').map(r => String(r[0])),
+        ngoai: [...new Set([...can.keys(), ...ngoai.keys()])].map(id => Object.assign({ id, nhan: can.get(id) || '', coDung: can.has(id) }, ngoai.get(id) ? { ten: ngoai.get(id).ten, nguon: ngoai.get(id).nguon, capNhat: ngoai.get(id).cap_nhat } : {})),
+        nhatKy: await kho.docNhatKy(30),
+        linkApp: ch ? (ch.hang.find(r => r && r[0] === 'LINK_APP') || [])[1] || '' : ''
+      };
+    }
+    if (viec === 'tab') {
+      await may.dongBo();
+      const s = may.book.getSheetByName(String(b.ten || ''));
+      if (!s) throw new Error('Không có tab này.');
+      const tim = String(b.tim || '').toLowerCase(), tu = Math.max(0, Number(b.tu) || 0), so = Math.min(500, Number(b.so) || 100);
+      const n = s.getLastRow(), w = s.getLastColumn(), dau = (s.hang[0] || []).slice(0, w);
+      let ds = [];
+      for (let i = 1; i < n; i++) { const r = s.hang[i] || []; if (!tim || r.some(v => String(v).toLowerCase().indexOf(tim) >= 0)) ds.push(i); }
+      const tong = ds.length; ds = ds.slice(tu, tu + so);
+      return { ok: true, tieuDe: Array.from({ length: w }, (_, j) => dau[j] == null ? '' : dau[j]), tong, hang: ds.map(i => ({ i: i + 1, o: Array.from({ length: w }, (_, j) => { const v = (s.hang[i] || [])[j]; return v == null ? '' : v; }) })) };
+    }
+    if (viec === 'tab-sua') {
+      await may.chay(G => {
+        const s = G.SpreadsheetApp.getActive().getSheetByName(b.ten);
+        if (!s) throw new Error('Không có tab ' + b.ten);
+        (b.sua || []).forEach(x => s.getRange(Number(x.hang), Number(x.cot)).setValue(giaTriO(x.v)));
+        (b.them || []).forEach(r => s.appendRow(r.map(giaTriO)));
+        (b.xoa || []).map(Number).filter(i => i >= 2).sort((a, c) => c - a).forEach(i => s.deleteRow(i));
+        G.PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
+      });
+      await kho.ghiNhatKy('Sửa tab ' + b.ten, (b.sua || []).length + ' ô, thêm ' + (b.them || []).length + ', xoá ' + (b.xoa || []).length);
+      return { ok: true };
+    }
+    if (viec === 'dong-bo-lop') { /* đồng bộ 1 lớp (trang quản trị gọi lần lượt từng lớp) */
+      await may.dongBo();
+      const lop = String(b.lop || ''), ids = may.idNgoai(lop);
+      if (!ids.size) throw new Error('Không thấy link Sheet của lớp ' + lop);
+      const truoc = await lamMoi(ids);
+      may.ngoai.clear();
+      const kq = await may.chay(G => G.dongBo_(lop), { ngoai: [...ids.keys()] });
+      const tom = kq.kq && typeof kq.kq === 'object' ? JSON.stringify(kq.kq).slice(0, 300) : String(kq.kq || '');
+      await kho.ghiNhatKy('Đồng bộ ' + lop, truoc.concat(kq.tin).join(' | ') + (tom ? ' ' + tom : ''));
+      return { ok: true, tin: truoc.concat(kq.tin), kq: kq.kq };
+    }
+    if (viec === 'chay') {
+      const ham = String(b.ham || ''), nhap = Array.isArray(b.nhap) ? b.nhap : [];
+      if (!HAM_MENU.some(m => m[0] === ham)) throw new Error('Không có chức năng ' + ham);
+      if (ham === 'dongBoNgay') return { ok: false, loi: 'Trang quản trị đồng bộ lần lượt từng lớp – hãy tải lại trang quản trị.' };
+      await may.dongBo();
+      const ids = new Map();
+      nhap.forEach(v => { const id = layId(v); if (id) ids.set(id, 'Sheet đã nhập'); });
+      if (ham === 'taoMaGiaoVien') [...may.idNgoai()].filter(x => /phân công/.test(x[1])).forEach(x => ids.set(x[0], x[1]));
+      const truoc = ids.size ? await lamMoi(ids) : [];
+      may.ngoai.clear();
+      try {
+        const kq = await may.goiHam(ham, { nhap, ngoai: [...ids.keys()] });
+        await kho.ghiNhatKy(ham, truoc.concat(kq.tin).join(' | ') || 'xong');
+        return { ok: true, tin: truoc.concat(kq.tin), hop: kq.hop };
+      } catch (e) {
+        if (e instanceof CanNhap || e.message === 'CAN_NHAP') return { ok: true, canNhap: { tieuDe: e.tieuDe, loiNhac: e.loiNhac }, tin: truoc };
+        await kho.ghiNhatKy(ham, 'LỖI: ' + e.message);
+        return { ok: false, loi: e.message, tin: truoc.concat(e.phien ? e.phien.tin : []) };
+      }
+    }
+    if (viec === 'ngoai-tai') {
+      const id = layId(b.id); if (!id) throw new Error('Link/ID Google Sheet không hợp lệ.');
+      return { ok: true, soTab: await taiNgoai(id, b.nhan) };
+    }
+    if (viec === 'ngoai-len') {
+      const id = layId(b.id); if (!id) throw new Error('Thiếu ID Google Sheet.');
+      const d = excel.docChuHienThi(tuB64(b.tep));
+      await kho.ghiNgoai(id, b.ten || d.ten || id, 'tep', d.tabs); may.ngoai.delete(id);
+      return { ok: true, soTab: d.tabs.length };
+    }
+    if (viec === 'ngoai-xoa') { await kho.xoaNgoai(String(b.id)); may.ngoai.delete(String(b.id)); return { ok: true }; }
+    if (viec === 'nhap-du-lieu') {
+      const ds = excel.docDuLieuApp(tuB64(b.tep)).filter(t => t.hang.length);
+      if (!ds.some(t => t.ten === 'CauHinh' || t.ten === 'HocSinh')) throw new Error('Tệp không giống Sheet DATABASE của app (không có tab CauHinh / HocSinh).');
+      await kho.thayTatCa(ds);
+      may.cache.clear();
+      await may.goiHam('caiDat');
+      await may.chay(G => G.PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now())));
+      await kho.ghiNhatKy('Nhập dữ liệu Excel', ds.map(t => t.ten + ' ' + Math.max(0, t.hang.length - 1)).join(', '));
+      return { ok: true, tabs: ds.map(t => ({ ten: t.ten, soHang: Math.max(0, t.hang.length - 1) })) };
+    }
+    if (viec === 'xuat-du-lieu') {
+      await may.dongBo();
+      return { ok: true, ten: 'app-hoc-tap-' + dinhDangNgay(new Date(), null, 'yyyy-MM-dd-HHmm') + '.xlsx', tep: b64(excel.xuatDuLieuApp(may.book.sheets.map(s => ({ ten: s.ten, hang: s.hang })))) };
+    }
+    if (viec === 'xoa-bo-dem') { may.cache.clear(); return { ok: true }; }
+    return { ok: false, loi: 'Không có việc ' + viec };
+  }
+
+  return {
+    may,
+    async xuLy(chu) {
+      let b;
+      try { b = JSON.parse(chu || '{}'); } catch (e) { return { ok: false, error: 'Yêu cầu không hợp lệ.' }; }
+      if (b && b.quanTri) {
+        try { return await quanTri(b); } catch (e) { return { ok: false, loi: e && e.message ? e.message : String(e) }; }
+      }
+      try { return { ok: true, v: await app(String(b.fn || ''), Array.isArray(b.args) ? b.args : []) }; }
+      catch (e) { return { ok: false, error: e && e.message ? e.message : String(e) }; }
+    }
+  };
+}

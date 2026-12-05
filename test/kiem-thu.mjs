@@ -1,0 +1,111 @@
+/* Kiểm thử bản Supabase: SQL migration thật (PGlite) + kho.mjs qua REST giả lập + dịch vụ + 2 máy ghi chồng. node test/kiem-thu.mjs */
+process.env.TZ = 'Asia/Ho_Chi_Minh';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import XLSX from 'xlsx';
+import { taoRestGia } from './rest-gia.mjs';
+import { taoKho } from '../supabase/functions/api/kho.mjs';
+import { taoExcel } from '../supabase/functions/api/excel.mjs';
+import { taoDichVu } from '../supabase/functions/api/dich-vu.mjs';
+import { May } from '../supabase/functions/api/may.mjs';
+const GS = fs.readFileSync(new URL('../docs/gs.js', import.meta.url), 'utf8');
+const T = path.dirname(fileURLToPath(import.meta.url));
+let ok = 0, fail = 0;
+const eq = (a, b, m) => { if (JSON.stringify(a) === JSON.stringify(b)) ok++; else { fail++; console.log('SAI:', m, JSON.stringify(a).slice(0, 300), '!=', JSON.stringify(b)); } };
+const that = (c, m) => eq(!!c, true, m);
+
+const rest = await taoRestGia(path.join(T, '..', 'supabase/migrations/001_khoi_tao.sql'), 18790);
+const kho = taoKho(rest.url, 'KHOA_DICH_VU');
+const lopData = JSON.parse(fs.readFileSync(path.join(T, 'du-lieu', 'test.json'), 'utf8'));
+const wb = XLSX.utils.book_new();
+Object.keys(lopData).forEach(n => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lopData[n].map(r => r.map(v => v == null ? '' : String(v)))), n));
+const xlsxLop = new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }));
+let soLanTai = 0;
+const dv = taoDichVu({ kho, gsCode: GS, excel: taoExcel(XLSX), matKhauQuanTri: 'mk-qt-123', taiSheet: async id => { soLanTai++; if (id.startsWith('KHONG')) throw new Error('Sheet chưa chia sẻ bằng link'); return xlsxLop; } });
+const goi = async (fn, args) => dv.xuLy(JSON.stringify({ fn, args }));
+const qt = async (viec, b) => dv.xuLy(JSON.stringify(Object.assign({ quanTri: viec, matKhau: 'mk-qt-123' }, b || {})));
+
+// 1. SQL: ghi chồng bị chặn
+await kho.luu([{ ten: 'Thu', thuTu: 0, phien: 0, hang: [['a']] }], [], { X: '1' });
+let loi = ''; try { await kho.luu([{ ten: 'Thu', thuTu: 0, phien: 5, hang: [['b']] }], [], {}); } catch (e) { loi = e.message; }
+that(/XUNG_DOT/.test(loi), 'SQL chặn ghi chồng (phien lệch)');
+const r2 = await kho.luu([{ ten: 'Thu', thuTu: 0, phien: 1, hang: [['c']] }], ['KhongCo'], { X: null, Y: '2' });
+eq(r2, { Thu: 2 }, 'SQL tăng phiên');
+eq(await kho.docKv(), { Y: '2' }, 'kv xoá/ghi');
+await kho.luu([], ['Thu'], {});
+
+// 2. Lần đầu: tự cài đặt
+const sai = await qt('trang-thai', { matKhau: 'sai' });
+that(!sai.ok && sai.canDangNhap, 'sai mật khẩu quản trị');
+const tt = await qt('trang-thai');
+that(tt.ok && tt.tabs.some(x => x.ten === 'CauHinh') && tt.tabs.some(x => x.ten === 'NganHangCau'), 'tự tạo tab lần đầu ' + JSON.stringify(tt).slice(0, 200));
+eq(tt.ver, '0.9.0', 'phiên bản');
+
+// 3. Thêm lớp + đồng bộ từng lớp
+const ID = 'ID_TEST_LOP_ABCDEFGHIJ_1234567890';
+await qt('tab-sua', { ten: 'Lop', them: [['Lớp TEST', 'https://docs.google.com/spreadsheets/d/' + ID + '/edit', 'TRUE']] });
+const t2 = await qt('trang-thai');
+eq(t2.lop, ['Lớp TEST'], 'danh sách lớp cho đồng bộ');
+const db1 = await qt('dong-bo-lop', { lop: 'Lớp TEST' });
+that(db1.ok && /tải \d+ tab/.test(db1.tin[0]), 'đồng bộ 1 lớp ' + JSON.stringify(db1).slice(0, 300));
+const hs = await qt('tab', { ten: 'HocSinh', so: 500 });
+that(hs.tong > 5, 'có học sinh (' + hs.tong + ')');
+
+// 4. PIN + đăng nhập HS
+const p1 = await qt('chay', { ham: 'capPinChuaCo' });
+that(p1.canNhap, 'hỏi nhập lớp');
+const p2 = await qt('chay', { ham: 'capPinChuaCo', nhap: [''] });
+that(p2.ok && p2.hop.length === 1, 'phiếu PIN');
+const m = /Mã:\s*(\S+)\s+PIN:\s*(\d+)/.exec(p2.hop[0].html.replace(/<[^>]+>/g, ' '));
+const dn = await goi('dangNhap', [m[1], m[2]]);
+that(dn.ok && dn.v.token, 'HS đăng nhập ' + JSON.stringify(dn).slice(0, 200));
+const d = await goi('layDuLieu', [dn.v.token]); that(d.ok && d.v.hs, 'layDuLieu');
+
+// 5. GV + kho đề + Word
+const g = await qt('chay', { ham: 'datMatKhauGV', nhap: ['Thầy Test', '*', 'matkhau123'] });
+that(g.ok && !g.canNhap, 'đặt mật khẩu GV');
+const gv = await goi('gvDangNhap', ['Thầy Test', 'matkhau123']); that(gv.ok, 'GV đăng nhập');
+const tk = gv.v.token;
+const xml = fs.readFileSync(path.join(T, 'du-lieu', 'document.xml'), 'utf8');
+const dx = await goi('gvDeDocxXml', [tk, xml, '', 'de.docx']); eq(dx.v && dx.v.baoCao.tong, 7, 'đọc Word');
+const dx2 = await goi('gvDeDocx', [tk, fs.readFileSync(path.join(T, 'du-lieu', 'de_mau.docx')).toString('base64'), 'de.docx']); eq(dx2.v && dx2.v.baoCao.tong, 7, 'đọc Word (máy chủ giải nén)');
+const doc = await goi('gvDeDoc', [tk, dx.v.chu]);
+const luu = await goi('gvDeLuu', [tk, doc.v.cau, 'Chương III. Khối lượng riêng và áp suất', 2, { lop: '8', mon: 'Vật lý', boDe: 'Đề thử' }]);
+eq(luu.ok && [luu.v.them, luu.v.boDe], [7, 'BD001'], 'lưu câu + bộ đề');
+eq((await goi('gvKhoTim', [tk, { tuKhoa: 'acid' }])).v.tong, 1, 'tìm từ khoá');
+const cn = await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); that(cn.ok || /giây|quyền/.test(cn.error), 'nút cập nhật ngay ' + JSON.stringify(cn).slice(0, 200));
+eq((await goi('khongCo', [])).error, 'Không có chức năng khongCo', 'chặn hàm lạ');
+
+// 6. Hai máy chủ (2 Edge worker) cùng ghi: không mất dữ liệu
+const may2 = new May(kho, GS);
+const tk2 = gv.v.token;
+const truoc = (await qt('tab', { ten: 'NganHangCau', so: 500 })).tong;
+const [a, b] = await Promise.all([
+  goi('gvDeLuu', [tk, doc.v.cau.slice(0, 2), 'A', 1]),
+  may2.goi('gvDeLuu', [tk2, doc.v.cau.slice(2, 5), 'B', 1])
+]);
+that(a.ok && b, 'hai lần ghi đồng thời đều xong');
+eq((await qt('tab', { ten: 'NganHangCau', so: 500 })).tong, truoc + 5, 'không mất câu khi ghi chồng (chạy lại tự động)');
+const ma = (await qt('tab', { ten: 'NganHangCau', so: 500 })).hang.map(h => h.o[0]);
+eq(new Set(ma).size, ma.length, 'mã câu không trùng');
+
+// 7. Xuất / nhập Excel
+const xu = await qt('xuat-du-lieu'); that(xu.ok && xu.tep.length > 1000, 'xuất Excel');
+const nh = await qt('nhap-du-lieu', { tep: xu.tep });
+that(nh.ok && nh.tabs.some(x => x.ten === 'HocSinh' && x.soHang === hs.tong), 'nhập lại Excel ' + JSON.stringify(nh).slice(0, 200));
+that((await goi('dangNhap', [m[1], m[2]])).ok, 'đăng nhập vẫn được sau khi nhập');
+
+// 8. Bật tự động + việc mỗi giờ (như GitHub Actions)
+await qt('chay', { ham: 'batDongBoTuDong' });
+eq((await qt('trang-thai')).lich.map(x => x.ham), ['capNhatMoiGio_'], 'lịch mỗi giờ');
+const may3 = new May(kho, GS); await may3.dongBo();
+const ids = may3.idNgoai();
+let lc = true; try { await may3.chay(G => G.capNhatMoiGio_(), { ngoai: [...ids.keys()] }); } catch (e) { lc = e.message; } eq(lc, true, 'capNhatMoiGio_');
+// Sheet lớp chưa chia sẻ
+await qt('tab-sua', { ten: 'Lop', them: [['Lớp KIN', 'KHONG_CHIA_SE_ABCDEFGHIJKLMNOPQRS', 'TRUE']] });
+const kin = await qt('dong-bo-lop', { lop: 'Lớp KIN' }); that(kin.ok && /chia sẻ/.test(kin.tin.join(' ')), 'báo Sheet chưa chia sẻ ' + JSON.stringify(kin).slice(0, 200));
+
+console.log('supabase:', ok, 'đúng,', fail, 'sai');
+rest.sv.close();
+process.exit(fail ? 1 : 0);

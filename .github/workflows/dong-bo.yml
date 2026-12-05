@@ -1,0 +1,24 @@
+name: Đồng bộ mỗi giờ
+on:
+  schedule:
+    - cron: '7 * * * *'          # phút 7 mỗi giờ (giờ UTC; khung giờ chạy thật do CauHinh TUDONG_GIO_TU..DEN quyết định)
+  workflow_dispatch:
+    inputs:
+      che_do:
+        description: 'moi-gio hoặc day-du'
+        default: 'day-du'
+jobs:
+  dong-bo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: dong-bo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --omit=dev --no-audit --no-fund
+      - run: node dong-bo/chay.mjs ${{ github.event.inputs.che_do || 'moi-gio' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TZ: Asia/Ho_Chi_Minh

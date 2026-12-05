@@ -1,0 +1,10 @@
+{
+  "name": "app-hoc-tap-supabase",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "description": "App Học Tập – Supabase (Edge Function + Postgres) + GitHub Pages",
+  "scripts": { "dung": "node cong-cu/dung.mjs", "test": "node test/kiem-thu.mjs" },
+  "dependencies": { "xlsx": "0.18.5" },
+  "devDependencies": { "@electric-sql/pglite": "^0.2.0" }
+}

@@ -1,0 +1,32 @@
+/* Chạy trên GitHub Actions mỗi giờ (hoặc bấm tay): tải lại các Google Sheet lớp rồi chạy việc tự động của app.
+   node dong-bo/chay.mjs [moi-gio|day-du]
+   Cần biến môi trường SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (đặt trong GitHub → Settings → Secrets → Actions). */
+import XLSX from 'xlsx';
+import { taoKho } from '../supabase/functions/api/kho.mjs';
+import { taoExcel, taiGoogle } from '../supabase/functions/api/excel.mjs';
+import { May } from '../supabase/functions/api/may.mjs';
+import fs from 'node:fs';
+const GS = fs.readFileSync(new URL('../docs/gs.js', import.meta.url), 'utf8');
+
+const cheDo = process.argv[2] || 'moi-gio';
+const kho = taoKho(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+const excel = taoExcel(XLSX);
+const may = new May(kho, GS);
+
+await may.dongBo();
+const lich = may._dsLich();
+if (cheDo === 'moi-gio' && !lich.some(t => t.ham === 'capNhatMoiGio_')) {
+  console.log('Chưa bật tự động (trang quản trị → 4. Bật tự động mỗi giờ). Bỏ qua.');
+  process.exit(0);
+}
+const ids = may.idNgoai(), co = new Map((await kho.dsNgoai()).map(x => [x.id, x])), tin = [];
+for (const [id, nhan] of ids) {
+  if (co.get(id) && co.get(id).nguon === 'tep') continue;
+  try { const d = excel.docChuHienThi(await taiGoogle(id)); await kho.ghiNgoai(id, d.ten || nhan, 'google', d.tabs); tin.push(nhan + ': ' + d.tabs.length + ' tab'); }
+  catch (e) { tin.push(nhan + ': ' + e.message); }
+}
+const ham = cheDo === 'day-du' ? 'dongBoNgay' : 'capNhatMoiGio_';
+const kq = await may.chay(G => G[ham](), { ngoai: [...ids.keys()] });
+const tom = tin.concat(kq.tin, kq.log).join(' | ');
+await kho.ghiNhatKy('GitHub Actions: ' + ham, tom || 'xong');
+console.log(tom || 'xong');

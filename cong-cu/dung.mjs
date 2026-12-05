@@ -1,0 +1,31 @@
+/* Dựng bản Supabase từ mã nguồn bản Google (thư mục APP HOC TAP - BAN GIAO):
+   - supabase/functions/api/gs.mjs : ghép ma-nguon/*.gs
+   - docs/ : trang học sinh/giáo viên (index.html gọi Edge Function) + trang quản trị, ảnh, PWA
+   node cong-cu/dung.mjs [đường dẫn BAN GIAO]      (đọc cau-hinh.json: { "supabaseUrl": "https://xxxx.supabase.co" }) */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const BG = path.resolve(process.argv[2] || path.join(GOC, '..', 'APP HOC TAP - BAN GIAO'));
+const CH = JSON.parse(fs.readFileSync(path.join(GOC, 'cau-hinh.json'), 'utf8'));
+const THU_TU = ['Code', 'Api', 'QuanLy', 'ModChuoi', 'ModDe', 'ModDiem', 'ModHuyHieuAn', 'ModLinhVat', 'ModThuThach', 'ModTuDong', 'ModKhoDe'];
+const MN = path.join(BG, 'ma-nguon');
+const them = fs.readdirSync(MN).filter(f => f.endsWith('.gs')).map(f => f.slice(0, -3)).filter(t => !THU_TU.includes(t)).sort();
+const code = THU_TU.concat(them).filter(t => fs.existsSync(path.join(MN, t + '.gs'))).map(t => '/* ===== ' + t + '.gs ===== */\n' + fs.readFileSync(path.join(MN, t + '.gs'), 'utf8')).join('\n');
+
+const api = String(CH.supabaseUrl || '').replace(/\/+$/, '') + '/functions/v1/api';
+const DOCS = path.join(GOC, 'docs');
+fs.mkdirSync(DOCS, { recursive: true });
+let idx = fs.readFileSync(path.join(BG, 'phat-hanh', 'index.html'), 'utf8');
+const cu = /function exec_\(\) \{[^\n]*\}/;
+if (!cu.test(idx)) throw new Error('Không thấy exec_() trong index.html');
+idx = idx.replace(cu, 'function exec_() { return ' + JSON.stringify(api) + '; } /* bản Supabase */').replace(/var EXEC_ID = '[^']*';/, "var EXEC_ID = 'SUPABASE';");
+if (CH.demo !== false) idx = idx.replace(/<\/body>/i, '<div style="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#e8590c;color:#fff;font:700 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:8px;opacity:.85;pointer-events:none">BẢN DEMO</div></body>');
+fs.writeFileSync(path.join(DOCS, 'index.html'), idx);
+for (const f of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(BG, 'phat-hanh', f), path.join(DOCS, f));
+fs.cpSync(path.join(BG, 'phat-hanh', 'anh'), path.join(DOCS, 'anh'), { recursive: true });
+let qt = fs.readFileSync(path.join(GOC, 'cong-cu', 'quan-tri.html'), 'utf8').replace('__API__', api);
+fs.writeFileSync(path.join(DOCS, 'quan-tri.html'), qt);
+fs.writeFileSync(path.join(DOCS, '.nojekyll'), '');
+fs.writeFileSync(path.join(DOCS, 'gs.js'), '/* App Học Tập – logic máy chủ (tự sinh từ ma-nguon/*.gs) */\n' + code);
+console.log('Đã dựng: gs.mjs (' + code.length + ' ký tự), docs/ → API ' + api);
