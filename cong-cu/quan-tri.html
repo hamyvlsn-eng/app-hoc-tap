@@ -95,12 +95,13 @@ function layNgoai(id, nhan) {
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 var API = '__API__';
-function mk() { try { return sessionStorage.getItem('qtMk') || ''; } catch (e) { return ''; } }
+function mk() { try { return localStorage.getItem('qtMk') || sessionStorage.getItem('qtMk') || ''; } catch (e) { return ''; } }
+function quenMk() { try { localStorage.removeItem('qtMk'); sessionStorage.removeItem('qtMk'); } catch (e) { } }
 function api(viec, body) {
   var b = Object.assign({}, body || {}, { quanTri: viec, matKhau: mk() });
   return fetch(API, { method: 'POST', body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return { ok: false, loi: 'Máy chủ trả lời lỗi ' + r.status }; }); }).then(function (j) {
     if (!j.ok && !j.loi) j.loi = j.error || j.message || (j.code === 'WORKER_LIMIT' ? 'Máy chủ quá tải (vượt giới hạn xử lý), thử lại' : 'Lỗi máy chủ');
-    if (j.canDangNhap) { try { sessionStorage.removeItem('qtMk'); } catch (e) { } veDangNhap(true, j.loi); throw new Error('Cần đăng nhập'); }
+    if (j.canDangNhap) { quenMk(); veDangNhap(true, j.loi); throw new Error('Cần đăng nhập'); }
     return j;
   });
 }
@@ -110,10 +111,10 @@ var TT = null, TAB = 'chuc-nang';
 
 function veDangNhap(coMk, loi) {
   $('m').innerHTML = '<div class="card" style="max-width:420px;margin:40px auto"><h2>Đăng nhập quản trị</h2>' +
-    '<input id="mk" type="password" class="inp" style="width:100%" placeholder="Mật khẩu quản trị" autocomplete="current-password"><div style="margin-top:10px"><button class="btn" id="bDn">Vào</button></div><div id="dnLoi">' + (loi && loi !== 'Sai mật khẩu.' ? '<div class="tin loi">' + esc(loi) + '</div>' : '') + '</div></div>';
+    '<input id="mk" type="password" class="inp" style="width:100%" placeholder="Mật khẩu quản trị" autocomplete="current-password"><label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="nhoMk" checked> Ghi nhớ đăng nhập trên máy này</label><div style="margin-top:10px"><button class="btn" id="bDn">Vào</button></div><div id="dnLoi">' + (loi && loi !== 'Sai mật khẩu.' ? '<div class="tin loi">' + esc(loi) + '</div>' : '') + '</div></div>';
   if (coMk) {
     var vao = function () {
-      try { sessionStorage.setItem('qtMk', $('mk').value); } catch (e) { }
+      try { quenMk(); ($('nhoMk').checked ? localStorage : sessionStorage).setItem('qtMk', $('mk').value); } catch (e) { }
       api('dang-nhap').then(function (j) { if (j.ok) tai(); else $('dnLoi').innerHTML = '<div class="tin loi">' + esc(j.loi) + '</div>'; }).catch(function () { $('dnLoi').innerHTML = '<div class="tin loi">Sai mật khẩu.</div>'; });
     };
     $('bDn').onclick = vao; $('mk').onkeydown = function (e) { if (e.key === 'Enter') vao(); }; $('mk').focus();
@@ -126,7 +127,8 @@ function tai() {
     if (!t.ok) { $('m').innerHTML = '<div class="card tin loi">' + esc(t.loi) + '</div>'; return; }
     TT = t;
     $('ver').textContent = 'v' + t.ver;
-    $('linkApp').innerHTML = 'Mở app: <a href="./" target="_blank">trang học sinh / giáo viên</a>';
+    $('linkApp').innerHTML = 'Mở app: <a href="./" target="_blank">trang học sinh / giáo viên</a> · <a href="#" id="dangXuat">Đăng xuất</a>';
+    $('dangXuat').onclick = function (e) { e.preventDefault(); quenMk(); veDangNhap(true); };
     ve();
   }).catch(function (e) { if (e.message !== 'Cần đăng nhập') $('m').innerHTML = '<div class="card tin loi">' + esc(e.message) + '</div>'; });
 }
@@ -185,11 +187,15 @@ function chay(ham, nhap, nut) {
   }).catch(function (e) { if (nut) nut.disabled = false; $('kq').innerHTML = '<div class="tin loi">' + esc(e.message) + '</div>'; });
 }
 function hoi(c, xong) {
-  var mk = /mật khẩu/i.test(c.tieuDe + ' ' + c.loiNhac);
-  moHop(c.tieuDe || 'Nhập', null, '<p style="white-space:pre-wrap;margin-top:0">' + esc(c.loiNhac) + '</p><input id="hoiV" class="inp" style="width:100%" ' + (mk ? 'type="password" autocomplete="new-password"' : 'autocomplete="off"') + '>' +
+  /* chỉ che chữ khi câu hỏi thật sự là nhập mật khẩu / PIN (không dựa vào tiêu đề), và luôn có nút 👁 xem lại */
+  var mk = /nhập mật khẩu|mật khẩu mới|\bPIN\b/i.test(c.loiNhac || '');
+  moHop(c.tieuDe || 'Nhập', null, '<p style="white-space:pre-wrap;margin-top:0">' + esc(c.loiNhac) + '</p>' +
+    '<div class="row" style="flex-wrap:nowrap"><input id="hoiV" class="inp" style="flex:1;min-width:0" ' + (mk ? 'type="password" autocomplete="new-password"' : 'type="text" autocomplete="off"') + '>' +
+    (mk ? '<button type="button" class="btn ghost" id="hoiXem" title="Hiện / ẩn">👁</button>' : '') + '</div>' +
     '<div class="row" style="margin-top:12px"><button class="btn" id="hoiOk">OK</button><button class="btn ghost" id="hoiHuy">Huỷ</button></div>');
   var xg = false;
   var ok = function () { xg = true; var v = $('hoiV').value; dongHop(); xong(v); };
+  if ($('hoiXem')) $('hoiXem').onclick = function () { var i = $('hoiV'); i.type = i.type === 'password' ? 'text' : 'password'; i.focus(); };
   $('hoiOk').onclick = ok; $('hoiV').onkeydown = function (e) { if (e.key === 'Enter') ok(); };
   $('hoiHuy').onclick = function () { xg = true; dongHop(); xong(null); };
   $('hopDong').onclick = function () { dongHop(); if (!xg) xong(null); };
