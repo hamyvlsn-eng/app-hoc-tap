@@ -106,6 +106,15 @@ let lc = true; try { await may3.chay(G => G.capNhatMoiGio_(), { ngoai: [...ids.k
 await qt('tab-sua', { ten: 'Lop', them: [['Lớp KIN', 'KHONG_CHIA_SE_ABCDEFGHIJKLMNOPQRS', 'TRUE']] });
 const kin = await qt('dong-bo-lop', { lop: 'Lớp KIN' }); that(kin.ok && /chia sẻ/.test(kin.tin.join(' ')), 'báo Sheet chưa chia sẻ ' + JSON.stringify(kin).slice(0, 200));
 
+// 9. Đường trình duyệt tự đọc Excel (tránh giới hạn CPU)
+const xj = await qt('xuat-du-lieu', { json: true }); that(xj.ok && Array.isArray(xj.tabs) && xj.tabs.some(t => t.ten === 'HocSinh'), 'xuất dạng JSON');
+const nj = await qt('nhap-du-lieu', { tabs: xj.tabs }); that(nj.ok && nj.tabs.some(x => x.ten === 'HocSinh' && x.soHang === hs.tong), 'nhập dạng JSON');
+const lt = await qt('ngoai-lay-tep', { id: ID }); that(lt.ok && lt.tep.length > 100, 'máy chủ chỉ tải tệp Sheet lớp');
+const tabsLop = taoExcel(XLSX).docChuHienThi(Uint8Array.from(Buffer.from(lt.tep, 'base64'))).tabs;
+const lu2 = await qt('ngoai-luu', { id: ID, ten: 'Lớp TEST', tabs: tabsLop }); eq(lu2.soTab, tabsLop.length, 'lưu bản sao do trình duyệt đọc');
+const tt3 = await qt('trang-thai'); eq(tt3.lopId['Lớp TEST'], ID, 'trang thái có link từng lớp');
+const n0 = soLanTai; const dk = await qt('dong-bo-lop', { lop: 'Lớp TEST', khongTai: true }); that(dk.ok && soLanTai === n0, 'đồng bộ lớp không tải lại trong máy chủ');
+const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai, n1, 'nút cập nhật ngay không đọc Excel trong máy chủ');
 console.log('supabase:', ok, 'đúng,', fail, 'sai');
 rest.sv.close();
 process.exit(fail ? 1 : 0);

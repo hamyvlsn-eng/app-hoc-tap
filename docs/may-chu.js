@@ -552,8 +552,7 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
     if (fn === 'gvCapNhatNgay') {
       await may.dongBo();
       const ids = may.idNgoai(String(args[1] || ''));
-      await lamMoi(ids);
-      may.ngoai.clear();
+      may.ngoai.clear();   /* dùng bản sao Sheet lớp mới nhất (GitHub Actions tải lại mỗi giờ); không đọc Excel trong Edge cho khỏi vượt giới hạn CPU */
       return (await may.chay(G => G.goi(fn, args), { ngoai: [...ids.keys()] })).kq;
     }
     return may.goi(fn, args);
@@ -574,6 +573,7 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
         ok: true, ver: may.G.APP_VER, tabs: may.book.sheets.map(s => ({ ten: s.ten, soHang: Math.max(0, s.getLastRow() - 1) })),
         lich: may._dsLich().map(t => ({ ham: t.ham, gio: t.gio })), menu: HAM_MENU,
         lop: (may.book.getSheetByName('Lop') || { hang: [] }).hang.slice(1).filter(r => r && r[0] && String(r[2]).toUpperCase() !== 'FALSE').map(r => String(r[0])),
+        lopId: Object.fromEntries((may.book.getSheetByName('Lop') || { hang: [] }).hang.slice(1).filter(r => r && r[0]).map(r => [String(r[0]), layId(r[1])])),
         ngoai: [...new Set([...can.keys(), ...ngoai.keys()])].map(id => Object.assign({ id, nhan: can.get(id) || '', coDung: can.has(id) }, ngoai.get(id) ? { ten: ngoai.get(id).ten, nguon: ngoai.get(id).nguon, capNhat: ngoai.get(id).cap_nhat } : {})),
         nhatKy: await kho.docNhatKy(30),
         linkApp: ch ? (ch.hang.find(r => r && r[0] === 'LINK_APP') || [])[1] || '' : ''
@@ -606,7 +606,7 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
       await may.dongBo();
       const lop = String(b.lop || ''), ids = may.idNgoai(lop);
       if (!ids.size) throw new Error('Không thấy link Sheet của lớp ' + lop);
-      const truoc = await lamMoi(ids);
+      const truoc = b.khongTai ? [] : await lamMoi(ids);
       may.ngoai.clear();
       const kq = await may.chay(G => G.dongBo_(lop), { ngoai: [...ids.keys()] });
       const tom = kq.kq && typeof kq.kq === 'object' ? JSON.stringify(kq.kq).slice(0, 300) : String(kq.kq || '');
@@ -637,6 +637,17 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
       const id = layId(b.id); if (!id) throw new Error('Link/ID Google Sheet không hợp lệ.');
       return { ok: true, soTab: await taiNgoai(id, b.nhan) };
     }
+    if (viec === 'ngoai-lay-tep') { /* chỉ tải tệp Excel của Google Sheet (việc đọc tệp để trình duyệt làm) */
+      const id = layId(b.id); if (!id) throw new Error('Link/ID Google Sheet không hợp lệ.');
+      return { ok: true, tep: b64(await tai(id)) };
+    }
+    if (viec === 'ngoai-luu') { /* trình duyệt đã đọc tệp → lưu bản sao chữ hiển thị */
+      const id = layId(b.id); if (!id) throw new Error('Thiếu ID Google Sheet.');
+      if (!Array.isArray(b.tabs)) throw new Error('Thiếu dữ liệu.');
+      const tabs = b.tabs.map(t => ({ ten: String(t.ten), hang: (t.hang || []).map(r => (r || []).map(v => String(v == null ? '' : v))) }));
+      await kho.ghiNgoai(id, String(b.ten || id).slice(0, 200), b.nguon === 'tep' ? 'tep' : 'google', tabs); may.ngoai.delete(id);
+      return { ok: true, soTab: tabs.length };
+    }
     if (viec === 'ngoai-len') {
       const id = layId(b.id); if (!id) throw new Error('Thiếu ID Google Sheet.');
       const d = excel.docChuHienThi(tuB64(b.tep));
@@ -645,7 +656,7 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
     }
     if (viec === 'ngoai-xoa') { await kho.xoaNgoai(String(b.id)); may.ngoai.delete(String(b.id)); return { ok: true }; }
     if (viec === 'nhap-du-lieu') {
-      const ds = excel.docDuLieuApp(tuB64(b.tep)).filter(t => t.hang.length);
+      const ds = (Array.isArray(b.tabs) ? b.tabs.map(t => ({ ten: String(t.ten), hang: t.hang || [] })) : excel.docDuLieuApp(tuB64(b.tep))).filter(t => t.hang.length);
       if (!ds.some(t => t.ten === 'CauHinh' || t.ten === 'HocSinh')) throw new Error('Tệp không giống Sheet DATABASE của app (không có tab CauHinh / HocSinh).');
       await kho.thayTatCa(ds);
       may.cache.clear();
@@ -656,7 +667,9 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
     }
     if (viec === 'xuat-du-lieu') {
       await may.dongBo();
-      return { ok: true, ten: 'app-hoc-tap-' + dinhDangNgay(new Date(), null, 'yyyy-MM-dd-HHmm') + '.xlsx', tep: b64(excel.xuatDuLieuApp(may.book.sheets.map(s => ({ ten: s.ten, hang: s.hang })))) };
+      const ten = 'app-hoc-tap-' + dinhDangNgay(new Date(), null, 'yyyy-MM-dd-HHmm') + '.xlsx', tabs = may.book.sheets.map(s => ({ ten: s.ten, hang: s.hang }));
+      if (b.json) return { ok: true, ten, tabs };   /* trình duyệt tự dựng tệp Excel */
+      return { ok: true, ten, tep: b64(excel.xuatDuLieuApp(tabs)) };
     }
     if (viec === 'xoa-bo-dem') { may.cache.clear(); return { ok: true }; }
     return { ok: false, loi: 'Không có việc ' + viec };
