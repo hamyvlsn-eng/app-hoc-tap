@@ -61,6 +61,7 @@ var CAUHINH_MAC_DINH = [
   ['TUDONG_LUYEN_TOI_DA_NGAY', 2, 'Điểm lớp "Luyện đề tốt": tối đa số lượt mỗi ngày'],
   ['TU_DANH_DAU_NGHI', 'TRUE', 'Mỗi lần đồng bộ: em không còn tên trong tháng mới nhất của mọi lớp, bị bỏ số thứ tự ở cột đầu, hoặc ghi "nghỉ" ở cột Ngày vào lớp → tự đánh dấu Nghỉ; có lại → tự học lại'],
   ['EXP_MOI_DIEM_LOP', 5, 'Mỗi 1 điểm lớp (thầy cô cộng/trừ, Zoom) đổi ra bao nhiêu EXP; 0 = không đổi'],
+  ['EXP_DIEM_LOP_TU', '', 'Chỉ đổi điểm lớp ra EXP từ thời điểm này (vd 2026-12-08 08:55); để trống = không giới hạn'],
   ['EXP_CA_DIEM_TU_DONG', 'FALSE', 'TRUE = đổi cả điểm lớp tự động (từ Sheet lớp) ra EXP; FALSE = không (tránh tính 2 lần vì Sheet lớp đã cho EXP học tập)'],
   ['DONG_BO_TU_THANG', '', 'Chỉ lấy dữ liệu Sheet lớp từ tháng này trở đi (VD 12/2026); để trống = lấy mọi tháng'],
   ['LOP_KHONG_TU_NGHI', '9A, 9B, 8A, 8B', 'Lớp không tự đánh dấu nghỉ (VD lớp offline), cách nhau dấu phẩy; khớp theo đuôi tên lớp']
@@ -442,7 +443,7 @@ function tongHopExp_(hocTap, luot, homNay, heSoCap, gio, diemLop) {
  * EXP từ điểm lớp (hàm thuần). dong: [{ ma, diem, thoiGian }] (đã bỏ dòng xoá); heSo: EXP mỗi điểm;
  * tuThang: chỉ tính từ tháng này ('yyyy-MM' hoặc ''). → { ma: { exp, thang } }
  */
-function expTuDiemLop_(dong, heSo, homNay, tuThang, caTuDong) {
+function expTuDiemLop_(dong, heSo, homNay, tuThang, caTuDong, tuLuc) {
   var out = {}, thangNay = String(homNay).slice(0, 7);
   heSo = Number(heSo) || 0;
   if (!heSo) return out;
@@ -450,6 +451,7 @@ function expTuDiemLop_(dong, heSo, homNay, tuThang, caTuDong) {
     var t = String(r.thoiGian || '').slice(0, 7);
     if (!r.ma || (tuThang && t < tuThang)) return;
     if (!caTuDong && String(r.nguon || '') === 'tudong') return;
+    if (tuLuc && String(r.thoiGian || '') < tuLuc) return;
     var o = out[r.ma] = out[r.ma] || { exp: 0, thang: 0 }, e = (Number(r.diem) || 0) * heSo;
     o.exp += e;
     if (t === thangNay) o.thang += e;
@@ -461,7 +463,16 @@ function expTuDiemLop_(dong, heSo, homNay, tuThang, caTuDong) {
 function expDiemLopTatCa_(cfg, homNay) {
   if (typeof ddDongDiem_ !== 'function' || !SpreadsheetApp.getActive().getSheetByName('DiemLop')) return {};
   return expTuDiemLop_(ddDongDiem_(), soCH_(cfg, 'EXP_MOI_DIEM_LOP'), homNay, thangTuCauHinh_(cfg.DONG_BO_TU_THANG),
-    /^(true|có|co|1)$/i.test(String(cfg.EXP_CA_DIEM_TU_DONG || '').trim()));
+    /^(true|có|co|1)$/i.test(String(cfg.EXP_CA_DIEM_TU_DONG || '').trim()), mocGioExp_(cfg.EXP_DIEM_LOP_TU));
+}
+
+/** '2026-12-08 08:55', '08/12/2026 8:55', '2026-12-08' hoặc ô ngày → 'yyyy-MM-dd HH:mm:ss' ('' nếu trống/sai). */
+function mocGioExp_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH:mm:ss');
+  var s = String(v || '').trim(), m, p2 = function (x) { return ('0' + x).slice(-2); };
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/))) return m[1] + '-' + p2(m[2]) + '-' + p2(m[3]) + ' ' + p2(m[4] || 0) + ':' + (m[5] || '00') + ':00';
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/))) return m[3] + '-' + p2(m[2]) + '-' + p2(m[1]) + ' ' + p2(m[4] || 0) + ':' + (m[5] || '00') + ':00';
+  return '';
 }
 
 /** Sau khi điểm lớp đổi: cập nhật ngay dòng Exp của các em (mas: mảng mã; null = mọi em). */
