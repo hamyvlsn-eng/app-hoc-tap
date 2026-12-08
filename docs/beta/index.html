@@ -766,6 +766,26 @@ button.fx-b{cursor:pointer}
 .de-gbg{flex:none;font-size:12px;font-weight:700;color:var(--gold);background:var(--gold-soft);padding:3px 8px;border-radius:10px}
 .de-gbf{position:sticky;bottom:70px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);box-shadow:0 4px 18px rgba(0,0,0,.12)}
 .de-rieng .de-bai1{flex:1 1 100%}
+
+.kd-suanut{margin-left:6px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--primary);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.kd-suanut:hover{border-color:var(--primary)}
+.kd-sua-ov{position:fixed;inset:0;z-index:60;background:rgba(10,20,30,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.kd-sua{width:100%;max-width:720px;background:var(--bg);border-radius:20px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.kd-sua-tt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kd-sua-tt .ks-rong{grid-column:1/-1}
+.kd-sua .de-lb{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.kd-sua textarea.inp{resize:vertical;min-height:60px}
+.ks-op{display:flex;gap:8px;align-items:center;margin-top:6px}
+.ks-op .inp{flex:1}
+.ks-op .ks-ds{flex:none;width:96px}
+.ks-ra{display:flex;align-items:center;gap:4px;min-width:42px}
+.ks-ra input{width:20px;height:20px;accent-color:var(--primary)}
+.kd-sua-nut{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+@media (max-width:560px){.kd-sua-tt{grid-template-columns:1fr 1fr}}
+.kd-sua textarea.inp{font:inherit;font-size:15px;line-height:1.45}
+.kd-sua .de-lb .muted{font-weight:500}
+.kd-khay[hidden]{display:none!important}
+.kd-sua textarea.inp,.kd-sua input.inp{font-weight:400}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -3679,7 +3699,7 @@ function mdVeThem(el, KD) {
       if (!g) return;
       g.innerHTML = st.ds.length ? st.ds.map(function (c) {
         return '<div class="de-gd' + (c.bat ? '' : ' tat') + '"><span class="tag">' + esc(c.loai) + '</span><div class="sp"><div class="de-gdt">' + esc(c.de) + '</div><div class="muted small">' + esc(c.chuong) + ' · khó ' + c.doKho + ' · ' + esc(c.maCau) + '</div></div>' +
-          '<button type="button" class="btn ghost de-nho" data-ma="' + esc(c.maCau) + '" data-bat="' + (c.bat ? '0' : '1') + '">' + (c.bat ? 'Tắt' : 'Bật lại') + '</button></div>';
+          '<button type="button" class="btn ghost de-nho" data-suacau="' + esc(c.maCau) + '">✏️ Sửa</button><button type="button" class="btn ghost de-nho" data-ma="' + esc(c.maCau) + '" data-bat="' + (c.bat ? '0' : '1') + '">' + (c.bat ? 'Tắt' : 'Bật lại') + '</button></div>';
       }).join('') : 'Chưa có câu nào.';
       Array.prototype.forEach.call(g.querySelectorAll('[data-ma]'), function (b) {
         b.onclick = function () {
@@ -3690,6 +3710,7 @@ function mdVeThem(el, KD) {
     }).catch(function (e) { var g = $('deGan'); if (g) g.textContent = '⚠️ ' + mdLoi(e); });
   }
   $('deTai').onclick = tai;
+  mdSauSua = tai;
   tai();
 }
 
@@ -3790,7 +3811,8 @@ function mdTheCau(c, chon) {
   }).join('') : (c.loai === 'TLN' || c.loai === 'DS1' ? '<div class="kd-op ok">Đáp án: <b>' + esc(c.loai === 'DS1' ? (c.dapAn === 'Đ' ? 'Đúng' : 'Sai') : c.dapAn) + '</b></div>' : '');
   return '<label class="kd-cau' + (chon ? ' on' : '') + (c.bat ? '' : ' tat') + '"><input type="checkbox" data-ma="' + esc(c.maCau) + '"' + (chon ? ' checked' : '') + '>' +
     '<div class="sp"><div class="kd-meta"><span class="tag">' + esc(KD_LOAI[c.loai] || c.loai) + '</span> <b>' + esc(c.maCau) + '</b> · ' +
-    esc([c.lop ? 'Lớp ' + c.lop : '', c.mon, c.bai || c.chuong, c.doKho ? 'Độ khó ' + c.doKho : ''].filter(String).join(' · ')) + '</div>' +
+    esc([c.lop ? 'Lớp ' + c.lop : '', c.mon, c.bai || c.chuong, c.doKho ? 'Độ khó ' + c.doKho : ''].filter(String).join(' · ')) +
+    ' <button type="button" class="kd-suanut" data-suacau="' + esc(c.maCau) + '">✏️ Sửa</button></div>' +
     '<div class="qde">' + deHtml(c.de) + '</div>' + lc +
     (c.loiGiai ? '<div class="muted small">💡 ' + deHtml(c.loiGiai) + '</div>' : '') + '</div></label>';
 }
@@ -3848,6 +3870,7 @@ function mdVeTim(el, KD) {
     }).catch(function (e) { b.disabled = false; toast('⚠️ ' + mdLoi(e)); });
   };
   khay();
+  mdSauSua = tim;
   tim();
 }
 
@@ -3864,6 +3887,7 @@ function mdVeBoDe(el) {
     }).catch(function (e) { $('kdBDs').textContent = '⚠️ ' + mdLoi(e); });
   }
   function xem(ma) {
+    mdSauSua = function () { xem(ma); };
     $('kdBXem').innerHTML = '<div class="spin">Đang mở…</div>';
     call('gvBoDeXem', [mdToken(), ma]).then(function (bd) {
       $('kdBXem').innerHTML = '<div class="card"><div class="row"><b class="sp">' + esc(bd.ma + ' · ' + bd.ten) + ' (' + bd.cau.length + ' câu)</b></div>' +
@@ -4009,6 +4033,125 @@ function mdDangKy() {
 }
 mdDangKy();
 onHook('khoi_dong', mdDangKy);
+
+
+/* ---------- Sửa 1 câu đã có trong kho (số liệu, đáp án, lời giải, độ khó, chương, bài) ---------- */
+var mdSauSua = null, mdKDSua = null;
+var MD_MON_SUA = ['Vật lý', 'Hoá học', 'Sinh học'];
+function mdCauSangMau(c) {
+  var mot = function (x) { return String(x == null ? '' : x).replace(/\s*\n\s*/g, ' ').trim(); };
+  var l = c.loai, lc = c.luaChon, s = '';
+  if (l === 'TN') s = '[TN] ' + mot(c.de) + '\n' + lc.map(function (o, i) { return (c.dapAn === 'ABCD'[i] ? '*' : '') + 'ABCD'[i] + '. ' + mot(o); }).join('\n');
+  else if (l === 'DS') s = '[DS] ' + mot(c.de) + '\n' + lc.map(function (o, i) { return 'abcd'[i] + ') ' + mot(o) + ' => ' + (c.dapAn.charAt(i) || 'S'); }).join('\n');
+  else if (l === 'DS1' || l === 'TLN') s = '[' + l + '] ' + mot(c.de) + ' => ' + mot(c.dapAn);
+  else return c.chu || '';
+  if (mot(c.loiGiai)) s += '\nLời giải: ' + mot(c.loiGiai);
+  if (mot(c.anh)) s += '\nẢnh: ' + mot(c.anh).replace(/;/g, ' ');
+  return s;
+}
+function mdSuaCau(maCau) {
+  var ov = document.createElement('div');
+  ov.className = 'kd-sua-ov';
+  ov.innerHTML = '<div class="kd-sua"><div class="row"><h3 class="sp" style="margin:0">✏️ Sửa câu ' + esc(maCau) + '</h3><button type="button" class="btn ghost de-nho" data-dong>✕</button></div><div class="kd-sua-bd"><div class="spin">Đang mở câu…</div></div></div>';
+  document.body.appendChild(ov);
+  var dong = function () { ov.remove(); };
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.hasAttribute('data-dong')) dong(); });
+  var bd = ov.querySelector('.kd-sua-bd');
+  var p1 = call('gvDeLayCau', [mdToken(), maCau]);
+  var p2 = mdKDSua ? Promise.resolve(mdKDSua) : call('gvKhoCay', [mdToken()]).then(function (k) { mdKDSua = k; return k; }, function () { return null; });
+  Promise.all([p1, p2]).then(function (kq) { ve(kq[0], kq[1] || {}); }).catch(function (e) { bd.innerHTML = '<div class="card de-loi">⚠️ ' + esc(mdLoi(e)) + '</div>'; });
+
+  function ve(r, KD) {
+    var c = r.cau || {}; c.chu = r.chu;
+    var cau = { loai: c.loai, de: c.de || '', luaChon: (c.luaChon || []).slice(), dapAn: c.dapAn || '', loiGiai: c.loiGiai || '', anh: c.anh || '', chu: r.chu };
+    var cauTruc = ['TN', 'DS', 'DS1', 'TLN'].indexOf(c.loai) >= 0, cheDoChu = !cauTruc;
+    var opt = function (ds, chon, rong) { return (rong != null ? '<option value="">' + esc(rong) + '</option>' : '') + ds.map(function (x) { var v = mdMangPhu(x) ? x[0] : x, t = mdMangPhu(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (String(v) === String(chon) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join(''); };
+    var h = (r.sua ? '' : '<div class="card de-loi">Câu này do ' + esc(r.nguon) + ' up. Thầy cô chỉ xem được, không sửa được.</div>') +
+      '<div class="kd-sua-tt">' +
+      '<label class="de-lb">Lớp<select class="inp" id="ksLop">' + opt([['6', 'Lớp 6'], ['7', 'Lớp 7'], ['8', 'Lớp 8'], ['9', 'Lớp 9']], r.lop, '—') + '</select></label>' +
+      '<label class="de-lb">Môn<select class="inp" id="ksMon">' + opt(MD_MON_SUA, r.mon, '—') + '</select></label>' +
+      '<label class="de-lb">Độ khó' + mdChonKho('', ' id="ksKho"', r.doKho) + '</label>' +
+      '<label class="de-lb ks-rong">Chương<input class="inp" id="ksCh" list="ksDsCh" maxlength="150" value="' + esc(r.chuong) + '"></label>' +
+      '<label class="de-lb ks-rong"><span>Bài <span class="muted small">(bỏ trống nếu chưa gắn)</span></span><input class="inp" id="ksBai" list="ksDsBai" maxlength="150" value="' + esc(r.bai) + '"></label>' +
+      '<datalist id="ksDsCh"></datalist><datalist id="ksDsBai"></datalist></div>' +
+      '<div class="row" style="margin-top:10px"><b class="sp">Nội dung câu</b>' + (cauTruc ? '<button type="button" class="btn ghost de-nho" id="ksDoi"></button>' : '') + '</div>' +
+      '<div id="ksND"></div><div id="ksXem"></div>' +
+      '<div class="kd-sua-nut"><button type="button" class="btn ghost" data-dong>Huỷ</button><button type="button" class="btn ghost" id="ksThu">👁 Xem thử</button>' + (r.sua ? '<button type="button" class="btn" id="ksLuu">💾 Lưu thay đổi</button>' : '') + '</div>' +
+      '<div class="muted small" style="margin-top:6px">Sửa xong lưu ngay cho mọi giáo viên. Bài học sinh đã nộp trước đó giữ nguyên điểm.</div>';
+    bd.innerHTML = h;
+    function dsGoiY() {
+      var lop = $('ksLop').value, mon = $('ksMon').value, cay = (KD && KD.cay) || {}, chs = [], bais = [], co = {};
+      ['6', '7', '8', '9'].forEach(function (l) { if (lop && l !== lop) return; Object.keys(cay[l] || {}).forEach(function (m) { if (mon && m !== mon) return;
+        (cay[l][m] || []).forEach(function (x) { if (!co[x.chuong]) { co[x.chuong] = 1; chs.push(x.chuong); } if (x.chuong === $('ksCh').value) bais = bais.concat(x.bai || []); }); }); });
+      $('ksDsCh').innerHTML = chs.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('');
+      $('ksDsBai').innerHTML = bais.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('');
+    }
+    ['ksLop', 'ksMon', 'ksCh'].forEach(function (id) { $(id).addEventListener('change', dsGoiY); });
+    dsGoiY();
+
+    function veND() {
+      var nd = $('ksND');
+      if ($('ksDoi')) $('ksDoi').textContent = cheDoChu ? '🧩 Sửa theo ô' : '✍️ Sửa dạng chữ mẫu';
+      if (cheDoChu) {
+        nd.innerHTML = '<textarea class="inp de-ta" id="ksChu" rows="9" spellcheck="false"></textarea><div class="muted small">Viết theo mẫu như khi thêm câu: [TN] … , *B. là đáp án đúng; [DS] a) … => Đ; [TLN] … => đáp số; dòng "Lời giải: …".</div>';
+        $('ksChu').value = mdCauSangMau(cau);
+        return;
+      }
+      var l = cau.loai, x = '<label class="de-lb">Đề bài<textarea class="inp" id="ksDe" rows="3">' + esc(cau.de) + '</textarea></label>';
+      if (l === 'TN') x += '<div class="muted small">Bấm vòng tròn để chọn đáp án đúng.</div>' + [0, 1, 2, 3].map(function (i) {
+        return '<div class="ks-op"><label class="ks-ra"><input type="radio" name="ksDap" value="' + 'ABCD'[i] + '"' + (cau.dapAn === 'ABCD'[i] ? ' checked' : '') + '><b>' + 'ABCD'[i] + '</b></label><input class="inp" data-op="' + i + '" value="' + esc(cau.luaChon[i] || '') + '"></div>'; }).join('');
+      else if (l === 'DS') x += [0, 1, 2, 3].map(function (i) {
+        return '<div class="ks-op"><b class="ks-ra">' + 'abcd'[i] + ')</b><input class="inp" data-op="' + i + '" value="' + esc(cau.luaChon[i] || '') + '"><select class="inp ks-ds" data-ds="' + i + '"><option value="Đ"' + (cau.dapAn.charAt(i) === 'Đ' ? ' selected' : '') + '>Đúng</option><option value="S"' + (cau.dapAn.charAt(i) !== 'Đ' ? ' selected' : '') + '>Sai</option></select></div>'; }).join('');
+      else if (l === 'DS1') x += '<label class="de-lb">Đáp án<select class="inp" id="ksDap1"><option value="Đ"' + (cau.dapAn === 'Đ' ? ' selected' : '') + '>Đúng</option><option value="S"' + (cau.dapAn !== 'Đ' ? ' selected' : '') + '>Sai</option></select></label>';
+      else if (l === 'TLN') x += '<label class="de-lb">Đáp số<input class="inp" id="ksDap1" value="' + esc(cau.dapAn) + '"></label>';
+      x += '<label class="de-lb"><span>Lời giải <span class="muted small">(không bắt buộc)</span></span><textarea class="inp" id="ksLG" rows="2">' + esc(cau.loiGiai) + '</textarea></label>' +
+        '<label class="de-lb"><span>Link ảnh <span class="muted small">(không bắt buộc, cách nhau bằng dấu cách)</span></span><input class="inp" id="ksAnh" value="' + esc(String(cau.anh).replace(/;/g, ' ')) + '"></label>';
+      nd.innerHTML = x;
+    }
+    function docO() {   /* đọc các ô vào biến cau */
+      if (cheDoChu) { cau.chu = $('ksChu').value; return; }
+      cau.de = $('ksDe').value; cau.loiGiai = $('ksLG').value; cau.anh = $('ksAnh').value;
+      Array.prototype.forEach.call(bd.querySelectorAll('[data-op]'), function (o) { cau.luaChon[Number(o.dataset.op)] = o.value; });
+      if (cau.loai === 'TN') { var ra = bd.querySelector('input[name=ksDap]:checked'); cau.dapAn = ra ? ra.value : ''; }
+      else if (cau.loai === 'DS') cau.dapAn = Array.prototype.map.call(bd.querySelectorAll('[data-ds]'), function (o) { return o.value; }).join('');
+      else cau.dapAn = $('ksDap1').value;
+    }
+    function chuGui() { docO(); return cheDoChu ? cau.chu : mdCauSangMau(cau); }
+    if ($('ksDoi')) $('ksDoi').onclick = function () {
+      docO();
+      if (!cheDoChu) { cheDoChu = true; veND(); return; }
+      call('gvDeDoc', [mdToken(), cau.chu]).then(function (k) {
+        var x = k.cau && k.cau[0];
+        if (k.loi.length || k.cau.length !== 1 || ['TN', 'DS', 'DS1', 'TLN'].indexOf(x.Loai) < 0) { toast('⚠️ Chữ mẫu đang có lỗi hoặc không phải câu TN/Đ-S/TLN, sửa xong mới chuyển được.'); return; }
+        cau = { loai: x.Loai, de: x.De, luaChon: mdJson(x.LuaChon) || [], dapAn: x.DapAn, loiGiai: x.LoiGiai, anh: x.Anh, chu: cau.chu };
+        cheDoChu = false; veND();
+      }).catch(function (e) { toast('⚠️ ' + mdLoi(e)); });
+    };
+    veND();
+    $('ksThu').onclick = function () {
+      $('ksXem').innerHTML = '<div class="spin">Đang đọc…</div>';
+      call('gvDeDoc', [mdToken(), chuGui()]).then(function (k) {
+        if (k.loi.length) { $('ksXem').innerHTML = '<div class="card de-loi"><b>⚠️ Cần sửa</b><ul>' + k.loi.map(function (l) { return '<li>' + (cheDoChu ? '<b>Dòng ' + l.dong + ':</b> ' : '') + esc(l.lyDo) + '</li>'; }).join('') + '</ul></div>'; return; }
+        $('ksXem').innerHTML = ''; k.cau.forEach(function (x) { $('ksXem').appendChild(mdXemThu(x)); });
+      }).catch(function (e) { $('ksXem').innerHTML = '<div class="card de-loi">⚠️ ' + esc(mdLoi(e)) + '</div>'; });
+    };
+    if ($('ksLuu')) $('ksLuu').onclick = function () {
+      var b = this, tt = { lop: $('ksLop').value, mon: $('ksMon').value, doKho: Number($('ksKho').value), chuong: $('ksCh').value, bai: $('ksBai').value };
+      b.disabled = true; b.textContent = 'Đang lưu…';
+      call('gvDeSuaCau', [mdToken(), maCau, chuGui(), tt]).then(function () {
+        toast('✅ Đã lưu câu ' + maCau + '.');
+        dong();
+        if (typeof mdSauSua === 'function') mdSauSua();
+      }).catch(function (e) { b.disabled = false; b.textContent = '💾 Lưu thay đổi'; $('ksXem').innerHTML = '<div class="card de-loi">⚠️ ' + esc(mdLoi(e)) + '</div>'; });
+    };
+  }
+}
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('[data-suacau]') : null;
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  mdSuaCau(b.getAttribute('data-suacau'));
+}, true);
 /* Màn giáo viên: EXP học sinh (gvExp). Đăng ký vào GV.man như mod_de. */
 var MX = { lop: '', sap: 'tong', tim: '', du: null };
 var MX_COT = [

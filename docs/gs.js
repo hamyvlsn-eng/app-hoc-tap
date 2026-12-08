@@ -2128,6 +2128,56 @@ function gvDeSuaBai(token, dsMa, bai) {
   } finally { lock.releaseLock(); }
 }
 
+/** gvDeLayCau(token, maCau) → { maCau, chu (mẫu chữ để sửa), doKho, chuong, bai, lop, mon, nguon, bat, sua (có quyền sửa) }. */
+function gvDeLayCau(token, maCau) {
+  var gv = gvAuth_(token), tatCa = deQuyenTatCa_(gv);
+  maCau = String(maCau || '');
+  var c = null;
+  docBang_(TAB.CAU).forEach(function (r) { if (String(r[0]) === maCau) c = r; });
+  if (!c) throw new Error('Không thấy câu ' + maCau + '.');
+  var H = HEADERS.NganHangCau, o = {};
+  H.forEach(function (h, i) { o[h] = c[i]; });
+  return { maCau: maCau, chu: deDungLaiChu_(o), doKho: Number(o.DoKho) || 1, chuong: String(o.Chuong || ''), bai: String(o.Bai || ''),
+    lop: String(o.Lop || ''), mon: String(o.Mon || ''), nguon: String(o.Nguon || ''), bat: String(o.Bat).toUpperCase() !== 'FALSE',
+    sua: tatCa || String(o.Nguon) === gv.ten, cau: typeof kdTomCau_ === 'function' ? kdTomCau_(o) : null };
+}
+
+/** gvDeSuaCau(token, maCau, chu, tt) → { ok, cau }: sửa 1 câu đã có trong kho (giữ nguyên mã câu, người up, bật/tắt).
+ *  chu: mẫu chữ của đúng 1 câu (đọc lại bằng docMauDe_). tt: { doKho 1–5, chuong, bai, lop '6'..'9'|'', mon }.
+ *  GV thường chỉ sửa câu mình up; GV quyền "tất cả lớp" sửa được mọi câu. Bài đã làm trước đó không bị chấm lại. */
+function gvDeSuaCau(token, maCau, chu, tt) {
+  var gv = gvAuth_(token), tatCa = deQuyenTatCa_(gv);
+  maCau = String(maCau || ''); tt = tt && typeof tt === 'object' ? tt : {};
+  var r = docMauDe_(chu);
+  if (r.loi.length) throw new Error('Dòng ' + r.loi[0].dong + ': ' + r.loi[0].lyDo);
+  if (r.cau.length !== 1) throw new Error('Ô nội dung phải có đúng 1 câu (đang có ' + r.cau.length + ').');
+  var c = r.cau[0], H = HEADERS.NganHangCau;
+  var chuong = deChuanChu_(tt.chuong || '').slice(0, 150);
+  if (!chuong) throw new Error('Hãy chọn hoặc gõ tên chương.');
+  var dk = Math.round(Number(tt.doKho));
+  if (!(dk >= 1 && dk <= 5)) throw new Error('Độ khó phải từ 1 đến 5.');
+  var lop = /^[6-9]$/.test(String(tt.lop || '')) ? String(tt.lop) : '';
+  var mon = (typeof KD_MON !== 'undefined' && KD_MON.indexOf(tt.mon) >= 0) ? tt.mon : '';
+  var bai = deChuanChu_(tt.bai || '').slice(0, 150);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var rows = docBang_(TAB.CAU), idx = -1;
+    rows.forEach(function (x, i) { if (String(x[0]) === maCau) idx = i; });
+    if (idx < 0) throw new Error('Không thấy câu ' + maCau + '.');
+    if (!tatCa && String(rows[idx][10]) !== gv.ten) throw new Error('Câu này do giáo viên khác up, thầy cô không sửa được.');
+    var moi = rows[idx].slice(0, H.length);
+    while (moi.length < H.length) moi.push('');
+    var dat = { Chuong: chuong, DoKho: String(dk), Loai: c.Loai, De: c.De, LuaChon: c.LuaChon, DapAn: c.DapAn, LoiGiai: c.LoiGiai, Anh: c.Anh, Lop: lop, Mon: mon, Bai: bai };
+    Object.keys(dat).forEach(function (k) { var j = H.indexOf(k); if (j >= 0) moi[j] = dat[k]; });
+    var sh = SpreadsheetApp.getActive().getSheetByName(TAB.CAU);
+    sh.getRange(idx + 2, 1, 1, H.length).setNumberFormat('@').setValues([moi]);
+    PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
+    var o = {}; H.forEach(function (h, i) { o[h] = moi[i]; });
+    return { ok: true, cau: typeof kdTomCau_ === 'function' ? kdTomCau_(o) : null };
+  } finally { lock.releaseLock(); }
+}
+
 /** gvDeTat(token, maCau, bat) → { ok, bat }. bat === true thì bật lại; mặc định tắt (Bat FALSE). */
 function gvDeTat(token, maCau, bat) {
   var gv = gvAuth_(token), tatCa = deQuyenTatCa_(gv);
