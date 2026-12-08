@@ -121,6 +121,21 @@ const cn = await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); that(cn.ok || /giây|
   eq((await goi('layDuLieu', [dn.v.token])).v.chuong.map(c => c.ten), [chs[0].ten], 'học sinh chỉ thấy chương đã mở');
   const de = await goi('layDe', [dn.v.token, '']);
   that(de.ok && de.v.cau.length > 0, 'đề tổng hợp chỉ lấy chương đã mở');
+  /* mức bài */
+  await goi('gvChuongLuu', [tk, lopHs, []]);
+  const cx = chs.find(c => c.soCau >= 3);
+  const ct = await goi('gvCauTheoChuong', [tk, '8', cx.mon, cx.ten]);
+  that(ct.ok && ct.v.cau.length >= 3, 'lấy câu theo chương ' + JSON.stringify(ct).slice(0, 120));
+  const gb = await goi('gvDeGanBai', [tk, '8', ct.v.cau.slice(0, 2).map(c => ({ ma: c.maCau, bai: 'Bài 99. Thử' }))]);
+  eq(gb.v && gb.v.so, 2, 'gắn bài cho 2 câu');
+  const d1 = (await goi('layDuLieu', [dn.v.token])).v.chuong.find(c => c.ten === cx.ten);
+  eq(d1.bai, [{ ten: 'Bài 99. Thử', soCau: 2 }], 'học sinh thấy danh sách bài');
+  const db = await goi('layDe', [dn.v.token, '@bai:' + cx.ten + '|Bài 99. Thử']);
+  eq([db.v.cau.length, db.v.chuong], [2, 'Bài 99. Thử'], 'đề theo 1 bài');
+  await goi('gvDeGanBai', [tk, '8', [{ ma: ct.v.cau[2].maCau, bai: 'Bài 98. Khác' }]]);
+  await goi('gvChuongLuu', [tk, lopHs, [{ ten: cx.ten, mon: cx.mon, bai: ['Bài 99. Thử'] }]]);
+  const d2 = (await goi('layDuLieu', [dn.v.token])).v.chuong.find(c => c.ten === cx.ten);
+  eq(d2.soCau, cx.soCau - 1, 'mở tới bài: ẩn câu của bài chưa mở, giữ câu chưa gắn bài');
   await goi('gvChuongLuu', [tk, lopHs, []]);
   eq((await goi('layDuLieu', [dn.v.token])).v.chuong.length, chs.length, 'bỏ tích hết = mở hết');
 }
