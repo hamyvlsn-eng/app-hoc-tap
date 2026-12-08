@@ -738,6 +738,14 @@ button.fx-b{cursor:pointer}
 .kd-nut{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .kd-trang{margin:10px 0}
 @media (min-width:700px){.kd-loc{grid-template-columns:repeat(5,1fr)}}
+
+.de-ghichu{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--card2);font-size:13px;font-weight:600}
+.de-rieng{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 6px;font-size:14px}
+.de-rieng .inp{flex:1 1 180px;min-width:0;padding:6px 8px;font-size:14px}
+.de-rieng select.inp{flex:0 1 170px}
+.de-theoch .muted{margin:4px 0 8px}
+.de-chhang{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line,rgba(0,0,0,.08))}
+.de-chhang select.inp{flex:0 1 170px;padding:6px 8px;font-size:14px}
 /* mod_gv.css */
 .gv-vao{display:block;width:100%;margin-top:12px;border:1px dashed var(--line);background:none;color:var(--muted);border-radius:12px;padding:10px;font-weight:700;font-size:14px;cursor:pointer}
 .gv-vao:hover{color:var(--primary);border-color:var(--primary)}
@@ -3259,6 +3267,12 @@ function mdXemThu(c) {
   return d;
 }
 
+var MD_KHO = ['', '1 · Dễ', '2 · Vừa', '3 · Khá', '4 · Khó', '5 · Rất khó'];
+function mdChonKho(cls, dat, chon, nhanTrong) {
+  return '<select class="inp de-kho1 ' + cls + '"' + dat + '>' + (nhanTrong != null ? '<option value="">' + esc(nhanTrong) + '</option>' : '') +
+    [1, 2, 3, 4, 5].map(function (k) { return '<option value="' + k + '"' + (Number(chon) === k ? ' selected' : '') + '>' + MD_KHO[k] + '</option>'; }).join('') + '</select>';
+}
+
 function mdVeThem(el, KD) {
   var st = { cau: [], chuong: [], ds: [] };
   el.innerHTML = '<div class="de-kho">' +
@@ -3271,6 +3285,7 @@ function mdVeThem(el, KD) {
     '<div class="kd-loc">' + mdChonCT('kdT') + '</div>' +
     '<div class="de-hang"><label class="de-lb">Chương (gõ nếu không theo SGK)<input id="deChuong" class="inp" list="deDsCh" placeholder="Chọn ở trên hoặc gõ tên chương" maxlength="150"><datalist id="deDsCh"></datalist></label>' +
     '<label class="de-lb">Độ khó<select id="deKho" class="inp"><option value="1" selected>1 · Dễ (luyện thói quen)</option><option value="2">2 · Vừa</option><option value="3">3 · Khá</option><option value="4">4 · Khó</option><option value="5">5 · Rất khó</option></select></label></div>' +
+    '<div class="de-ghichu">✍️ Thầy cô nhập tay từng câu nếu là đề lẫn (bấm Đọc, rồi chọn chương / độ khó riêng ở từng câu bên dưới).</div>' +
     '<label class="de-lb" style="margin-top:10px">Gom thành bộ đề (tuỳ chọn)<input id="kdTenBo" class="inp" placeholder="VD: Kiểm tra 15 phút – KLR & áp suất" maxlength="120"></label>' +
     '<button type="button" class="btn" id="deDoc" style="margin-top:12px">🔍 Đọc</button></div>' +
     '<div id="deKq"></div>' +
@@ -3311,10 +3326,50 @@ function mdVeThem(el, KD) {
       h += '<div class="card"><div class="row"><b class="sp">' + (st.cau.length ? '✅ ' + st.cau.length + ' câu hợp lệ. Xem thử như học sinh sẽ thấy:' : 'Chưa có câu hợp lệ.') + '</b></div></div><div id="deXem"></div>';
       if (st.cau.length) h += '<button type="button" class="btn" id="deLuu">💾 Lưu ' + st.cau.length + ' câu vào kho</button>';
       $('deKq').innerHTML = h;
-      st.cau.forEach(function (c) { $('deXem').appendChild(mdXemThu(c)); });
+      if (st.cau.length) $('deXem').insertAdjacentHTML('beforebegin', '<div class="card de-theoch"><b>📚 Đổi độ khó theo chương</b>' +
+        '<div class="muted small">Thầy cô nhập tay từng câu nếu là đề lẫn. Câu để "theo ô chung" sẽ dùng chương / độ khó ở ô phía trên. Chọn độ khó ở đây là đổi cho mọi câu cùng chương.</div><div id="deTheoCh"></div></div>');
+      st.cau.forEach(function (c, i) {
+        var the = mdXemThu(c);
+        the.insertAdjacentHTML('afterbegin', '<div class="de-rieng"><b>Câu ' + (i + 1) + '</b>' +
+          '<input class="inp de-ch1" data-i="' + i + '" list="deDsCh" placeholder="Chương: theo ô chung" maxlength="150">' +
+          mdChonKho('', ' data-i="' + i + '"', 0, 'Độ khó: theo ô chung') + '</div>');
+        $('deXem').appendChild(the);
+      });
+      var veTheoCh = function () {
+        var chung = $('deChuong').value.replace(/\s+/g, ' ').trim() || '(chương ở ô chung)', nhom = {}, thuTu = [];
+        st.cau.forEach(function (c, i) {
+          var ch = (c.chuongRieng || '').trim() || chung;
+          if (!nhom[ch]) { nhom[ch] = []; thuTu.push(ch); }
+          nhom[ch].push(i);
+        });
+        $('deTheoCh').innerHTML = thuTu.map(function (ch, k) {
+          var ds = nhom[ch], dk = ds.map(function (i) { return st.cau[i].doKhoRieng || ''; }), giong = dk.every(function (x) { return x === dk[0]; });
+          return '<div class="de-chhang"><div class="sp"><b>' + esc(ch) + '</b> <span class="muted small">· ' + ds.length + ' câu (câu ' + ds.map(function (i) { return i + 1; }).join(', ') + ')</span></div>' +
+            mdChonKho('', ' data-ch="' + k + '"', giong ? dk[0] : 0, giong ? 'Theo ô chung' : 'Đang khác nhau') + '</div>';
+        }).join('');
+        Array.prototype.forEach.call($('deTheoCh').querySelectorAll('select[data-ch]'), function (sel) {
+          sel.onchange = function () {
+            var v = sel.value ? Number(sel.value) : 0;
+            nhom[thuTu[Number(sel.dataset.ch)]].forEach(function (i) {
+              st.cau[i].doKhoRieng = v || '';
+              var o = $('deXem').querySelector('select[data-i="' + i + '"]'); if (o) o.value = v ? String(v) : '';
+            });
+            veTheoCh();
+          };
+        });
+      };
+      Array.prototype.forEach.call($('deXem').querySelectorAll('.de-ch1'), function (x) {
+        x.onchange = function () { st.cau[Number(x.dataset.i)].chuongRieng = x.value.replace(/\s+/g, ' ').trim(); veTheoCh(); };
+      });
+      Array.prototype.forEach.call($('deXem').querySelectorAll('select[data-i]'), function (x) {
+        x.onchange = function () { st.cau[Number(x.dataset.i)].doKhoRieng = x.value ? Number(x.value) : ''; veTheoCh(); };
+      });
+      if (st.cau.length) { veTheoCh(); $('deChuong').oninput = veTheoCh; }
       if ($('deLuu')) $('deLuu').onclick = function () {
         var ch = $('deChuong').value.replace(/\s+/g, ' ').trim();
-        if (!ch) { toast('Hãy chọn hoặc gõ tên chương.'); $('deChuong').focus(); return; }
+        var duRieng = st.cau.every(function (c) { return c.chuongRieng; });
+        if (!ch && duRieng) ch = st.cau[0].chuongRieng;
+        if (!ch) { toast('Hãy chọn hoặc gõ tên chương (ô chung, hoặc ghi chương riêng cho mọi câu).'); $('deChuong').focus(); return; }
         var b = $('deLuu'); b.disabled = true; b.textContent = 'Đang lưu…';
         var v = mdGiaTriCT('kdT');
         call('gvDeLuu', [mdToken(), st.cau, ch, Number($('deKho').value), { lop: v.lop, mon: v.mon, bai: v.bai, boDe: $('kdTenBo').value.trim() }]).then(function (k) {
@@ -3445,7 +3500,7 @@ function mdTheCau(c, chon) {
   }).join('') : (c.loai === 'TLN' || c.loai === 'DS1' ? '<div class="kd-op ok">Đáp án: <b>' + esc(c.loai === 'DS1' ? (c.dapAn === 'Đ' ? 'Đúng' : 'Sai') : c.dapAn) + '</b></div>' : '');
   return '<label class="kd-cau' + (chon ? ' on' : '') + (c.bat ? '' : ' tat') + '"><input type="checkbox" data-ma="' + esc(c.maCau) + '"' + (chon ? ' checked' : '') + '>' +
     '<div class="sp"><div class="kd-meta"><span class="tag">' + esc(KD_LOAI[c.loai] || c.loai) + '</span> <b>' + esc(c.maCau) + '</b> · ' +
-    esc([c.lop ? 'Lớp ' + c.lop : '', c.mon, c.bai || c.chuong].filter(String).join(' · ')) + '</div>' +
+    esc([c.lop ? 'Lớp ' + c.lop : '', c.mon, c.bai || c.chuong, c.doKho ? 'Độ khó ' + c.doKho : ''].filter(String).join(' · ')) + '</div>' +
     '<div class="qde">' + deHtml(c.de) + '</div>' + lc +
     (c.loiGiai ? '<div class="muted small">💡 ' + deHtml(c.loiGiai) + '</div>' : '') + '</div></label>';
 }
@@ -3524,8 +3579,41 @@ function mdVeBoDe(el) {
       $('kdBXem').innerHTML = '<div class="card"><div class="row"><b class="sp">' + esc(bd.ma + ' · ' + bd.ten) + ' (' + bd.cau.length + ' câu)</b></div>' +
         '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdBChep">📋 Chép đề</button><button type="button" class="btn ghost de-nho" id="kdBChepDa">📋 Chép đề + đáp án</button>' +
         '<button type="button" class="btn ghost de-nho" id="kdBIn">🖨 In</button><button type="button" class="btn ghost de-nho" id="kdBXoa">🗑 Xoá bộ đề</button></div></div>' +
-        bd.cau.map(function (c) { return mdTheCau(c, false); }).join('');
+        '<div class="card de-theoch"><b>📚 Độ khó theo chương</b><div class="muted small">Thầy cô nhập tay từng câu nếu là đề lẫn. Chọn ở dòng chương là đổi cả chương; chọn ở từng câu là đổi riêng câu đó. Đổi xong lưu ngay.</div><div id="kdBCh"></div></div>' +
+        bd.cau.map(function (c, i) { return '<div class="de-rieng"><b>Câu ' + (i + 1) + '</b><span class="sp muted small">' + esc(c.chuong || '(chưa có chương)') + '</span>' +
+          mdChonKho('', ' data-sua="' + esc(c.maCau) + '"', c.doKho, c.doKho ? null : 'Chưa đặt') + '</div>' + mdTheCau(c, false); }).join('');
       Array.prototype.forEach.call($('kdBXem').querySelectorAll('input[data-ma]'), function (x) { x.remove(); });
+      var luuKho = function (dsMa, v, xong) {
+        call('gvDeSuaKho', [mdToken(), dsMa, v]).then(function (r) {
+          dsMa.forEach(function (m) { bd.cau.forEach(function (c) { if (c.maCau === m) c.doKho = v; }); });
+          toast('✅ Đã đặt độ khó ' + v + ' cho ' + r.so + ' câu' + (r.boQua ? ' (bỏ qua ' + r.boQua + ' câu của giáo viên khác)' : ''));
+          if (xong) xong();
+        }).catch(function (e) { toast('⚠️ ' + mdLoi(e)); xem(ma); });
+      };
+      var veCh = function () {
+        var nhom = {}, thuTu = [];
+        bd.cau.forEach(function (c) { var ch = c.chuong || '(chưa có chương)'; if (!nhom[ch]) { nhom[ch] = []; thuTu.push(ch); } nhom[ch].push(c); });
+        $('kdBCh').innerHTML = thuTu.map(function (ch, k) {
+          var dk = nhom[ch].map(function (c) { return c.doKho || 0; }), giong = dk.every(function (x) { return x === dk[0]; });
+          return '<div class="de-chhang"><div class="sp"><b>' + esc(ch) + '</b> <span class="muted small">· ' + nhom[ch].length + ' câu</span></div>' +
+            mdChonKho('', ' data-chb="' + k + '"', giong ? dk[0] : 0, giong && dk[0] ? null : (giong ? 'Chưa đặt' : 'Đang khác nhau')) + '</div>';
+        }).join('');
+        Array.prototype.forEach.call($('kdBCh').querySelectorAll('select[data-chb]'), function (sel) {
+          sel.onchange = function () {
+            if (!sel.value) return;
+            var v = Number(sel.value), ds = nhom[thuTu[Number(sel.dataset.chb)]].map(function (c) { return c.maCau; });
+            sel.disabled = true;
+            luuKho(ds, v, function () {
+              ds.forEach(function (m) { var o = $('kdBXem').querySelector('select[data-sua="' + m + '"]'); if (o) o.value = String(v); });
+              veCh();
+            });
+          };
+        });
+      };
+      veCh();
+      Array.prototype.forEach.call($('kdBXem').querySelectorAll('select[data-sua]'), function (sel) {
+        sel.onchange = function () { if (sel.value) luuKho([sel.dataset.sua], Number(sel.value), veCh); };
+      });
       var chu = function (da) { return bd.ten + '\n\n' + bd.cau.map(function (c, i) { return mdCauSangChu(c, i, da); }).join('\n\n'); };
       $('kdBChep').onclick = function () { mdChepChu(chu(false), function (ok) { toast(ok ? '📋 Đã chép đề.' : 'Không chép được.'); }); };
       $('kdBChepDa').onclick = function () { mdChepChu(chu(true), function (ok) { toast(ok ? '📋 Đã chép đề + đáp án.' : 'Không chép được.'); }); };

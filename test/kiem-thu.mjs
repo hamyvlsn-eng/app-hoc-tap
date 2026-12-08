@@ -74,6 +74,16 @@ const doc = await goi('gvDeDoc', [tk, dx.v.chu]);
 const luu = await goi('gvDeLuu', [tk, doc.v.cau, 'Chương III. Khối lượng riêng và áp suất', 2, { lop: '8', mon: 'Vật lý', boDe: 'Đề thử' }]);
 eq(luu.ok && [luu.v.them, luu.v.boDe], [7, 'BD001'], 'lưu câu + bộ đề');
 eq((await goi('gvKhoTim', [tk, { tuKhoa: 'acid' }])).v.tong, 1, 'tìm từ khoá');
+{ // đề lẫn: chương / độ khó riêng từng câu, rồi sửa độ khó theo chương
+  const lan = doc.v.cau.slice(0, 3).map((c, i) => Object.assign({}, c, i === 0 ? { doKhoRieng: 4, chuongRieng: 'Chương II. Phản ứng hoá học' } : i === 1 ? { doKhoRieng: 3 } : {}));
+  const l2 = await goi('gvDeLuu', [tk, lan, 'Chương III. Khối lượng riêng và áp suất', 1, { lop: '8', mon: 'Vật lý', boDe: 'Đề lẫn' }]);
+  const bd = (await goi('gvBoDeXem', [tk, l2.v.boDe])).v.cau;
+  eq(bd.map(c => [c.chuong.split('.')[0], c.doKho]), [['Chương II', 4], ['Chương III', 3], ['Chương III', 1]], 'lưu chương / độ khó riêng từng câu');
+  const sk = await goi('gvDeSuaKho', [tk, bd.slice(1).map(c => c.maCau), 5]);
+  eq(sk.v && sk.v.so, 2, 'sửa độ khó nhiều câu');
+  eq((await goi('gvBoDeXem', [tk, l2.v.boDe])).v.cau.map(c => c.doKho), [4, 5, 5], 'độ khó đã đổi');
+  eq((await goi('gvDeSuaKho', [tk, [bd[0].maCau], 9])).error, 'Độ khó phải từ 1 đến 5.', 'chặn độ khó sai');
+}
 const cn = await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); that(cn.ok || /giây|quyền/.test(cn.error), 'nút cập nhật ngay ' + JSON.stringify(cn).slice(0, 200));
 eq((await goi('khongCo', [])).error, 'Không có chức năng khongCo', 'chặn hàm lạ');
 

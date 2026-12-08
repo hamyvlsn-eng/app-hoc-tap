@@ -1969,6 +1969,9 @@ function gvDeLuu(token, cau, chuong, doKho, pl) {
     var chu = c && typeof c === 'object' ? deDungLaiChu_(c) : '';
     var r = chu ? docMauDe_(chu) : { cau: [], loi: [1] };
     if (r.loi.length || r.cau.length !== 1) { bo++; return; }
+    var dk = Math.round(Number(c.doKhoRieng)), ch = deChuanChu_(c.chuongRieng || '').slice(0, 150);
+    r.cau[0]._doKho = dk >= 1 && dk <= 5 ? dk : doKho;   // đề lẫn: độ khó / chương riêng từng câu
+    r.cau[0]._chuong = ch || chuong;
     hop.push(r.cau[0]);
   });
   if (!hop.length) throw new Error('Không có câu hợp lệ để lưu.');
@@ -1981,7 +1984,7 @@ function gvDeLuu(token, cau, chuong, doKho, pl) {
     docBang_(TAB.CAU).forEach(function (r) { var m = /^Q(\d+)$/.exec(String(r[0])); if (m && Number(m[1]) > max) max = Number(m[1]); });
     var rows = hop.map(function (c) {
       max++;
-      return ['Q' + ('0000' + max).slice(-4), chuong, '', String(doKho), c.Loai, c.De, c.LuaChon, c.DapAn, c.LoiGiai, c.Anh, gv.ten, 'TRUE', plLop, plMon, plBai];
+      return ['Q' + ('0000' + max).slice(-4), c._chuong, '', String(c._doKho), c.Loai, c.De, c.LuaChon, c.DapAn, c.LoiGiai, c.Anh, gv.ten, 'TRUE', plLop, plMon, plBai];
     });
     themDong_(TAB.CAU, rows);
     var ma = rows.map(function (r) { return r[0]; }), boDe = '';
@@ -2004,6 +2007,37 @@ function gvDeGanDay(token) {
       nguon: String(r[10]), bat: String(r[11]).toUpperCase() !== 'FALSE' });
   });
   return { ds: ds.slice(-30).reverse(), chuong: Object.keys(dem).sort().map(function (t) { return { ten: t, soCau: dem[t] }; }) };
+}
+
+/** gvDeSuaKho(token, dsMa, doKho, chuong) → { so, boQua }: đổi độ khó (1–5) cho nhiều câu đã có trong kho;
+ *  chuong (tuỳ chọn) thì đổi luôn tên chương. GV thường chỉ sửa câu mình up; GV quyền "tất cả lớp" sửa được mọi câu. */
+function gvDeSuaKho(token, dsMa, doKho, chuong) {
+  var gv = gvAuth_(token), tatCa = deQuyenTatCa_(gv);
+  doKho = Math.round(Number(doKho));
+  if (!(doKho >= 1 && doKho <= 5)) throw new Error('Độ khó phải từ 1 đến 5.');
+  chuong = chuong == null ? '' : deChuanChu_(chuong).slice(0, 150);
+  dsMa = (dsMa instanceof Array ? dsMa : [dsMa]).map(String).filter(function (m, i, a) { return m && a.indexOf(m) === i; });
+  if (!dsMa.length) throw new Error('Chưa chọn câu nào.');
+  if (dsMa.length > 500) throw new Error('Mỗi lần sửa tối đa 500 câu.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = SpreadsheetApp.getActive().getSheetByName(TAB.CAU), rows = docBang_(TAB.CAU), can = {}, so = 0, boQua = 0;
+    dsMa.forEach(function (m) { can[m] = 1; });
+    var cK = HEADERS.NganHangCau.indexOf('DoKho') + 1, cC = HEADERS.NganHangCau.indexOf('Chuong') + 1;
+    rows.forEach(function (r, i) {
+      if (!can[String(r[0])]) return;
+      if (!tatCa && String(r[10]) !== gv.ten) { boQua++; return; }
+      sh.getRange(i + 2, cK, 1, 1).setNumberFormat('@').setValue(String(doKho));
+      if (chuong) sh.getRange(i + 2, cC, 1, 1).setValue(chuong);
+      so++;
+    });
+    if (!so && boQua) throw new Error('Các câu này do giáo viên khác up, thầy cô không sửa được.');
+    PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
+    return { so: so, boQua: boQua };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** gvDeTat(token, maCau, bat) → { ok, bat }. bat === true thì bật lại; mặc định tắt (Bat FALSE). */
@@ -3601,7 +3635,7 @@ function kdTomCau_(c) {
   try { lc = JSON.parse(c.LuaChon || '[]'); } catch (e) { }
   return { maCau: String(c.MaCau), lop: String(c.Lop || ''), mon: String(c.Mon || ''), chuong: String(c.Chuong || ''), bai: String(c.Bai || ''),
     loai: String(c.Loai || ''), de: String(c.De || ''), luaChon: lc instanceof Array ? lc : [], dapAn: String(c.DapAn || ''), loiGiai: String(c.LoiGiai || ''),
-    anh: String(c.Anh || ''), nguon: String(c.Nguon || ''), bat: String(c.Bat).toUpperCase() !== 'FALSE' };
+    anh: String(c.Anh || ''), nguon: String(c.Nguon || ''), bat: String(c.Bat).toUpperCase() !== 'FALSE', doKho: Number(c.DoKho) || 0 };
 }
 
 function gvKhoTim(token, loc) {
