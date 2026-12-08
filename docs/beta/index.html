@@ -3,14 +3,14 @@
 <head><base href="../">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111A1F">
+<meta name="theme-color" content="#F2F6F7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>(function () { var t = 'dark'; try { t = localStorage.getItem('theme') || 'dark'; } catch (e) { } document.documentElement.setAttribute('data-theme', t); })();</script>
+<script>(function () { var t = 'light'; try { t = localStorage.getItem('nenChon') || 'light'; } catch (e) { } document.documentElement.setAttribute('data-theme', t); })();</script>
 <title>Học tập VLSN</title>
 <style>
 :root{
@@ -886,6 +886,9 @@ button.fx-b{cursor:pointer}
 .gv-zm em{flex:none;font-style:normal;font-size:11px;color:var(--muted)}
 .gv-zm.tl em{color:var(--primary)}
 .gv-zm.bo .gv-zn{color:var(--muted);text-decoration:line-through}
+
+.gv-zall{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.gv-zall .gv-nut{padding:6px 10px;font-size:13px;min-height:0}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -929,6 +932,11 @@ button.fx-b{cursor:pointer}
 
 /* v0.8.1: chọn lớp khi em học nhiều lớp */
 .dl-cl{margin-bottom:10px}
+
+.dl-2o{display:grid;grid-template-columns:1fr;gap:12px}
+.dl-2o .card{margin:0}
+.dl-the-lop{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:2px}
+@media (min-width:640px){.dl-2o{grid-template-columns:1fr 1fr}}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -1560,16 +1568,16 @@ function moLenCap(cap) {
 }
 
 /* ---------- Khởi động ---------- */
-function datNen(t) {
+function datNen(t, tuChon) {   /* mặc định sáng; chỉ nhớ khi người dùng tự bấm đổi nền */
   document.documentElement.setAttribute('data-theme', t);
-  try { localStorage.setItem('theme', t); } catch (e) { }
+  if (tuChon) try { localStorage.setItem('nenChon', t); } catch (e) { }
   $('themeBtn').textContent = t === 'light' ? '🌙' : '☀️';
   var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t === 'light' ? '#F2F6F7' : '#111A1F');
 }
 function batDau() {
   HOOK('khoi_dong');
-  datNen(document.documentElement.getAttribute('data-theme') || 'dark');
-  $('themeBtn').onclick = function () { datNen(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); };
+  datNen(document.documentElement.getAttribute('data-theme') || 'light');
+  $('themeBtn').onclick = function () { datNen(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true); };
   Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) {
     b.onclick = function () { S.tab = b.dataset.tab; ve(); };
   });
@@ -4389,7 +4397,8 @@ function gvVeBangZoom_() {
   var h = gvDsGoiY_('gvZDs', hs.map(function (x) { return { ten: x.ten, hoTen: x.goi && x.goi !== x.ten ? x.goi : '' }; }));
   if (z.xong) h += '<div class="warn">⚠️ File chat này đã được cộng điểm rồi, không cộng lại được.</div>';
   if (!(r.dong || []).length && !(r.lenh || []).length) h += '<div class="warn">Không thấy tin nhắn của học sinh nào trong file.</div>';
-  if ((r.dong || []).length) h += '<p class="muted small">Chỉ tin <b>✅ trả lời</b> được tính điểm. Bấm "Xem tin nhắn" ở từng bạn để tích thêm hoặc bỏ tích, điểm tự tính lại.</p>';
+  if ((r.dong || []).length) h += '<p class="muted small">Chỉ tin <b>✅ trả lời</b> được tính điểm. Bấm "Xem tin nhắn" ở từng bạn để tích thêm hoặc bỏ tích, điểm tự tính lại.</p>' +
+    (z.xong ? '' : '<div class="gv-zall"><b class="small">Cả lớp:</b><button type="button" class="gv-nut" data-allg="1">☑ Chọn tất cả tin</button><button type="button" class="gv-nut" data-allg="0">☐ Bỏ chọn hết</button><button type="button" class="gv-nut" data-allg="tl">↺ Như app gợi ý</button></div>');
   h += '<div class="gv-zl">';
   (r.dong || []).forEach(function (x, i) {
     var cg = x.cachGhep === 'nho' ? '<em class="gv-cg">đã nhớ</em>' : (x.cachGhep === 'ten' ? '<em class="gv-cg">khớp tên</em>' : '<em class="gv-cg chua">chưa ghép</em>');
@@ -4397,7 +4406,8 @@ function gvVeBangZoom_() {
     h += '<div class="gv-zr" data-i="' + i + '"><div class="gv-zt"><b>' + esc(x.tenZoom) + '</b><span class="gv-zso">' + x.soTin + ' trả lời' +
       (x.soNc ? ' · ' + x.soNc + ' nói chuyện' : '') + (x.soBo ? ' · <s class="gv-spam">' + x.soBo + ' spam</s>' : '') + '</span>' + cg + '</div>' +
       '<div class="gv-zc">' + oTen(x.ma) + '<input class="inp gv-zd" type="number" min="0" max="20" value="' + (Number(x.diem) || 0) + '" inputmode="numeric"></div>' +
-      (tin.length ? '<details class="gv-ztin"><summary>💬 Xem tin nhắn (' + tin.length + ')</summary>' + tin.map(function (t, k) {
+      (tin.length ? '<details class="gv-ztin"><summary>💬 Xem tin nhắn (' + tin.length + ')</summary>' +
+        (z.xong ? '' : '<div class="gv-zall"><button type="button" class="gv-nut" data-all="1">☑ Chọn tất cả</button><button type="button" class="gv-nut" data-all="0">☐ Bỏ chọn</button><button type="button" class="gv-nut" data-all="tl">↺ Như app gợi ý</button></div>') + tin.map(function (t, k) {
         return '<label class="gv-zm ' + t.loai + '"><input type="checkbox" data-k="' + k + '"' + (t.loai === 'tl' ? ' checked' : '') + (z.xong ? ' disabled' : '') + '>' +
           '<span class="gv-zg">' + esc(t.gio) + '</span><span class="gv-zn">' + esc(t.nd) + '</span><em title="' + esc(t.lyDo || '') + '">' + nhanLoai[t.loai] + '</em></label>';
       }).join('') + '</details>' : '') + '</div>';
@@ -4443,6 +4453,20 @@ function gvVeBangZoom_() {
         dem();
       };
     });
+  });
+  /* chọn tất cả: từng bạn (data-all) hoặc cả lớp (data-allg) */
+  var datTich = function (e, kieu) {
+    var cb = e.querySelectorAll('.gv-ztin input[type=checkbox]');
+    Array.prototype.forEach.call(cb, function (c) {
+      var lb = c.parentNode, v = kieu === 'tl' ? lb.classList.contains('tl') : kieu === '1';
+      if (c.checked !== v) { c.checked = v; c.onchange(); }
+    });
+  };
+  Array.prototype.forEach.call(hang, function (e) {
+    Array.prototype.forEach.call(e.querySelectorAll('[data-all]'), function (b) { b.onclick = function () { datTich(e, b.dataset.all); }; });
+  });
+  Array.prototype.forEach.call(kq.querySelectorAll('[data-allg]'), function (b) {
+    b.onclick = function () { Array.prototype.forEach.call(hang, function (e) { datTich(e, b.dataset.allg); }); };
   });
   Array.prototype.forEach.call(kq.querySelectorAll('.gv-zd'), function (x) { x.oninput = dem; if (z.xong) x.disabled = true; });
   function lay() {
@@ -4556,6 +4580,22 @@ function dlVeThe_() {
   var el = $('slot-toi-dau'), m = dlMod_();
   if (!el || !m || !S.data) return;
   var cap = S.data.cap ? S.data.cap.cap : 0;
+  if (m.theoLop && m.theoLop.length > 1) {   /* học từ 2 lớp: mỗi lớp một ô */
+    el.innerHTML = '<div class="dl-2o">' + m.theoLop.map(function (x) {
+      return '<div class="card dl-the" role="button" tabindex="0" data-dl-lop="' + esc(x.lop) + '">' +
+        '<div class="dl-the-lv">' + dlLinhVat_(dlLinhVatToi_(), cap, 64) + '</div>' +
+        '<div class="dl-the-tx"><div class="dl-the-lop">' + esc(x.lop) + '</div>' +
+        '<div class="dl-the-diem' + (x.tuan < 0 ? ' am' : '') + '">⭐ <b>' + (+x.tuan || 0) + '</b> điểm tuần này</div>' +
+        (x.siSo ? '<div class="dl-the-hang">Thứ <b>' + x.hang + '</b>/' + x.siSo + ' trong lớp</div>' : '') +
+        '<div class="dl-the-phu">Tháng: ' + (+x.thang || 0) + ' · Tổng: ' + (+x.tong || 0) + '</div></div>' +
+        '<span class="dl-the-mui">›</span></div>';
+    }).join('') + '</div>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-dl-lop]'), function (t) {
+      t.onclick = function () { DL.lop = t.dataset.dlLop; DL.ds = null; S.tab = 'lop'; ve(); };
+      t.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.onclick(); } };
+    });
+    return;
+  }
   var h = '<div class="card dl-the" id="dl-the" role="button" tabindex="0">' +
     '<div class="dl-the-lv">' + dlLinhVat_(dlLinhVatToi_(), cap, 84) + '</div>' +
     '<div class="dl-the-tx"><div class="dl-the-diem' + (m.tuan < 0 ? ' am' : '') + '">⭐ <b>' + (+m.tuan || 0) + '</b> điểm tuần này</div>';

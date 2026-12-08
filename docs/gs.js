@@ -2294,7 +2294,14 @@ function modDuLieuDiem_(hs, d) {
       var l = ddThongTinLoai_(r.maLoai, loai);
       return { maLan: r.maLan, diem: r.diem, ten: l.ten, icon: l.icon, ghiChu: r.ghiChu, thoiGian: r.thoiGian };
     });
-  return { tuan: tc.tuan, thang: tc.thang, tong: tc.tong, hang: hang, siSo: ds.length, moi: moi, lop: hs.lop, lops: hs.lops || [hs.lop] };
+  /* Em học từ 2 lớp: điểm + thứ hạng riêng từng lớp (thẻ ở màn Tôi tách mỗi lớp một ô) */
+  var theoLop = [];
+  if ((hs.lops || []).length > 1) hs.lops.forEach(function (l) {
+    var tl = ddTongDiem_(l, dong), x = tl[hs.ma] || { tuan: 0, thang: 0, tong: 0 }, dsl = ddHsLop_(l), hg = 1;
+    dsl.forEach(function (h) { if (h.ma !== hs.ma && (tl[h.ma] ? tl[h.ma].tuan : 0) > x.tuan) hg++; });
+    theoLop.push({ lop: l, tuan: x.tuan, thang: x.thang, tong: x.tong, hang: hg, siSo: dsl.length });
+  });
+  return { tuan: tc.tuan, thang: tc.thang, tong: tc.tong, hang: hang, siSo: ds.length, moi: moi, lop: hs.lop, lops: hs.lops || [hs.lop], theoLop: theoLop };
 }
 
 function ddBangLop_(lop, ky) {
