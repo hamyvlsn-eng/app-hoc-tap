@@ -85,6 +85,13 @@ eq((await goi('gvKhoTim', [tk, { tuKhoa: 'acid' }])).v.tong, 1, 'tìm từ khoá
   eq((await goi('gvDeSuaKho', [tk, [bd[0].maCau], 9])).error, 'Độ khó phải từ 1 đến 5.', 'chặn độ khó sai');
 }
 const cn = await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); that(cn.ok || /giây|quyền/.test(cn.error), 'nút cập nhật ngay ' + JSON.stringify(cn).slice(0, 200));
+{ // màn EXP giáo viên
+  const ex = await goi('gvExp', [tk, '*']);
+  that(ex.ok && ex.v.ds.length > 0 && ex.v.tatCa, 'gvExp toàn trung tâm ' + JSON.stringify(ex).slice(0, 150));
+  const l1 = ex.v.cacLop[0], e1 = await goi('gvExp', [tk, l1]);
+  that(e1.ok && e1.v.lop === l1 && e1.v.ds.every((h, i, a) => !i || a[i - 1].tong >= h.tong), 'gvExp 1 lớp, EXP cao trước');
+  eq((await goi('gvExp', ['GV:gia.abc', l1])).error, 'Phiên đăng nhập giáo viên hết hạn.', 'gvExp chặn token giả');
+}
 eq((await goi('khongCo', [])).error, 'Không có chức năng khongCo', 'chặn hàm lạ');
 
 // 6. Hai máy chủ (2 Edge worker) cùng ghi: không mất dữ liệu

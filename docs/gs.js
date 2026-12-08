@@ -2338,6 +2338,29 @@ function gvLop(token, lop, ky) {
   return out;
 }
 
+/** gvExp(token, lop) → EXP của học sinh trong lớp (lop = '*' : toàn trung tâm, chỉ GV quyền tất cả lớp).
+ *  { lop, cacLop, tatCa, capNhat, ds: [{ ma, hoTen, lop, tong, thang, hocTap, luyen, diemLop, cap, chuoi, luyenCuoi }] } (EXP cao trước) */
+function gvExp(token, lop) {
+  var a = gvAuth_(token), toanTT = String(lop || '') === '*';
+  if (toanTT && !a.tatCa) throw new Error('Chỉ tài khoản phụ trách tất cả lớp mới xem được toàn trung tâm.');
+  if (!toanTT) lop = ddLopCuaGv_(a, lop || a.lop[0]);
+  var exp = {}, capNhat = '';
+  docBang_(TAB.EXP).forEach(function (r) {
+    if (!r[0]) return;
+    exp[String(r[0])] = r;
+    if (String(r[10] || '') > capNhat) capNhat = String(r[10] || '');
+  });
+  var ds = hsConHoc_().filter(function (h) {
+    return toanTT || (h.lops || [h.lop]).some(function (l) { return ddLopBang_(l, lop); });
+  }).map(function (h) {
+    var r = exp[h.ma] || [];
+    return { ma: h.ma, hoTen: h.hoTen, lop: h.lop, tong: Number(r[5]) || 0, thang: Number(r[7]) || 0, hocTap: Number(r[3]) || 0,
+      luyen: Number(r[4]) || 0, diemLop: Number(r[11]) || 0, cap: Number(r[6]) || 0, chuoi: Number(r[8]) || 0, luyenCuoi: String(r[9] || '') };
+  });
+  ds.sort(function (x, y) { return y.tong - x.tong || x.hoTen.localeCompare(y.hoTen, 'vi'); });
+  return { lop: toanTT ? '*' : lop, cacLop: a.lop, tatCa: a.tatCa, capNhat: capNhat, ds: ds };
+}
+
 function ddMaLan_(tien) { return tien + Utilities.getUuid().replace(/-/g, '').slice(0, 10); }
 
 function gvCong(token, lop, dsMa, maLoai, diem, ghiChu) {
