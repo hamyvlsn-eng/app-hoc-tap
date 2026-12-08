@@ -825,13 +825,14 @@ button,input,select,textarea{font-family:inherit}
 .gv-file{display:inline-block;margin-bottom:10px}
 .gv-luoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .gv-o{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;background:linear-gradient(45deg,color-mix(in srgb,var(--card) 85%,#8a8a8a) 0%,var(--card) 100%);border:2px solid var(--line);border-radius:14px;padding:12px 4px 10px;cursor:pointer;min-height:120px;min-width:0;color:var(--ink);transition:transform .14s ease-out}
-.gv-o:active{transform:scale(1.06);z-index:2}
+.gv-o:active{transform:scale(1.02)}
+@media (hover:hover){.gv-o:hover{transform:scale(1.06);z-index:2}}
 .gv-o.chon{border-color:var(--primary);background:var(--primary-soft)}
 .gv-o.gv-lop{border-style:dashed;border-color:var(--primary)}
 .gv-lv{display:grid;place-items:center;width:60%;min-height:48px;font-size:44px;line-height:1}
 .gv-lv svg{width:100%;height:auto;display:block}
 .gv-egg{font-size:40px}
-.gv-o b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.gv-o b{font-size:15px;line-height:1.2;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;text-align:center;padding:0 4px}
 .gv-bd{position:absolute;top:-7px;right:-4px;min-width:32px;height:32px;padding:0 7px;border-radius:99px;background:var(--mint);color:#06210f;font-weight:800;font-size:15px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .gv-bd.neg{background:var(--bad);color:#fff}
 .gv-tick{position:absolute;left:8px;top:6px;font-style:normal;width:24px;height:24px;border-radius:99px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;font-weight:800;font-size:14px}
@@ -899,7 +900,7 @@ button,input,select,textarea{font-family:inherit}
   .gv-zf{bottom:0}
   #app[data-v=gv]{max-width:1280px}
 }
-@media (prefers-reduced-motion:reduce){.gv-o:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.gv-o:active,.gv-o:hover{transform:none}}
 
 /* v0.8: điểm tự động + lọc spam chat */
 .gv-td{margin-left:auto}
