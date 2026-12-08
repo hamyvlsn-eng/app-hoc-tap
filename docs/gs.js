@@ -59,7 +59,7 @@ var CAUHINH_MAC_DINH = [
   ['TUDONG_GIO_TU', 7, 'Cập nhật mỗi giờ: từ giờ này'],
   ['TUDONG_GIO_DEN', 22, 'Cập nhật mỗi giờ: đến giờ này'],
   ['TUDONG_LUYEN_TOI_DA_NGAY', 2, 'Điểm lớp "Luyện đề tốt": tối đa số lượt mỗi ngày'],
-  ['TU_DANH_DAU_NGHI', 'TRUE', 'Mỗi lần đồng bộ: em không còn tên trong tháng mới nhất của mọi lớp (hoặc ghi "nghỉ" ở cột Ngày vào lớp) → tự đánh dấu Nghỉ; có tên lại → tự học lại'],
+  ['TU_DANH_DAU_NGHI', 'TRUE', 'Mỗi lần đồng bộ: em không còn tên trong tháng mới nhất của mọi lớp, bị bỏ số thứ tự ở cột đầu, hoặc ghi "nghỉ" ở cột Ngày vào lớp → tự đánh dấu Nghỉ; có lại → tự học lại'],
   ['LOP_KHONG_TU_NGHI', '9A, 9B, 8A, 8B', 'Lớp không tự đánh dấu nghỉ (VD lớp offline), cách nhau dấu phẩy; khớp theo đuôi tên lớp']
 ];
 
@@ -270,7 +270,7 @@ function docTabThang_(values, thang) {
     if (!ten) continue;
     var hs = {
       dong: i + 1, thang: thang,
-      maCu: cot.ma >= 0 ? chuanChu_(row[cot.ma]) : '',
+      maCu: cot.ma >= 0 ? chuanChu_(row[cot.ma]) : '', coCotMa: cot.ma >= 0,
       ho: chuanChu_(row[cot.ho]), ten: ten,
       ngayVao: cot.ngayVao >= 0 ? chuanChu_(row[cot.ngayVao]) : '',
       dd: [], vo: [], td: [], btvn: {}, quiz: [], kt15: {}, kt50: {},
@@ -523,7 +523,7 @@ function cacLopTuHocTap_(hocTap) {
 
 /**
  * Suy trạng thái nghỉ học từ HocTap (v0.9.2). Hàm thuần.
- * - Em "đang học" lớp L nếu có tên trong tháng mới nhất của L và cột Ngày vào lớp tháng đó không ghi "nghỉ".
+ * - Em "đang học" lớp L nếu có tên trong tháng mới nhất của L, cột Ngày vào lớp không ghi "nghỉ" và còn số thứ tự ở cột đầu (Mã HS).
  * - Không còn đang học lớp nào → 'Nghỉ (tự động…)'. Có tên lại → 'Đang học'. Nghỉ / gộp do thầy cô ghi tay thì giữ nguyên.
  * - Lớp chính không còn học nhưng vẫn học lớp khác → đổi lớp chính.
  * - Em có dính lớp trong boQua (VD lớp offline 9A, 9B…) → bỏ qua.
@@ -532,7 +532,11 @@ function cacLopTuHocTap_(hocTap) {
 var NGHI_TU_DONG = 'Nghỉ (tự động: không còn tên trong tháng mới nhất)';
 function suyNghiHoc_(hocTap, hsRows, boQua) {
   var moi = {}, dangHoc = {}, daCo = {}, out = [];
-  var laNghi = function (ct) { try { return /nghỉ|nghi hoc|thôi học/i.test(String(JSON.parse(ct || '{}').ngayVao || '')); } catch (e) { return false; } };
+  /* nghỉ: cột Ngày vào lớp ghi "nghỉ…", hoặc Sheet có cột số thứ tự (Mã HS) mà dòng của em để trống số */
+  var laNghi = function (ct) {
+    try { var o = JSON.parse(ct || '{}'); return /nghỉ|nghi hoc|thôi học/i.test(String(o.ngayVao || '')) || (o.coStt === true && !String(o.stt || '').trim()); }
+    catch (e) { return false; }
+  };
   hocTap.forEach(function (r) { var l = String(r[1]), t = String(r[2]); if (r[0] && (!moi[l] || t > moi[l])) moi[l] = t; });
   hocTap.forEach(function (r) {
     var ma = String(r[0]), l = String(r[1]);
@@ -688,7 +692,8 @@ function dongBo_(chiLop, tuy) {
         kq.ghep.forEach(function (g) {
           soDong++;
           var ct = { dd: g.hs.dd, vo: g.hs.vo, td: g.hs.td, btvn: g.hs.btvn, quiz: g.hs.quiz, kt15: g.hs.kt15, kt50: g.hs.kt50,
-            btvnNopMuon: g.hs.btvnNopMuon, voNopMuon: g.hs.voNopMuon, ngayVao: g.hs.ngayVao, dong: g.hs.dong };
+            btvnNopMuon: g.hs.btvnNopMuon, voNopMuon: g.hs.voNopMuon, ngayVao: g.hs.ngayVao, dong: g.hs.dong,
+            stt: g.hs.maCu || '', coStt: !!g.hs.coCotMa };
           var tt = tomTatThang_(g.hs);
           tt.exp = tinhExpThang_(g.hs, cfg);
           hocTap.push([g.ma, tenLop, g.hs.thang, chuanChu_(g.hs.ho + ' ' + g.hs.ten),
