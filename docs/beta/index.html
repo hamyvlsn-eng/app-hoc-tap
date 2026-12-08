@@ -238,6 +238,14 @@ svg text{fill:var(--muted);font-size:10px}
   #app[data-v=dn]{max-width:480px}
   .toast{bottom:28px}
 }
+.monbox{padding:0;overflow:hidden}
+.monbox>summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
+.monbox>summary::-webkit-details-marker{display:none}
+.monmui{font-size:18px;color:var(--muted);transition:transform .2s}
+.monbox[open] .monmui{transform:rotate(180deg)}
+.monds{padding:0 12px 6px;display:grid;gap:10px}
+.monds .chcard{margin:0;box-shadow:none;border:1px solid var(--line)}
+.monds .chcard:last-child{margin-bottom:8px}
 .dn-goiy{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}.dn-goiy button{text-align:left;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--primary-soft);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.dn-goiy button:hover{border-color:var(--primary)}select.inp{appearance:auto;color:var(--ink)}select.inp option{background:var(--card);color:var(--ink)}
 
 /* mod_chuoi.css */
@@ -1379,11 +1387,22 @@ function veLuyen() {
     '<div class="expbig">' + d.expHomNay + '<span class="muted" style="font-size:16px;font-weight:700"> / ' + d.expToiDaNgay + '</span></div></div><span style="font-size:40px">' + (pt >= 100 ? '🏅' : '🎯') + '</span></div>' +
     '<div class="bar" style="margin-top:12px;height:10px"><i style="width:' + pt + '%"></i></div>' +
     '<div class="muted small" style="margin-top:6px">' + (pt >= 100 ? 'Đã đủ EXP hôm nay. Vẫn luyện thêm được.' : 'Mỗi câu đúng +2 EXP.') + '</div></div>';
-  h += '<div class="sec"><h3>Chọn chương</h3><span>Đề 10 câu ngẫu nhiên</span></div>';
-  h += [{ ten: '', soCau: d.chuong.reduce(function (s, c) { return s + c.soCau; }, 0) }].concat(d.chuong).map(function (c, i) {
-    return '<div class="card chcard" data-ch="' + esc(c.ten) + '"><span class="chic" style="background:var(--' + ['primary', 'sky', 'peach', 'gold', 'pink', 'mint'][i % 6] + '-soft)">' + (i ? CH_IC[(i - 1) % CH_IC.length] : '🎲') + '</span>' +
-      '<div class="sp"><b>' + esc(c.ten || 'Tổng hợp mọi chương') + '</b><div class="muted small">' + c.soCau + ' câu trong ngân hàng</div></div><span class="go">Làm ›</span></div>';
-  }).join('');
+  h += '<div class="sec"><h3>Chọn đề</h3><span>Đề 10 câu ngẫu nhiên</span></div>';
+  var the = function (ma, ten, soCau, ic, mau) {
+    return '<div class="card chcard" data-ch="' + esc(ma) + '"><span class="chic" style="background:var(--' + mau + '-soft)">' + ic + '</span>' +
+      '<div class="sp"><b>' + esc(ten) + '</b><div class="muted small">' + soCau + ' câu trong ngân hàng</div></div><span class="go">Làm ›</span></div>';
+  };
+  h += the('', 'Tổng hợp mọi chương', d.chuong.reduce(function (s, c) { return s + c.soCau; }, 0), '🎲', 'primary');
+  /* mỗi môn một thanh thả xuống: Lý / Hoá / Sinh */
+  [['Vật lý', 'Lý', '⚡', 'sky'], ['Hoá học', 'Hoá', '🧪', 'peach'], ['Sinh học', 'Sinh', '🌱', 'mint']].forEach(function (m) {
+    var ds = d.chuong.filter(function (c) { return (c.mon || 'Vật lý') === m[0]; }), tong = ds.reduce(function (s, c) { return s + c.soCau; }, 0);
+    var mo = S.monMo ? S.monMo[m[0]] : false;
+    h += '<details class="card monbox" data-mon="' + esc(m[0]) + '"' + (mo ? ' open' : '') + '><summary><span class="chic" style="background:var(--' + m[3] + '-soft)">' + m[2] + '</span>' +
+      '<div class="sp"><b>' + m[0] + '</b><div class="muted small">' + (tong ? ds.length + ' chương · ' + tong + ' câu' : 'Chưa có câu hỏi') + '</div></div><span class="monmui">▾</span></summary>' +
+      (tong ? '<div class="monds">' + the('@mon:' + m[0], 'Tổng hợp ' + m[1], tong, '🎲', m[3]) +
+        ds.map(function (c, i) { return the(c.ten, c.ten, c.soCau, CH_IC[i % CH_IC.length], m[3]); }).join('') + '</div>'
+        : '<div class="muted small" style="padding:4px 4px 8px">Thầy cô chưa nhập câu hỏi ' + m[0] + ' cho khối của em.</div>') + '</details>';
+  });
   if (d.lichSuLuyen && d.lichSuLuyen.length) {
     h += '<div class="sec"><h3>Lượt gần đây</h3><span>' + d.lichSuLuyen.length + ' lượt</span></div><div class="card"><div class="list">' + d.lichSuLuyen.slice(0, 8).map(function (l) {
       var k = l.soCau ? l.soDung / l.soCau : 0, mau = k >= .8 ? 'mint' : k >= .5 ? 'gold' : 'pink';
@@ -1392,6 +1411,9 @@ function veLuyen() {
   }
   $('app').innerHTML = h;
   HOOK('sau_ve', $('app').dataset.v);
+  Array.prototype.forEach.call(document.querySelectorAll('details.monbox'), function (el) {
+    el.ontoggle = function () { S.monMo = S.monMo || {}; S.monMo[el.dataset.mon] = el.open; };
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-ch]'), function (el) {
     el.onclick = function () {
       $('app').innerHTML = '<div class="spin">Đang lấy đề…</div>';

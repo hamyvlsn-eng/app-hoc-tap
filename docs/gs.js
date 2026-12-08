@@ -977,8 +977,17 @@ function tinhExpLuot_(diem, soCau, giay, daCoHomNay, cfg) {
 }
 
 /** Chọn n câu ngẫu nhiên đang bật, theo chương (rỗng = mọi chương). rnd: hàm 0..1. */
+/** Môn của 1 câu: cột Mon, không có thì đoán theo tên chương. */
+function monCau_(c) {
+  var m = String(c.Mon || '');
+  if (m) return m;
+  return typeof ttMonLuot_ === 'function' ? ttMonLuot_([], {}, c.Chuong) || 'Vật lý' : 'Vật lý';
+}
+
+/** chuong: '' = mọi chương; '@mon:Vật lý' = tổng hợp cả môn; còn lại = đúng tên chương. */
 function chonCau_(bank, chuong, n, rnd) {
-  var ds = bank.filter(function (c) { return String(c.Bat).toUpperCase() !== 'FALSE' && (!chuong || c.Chuong === chuong); });
+  var mon = String(chuong || '').indexOf('@mon:') === 0 ? String(chuong).slice(5) : '';
+  var ds = bank.filter(function (c) { return String(c.Bat).toUpperCase() !== 'FALSE' && (!chuong || (mon ? monCau_(c) === mon : c.Chuong === chuong)); });
   for (var i = ds.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = ds[i]; ds[i] = ds[j]; ds[j] = t; }
   return ds.slice(0, n);
 }
@@ -1241,16 +1250,20 @@ var API = {
     var expHomNay = homNay.reduce(function (s, l) { return s + l.exp; }, 0);
     var tongDung = luot.reduce(function (s, l) { return s + l.soDung; }, 0);
     var capInfo = capTuExp_(exp.tong, soCH_(cfg, 'CAP_HE_SO'));
-    var chuong = {};
+    var chuong = {}, monCh = {};
     (typeof nganHangHs_ === 'function' ? nganHangHs_(hs) : nganHang_()).forEach(function (c) {
-      if (String(c.Bat).toUpperCase() !== 'FALSE' && c.Chuong) chuong[c.Chuong] = (chuong[c.Chuong] || 0) + 1;
+      if (String(c.Bat).toUpperCase() !== 'FALSE' && c.Chuong) {
+        chuong[c.Chuong] = (chuong[c.Chuong] || 0) + 1;
+        var m = monCh[c.Chuong] = monCh[c.Chuong] || {}, mc = monCau_(c); m[mc] = (m[mc] || 0) + 1;
+      }
     });
+    var monChinh = function (k) { var m = monCh[k] || {}, best = 'Vật lý', n = 0; Object.keys(m).forEach(function (x) { if (m[x] > n) { n = m[x]; best = x; } }); return best; };
     var toiDa = soCH_(cfg, 'EXP_LUYEN_TOI_DA_NGAY');
     var d = {
       ver: APP_VER, homNay: hn, hs: { ma: hs.ma, hoTen: hs.hoTen, lop: hs.lop, lops: hs.lops || [hs.lop] },
       exp: exp, cap: capInfo,
       hocTap: ht.sort(function (a, b) { return a.thang < b.thang ? 1 : -1; }),
-      chuong: Object.keys(chuong).sort().map(function (k) { return { ten: k, soCau: chuong[k] }; }),
+      chuong: Object.keys(chuong).sort().map(function (k) { return { ten: k, soCau: chuong[k], mon: monChinh(k) }; }),
       nhiemVu: [
         { ten: 'Làm 1 đề hôm nay', xong: homNay.length > 0 },
         { ten: 'Đúng từ 8/10 câu trong 1 đề', xong: homNay.some(function (l) { return l.soDung >= 8; }) },
@@ -1271,9 +1284,10 @@ var API = {
     var cau = chonCau_(bank, chuong || '', 10, Math.random);
     if (!cau.length) throw new Error('Chưa có câu hỏi cho chương này.');
     var maLuot = 'L' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
-    CacheService.getScriptCache().put('de:' + maLuot, JSON.stringify({ ma: hs.ma, chuong: chuong || '', cau: cau, bd: Date.now() }), 7200);
+    var nhanDe = String(chuong || '').indexOf('@mon:') === 0 ? 'Tổng hợp ' + String(chuong).slice(5) : (chuong || '');
+    CacheService.getScriptCache().put('de:' + maLuot, JSON.stringify({ ma: hs.ma, chuong: nhanDe, cau: cau, bd: Date.now() }), 7200);
     return {
-      maLuot: maLuot, chuong: chuong || 'Tổng hợp',
+      maLuot: maLuot, chuong: nhanDe || 'Tổng hợp',
       cau: cau.map(function (c) {
         var o = { maCau: c.MaCau, loai: c.Loai, de: c.De, luaChon: c.LuaChon ? JSON.parse(c.LuaChon) : [], anh: c.Anh ? String(c.Anh).split(';') : [] };
         return typeof modDeGuiCau_ === 'function' ? modDeGuiCau_(c, o) : o;
@@ -4397,8 +4411,8 @@ function ttMonLuot_(ketQua, monCau, chuong) {
   Object.keys(dem).forEach(function (m) { if (dem[m] > n) { n = dem[m]; best = m; } });
   if (best) return best;
   var c = boDau_(chuong || '');
-  if (/hoa|chat|nguyen to|phan ung|axit|acid|bazo|muoi|kim loai/.test(c)) return 'Hoá học';
-  if (/sinh|te bao|co the|di truyen|sinh vat|thuc vat|dong vat|he sinh thai/.test(c)) return 'Sinh học';
+  if (/sinh|te bao|co the|di truyen|sinh vat|thuc vat|dong vat|he sinh thai|trao doi chat|vi khuan|virus|tieu hoa|ho hap|tuan hoan|than kinh/.test(c)) return 'Sinh học';
+  if (/hoa|chat|nguyen to|nguyen tu|phan tu|lien ket|phan ung|axit|acid|bazo|base|muoi|oxide|oxit|kim loai|phi kim|mol|dung dich|hydrocarbon|polymer|ethylic|acetic/.test(c)) return 'Hoá học';
   return c ? 'Vật lý' : '';
 }
 
