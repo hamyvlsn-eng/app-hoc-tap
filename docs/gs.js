@@ -20,7 +20,7 @@ var HEADERS = {
   HocTap: ['Ma', 'Lop', 'Thang', 'HoTen', 'TomTat', 'ChiTiet', 'DongBoLuc'],
   NganHangCau: ['MaCau', 'Chuong', 'Dang', 'DoKho', 'Loai', 'De', 'LuaChon', 'DapAn', 'LoiGiai', 'Anh', 'Nguon', 'Bat', 'Lop', 'Mon', 'Bai'],
   LuotLuyen: ['MaLuot', 'Ma', 'ThoiGian', 'De', 'SoCau', 'SoDung', 'GiayLam', 'Exp', 'ChiTiet'],
-  Exp: ['Ma', 'HoTen', 'Lop', 'ExpHocTap', 'ExpLuyen', 'TongExp', 'Cap', 'ExpThangNay', 'ChuoiNgay', 'NgayLuyenCuoi', 'CapNhat'],
+  Exp: ['Ma', 'HoTen', 'Lop', 'ExpHocTap', 'ExpLuyen', 'TongExp', 'Cap', 'ExpThangNay', 'ChuoiNgay', 'NgayLuyenCuoi', 'CapNhat', 'ExpDiemLop', 'ExpDiemLopThang'],
   NhiemVu: ['MaNV', 'Ten', 'Loai', 'DieuKien', 'Exp', 'Bat'],
   HuyHieu: ['MaHH', 'Ten', 'MoTa', 'DieuKien', 'Bat'],
   CauHinh: ['Khoa', 'GiaTri', 'GhiChu'],
@@ -60,6 +60,7 @@ var CAUHINH_MAC_DINH = [
   ['TUDONG_GIO_DEN', 22, 'Cập nhật mỗi giờ: đến giờ này'],
   ['TUDONG_LUYEN_TOI_DA_NGAY', 2, 'Điểm lớp "Luyện đề tốt": tối đa số lượt mỗi ngày'],
   ['TU_DANH_DAU_NGHI', 'TRUE', 'Mỗi lần đồng bộ: em không còn tên trong tháng mới nhất của mọi lớp, bị bỏ số thứ tự ở cột đầu, hoặc ghi "nghỉ" ở cột Ngày vào lớp → tự đánh dấu Nghỉ; có lại → tự học lại'],
+  ['EXP_MOI_DIEM_LOP', 5, 'Mỗi 1 điểm lớp (thầy cô cộng/trừ, Zoom, điểm tự động) đổi ra bao nhiêu EXP; 0 = không đổi'],
   ['DONG_BO_TU_THANG', '', 'Chỉ lấy dữ liệu Sheet lớp từ tháng này trở đi (VD 12/2026); để trống = lấy mọi tháng'],
   ['LOP_KHONG_TU_NGHI', '9A, 9B, 8A, 8B', 'Lớp không tự đánh dấu nghỉ (VD lớp offline), cách nhau dấu phẩy; khớp theo đuôi tên lớp']
 ];
@@ -407,9 +408,9 @@ function chuoiNgay_(ngays, homNay) {
  * Bảng Exp: EXP học tập (cộng từ HocTap, tính lại mỗi lần đồng bộ nên không cộng trùng)
  * + EXP luyện đề (cộng từ LuotLuyen). hocTap: dòng HocTap; luot: dòng LuotLuyen.
  */
-function tongHopExp_(hocTap, luot, homNay, heSoCap, gio) {
+function tongHopExp_(hocTap, luot, homNay, heSoCap, gio, diemLop) {
   var m = {}, order = [], thangNay = homNay.slice(0, 7);
-  function lay(ma) { if (!m[ma]) { m[ma] = { hoTen: '', lop: '', thangLop: '', hocTap: 0, luyen: 0, thangNay: 0, ngays: [], cuoi: '' }; order.push(ma); } return m[ma]; }
+  function lay(ma) { if (!m[ma]) { m[ma] = { hoTen: '', lop: '', thangLop: '', hocTap: 0, luyen: 0, thangNay: 0, ngays: [], cuoi: '', dl: 0, dlThang: 0 }; order.push(ma); } return m[ma]; }
   hocTap.forEach(function (r) {
     var o = lay(r[0]), exp = (JSON.parse(r[4]).exp || {}).tong || 0;
     o.hocTap += exp;
@@ -424,10 +425,74 @@ function tongHopExp_(hocTap, luot, homNay, heSoCap, gio) {
     o.ngays.push(ngay);
     if (ngay > o.cuoi) o.cuoi = ngay;
   });
-  return order.map(function (ma) {
-    var o = m[ma], tong = o.hocTap + o.luyen;
-    return [ma, o.hoTen, o.lop, o.hocTap, o.luyen, tong, capTuExp_(tong, heSoCap).cap, o.thangNay, chuoiNgay_(o.ngays, homNay), o.cuoi, gio];
+  /* v0.9.2: điểm lớp đổi ra EXP – diemLop: { ma: { exp, thang, hoTen, lop } } (đã nhân hệ số) */
+  Object.keys(diemLop || {}).forEach(function (ma) {
+    var d = diemLop[ma], o = lay(ma);
+    o.dl = d.exp || 0; o.dlThang = d.thang || 0;
+    if (!o.hoTen) { o.hoTen = d.hoTen || ''; o.lop = d.lop || ''; }
   });
+  return order.map(function (ma) {
+    var o = m[ma], tong = Math.max(0, o.hocTap + o.luyen + o.dl);
+    return [ma, o.hoTen, o.lop, o.hocTap, o.luyen, tong, capTuExp_(tong, heSoCap).cap, o.thangNay + o.dlThang, chuoiNgay_(o.ngays, homNay), o.cuoi, gio, o.dl, o.dlThang];
+  });
+}
+
+/**
+ * EXP từ điểm lớp (hàm thuần). dong: [{ ma, diem, thoiGian }] (đã bỏ dòng xoá); heSo: EXP mỗi điểm;
+ * tuThang: chỉ tính từ tháng này ('yyyy-MM' hoặc ''). → { ma: { exp, thang } }
+ */
+function expTuDiemLop_(dong, heSo, homNay, tuThang) {
+  var out = {}, thangNay = String(homNay).slice(0, 7);
+  heSo = Number(heSo) || 0;
+  if (!heSo) return out;
+  dong.forEach(function (r) {
+    var t = String(r.thoiGian || '').slice(0, 7);
+    if (!r.ma || (tuThang && t < tuThang)) return;
+    var o = out[r.ma] = out[r.ma] || { exp: 0, thang: 0 }, e = (Number(r.diem) || 0) * heSo;
+    o.exp += e;
+    if (t === thangNay) o.thang += e;
+  });
+  return out;
+}
+
+/** EXP từ điểm lớp cho mọi em (đọc tab DiemLop). */
+function expDiemLopTatCa_(cfg, homNay) {
+  if (typeof ddDongDiem_ !== 'function' || !SpreadsheetApp.getActive().getSheetByName('DiemLop')) return {};
+  return expTuDiemLop_(ddDongDiem_(), soCH_(cfg, 'EXP_MOI_DIEM_LOP'), homNay, thangTuCauHinh_(cfg.DONG_BO_TU_THANG));
+}
+
+/** Sau khi điểm lớp đổi: cập nhật ngay dòng Exp của các em (mas: mảng mã; null = mọi em). */
+function capNhatExpDiemLop_(mas) {
+  var sh = SpreadsheetApp.getActive().getSheetByName(TAB.EXP);
+  if (!sh) return;
+  damBaoTieuDe_(sh, HEADERS.Exp);
+  var cfg = docCauHinh_(), hn = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  var dl = expDiemLopTatCa_(cfg, hn), heSoCap = soCH_(cfg, 'CAP_HE_SO'), chon = mas ? {} : null;
+  (mas || []).forEach(function (m) { chon[String(m)] = 1; });
+  var n = Math.max(0, sh.getLastRow() - 1), w = HEADERS.Exp.length;
+  var v = n ? sh.getRange(2, 1, n, w).getValues() : [], co = {}, doi = false, gio = gioNay_();
+  v.forEach(function (r) {
+    var ma = String(r[0]); if (!ma) return;
+    co[ma] = 1;
+    if (chon && !chon[ma]) return;
+    var d = dl[ma] || { exp: 0, thang: 0 }, cuDl = Number(r[11]) || 0, cuThang = Number(r[12]) || 0;
+    if (cuDl === d.exp && cuThang === d.thang) return;
+    var tong = Math.max(0, (Number(r[3]) || 0) + (Number(r[4]) || 0) + d.exp);
+    r[5] = tong; r[6] = capTuExp_(tong, heSoCap).cap; r[7] = (Number(r[7]) || 0) - cuThang + d.thang; r[10] = gio; r[11] = d.exp; r[12] = d.thang;
+    doi = true;
+  });
+  if (doi) sh.getRange(2, 1, n, w).setValues(v);
+  /* em mới chỉ có điểm lớp, chưa có dòng Exp */
+  var them = Object.keys(dl).filter(function (ma) { return !co[ma] && (!chon || chon[ma]) && dl[ma].exp; });
+  if (them.length) {
+    var hs = {};
+    docBang_(TAB.HS).forEach(function (r) { hs[String(r[0])] = r; });
+    sh.getRange(n + 2, 1, them.length, w).setValues(them.map(function (ma) {
+      var d = dl[ma], tong = Math.max(0, d.exp), h = hs[ma] || [];
+      return [ma, h[1] || '', h[2] || '', 0, 0, tong, capTuExp_(tong, heSoCap).cap, d.thang, 0, '', gio, d.exp, d.thang];
+    }));
+  }
+  if (doi || them.length) PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
 }
 
 /* ================= Hàm thuần: ghép học sinh ================= */
@@ -752,7 +817,7 @@ function dongBo_(chiLop, tuy) {
     try { nghi = apNghiHoc_(hocTapThat, cfg); } catch (e) { loi.push('Đánh dấu nghỉ: ' + e.message); }
     ghiCacLop_(hocTapThat);
     var homNay = gio.slice(0, 10);
-    var expRows = tongHopExp_(hocTap, docBang_(TAB.LUOT), homNay, soCH_(cfg, 'CAP_HE_SO'), gio);
+    var expRows = tongHopExp_(hocTap, docBang_(TAB.LUOT), homNay, soCH_(cfg, 'CAP_HE_SO'), gio, expDiemLopTatCa_(cfg, homNay));
     ghiBang_(TAB.EXP, expRows);
     if (typeof tongQuan_ === 'function') ghiBang_(TAB.TQ, tongQuan_(hocTapThat, expRows.filter(function (r) { return !laThu(r); }), docBang_(TAB.HS).filter(function (r) { return !laThu(r); }), homNay));
     ghiBang_(TAB.CHO, cho);
@@ -1027,8 +1092,8 @@ function hocTapCuaHs_(ma) {
 function expCuaHs_(ma) {
   var r = docBang_(TAB.EXP).filter(function (x) { return String(x[0]) === ma; })[0];
   return r ? { expHocTap: Number(r[3]) || 0, expLuyen: Number(r[4]) || 0, tong: Number(r[5]) || 0, cap: Number(r[6]) || 0,
-    thangNay: Number(r[7]) || 0, chuoi: Number(r[8]) || 0, ngayLuyenCuoi: String(r[9] || '') } :
-    { expHocTap: 0, expLuyen: 0, tong: 0, cap: 0, thangNay: 0, chuoi: 0, ngayLuyenCuoi: '' };
+    thangNay: Number(r[7]) || 0, chuoi: Number(r[8]) || 0, ngayLuyenCuoi: String(r[9] || ''), expDiemLop: Number(r[11]) || 0 } :
+    { expHocTap: 0, expLuyen: 0, tong: 0, cap: 0, thangNay: 0, chuoi: 0, ngayLuyenCuoi: '', expDiemLop: 0 };
 }
 
 function luotCuaHs_(ma) {
@@ -1075,10 +1140,10 @@ function capNhatExpSauLuot_(hs, them, hn, cfg) {
   var chuoi = chuoiNgay_(ngays, hn), heSo = soCH_(cfg, 'CAP_HE_SO');
   if (f) {
     var row = f.getRow(), v = sh.getRange(row, 1, 1, HEADERS.Exp.length).getValues()[0];
-    var luyen = (Number(v[4]) || 0) + them, tong = (Number(v[3]) || 0) + luyen;
+    var luyen = (Number(v[4]) || 0) + them, tong = Math.max(0, (Number(v[3]) || 0) + luyen + (Number(v[11]) || 0));
     sh.getRange(row, 5, 1, 7).setValues([[luyen, tong, capTuExp_(tong, heSo).cap, (Number(v[7]) || 0) + them, chuoi, hn, gioNay_()]]);
   } else {
-    sh.appendRow([hs.ma, hs.hoTen, hs.lop, 0, them, them, capTuExp_(them, heSo).cap, them, chuoi, hn, gioNay_()]);
+    sh.appendRow([hs.ma, hs.hoTen, hs.lop, 0, them, them, capTuExp_(them, heSo).cap, them, chuoi, hn, gioNay_(), 0, 0]);
   }
 }
 
@@ -2247,6 +2312,7 @@ function gvCong(token, lop, dsMa, maLoai, diem, ghiChu) {
   lock.waitLock(20000);
   try {
     ddThem_('DiemLop', ma.map(function (m) { return [maLan, gio, lop, m, d, maLoai, ghiChu, 'tay', a.ten, '']; }));
+    if (typeof capNhatExpDiemLop_ === 'function') try { capNhatExpDiemLop_(ma); } catch (e) { }
     ddTangPhienBan_(lop);
   } finally {
     lock.releaseLock();
@@ -2274,6 +2340,7 @@ function gvHoanTac(token, maLan) {
     });
     var gio = gioNay_();
     hang.forEach(function (i) { sh.getRange(i + 2, 10).setValue(gio); });
+    if (typeof capNhatExpDiemLop_ === 'function') try { capNhatExpDiemLop_(hang.map(function (i) { return String(v[i][3]); })); } catch (e) { }
     Object.keys(lopCua).forEach(ddTangPhienBan_);
     return { ok: true, so: hang.length };
   } finally {
@@ -2487,6 +2554,7 @@ function gvZoomGhi(token, lop, maBam, dong) {
     if (ddDoc_('ZoomDaNhap').some(function (r) { return String(r[0]) === maBam; })) throw new Error('File chat này đã được cộng điểm rồi.');
     var maLan = ddMaLan_('Z'), gio = gioNay_();
     ddThem_('DiemLop', hang.map(function (h) { return [maLan, gio, lop, h.ma, h.diem, 'ZOOM', h.ghiChu || ('Chat Zoom: ' + h.tenZoom), 'zoom', a.ten, '']; }));
+    if (typeof capNhatExpDiemLop_ === 'function') try { capNhatExpDiemLop_(hang.map(function (h) { return h.ma; })); } catch (e) { }
     /* nhớ bí danh cho dòng ghép tay (tự ghép theo tên được cùng kết quả thì không cần nhớ) */
     var sh = SpreadsheetApp.getActive().getSheetByName('ZoomBiDanh'), bd = ddDoc_('ZoomBiDanh'), moi = [];
     hang.forEach(function (h) {
@@ -3277,6 +3345,7 @@ function tdApDung_(hocTap, lopMoi, chiMa) {
   }
   if (hang.length) ddThem_('DiemLop', hang);
   Object.keys(lopDoi).forEach(ddTangPhienBan_);
+  if ((hang.length || go || batLai) && typeof capNhatExpDiemLop_ === 'function') try { capNhatExpDiemLop_(chiMa ? [chiMa] : null); } catch (e) { }
   return { moi: hang.length + batLai, go: go };
 }
 
