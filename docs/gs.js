@@ -60,6 +60,7 @@ var CAUHINH_MAC_DINH = [
   ['TUDONG_GIO_DEN', 22, 'Cập nhật mỗi giờ: đến giờ này'],
   ['TUDONG_LUYEN_TOI_DA_NGAY', 2, 'Điểm lớp "Luyện đề tốt": tối đa số lượt mỗi ngày'],
   ['TU_DANH_DAU_NGHI', 'TRUE', 'Mỗi lần đồng bộ: em không còn tên trong tháng mới nhất của mọi lớp, bị bỏ số thứ tự ở cột đầu, hoặc ghi "nghỉ" ở cột Ngày vào lớp → tự đánh dấu Nghỉ; có lại → tự học lại'],
+  ['DONG_BO_TU_THANG', '', 'Chỉ lấy dữ liệu Sheet lớp từ tháng này trở đi (VD 12/2026); để trống = lấy mọi tháng'],
   ['LOP_KHONG_TU_NGHI', '9A, 9B, 8A, 8B', 'Lớp không tự đánh dấu nghỉ (VD lớp offline), cách nhau dấu phẩy; khớp theo đuôi tên lớp']
 ];
 
@@ -549,8 +550,7 @@ function suyNghiHoc_(hocTap, hsRows, boQua) {
   hsRows.forEach(function (r, i) {
     var ma = String(r[0]), tt = String(r[5] || ''), tuDong = tt.indexOf('Nghỉ (tự động') === 0;
     if (!ma || /^TN\d/.test(ma) || /gộp/i.test(tt) || (/nghỉ/i.test(tt) && !tuDong)) return;
-    if (!daCo[ma]) return;
-    var tatCa = Object.keys(daCo[ma]).concat([String(r[2])]);
+    var tatCa = Object.keys(daCo[ma] || {}).concat([String(r[2])]);
     if (tatCa.some(trongBoQua)) return;
     var dh = dangHoc[ma] || [], doi = { i: i };
     if (!dh.length) { if (!tuDong) doi.trangThai = NGHI_TU_DONG; }
@@ -561,6 +561,18 @@ function suyNghiHoc_(hocTap, hsRows, boQua) {
     if (doi.trangThai || doi.lop) out.push(doi);
   });
   return out;
+}
+
+/** '12/2026', '2026-12', 'T12_2026', 'tháng 12/2026' → '2026-12' ('' nếu trống / sai). */
+function thangTuCauHinh_(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') return Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', 'yyyy-MM');
+  var m = /^(\d{4})-(\d{1,2})/.exec(s) || null;
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2);
+  m = /(\d{1,2})\s*[\/_\-.]\s*(\d{4})/.exec(s);
+  if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12) return m[2] + '-' + ('0' + m[1]).slice(-2);
+  return '';
 }
 
 /** Ghi kết quả suyNghiHoc_ vào HocSinh. → { nghi, hocLai, doiLop } */
@@ -670,6 +682,8 @@ function dongBo_(chiLop, tuy) {
     var cfg = docCauHinh_();
     var lopRows = docBang_(TAB.LOP);
     var hocTap = [], cho = [], loi = [], moi = 0, soDong = 0, lopOk = [];
+    var tuCfg = thangTuCauHinh_(cfg.DONG_BO_TU_THANG);   /* v0.9.2: bỏ hẳn các tháng trước mốc */
+    var tuDoc = tuCfg && (!tuThang || tuCfg > tuThang) ? tuCfg : tuThang;
     var cungLop = function (a) { return boDau_(a) === boDau_(chiLop); };
     lopRows.forEach(function (r, idx) {
       var tenLop = chuanChu_(r[0]), id = layIdFile_(r[1]);
@@ -681,7 +695,7 @@ function dongBo_(chiLop, tuy) {
         var thangs = file.getSheets().map(function (sh) {
           var th = thangTuTenTab_(sh.getName());
           return th ? { th: th, sh: sh } : null;
-        }).filter(function (x) { return x && (!tuThang || x.th >= tuThang); }).sort(function (a, b) { return a.th < b.th ? -1 : 1; });
+        }).filter(function (x) { return x && (!tuDoc || x.th >= tuDoc); }).sort(function (a, b) { return a.th < b.th ? -1 : 1; });
         var cacThang = thangs.map(function (x) {
           var d = docTabThang_(x.sh.getDataRange().getDisplayValues(), x.th);
           if (d.loi) loi.push(tenLop + ' ' + x.sh.getName() + ': ' + d.loi);
@@ -730,6 +744,7 @@ function dongBo_(chiLop, tuy) {
       hocTap = hocTap.concat(docBang_(TAB.HOCTAP).filter(function (r) { return r[0] && !laThu(r) && (!cungLop(r[1]) || (!!tuThang && String(r[2]) < tuThang)); }));
       cho = cho.concat(docBang_(TAB.CHO).filter(function (r) { return r[0] && !cungLop(r[0]); }));
     }
+    if (tuCfg) hocTap = hocTap.filter(function (r) { return String(r[2]) >= tuCfg; });
     var hocTapThat = hocTap;
     hocTap = hocTap.concat(docBang_(TAB.HOCTAP).filter(laThu));
     ghiBang_(TAB.HOCTAP, hocTap);
