@@ -39,7 +39,8 @@ var CAUHINH_MAC_DINH = [
   ['EXP_VO_MUON', 3, 'Vở ghi nộp muộn'],
   ['EXP_QUIZ_HE_SO', 2, 'Mỗi bài quiz: điểm × hệ số'],
   ['EXP_KT15_HE_SO', 5, 'KT 15 phút: điểm (lấy điểm cao hơn nếu kiểm tra lại) × hệ số'],
-  ['EXP_KT50_HE_SO', 10, 'KT 50 phút: điểm × hệ số'],
+  ['EXP_KT50_HE_SO', 10, 'KT 50 phút: (điểm − mốc) × hệ số'],
+  ['KT_DIEM_SAN', 7, 'Kiểm tra 15p / 50p: chỉ cộng EXP cho phần điểm trên mốc này (VD 9 điểm → 2 × hệ số)'],
   ['EXP_THUONG_CHUYEN_CAN', 50, 'Thưởng tháng: từ 4 buổi trở lên, không vắng không phép'],
   ['EXP_THUONG_BTVN_DU', 50, 'Thưởng tháng: từ 3 bài trở lên, bài nào cũng ≥ 80%'],
   ['EXP_CAU_DUNG', 2, 'Mỗi câu luyện đề đúng'],
@@ -362,6 +363,17 @@ function soCH_(cfg, k) {
   return v;
 }
 
+/** Bỏ các ô điểm danh / vở / BTVN ghi ngày sau hôm nay (Sheet điền trước). Hàm thuần, trả bản sao. */
+function boNgayToi_(hs, thang, homNay) {
+  if (!hs || !homNay || typeof tdNgayBuoi_ !== 'function') return hs;
+  var toi = function (s) { var n = tdNgayBuoi_(thang, s); return !!n && n > homNay; };
+  var o = {}; Object.keys(hs).forEach(function (k) { o[k] = hs[k]; });
+  o.dd = (hs.dd || []).filter(function (d) { return !toi(d.ngay); });
+  o.vo = (hs.vo || []).filter(function (d) { return !toi(d.ngay); });
+  o.btvn = (hs.btvn || []).filter(function (b) { return !toi(b.han); });
+  return o;
+}
+
 /** EXP học tập của 1 học sinh trong 1 tháng (từ dữ liệu docTabThang_). Kết quả là số nguyên. */
 function tinhExpThang_(hs, cfg) {
   var e = { dd: 0, btvn: 0, vo: 0, quiz: 0, kt15: 0, kt50: 0, thuong: 0 };
@@ -381,11 +393,12 @@ function tinhExpThang_(hs, cfg) {
     else if (v.indexOf('MUON') >= 0) e.vo += soCH_(cfg, 'EXP_VO_MUON');
   });
   hs.quiz.forEach(function (q) { if (typeof q.d === 'number') e.quiz += Math.min(10, q.d) * soCH_(cfg, 'EXP_QUIZ_HE_SO'); });
+  var san = cfg.KT_DIEM_SAN === '' || cfg.KT_DIEM_SAN == null || isNaN(Number(cfg.KT_DIEM_SAN)) ? 7 : Number(cfg.KT_DIEM_SAN);
   function kt(arr, k) {
     var s = 0;
     arr.forEach(function (x) {
       var d = typeof x.lai === 'number' ? Math.max(x.lai, x.d || 0) : x.d;
-      if (typeof d === 'number') s += Math.min(10, d) * soCH_(cfg, k);
+      if (typeof d === 'number') s += Math.max(0, Math.min(10, d) - san) * soCH_(cfg, k);   /* chỉ phần điểm trên mốc (mặc định 7) */
     });
     return s;
   }
@@ -797,6 +810,7 @@ function dongBo_(chiLop, tuy) {
         var cacThang = thangs.map(function (x) {
           var d = docTabThang_(x.sh.getDataRange().getDisplayValues(), x.th);
           if (d.loi) loi.push(tenLop + ' ' + x.sh.getName() + ': ' + d.loi);
+          d.hocSinh = (d.hocSinh || []).map(function (h) { return boNgayToi_(h, x.th, homNay_()); });   /* ô ghi ngày chưa tới: chưa tính */
           return { thang: x.th, hocSinh: d.hocSinh };
         });
         var kq = ghepLop_(tenLop, cacThang, st, gio);
@@ -2398,12 +2412,19 @@ function gvExp(token, lop) {
     exp[String(r[0])] = r;
     if (String(r[10] || '') > capNhat) capNhat = String(r[10] || '');
   });
+  var theoLop = {};   /* EXP học tập tách theo lớp (em học nhiều lớp, VD Lý 7ONL1 + Hoá Sinh 7ONL1) */
+  docBang_(TAB.HOCTAP).forEach(function (r) {
+    var m = String(r[0] || ''), e = 0; if (!m) return;
+    try { e = (JSON.parse(r[4] || '{}').exp || {}).tong || 0; } catch (x) { }
+    var o = theoLop[m] = theoLop[m] || {}; o[String(r[1])] = (o[String(r[1])] || 0) + e;
+  });
   var ds = hsConHoc_().filter(function (h) {
     return toanTT || (h.lops || [h.lop]).some(function (l) { return ddLopBang_(l, lop); });
   }).map(function (h) {
     var r = exp[h.ma] || [];
     return { ma: h.ma, hoTen: h.hoTen, lop: h.lop, tong: Number(r[5]) || 0, thang: Number(r[7]) || 0, hocTap: Number(r[3]) || 0,
-      luyen: Number(r[4]) || 0, diemLop: Number(r[11]) || 0, cap: Number(r[6]) || 0, chuoi: Number(r[8]) || 0, luyenCuoi: String(r[9] || '') };
+      luyen: Number(r[4]) || 0, diemLop: Number(r[11]) || 0, taTu: Number(r[13]) || 0, cap: Number(r[6]) || 0, chuoi: Number(r[8]) || 0, luyenCuoi: String(r[9] || ''),
+      theoLop: Object.keys(theoLop[h.ma] || {}).map(function (l) { return { lop: l, exp: theoLop[h.ma][l] }; }) };
   });
   ds.sort(function (x, y) { return y.tong - x.tong || x.hoTen.localeCompare(y.hoTen, 'vi'); });
   return { lop: toanTT ? '*' : lop, cacLop: a.lop, tatCa: a.tatCa, capNhat: capNhat, ds: ds };

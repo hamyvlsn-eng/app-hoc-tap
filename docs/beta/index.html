@@ -3954,7 +3954,7 @@ function mxBang() {
         '<span class="mx-n">' + (hc || (i + 1)) + '</span>' +
         '<div class="sp"><div class="mx-ten"><b>' + esc(x.hoTen) + '</b> <span class="chip">Cấp ' + x.cap + '</span>' + (x.chuoi ? ' <span class="chip">🔥 ' + x.chuoi + ' ngày</span>' : '') + '</div>' +
         '<div class="mx-thanh"><i style="width:' + Math.max(2, Math.round(v / max * 100)) + '%"></i></div>' +
-        '<div class="muted small">' + (r.lop === '*' ? esc(x.lop) + ' · ' : '') + 'Học tập ' + mxSo(x.hocTap) + ' · Luyện đề ' + mxSo(x.luyen) + ' · Điểm lớp ' + mxSo(x.diemLop) + ' · Tháng này ' + mxSo(x.thang) +
+        '<div class="muted small">' + (r.lop === '*' ? esc(x.lop) + ' · ' : '') + 'Học tập ' + mxSo(x.hocTap) + ((x.theoLop || []).length > 1 ? ' (' + x.theoLop.map(function (t) { return esc(t.lop) + ' ' + mxSo(t.exp); }).join(' + ') + ')' : '') + ' · Luyện đề ' + mxSo(x.luyen) + ' · Điểm lớp ' + mxSo(x.diemLop) + (x.taTu ? ' · Tà tu ' + mxSo(x.taTu) : '') + ' · Tháng này ' + mxSo(x.thang) +
         (x.luyenCuoi ? ' · luyện gần nhất ' + esc(String(x.luyenCuoi).slice(0, 10)) : '') + '</div></div>' +
         '<div class="mx-diem"><b>' + mxSo(x.tong) + '</b><small>EXP</small></div></div>';
     }).join('') + '</div>';
