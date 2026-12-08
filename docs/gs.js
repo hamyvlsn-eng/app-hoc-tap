@@ -61,6 +61,7 @@ var CAUHINH_MAC_DINH = [
   ['TUDONG_LUYEN_TOI_DA_NGAY', 2, 'Điểm lớp "Luyện đề tốt": tối đa số lượt mỗi ngày'],
   ['TU_DANH_DAU_NGHI', 'TRUE', 'Mỗi lần đồng bộ: em không còn tên trong tháng mới nhất của mọi lớp, bị bỏ số thứ tự ở cột đầu, hoặc ghi "nghỉ" ở cột Ngày vào lớp → tự đánh dấu Nghỉ; có lại → tự học lại'],
   ['EXP_MOI_DIEM_LOP', 5, 'Mỗi 1 điểm lớp (thầy cô cộng/trừ, Zoom) đổi ra bao nhiêu EXP; 0 = không đổi'],
+  ['DIEM_LOP_TU_DONG', 'TRUE', 'TRUE = tự cộng điểm lớp từ Sheet lớp (có mặt, vở, BTVN…); FALSE = tắt: không tự sinh, không hiện, điểm lớp chỉ gồm điểm thầy cô cộng tay và Zoom'],
   ['EXP_DIEM_LOP_TU', '', 'Chỉ đổi điểm lớp ra EXP từ thời điểm này (vd 2026-12-08 08:55); để trống = không giới hạn'],
   ['EXP_CA_DIEM_TU_DONG', 'FALSE', 'TRUE = đổi cả điểm lớp tự động (từ Sheet lớp) ra EXP; FALSE = không (tránh tính 2 lần vì Sheet lớp đã cho EXP học tập)'],
   ['DONG_BO_TU_THANG', '', 'Chỉ lấy dữ liệu Sheet lớp từ tháng này trở đi (VD 12/2026); để trống = lấy mọi tháng'],
@@ -693,6 +694,12 @@ function layIdFile_(s) {
 
 /* ================= Đồng bộ (đọc Sheet lớp, ghi database) ================= */
 
+/** Điểm lớp tự động có bật không (CauHinh DIEM_LOP_TU_DONG, trống = bật). */
+function diemTuDongBat_(cfg) {
+  var v = String((cfg || docCauHinh_()).DIEM_LOP_TU_DONG == null ? '' : (cfg || docCauHinh_()).DIEM_LOP_TU_DONG).trim();
+  return !/^(false|không|khong|0|tắt|tat)$/i.test(v);
+}
+
 function docCauHinh_() {
   var sh = SpreadsheetApp.getActive().getSheetByName(TAB.CH), o = {};
   if (!sh || sh.getLastRow() < 2) return o;
@@ -845,7 +852,7 @@ function dongBo_(chiLop, tuy) {
       try { tuDong = tdApDung_(hocTapThat, lopOk); } catch (e) { loi.push('Điểm tự động: ' + e.message); }
     }
     var tomTat = 'Đồng bộ xong' + (chiLop ? ' lớp ' + chiLop : '') + ': ' + soDong + ' dòng học tập, ' + moi + ' HS mới, ' + cho.length + ' ca chờ xác nhận' +
-      (tuDong ? ', điểm lớp tự động +' + tuDong.moi + ' lần' + (tuDong.go ? ' (gỡ ' + tuDong.go + ')' : '') : '') +
+      (tuDong && !tuDong.tat ? ', điểm lớp tự động +' + tuDong.moi + ' lần' + (tuDong.go ? ' (gỡ ' + tuDong.go + ')' : '') : '') +
       (nghi && (nghi.nghi || nghi.hocLai || nghi.doiLop) ? ', nghỉ học: +' + nghi.nghi + ' em' + (nghi.hocLai ? ', học lại ' + nghi.hocLai : '') + (nghi.doiLop ? ', đổi lớp chính ' + nghi.doiLop : '') : '') +
       (loi.length ? ', ' + loi.length + ' lỗi: ' + loi.slice(0, 3).join(' | ') : '') + '.';
     Logger.log(tomTat);
@@ -2181,7 +2188,8 @@ function ddSoNguyen_(v) {
 
 /** Dòng DiemLop còn hiệu lực (Xoa trống). */
 function ddDongDiem_() {
-  return ddDoc_('DiemLop').filter(function (r) { return r[0] && String(r[9]).trim() === ''; }).map(function (r) {
+  var anTuDong = typeof diemTuDongBat_ === 'function' && !diemTuDongBat_();
+  return ddDoc_('DiemLop').filter(function (r) { return r[0] && String(r[9]).trim() === '' && !(anTuDong && String(r[7]) === 'tudong'); }).map(function (r) {
     return { maLan: String(r[0]), thoiGian: String(r[1]), lop: String(r[2]), ma: String(r[3]), diem: Number(r[4]) || 0,
       maLoai: String(r[5]), ghiChu: String(r[6]), nguon: String(r[7]), giaoVien: String(r[8]) };
   });
@@ -3332,8 +3340,10 @@ function tdLuotTheoHs_() {
  * → { moi, go }
  */
 function tdApDung_(hocTap, lopMoi, chiMa) {
+  var cfg = docCauHinh_();
+  if (typeof diemTuDongBat_ === 'function' && !diemTuDongBat_(cfg)) return { moi: 0, go: 0, tat: true };
   tdDamBaoTab_();
-  var qt = tdQuyTac_(), tuNgay = tdTuNgay_(), cfg = docCauHinh_();
+  var qt = tdQuyTac_(), tuNgay = tdTuNgay_();
   var dangHoc = {}, lopCua = {};
   hsDangHocKhongDem_().forEach(function (h) { dangHoc[h.ma] = 1; lopCua[h.ma] = h.lop; });
   var can = [], khoaSheet = {};
