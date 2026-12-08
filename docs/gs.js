@@ -21,6 +21,7 @@ var HEADERS = {
   NganHangCau: ['MaCau', 'Chuong', 'Dang', 'DoKho', 'Loai', 'De', 'LuaChon', 'DapAn', 'LoiGiai', 'Anh', 'Nguon', 'Bat', 'Lop', 'Mon', 'Bai'],
   LuotLuyen: ['MaLuot', 'Ma', 'ThoiGian', 'De', 'SoCau', 'SoDung', 'GiayLam', 'Exp', 'ChiTiet'],
   TaTu: ['MaHS', 'JSON', 'CapNhat'],
+  ChuongMo: ['Lop', 'JSON', 'GiaoVien', 'CapNhat'],
   Exp: ['Ma', 'HoTen', 'Lop', 'ExpHocTap', 'ExpLuyen', 'TongExp', 'Cap', 'ExpThangNay', 'ChuoiNgay', 'NgayLuyenCuoi', 'CapNhat', 'ExpDiemLop', 'ExpDiemLopThang', 'ExpTaTu'],
   NhiemVu: ['MaNV', 'Ten', 'Loai', 'DieuKien', 'Exp', 'Bat'],
   HuyHieu: ['MaHH', 'Ten', 'MoTa', 'DieuKien', 'Bat'],
@@ -63,6 +64,7 @@ var CAUHINH_MAC_DINH = [
   ['TUDONG_LUYEN_TOI_DA_NGAY', 2, 'Điểm lớp "Luyện đề tốt": tối đa số lượt mỗi ngày'],
   ['TU_DANH_DAU_NGHI', 'TRUE', 'Mỗi lần đồng bộ: em không còn tên trong tháng mới nhất của mọi lớp, bị bỏ số thứ tự ở cột đầu, hoặc ghi "nghỉ" ở cột Ngày vào lớp → tự đánh dấu Nghỉ; có lại → tự học lại'],
   ['EXP_MOI_DIEM_LOP', 5, 'Mỗi 1 điểm lớp (thầy cô cộng/trừ, Zoom) đổi ra bao nhiêu EXP; 0 = không đổi'],
+  ['KE_HOACH_DAY_HOC', '', 'Link Google Sheet kế hoạch dạy học (lộ trình từng lớp): app gợi ý chương lớp đã học tới hôm nay'],
   ['TATU_BAT', 'TRUE', 'Tà tu – Nhập ma cho học sinh: TRUE bật, FALSE tắt'],
   ['TATU_CAP_VAO', 3, 'Tà tu: cấp tối thiểu để nhập ma (hoặc đủ chuỗi ở dòng dưới)'],
   ['TATU_CHUOI_VAO', 7, 'Tà tu: chuỗi ngày luyện tối thiểu để nhập ma'],
@@ -864,6 +866,7 @@ function dongBo_(chiLop, tuy) {
     try { nghi = apNghiHoc_(hocTapThat, cfg); } catch (e) { loi.push('Đánh dấu nghỉ: ' + e.message); }
     ghiCacLop_(hocTapThat);
     var homNay = gio.slice(0, 10);
+    if (!chiLop && typeof cmCapNhatGoiY_ === 'function') try { cmCapNhatGoiY_(); } catch (e) { loi.push('Kế hoạch dạy học: ' + e.message); }
     var taTuExp = {};
     if (typeof ttExpTatCa_ === 'function') try { taTuExp = ttExpTatCa_(); } catch (e) { loi.push('Tà tu: ' + e.message); }
     var expRows = tongHopExp_(hocTap, docBang_(TAB.LUOT), homNay, soCH_(cfg, 'CAP_HE_SO'), gio, expDiemLopTatCa_(cfg, homNay), taTuExp);
@@ -3782,8 +3785,10 @@ function khoiCuaHs_(hs) {
 /** Ngân hàng câu cho 1 em: câu không ghi lớp, hoặc đúng khối của em. */
 function nganHangHs_(hs) {
   var k = khoiCuaHs_(hs), bank = nganHang_();
-  if (!k.length) return bank;
-  return bank.filter(function (c) { var l = String(c.Lop || '').trim(); return !l || k.indexOf(l) >= 0; });
+  if (k.length) bank = bank.filter(function (c) { var l = String(c.Lop || '').trim(); return !l || k.indexOf(l) >= 0; });
+  /* v0.10.1: chỉ chương lớp đã học (giáo viên tích) */
+  if (typeof cmLoc_ === 'function') try { bank = cmLoc_(hs, bank); } catch (e) { Logger.log('cmLoc_: ' + e.message); }
+  return bank;
 }
 
 /* ---------- Giáo viên: tìm câu ---------- */
@@ -4677,3 +4682,238 @@ function modTaTuBang(token) {
 }
 
 if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { ttTinh_: ttTinh_, ttMonLuot_: ttMonLuot_ });
+
+/* ===== ModChuongMo.gs ===== */
+/* ================= Chương đã học theo lớp (v0.10.1) =================
+ * Giáo viên tích các chương lớp đã học → học sinh lớp đó chỉ thấy / chỉ được ra đề từ các chương đó (cả đề tổng hợp).
+ * Lớp chưa tích chương nào của 1 môn: môn đó mở hết như cũ.
+ * Gợi ý: đọc Sheet "Kế hoạch dạy học" (CauHinh KE_HOACH_DAY_HOC), cột ngày của đúng lớp, bài có ngày ≤ hôm nay → chương SGK.
+ * Tab ChuongMo: Lop | JSON {mo: [{ten, mon}], goiY: [{ten, mon, bai}], goiYLuc} | GiaoVien | CapNhat
+ */
+var CM_MON = { L: 'Vật lý', H: 'Hoá học', S: 'Sinh học' };
+
+function cmKhoaLop_(s) { return boDau_(s).replace(/\bvat\s+/g, '').replace(/[^a-z0-9]/g, ''); }
+function cmMonLop_(lop) {
+  var k = boDau_(lop), o = [];
+  if (/\bly\b/.test(k)) o.push('Vật lý');
+  if (/\bhoa\b/.test(k)) o.push('Hoá học');
+  if (/\bsinh\b/.test(k)) o.push('Sinh học');
+  return o.length ? o : ['Vật lý', 'Hoá học', 'Sinh học'];
+}
+function cmKhoiLop_(lop) { var m = /([6-9])\s*(?:onl|[a-z])/i.exec(boDau_(lop)); return m ? m[1] : ''; }
+/** Khoá so khớp chương: bỏ "Chương III." ở đầu, bỏ dấu và dấu câu. */
+function cmChuanCh_(s) {
+  return boDau_(s).replace(/^chuong\s+[ivxlc0-9]+\s*[.:\-–]?\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function cmKhopCh_(a, b) {
+  a = cmChuanCh_(a); b = cmChuanCh_(b);
+  if (!a || !b) return false;
+  return a === b || (a.length >= 4 && b.indexOf(a) >= 0) || (b.length >= 4 && a.indexOf(b) >= 0);
+}
+
+/* ---------- đọc / ghi ---------- */
+function cmDocHet_() {
+  var o = {};
+  if (!SpreadsheetApp.getActive().getSheetByName('ChuongMo')) return o;
+  docBang_('ChuongMo').forEach(function (r, i) {
+    var lop = String(r[0] || ''); if (!lop) return;
+    var st; try { st = JSON.parse(r[1] || '{}'); } catch (e) { st = {}; }
+    o[cmKhoaLop_(lop)] = { dong: i + 2, lop: lop, st: { mo: st.mo || [], goiY: st.goiY || [], goiYLuc: st.goiYLuc || '' } };
+  });
+  return o;
+}
+function cmGhi_(lop, st, gv, dong) {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('ChuongMo');
+  if (!sh) { sh = ss.insertSheet('ChuongMo'); sh.getRange(1, 1, 1, 4).setValues([HEADERS.ChuongMo]); dong = 0; }
+  var v = [[lop, JSON.stringify(st), gv || '', gioNay_()]];
+  if (dong) sh.getRange(dong, 1, 1, 4).setNumberFormat('@').setValues(v); else themDong_('ChuongMo', v);
+}
+
+/** Danh sách chương cho 1 lớp: chương SGK của khối/môn + chương có trong kho (đặt tên khác SGK). */
+function cmDsChuong_(lop) {
+  var khoi = cmKhoiLop_(lop), mons = cmMonLop_(lop), ds = [], dem = {};
+  nganHang_().forEach(function (c) {
+    if (String(c.Bat).toUpperCase() === 'FALSE' || !c.Chuong) return;
+    if (khoi && String(c.Lop || '').trim() && String(c.Lop).trim() !== khoi) return;
+    var m = typeof monCau_ === 'function' ? monCau_(c) : (c.Mon || 'Vật lý');
+    if (mons.indexOf(m) < 0) return;
+    var k = m + '|' + c.Chuong; dem[k] = (dem[k] || 0) + 1;
+  });
+  ((typeof CT_KHTN !== 'undefined' && CT_KHTN[khoi]) || []).forEach(function (x) {
+    var m = CM_MON[x[0]] || 'Vật lý';
+    if (mons.indexOf(m) < 0) return;
+    var so = 0;
+    Object.keys(dem).forEach(function (k) { var p = k.split('|'); if (p[0] === m && cmKhopCh_(p.slice(1).join('|'), x[1])) { so += dem[k]; dem[k] = -1e9; } });
+    ds.push({ ten: x[1], mon: m, soCau: Math.max(0, so), sgk: true });
+  });
+  Object.keys(dem).forEach(function (k) {
+    if (dem[k] <= 0) return;
+    var p = k.split('|'); ds.push({ ten: p.slice(1).join('|'), mon: p[0], soCau: dem[k], sgk: false });
+  });
+  return ds;
+}
+
+/* ---------- lọc ngân hàng cho học sinh ---------- */
+/** → null (không lọc) hoặc { mon: [tên chương mở] } theo các lớp của em. */
+function cmMoCuaHs_(hs) {
+  var ban = cmDocHet_(), out = null;
+  (hs.lops || [hs.lop]).forEach(function (l) {
+    var b = ban[cmKhoaLop_(l)]; if (!b || !b.st.mo.length) return;
+    out = out || {};
+    var mons = cmMonLop_(l);
+    mons.forEach(function (m) {
+      var co = b.st.mo.filter(function (x) { return (x.mon || m) === m; });
+      if (co.length) out[m] = (out[m] || []).concat(co.map(function (x) { return x.ten; }));
+    });
+  });
+  return out;
+}
+function cmLoc_(hs, bank) {
+  var mo = cmMoCuaHs_(hs);
+  if (!mo) return bank;
+  return bank.filter(function (c) {
+    var m = typeof monCau_ === 'function' ? monCau_(c) : (c.Mon || 'Vật lý'), ds = mo[m];
+    if (!ds) return true;
+    return ds.some(function (t) { return cmKhopCh_(c.Chuong, t); });
+  });
+}
+
+/* ---------- giáo viên ---------- */
+/** gvChuongLop(token, lop) → { lop, khoi, mons, ds: [{ten, mon, soCau, sgk, mo, goiY}], coMo, goiYLuc, coKeHoach } */
+function gvChuongLop(token, lop) {
+  var a = gvAuth_(token);
+  lop = ddLopCuaGv_(a, lop);
+  var b = cmDocHet_()[cmKhoaLop_(lop)], st = b ? b.st : { mo: [], goiY: [] };
+  var ds = cmDsChuong_(lop).map(function (x) {
+    x.mo = st.mo.some(function (y) { return (y.mon || x.mon) === x.mon && cmKhopCh_(y.ten, x.ten); });
+    var g = st.goiY.filter(function (y) { return y.mon === x.mon && cmKhopCh_(y.ten, x.ten); })[0];
+    x.goiY = !!g; x.baiGoiY = g ? g.bai || '' : '';
+    return x;
+  });
+  return { lop: lop, khoi: cmKhoiLop_(lop), mons: cmMonLop_(lop), ds: ds, coMo: st.mo.length > 0, goiYLuc: st.goiYLuc || '',
+    coKeHoach: !!String(docCauHinh_().KE_HOACH_DAY_HOC || '').trim() };
+}
+
+/** gvChuongLuu(token, lop, mo: [{ten, mon}]) – mảng rỗng = mở hết. */
+function gvChuongLuu(token, lop, mo) {
+  var a = gvAuth_(token);
+  lop = ddLopCuaGv_(a, lop);
+  mo = (mo instanceof Array ? mo : []).slice(0, 200).map(function (x) {
+    return { ten: String(x && x.ten || '').slice(0, 150), mon: CM_MON[x && x.mon] || String(x && x.mon || '') };
+  }).filter(function (x) { return x.ten; });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var b = cmDocHet_()[cmKhoaLop_(lop)], st = b ? b.st : { mo: [], goiY: [], goiYLuc: '' };
+    st.mo = mo;
+    cmGhi_(b ? b.lop : lop, st, a.ten, b && b.dong);
+    PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
+  } finally { lock.releaseLock(); }
+  return gvChuongLop(token, lop);
+}
+
+/* ---------- gợi ý từ Sheet kế hoạch dạy học ---------- */
+var CM_CHUNG = /^(chua|huong|dan|kiem|tra|ktra|on|tap|thi|bt|btap|btvn|tiet|tiep|bai|nang cao|va|cua|cac|nhung|mot|so|trong|the|thi|hoc|ki|ky|giua|cuoi|ly thuyet|lt|phan|chuong|\d+)$/;
+
+/** Ngày "13/7" trong năm học có hôm nay → 'yyyy-MM-dd' (tháng 7–12 thuộc năm đầu năm học). */
+function cmNgay_(s, homNay) {
+  var m = /^\s*(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{2,4}))?\s*$/.exec(String(s || ''));
+  if (!m) return '';
+  var d = +m[1], th = +m[2]; if (d < 1 || d > 31 || th < 1 || th > 12) return '';
+  var y0 = +homNay.slice(0, 4), t0 = +homNay.slice(5, 7), dau = t0 >= 7 ? y0 : y0 - 1;
+  var y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : (th >= 7 ? dau : dau + 1);
+  return y + '-' + ('0' + th).slice(-2) + '-' + ('0' + d).slice(-2);
+}
+
+/** Tên bài trong lộ trình → chương SGK (khối, mã môn L/H/S). Hàm thuần. → tên chương hoặc '' */
+function cmChuongTuBai_(bai, khoi, ma) {
+  var tu = boDau_(bai).replace(/^bai\s*\d+\s*[:.]/, ' ').replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
+    .filter(function (w) { return w && !CM_CHUNG.test(w); });
+  if (!tu.length) return '';
+  var best = '', diem = 0;
+  ((typeof CT_KHTN !== 'undefined' && CT_KHTN[khoi]) || []).forEach(function (x) {
+    if (ma && x[0] !== ma && !(x[0] === 'C' && ma === 'L')) return;
+    [x[1]].concat(x[2] || []).forEach(function (t) {
+      var w = ' ' + boDau_(t).replace(/^bai\s*\d+\s*[.:]/, ' ').replace(/^chuong\s+[ivxlc0-9]+\s*[.:]?/, ' ').replace(/[^a-z0-9]+/g, ' ') + ' ';
+      var trung = tu.filter(function (k) { return w.indexOf(' ' + k + ' ') >= 0; }).length, d = trung / tu.length;
+      if (trung >= Math.min(2, tu.length) && d >= diem) { diem = d; best = x[1]; }   /* ngang điểm: lấy chương sau */
+    });
+  });
+  return diem >= 0.6 ? best : '';
+}
+
+/** Đọc 1 tab lộ trình (mảng giá trị hiển thị). Hàm thuần. → { khoaLop: [{ten, mon, bai, ngay}] } */
+function cmDocLoTrinh_(rows, khoi, homNay, khoaCan) {
+  var out = {};
+  var iHd = -1;
+  for (var i = 0; i < Math.min(8, rows.length); i++) if ((rows[i] || []).some(function (v) { return boDau_(v).trim() === 'bai'; })) { iHd = i; break; }
+  if (iHd < 0) return out;
+  var hd = rows[iHd].map(function (v) { return boDau_(v).trim(); });
+  hd.forEach(function (h, j) {
+    var kl = cmKhoaLop_(rows[iHd][j]);
+    if (!kl || !khoaCan[kl]) return;
+    var cBai = -1, cMon = -1;
+    for (var k = j - 1; k >= 0; k--) { if (cBai < 0 && hd[k] === 'bai') cBai = k; if (cMon < 0 && hd[k] === 'mon') cMon = k; if (cBai >= 0 && cMon >= 0) break; }
+    if (cBai < 0) return;
+    var monKhoi = /\bly\b/.test(boDau_(rows[iHd][j])) && !/hoa|sinh/.test(boDau_(rows[iHd][j])) ? 'L' : '', monDong = monKhoi || 'L';
+    for (var r = iHd + 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      if (cMon >= 0 && String(row[cMon] || '').trim()) {
+        var mm = boDau_(row[cMon]); monDong = /sinh/.test(mm) ? 'S' : /hoa/.test(mm) ? 'H' : /ly/.test(mm) ? 'L' : monDong;
+      }
+      var ngay = cmNgay_(row[j], homNay), bai = String(row[cBai] || '').trim();
+      if (!bai && cBai > 0 && !/^\s*\d*\s*$/.test(String(row[cBai - 1] || ''))) bai = String(row[cBai - 1]).trim();   /* Sheet lệch 1 cột */
+      if (!ngay || ngay > homNay || !bai) continue;
+      var ma = monKhoi || monDong, ch = cmChuongTuBai_(bai, khoi, ma);
+      if (!ch) continue;
+      var ds = out[kl] = out[kl] || [];
+      if (!ds.some(function (x) { return x.ten === ch; })) ds.push({ ten: ch, mon: CM_MON[ma === 'C' ? 'L' : ma] || 'Vật lý', bai: bai, ngay: ngay });
+    }
+  });
+  /* chương xa nhất đã dạy của mỗi môn → coi như đã học mọi chương đứng trước (theo thứ tự SGK) */
+  var ct = (typeof CT_KHTN !== 'undefined' && CT_KHTN[khoi]) || [];
+  Object.keys(out).forEach(function (kl) {
+    var xa = {};
+    out[kl].forEach(function (x) { ct.forEach(function (c, i) { if (c[1] === x.ten) xa[x.mon] = Math.max(xa[x.mon] == null ? -1 : xa[x.mon], i); }); });
+    ct.forEach(function (c, i) {
+      var mon = CM_MON[c[0] === 'C' ? 'L' : c[0]];
+      if (xa[mon] != null && i < xa[mon] && !out[kl].some(function (x) { return x.ten === c[1]; })) out[kl].push({ ten: c[1], mon: mon, bai: '', ngay: '' });
+    });
+  });
+  return out;
+}
+
+/** Cập nhật gợi ý cho mọi lớp (chạy trong đồng bộ). → số lớp có gợi ý */
+function cmCapNhatGoiY_() {
+  var id = layIdFile_(docCauHinh_().KE_HOACH_DAY_HOC || '');
+  if (!id) return 0;
+  var file;
+  try { file = SpreadsheetApp.openById(id); } catch (e) { Logger.log('Kế hoạch dạy học: ' + e.message); return 0; }
+  var hn = homNay_(), lopRows = docBang_(TAB.LOP), khoaCan = {}, tenLop = {};
+  lopRows.forEach(function (r) { var t = chuanChu_(r[0]); if (t) { khoaCan[cmKhoaLop_(t)] = 1; tenLop[cmKhoaLop_(t)] = t; } });
+  var gop = {};
+  file.getSheets().forEach(function (sh) {
+    var ten = boDau_(sh.getName());
+    if (/ban sao/.test(ten) || !/lo trinh/.test(ten)) return;
+    var mk = /lop\s*([6-9])\b|\b([6-9])\s*(new|-)/.exec(ten), khoi = mk ? (mk[1] || mk[2]) : '';
+    if (!khoi) return;
+    var kq = cmDocLoTrinh_(sh.getDataRange().getDisplayValues(), khoi, hn, khoaCan);
+    Object.keys(kq).forEach(function (kl) {
+      var ds = gop[kl] = gop[kl] || [];
+      kq[kl].forEach(function (x) { if (!ds.some(function (y) { return y.ten === x.ten; })) ds.push(x); });
+    });
+  });
+  var ban = cmDocHet_(), so = 0;
+  Object.keys(gop).forEach(function (kl) {
+    var b = ban[kl], st = b ? b.st : { mo: [], goiY: [], goiYLuc: '' };
+    var moi = JSON.stringify(gop[kl].map(function (x) { return x.ten; }).sort());
+    if (moi === JSON.stringify(st.goiY.map(function (x) { return x.ten; }).sort())) return;
+    st.goiY = gop[kl]; st.goiYLuc = gioNay_();
+    cmGhi_(b ? b.lop : tenLop[kl], st, 'Kế hoạch dạy học', b && b.dong);
+    if (!b) ban = cmDocHet_();
+    so++;
+  });
+  return so;
+}
+
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { cmChuongTuBai_: cmChuongTuBai_, cmDocLoTrinh_: cmDocLoTrinh_ });

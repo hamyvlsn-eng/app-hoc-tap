@@ -385,6 +385,7 @@ export class May {
     if (lop) lop.hang.slice(1).forEach(r => { if (!r || (chiLop && String(r[0]).trim() !== String(chiLop).trim())) return; const m = /[-\w]{25,}/.exec(String(r[1] || '')); if (m) ids.set(m[0], 'Lớp ' + r[0]); });
     const ch = this.book.getSheetByName('CauHinh');
     if (ch && !chiLop) ch.hang.forEach(r => { if (r && r[0] === 'PHAN_CONG_GV') { const m = /[-\w]{25,}/.exec(String(r[1] || '')); if (m) ids.set(m[0], 'Bảng phân công giáo viên'); } });
+    if (ch && !chiLop) ch.hang.forEach(r => { if (r && r[0] === 'KE_HOACH_DAY_HOC') { const m = /[-\w]{25,}/.exec(String(r[1] || '')); if (m) ids.set(m[0], 'Kế hoạch dạy học'); } });
     return ids;
   }
 }

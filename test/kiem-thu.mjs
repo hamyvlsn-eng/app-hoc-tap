@@ -111,6 +111,19 @@ const cn = await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); that(cn.ok || /giây|
   const bg = await goi('modTaTuBang', [dn.v.token]); that(bg.ok && Array.isArray(bg.v), 'Tà tu: bảng Ma giới');
   const dl = await goi('layDuLieu', [dn.v.token]); that(dl.ok && dl.v.mod && dl.v.mod.TaTu && dl.v.mod.TaTu.bat, 'Tà tu: gắn vào layDuLieu');
 }
+{ // chương đã học theo lớp
+  const d0 = (await goi('layDuLieu', [dn.v.token])).v, lopHs = d0.hs.lop, chs = d0.chuong;
+  that(chs.length > 1, 'có nhiều chương để thử');
+  const g = await goi('gvChuongLop', [tk, lopHs]);
+  that(g.ok && Array.isArray(g.v.ds) && g.v.coMo === false, 'gvChuongLop ' + JSON.stringify(g).slice(0, 120));
+  const luu = await goi('gvChuongLuu', [tk, lopHs, [{ ten: chs[0].ten, mon: chs[0].mon }]]);
+  that(luu.ok && luu.v.coMo, 'lưu chương mở');
+  eq((await goi('layDuLieu', [dn.v.token])).v.chuong.map(c => c.ten), [chs[0].ten], 'học sinh chỉ thấy chương đã mở');
+  const de = await goi('layDe', [dn.v.token, '']);
+  that(de.ok && de.v.cau.length > 0, 'đề tổng hợp chỉ lấy chương đã mở');
+  await goi('gvChuongLuu', [tk, lopHs, []]);
+  eq((await goi('layDuLieu', [dn.v.token])).v.chuong.length, chs.length, 'bỏ tích hết = mở hết');
+}
 eq((await goi('khongCo', [])).error, 'Không có chức năng khongCo', 'chặn hàm lạ');
 
 // 6. Hai máy chủ (2 Edge worker) cùng ghi: không mất dữ liệu
