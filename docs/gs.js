@@ -4855,7 +4855,8 @@ function cmDocLoTrinh_(rows, khoi, homNay, khoaCan) {
     var cBai = -1, cMon = -1;
     for (var k = j - 1; k >= 0; k--) { if (cBai < 0 && hd[k] === 'bai') cBai = k; if (cMon < 0 && hd[k] === 'mon') cMon = k; if (cBai >= 0 && cMon >= 0) break; }
     if (cBai < 0) return;
-    var monKhoi = /\bly\b/.test(boDau_(rows[iHd][j])) && !/hoa|sinh/.test(boDau_(rows[iHd][j])) ? 'L' : '', monDong = monKhoi || 'L';
+    var tenCot = boDau_(rows[iHd][j]);
+    var monKhoi = /\bly\b/.test(tenCot) && !/hoa|sinh/.test(tenCot) ? 'L' : '', monDong = monKhoi || (/hoa/.test(tenCot) ? 'H' : /sinh/.test(tenCot) ? 'S' : 'L');
     for (var r = iHd + 1; r < rows.length; r++) {
       var row = rows[r] || [];
       if (cMon >= 0 && String(row[cMon] || '').trim()) {
