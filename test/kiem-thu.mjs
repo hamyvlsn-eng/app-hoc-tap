@@ -101,6 +101,16 @@ const cn = await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); that(cn.ok || /giây|
   const d1 = await goi('gvDoiTen', [tk, lopEm, l1.ma, '']);
   that(d1.ok && d1.v.tenGoi === '' && d1.v.ten !== 'Bé Bông', 'về tên mặc định');
 }
+{ // Tà tu
+  const tx = await goi('modTaTuXem', [dn.v.token]);
+  that(tx.ok && tx.v.bat === true && tx.v.dang === null, 'Tà tu: xem trạng thái ' + JSON.stringify(tx).slice(0, 160));
+  const sai = await goi('modTaTuNhap', [dn.v.token, 'rong']);
+  eq(sai.error, 'Nhánh không hợp lệ.', 'Tà tu: chặn nhánh lạ');
+  const nh = await goi('modTaTuNhap', [dn.v.token, 'fox']);
+  that(nh.ok ? nh.v.dang && nh.v.dang.choBatDau : /Cần cấp/.test(nh.error), 'Tà tu: ký khế ước hoặc báo chưa đủ điều kiện ' + JSON.stringify(nh).slice(0, 160));
+  const bg = await goi('modTaTuBang', [dn.v.token]); that(bg.ok && Array.isArray(bg.v), 'Tà tu: bảng Ma giới');
+  const dl = await goi('layDuLieu', [dn.v.token]); that(dl.ok && dl.v.mod && dl.v.mod.TaTu && dl.v.mod.TaTu.bat, 'Tà tu: gắn vào layDuLieu');
+}
 eq((await goi('khongCo', [])).error, 'Không có chức năng khongCo', 'chặn hàm lạ');
 
 // 6. Hai máy chủ (2 Edge worker) cùng ghi: không mất dữ liệu
