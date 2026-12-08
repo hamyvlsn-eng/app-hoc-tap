@@ -1285,13 +1285,18 @@ function veXepHang() {
     return '<button data-l="' + a[0] + '" class="' + (x.loai === a[0] ? 'on' : '') + '">' + a[1] + '</button>'; }).join('') + '</div>' +
     '<div class="seg small" style="margin-top:0">' + [['lop', '👥 Lớp em'], ['tatCa', '🏫 Toàn trung tâm']].map(function (a) {
     return '<button data-p="' + a[0] + '" class="' + (x.pham === a[0] ? 'on' : '') + '">' + a[1] + '</button>'; }).join('') + '</div>' +
-    '<div id="xhBody"><div class="spin" style="min-height:30vh">Đang tải…</div></div>';
+    '<div id="xhLop"></div><div id="xhBody"><div class="spin" style="min-height:30vh">Đang tải…</div></div>';
   $('app').innerHTML = h;
   HOOK('sau_ve', $('app').dataset.v);
   Array.prototype.forEach.call(document.querySelectorAll('[data-l]'), function (b) { b.onclick = function () { x.loai = b.dataset.l; veXepHang(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-p]'), function (b) { b.onclick = function () { x.pham = b.dataset.p; veXepHang(); }; });
-  call('xepHang', [S.token, x.loai]).then(function (r) {
+  call('xepHang', [S.token, x.loai, x.lop || '']).then(function (r) {
     var b = r[x.pham], top = b.top, g = '';
+    /* em học nhiều lớp: chọn lớp để xem bảng "Lớp em" */
+    if (x.pham === 'lop' && r.cacLop && r.cacLop.length > 1) {
+      $('xhLop').innerHTML = '<div class="chips">' + r.cacLop.map(function (l) { return '<button data-xl="' + esc(l) + '" class="' + (l === r.lopChon ? 'on' : '') + '">📘 ' + esc(l) + '</button>'; }).join('') + '</div>';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-xl]'), function (e) { e.onclick = function () { x.lop = e.dataset.xl; veXepHang(); }; });
+    } else $('xhLop').innerHTML = '';
     if (!top.length) g = '<div class="card" style="text-align:center"><div style="font-size:44px">🏁</div><b>Chưa có ai có điểm</b><div class="muted small">Làm đề để mở bảng!</div></div>';
     else {
       var bu = [top[1], top[0], top[2]], cao = [74, 100, 56], hc = ['🥈', '🥇', '🥉'], mau = ['sky', 'gold', 'peach'];

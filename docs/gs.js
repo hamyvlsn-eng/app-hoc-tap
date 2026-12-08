@@ -1119,7 +1119,7 @@ var API = {
     }
   },
 
-  xepHang: function (token, loai) {
+  xepHang: function (token, loai, lop) {
     var hs = auth_(token), cache = CacheService.getScriptCache();
     loai = ['tuan', 'thang', 'tong'].indexOf(loai) >= 0 ? loai : 'tuan';
     var key = 'xh' + phienBanDuLieu_() + ':' + loai, c = cache.get(key), ds;
@@ -1147,11 +1147,16 @@ var API = {
         hangToi: toi + 1, diemToi: toi >= 0 ? list[toi][3] : 0, tong: list.length
       };
     }
-    /* "Lớp em" = các bạn học chung ít nhất 1 lớp với em */
+    /* "Lớp em" = các bạn trong MỘT lớp em đang chọn (em học nhiều lớp thì chọn từng lớp; mặc định lớp chính).
+       Trước v0.9.1 gộp mọi lớp em học → em học cả Lý và Hoá Sinh thấy gần gấp đôi sĩ số. */
+    var cacLop = hs.lops && hs.lops.length ? hs.lops : [hs.lop];
+    var chon = cacLop.filter(function (l) { return lop && lopBang_(l, lop); })[0] || hs.lop || cacLop[0];
     var cung = {};
-    hsDangHoc_().forEach(function (h) { if ((hs.lops || [hs.lop]).some(function (l) { return hsCoLop_(h, l); })) cung[h.ma] = 1; });
+    hsConHoc_().forEach(function (h) { if (hsCoLop_(h, chon)) cung[h.ma] = 1; });
     cung[hs.ma] = 1;
-    return { loai: loai, lop: bang(ds.filter(function (r) { return cung[r[0]]; })), tatCa: bang(ds) };
+    var bl = bang(ds.filter(function (r) { return cung[r[0]]; }));
+    bl.siSo = Object.keys(cung).length;
+    return { loai: loai, lopChon: chon, cacLop: cacLop, lop: bl, tatCa: bang(ds) };
   }
 };
 
