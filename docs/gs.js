@@ -2487,10 +2487,14 @@ function docChatZoom_(noiDung, dsGv, tuyChon) {
 
 /** Tin nhắn thô trong file chat Zoom: [{ten, giay, nd}]. Nội dung cùng dòng hoặc ở dòng sau. Hàm thuần. */
 function docTinZoom_(noiDung) {
-  var re = /^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s+From\s+(.+?)(?:\s+to\s+[^:]*?)?\s*:\s*(.*)$/i;
+  /* Zoom tiếng Anh: "21:40:29 From An to Everyone : …"; tiếng Việt: "21:40:29 Từ An Nhiên : …" / "Từ An đến Mọi người : …";
+     Zoom mới: "21:40:29<tab>An Nhiên:<tab>…" */
+  var re = /^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(?:From|Từ|Tu)\s+(.+?)(?:\s+(?:to|đến|tới|den|toi)\s+[^:]*?)?\s*:\s*(.*)$/i;
+  var reTab = /^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\t+([^\t:]+?)\s*:\s*\t*(.*)$/;
   var tin = [], cur = null;
   String(noiDung || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).forEach(function (s) {
-    var m = re.exec(s);
+    s = s.normalize ? s.normalize('NFC') : s;
+    var m = re.exec(s) || reTab.exec(s);
     if (m) {
       cur = { ten: m[4].replace(/\s+/g, ' ').trim(), giay: Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] || 0), nd: m[5] };
       tin.push(cur);
