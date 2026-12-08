@@ -92,6 +92,15 @@ const cn = await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); that(cn.ok || /giây|
   that(e1.ok && e1.v.lop === l1 && e1.v.ds.every((h, i, a) => !i || a[i - 1].tong >= h.tong), 'gvExp 1 lớp, EXP cao trước');
   eq((await goi('gvExp', ['GV:gia.abc', l1])).error, 'Phiên đăng nhập giáo viên hết hạn.', 'gvExp chặn token giả');
 }
+{ // đổi tên gọi
+  const l1 = (await goi('gvExp', [tk, '*'])).v.ds[0];
+  const lopEm = l1.lop, d0 = await goi('gvDoiTen', [tk, lopEm, l1.ma, 'Bé Bông']);
+  eq(d0.v && d0.v.ten, 'Bé Bông', 'đặt tên gọi');
+  const lg = await goi('gvLop', [tk, lopEm, 'tuan']);
+  eq(lg.v.ds.find(x => x.ma === l1.ma).ten, 'Bé Bông', 'lưới lớp dùng tên gọi');
+  const d1 = await goi('gvDoiTen', [tk, lopEm, l1.ma, '']);
+  that(d1.ok && d1.v.tenGoi === '' && d1.v.ten !== 'Bé Bông', 'về tên mặc định');
+}
 eq((await goi('khongCo', [])).error, 'Không có chức năng khongCo', 'chặn hàm lạ');
 
 // 6. Hai máy chủ (2 Edge worker) cùng ghi: không mất dữ liệu
