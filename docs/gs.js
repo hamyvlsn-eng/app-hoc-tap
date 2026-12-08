@@ -58,7 +58,9 @@ var CAUHINH_MAC_DINH = [
   ['TUDONG_TU_NGAY', '', 'Điểm lớp tự động: chỉ tính sự kiện từ ngày này (yyyy-mm-dd); trống = lần chạy đầu tự điền hôm nay'],
   ['TUDONG_GIO_TU', 7, 'Cập nhật mỗi giờ: từ giờ này'],
   ['TUDONG_GIO_DEN', 22, 'Cập nhật mỗi giờ: đến giờ này'],
-  ['TUDONG_LUYEN_TOI_DA_NGAY', 2, 'Điểm lớp "Luyện đề tốt": tối đa số lượt mỗi ngày']
+  ['TUDONG_LUYEN_TOI_DA_NGAY', 2, 'Điểm lớp "Luyện đề tốt": tối đa số lượt mỗi ngày'],
+  ['TU_DANH_DAU_NGHI', 'TRUE', 'Mỗi lần đồng bộ: em không còn tên trong tháng mới nhất của mọi lớp (hoặc ghi "nghỉ" ở cột Ngày vào lớp) → tự đánh dấu Nghỉ; có tên lại → tự học lại'],
+  ['LOP_KHONG_TU_NGHI', '9A, 9B, 8A, 8B', 'Lớp không tự đánh dấu nghỉ (VD lớp offline), cách nhau dấu phẩy; khớp theo đuôi tên lớp']
 ];
 
 /* ================= Menu & cài đặt ================= */
@@ -519,6 +521,62 @@ function cacLopTuHocTap_(hocTap) {
   return out;
 }
 
+/**
+ * Suy trạng thái nghỉ học từ HocTap (v0.9.2). Hàm thuần.
+ * - Em "đang học" lớp L nếu có tên trong tháng mới nhất của L và cột Ngày vào lớp tháng đó không ghi "nghỉ".
+ * - Không còn đang học lớp nào → 'Nghỉ (tự động…)'. Có tên lại → 'Đang học'. Nghỉ / gộp do thầy cô ghi tay thì giữ nguyên.
+ * - Lớp chính không còn học nhưng vẫn học lớp khác → đổi lớp chính.
+ * - Em có dính lớp trong boQua (VD lớp offline 9A, 9B…) → bỏ qua.
+ * hsRows: các dòng HocSinh (Ma, HoTen, Lop, NgayVao, PinBam, TrangThai, ...). → [{ i, trangThai?, lop? }]
+ */
+var NGHI_TU_DONG = 'Nghỉ (tự động: không còn tên trong tháng mới nhất)';
+function suyNghiHoc_(hocTap, hsRows, boQua) {
+  var moi = {}, dangHoc = {}, daCo = {}, out = [];
+  var laNghi = function (ct) { try { return /nghỉ|nghi hoc|thôi học/i.test(String(JSON.parse(ct || '{}').ngayVao || '')); } catch (e) { return false; } };
+  hocTap.forEach(function (r) { var l = String(r[1]), t = String(r[2]); if (r[0] && (!moi[l] || t > moi[l])) moi[l] = t; });
+  hocTap.forEach(function (r) {
+    var ma = String(r[0]), l = String(r[1]);
+    if (!ma) return;
+    (daCo[ma] = daCo[ma] || {})[l] = 1;
+    if (String(r[2]) === moi[l] && !laNghi(r[5])) { var a = dangHoc[ma] = dangHoc[ma] || []; if (a.indexOf(l) < 0) a.push(l); }
+  });
+  var bq = (boQua || []).map(function (x) { return boDau_(x); }).filter(String);
+  var trongBoQua = function (l) { var b = boDau_(l), cuoi = b.split(' ').pop(); return bq.some(function (x) { return b === x || cuoi === x || (x.indexOf(' ') > 0 && b.slice(-x.length - 1) === ' ' + x); }); };
+  hsRows.forEach(function (r, i) {
+    var ma = String(r[0]), tt = String(r[5] || ''), tuDong = tt.indexOf('Nghỉ (tự động') === 0;
+    if (!ma || /^TN\d/.test(ma) || /gộp/i.test(tt) || (/nghỉ/i.test(tt) && !tuDong)) return;
+    if (!daCo[ma]) return;
+    var tatCa = Object.keys(daCo[ma]).concat([String(r[2])]);
+    if (tatCa.some(trongBoQua)) return;
+    var dh = dangHoc[ma] || [], doi = { i: i };
+    if (!dh.length) { if (!tuDong) doi.trangThai = NGHI_TU_DONG; }
+    else {
+      if (tuDong) doi.trangThai = 'Đang học';
+      if (!dh.some(function (l) { return boDau_(l) === boDau_(r[2]); })) doi.lop = dh[0];
+    }
+    if (doi.trangThai || doi.lop) out.push(doi);
+  });
+  return out;
+}
+
+/** Ghi kết quả suyNghiHoc_ vào HocSinh. → { nghi, hocLai, doiLop } */
+function apNghiHoc_(hocTap, cfg) {
+  if (String(cfg.TU_DANH_DAU_NGHI).toUpperCase() === 'FALSE') return null;
+  var sh = SpreadsheetApp.getActive().getSheetByName(TAB.HS);
+  if (!sh || sh.getLastRow() < 2) return null;
+  var n = sh.getLastRow() - 1, v = sh.getRange(2, 1, n, 6).getValues();
+  var boQua = String(cfg.LOP_KHONG_TU_NGHI == null ? '9A, 9B, 8A, 8B' : cfg.LOP_KHONG_TU_NGHI).split(',').map(function (x) { return x.trim(); }).filter(String);
+  var doi = suyNghiHoc_(hocTap, v, boQua), kq = { nghi: 0, hocLai: 0, doiLop: 0 };
+  if (!doi.length) return kq;
+  doi.forEach(function (d) {
+    if (d.trangThai) { v[d.i][5] = d.trangThai; if (d.trangThai === 'Đang học') kq.hocLai++; else kq.nghi++; }
+    if (d.lop) { v[d.i][2] = d.lop; kq.doiLop++; }
+  });
+  sh.getRange(2, 3, n, 1).setValues(v.map(function (r) { return [r[2]]; }));
+  sh.getRange(2, 6, n, 1).setValues(v.map(function (r) { return [r[5]]; }));
+  return kq;
+}
+
 /** Ghi cột CacLop của HocSinh (lớp chính đứng đầu). */
 function ghiCacLop_(hocTap) {
   var sh = SpreadsheetApp.getActive().getSheetByName(TAB.HS);
@@ -670,6 +728,8 @@ function dongBo_(chiLop, tuy) {
     var hocTapThat = hocTap;
     hocTap = hocTap.concat(docBang_(TAB.HOCTAP).filter(laThu));
     ghiBang_(TAB.HOCTAP, hocTap);
+    var nghi = null;
+    try { nghi = apNghiHoc_(hocTapThat, cfg); } catch (e) { loi.push('Đánh dấu nghỉ: ' + e.message); }
     ghiCacLop_(hocTapThat);
     var homNay = gio.slice(0, 10);
     var expRows = tongHopExp_(hocTap, docBang_(TAB.LUOT), homNay, soCH_(cfg, 'CAP_HE_SO'), gio);
@@ -687,9 +747,10 @@ function dongBo_(chiLop, tuy) {
     }
     var tomTat = 'Đồng bộ xong' + (chiLop ? ' lớp ' + chiLop : '') + ': ' + soDong + ' dòng học tập, ' + moi + ' HS mới, ' + cho.length + ' ca chờ xác nhận' +
       (tuDong ? ', điểm lớp tự động +' + tuDong.moi + ' lần' + (tuDong.go ? ' (gỡ ' + tuDong.go + ')' : '') : '') +
+      (nghi && (nghi.nghi || nghi.hocLai || nghi.doiLop) ? ', nghỉ học: +' + nghi.nghi + ' em' + (nghi.hocLai ? ', học lại ' + nghi.hocLai : '') + (nghi.doiLop ? ', đổi lớp chính ' + nghi.doiLop : '') : '') +
       (loi.length ? ', ' + loi.length + ' lỗi: ' + loi.slice(0, 3).join(' | ') : '') + '.';
     Logger.log(tomTat);
-    return { tomTat: tomTat, soDong: soDong, moi: moi, cho: cho.length, loi: loi, tuDong: tuDong, lopOk: lopOk };
+    return { tomTat: tomTat, soDong: soDong, moi: moi, cho: cho.length, loi: loi, tuDong: tuDong, nghi: nghi, lopOk: lopOk };
   } finally {
     lock.releaseLock();
   }
