@@ -1,4 +1,4 @@
-// Supabase Edge Function "api" (khung nhỏ): tải máy chủ + logic app từ GitHub Pages rồi chạy.
+// Supabase Edge Function "api" (khung nhỏ): tải máy chủ + logic app từ GitHub (kho / Pages) rồi chạy.
 // Đưa mã mới lên GitHub (docs/may-chu.js, docs/gs.js) là máy chủ tự dùng mã mới sau tối đa 5 phút.
 // Biến môi trường: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (có sẵn), MAT_KHAU_QUAN_TRI (Secrets), NGUON (tuỳ chọn).
 import * as XLSX from 'npm:xlsx@0.18.5';
@@ -6,7 +6,9 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { Buffer } from 'node:buffer';
 
-const NGUON = (Deno.env.get('NGUON') || 'https://hamyvlsn-eng.github.io/app-hoc-tap').replace(/\/+$/, '');
+/* Thử lần lượt: NGUON (nếu đặt) → kho GitHub (raw, không phụ thuộc tên miền) → tên miền riêng → GitHub Pages cũ */
+const CAC_NGUON = [Deno.env.get('NGUON') || '', 'https://raw.githubusercontent.com/hamyvlsn-eng/app-hoc-tap/main/docs',
+  'https://my.vatlysieunham.edu.vn', 'https://hamyvlsn-eng.github.io/app-hoc-tap'].filter(Boolean).map((x) => x.replace(/\/+$/, ''));
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -14,9 +16,15 @@ const CORS = {
   'Content-Type': 'application/json; charset=utf-8',
 };
 const tai = async (f: string) => {
-  const r = await fetch(NGUON + '/' + f + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) throw new Error('Không tải được ' + f + ' (' + r.status + ')');
-  return await r.text();
+  let loi = '';
+  for (const ng of CAC_NGUON) {
+    try {
+      const r = await fetch(ng + '/' + f + '?t=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) return await r.text();
+      loi = ng + ': ' + r.status;
+    } catch (e) { loi = ng + ': ' + (e as Error).message; }
+  }
+  throw new Error('Không tải được ' + f + ' (' + loi + ')');
 };
 
 let dv: any = null, khoaMa = '', napLuc = 0, dangNap: Promise<void> | null = null;
