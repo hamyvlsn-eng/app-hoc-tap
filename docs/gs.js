@@ -22,6 +22,7 @@ var HEADERS = {
   LuotLuyen: ['MaLuot', 'Ma', 'ThoiGian', 'De', 'SoCau', 'SoDung', 'GiayLam', 'Exp', 'ChiTiet'],
   TaTu: ['MaHS', 'JSON', 'CapNhat'],
   ChuongMo: ['Lop', 'JSON', 'GiaoVien', 'CapNhat'],
+  GopY: ['ThoiGian', 'Ai', 'Ma', 'VaiTro', 'CamXuc', 'NoiDung', 'TrangThai'],
   Exp: ['Ma', 'HoTen', 'Lop', 'ExpHocTap', 'ExpLuyen', 'TongExp', 'Cap', 'ExpThangNay', 'ChuoiNgay', 'NgayLuyenCuoi', 'CapNhat', 'ExpDiemLop', 'ExpDiemLopThang', 'ExpTaTu'],
   NhiemVu: ['MaNV', 'Ten', 'Loai', 'DieuKien', 'Exp', 'Bat'],
   HuyHieu: ['MaHH', 'Ten', 'MoTa', 'DieuKien', 'Bat'],
@@ -5114,3 +5115,49 @@ function cmCapNhatGoiY_() {
 }
 
 if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { cmChuongTuBai_: cmChuongTuBai_, cmDocLoTrinh_: cmDocLoTrinh_ });
+
+/* ===== ModGopY.gs ===== */
+/* ================= Góp ý (feedback) từ học sinh và giáo viên =================
+ * Lưu vào tab GopY. Phải đăng nhập (học sinh hoặc giáo viên) mới gửi được, để tránh rác.
+ * modGopY(token, gvToken, noiDung, camXuc) → { ok }      camXuc: 'vui' | 'buon' | ''
+ * gvGopYDs(token) → [{ thoiGian, ai, ma, vaiTro, camXuc, noiDung }] (mới nhất trước, tối đa 50)
+ */
+var GY_TOI_DA = 1000;
+
+function gyDamBaoTab_() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('GopY');
+  if (!sh) {
+    sh = ss.insertSheet('GopY');
+    sh.getRange(1, 1, 1, HEADERS.GopY.length).setValues([HEADERS.GopY]);
+    try { sh.setFrozenRows(1); } catch (e) { }
+  }
+  return sh;
+}
+
+function modGopY(token, gvToken, noiDung, camXuc) {
+  var ai = null;
+  if (token) { try { var hs = auth_(token); ai = { ten: hs.hoTen, ma: hs.ma, vai: 'Học sinh' }; } catch (e) { } }
+  if (!ai && gvToken) { try { var gv = gvAuth_(gvToken); ai = { ten: gv.ten, ma: gv.ma || '', vai: 'Giáo viên' }; } catch (e) { } }
+  if (!ai) throw new Error('Hãy đăng nhập rồi mới gửi góp ý được.');
+  noiDung = String(noiDung == null ? '' : noiDung).replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
+  if (noiDung.length < 3) throw new Error('Góp ý hơi ngắn, viết thêm một chút nhé.');
+  if (noiDung.length > GY_TOI_DA) throw new Error('Góp ý tối đa ' + GY_TOI_DA + ' kí tự.');
+  camXuc = camXuc === 'vui' || camXuc === 'buon' ? camXuc : '';
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    gyDamBaoTab_();
+    var gan = docBang_('GopY').filter(function (r) { return String(r[2]) === String(ai.ma) && String(r[1]) === ai.ten; }).slice(-1)[0];
+    if (gan && String(gan[5]) === noiDung) return { ok: true, trung: true };
+    themDong_('GopY', [[Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH:mm:ss'), ai.ten, ai.ma, ai.vai, camXuc, noiDung, 'Mới']]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
+function gvGopYDs(token) {
+  gvAuth_(token);
+  if (!SpreadsheetApp.getActive().getSheetByName('GopY')) return [];
+  return docBang_('GopY').slice(-50).reverse().map(function (r) {
+    return { thoiGian: String(r[0]), ai: String(r[1]), ma: String(r[2]), vaiTro: String(r[3]), camXuc: String(r[4]), noiDung: String(r[5]) };
+  });
+}

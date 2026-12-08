@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BG = path.resolve(process.argv[2] || path.join(GOC, '..', 'APP HOC TAP - BAN GIAO'));
 const CH = JSON.parse(fs.readFileSync(path.join(GOC, 'cau-hinh.json'), 'utf8'));
-const THU_TU = ['Code', 'Api', 'QuanLy', 'ModChuoi', 'ModDe', 'ModDiem', 'ModHuyHieuAn', 'ModLinhVat', 'ModThuThach', 'ModTuDong', 'ModKhoDe', 'ModTaTu', 'ModChuongMo'];
+const THU_TU = ['Code', 'Api', 'QuanLy', 'ModChuoi', 'ModDe', 'ModDiem', 'ModHuyHieuAn', 'ModLinhVat', 'ModThuThach', 'ModTuDong', 'ModKhoDe', 'ModTaTu', 'ModChuongMo', 'ModGopY'];
 const MN = path.join(BG, 'ma-nguon');
 const them = fs.readdirSync(MN).filter(f => f.endsWith('.gs')).map(f => f.slice(0, -3)).filter(t => !THU_TU.includes(t)).sort();
 const code = THU_TU.concat(them).filter(t => fs.existsSync(path.join(MN, t + '.gs'))).map(t => '/* ===== ' + t + '.gs ===== */\n' + fs.readFileSync(path.join(MN, t + '.gs'), 'utf8')).join('\n');
