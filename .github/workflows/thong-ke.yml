@@ -1,0 +1,16 @@
+name: Thống kê EXP (chỉ đọc)
+on:
+  workflow_dispatch:
+jobs:
+  thong-ke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node dong-bo/thong-ke-exp.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TZ: Asia/Ho_Chi_Minh
