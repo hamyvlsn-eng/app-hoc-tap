@@ -4755,7 +4755,7 @@ function gvVeBangZoom_() {
   if (z.xong) h += '<div class="warn">⚠️ File chat này đã được cộng điểm rồi, không cộng lại được.</div>';
   if (!(r.dong || []).length && !(r.lenh || []).length) h += '<div class="warn">Không thấy tin nhắn của học sinh nào trong file.</div>';
   if ((r.dong || []).length) h += '<p class="muted small">Chỉ tin <b>✅ trả lời</b> được tính điểm. Bấm "Xem tin nhắn" ở từng bạn để tích thêm hoặc bỏ tích, điểm tự tính lại.</p>' +
-    (z.xong ? '' : '<div class="gv-zall"><b class="small">Cả lớp:</b><button type="button" class="gv-nut" data-allg="1">☑ Chọn tất cả tin</button><button type="button" class="gv-nut" data-allg="0">☐ Bỏ chọn hết</button><button type="button" class="gv-nut" data-allg="tl">↺ Như app gợi ý</button></div>');
+    (z.xong ? '' : '<div class="gv-zall"><b class="small">Cả lớp:</b><button type="button" class="gv-nut" data-allg="tg">☑ Chọn tất cả tin</button><button type="button" class="gv-nut" data-allg="tl">↺ Như app gợi ý</button></div>');
   h += '<div class="gv-zl">';
   (r.dong || []).forEach(function (x, i) {
     var cg = x.cachGhep === 'nho' ? '<em class="gv-cg">đã nhớ</em>' : (x.cachGhep === 'ten' ? '<em class="gv-cg">khớp tên</em>' : '<em class="gv-cg chua">chưa ghép</em>');
@@ -4764,7 +4764,7 @@ function gvVeBangZoom_() {
       (x.soNc ? ' · ' + x.soNc + ' nói chuyện' : '') + (x.soBo ? ' · <s class="gv-spam">' + x.soBo + ' spam</s>' : '') + '</span>' + cg + '</div>' +
       '<div class="gv-zc">' + oTen(x.ma) + '<input class="inp gv-zd" type="number" min="0" max="20" value="' + (Number(x.diem) || 0) + '" inputmode="numeric"></div>' +
       (tin.length ? '<details class="gv-ztin"><summary>💬 Xem tin nhắn (' + tin.length + ')</summary>' +
-        (z.xong ? '' : '<div class="gv-zall"><button type="button" class="gv-nut" data-all="1">☑ Chọn tất cả</button><button type="button" class="gv-nut" data-all="0">☐ Bỏ chọn</button><button type="button" class="gv-nut" data-all="tl">↺ Như app gợi ý</button></div>') + tin.map(function (t, k) {
+        (z.xong ? '' : '<div class="gv-zall"><button type="button" class="gv-nut" data-all="tg">☑ Chọn tất cả</button><button type="button" class="gv-nut" data-all="tl">↺ Như app gợi ý</button></div>') + tin.map(function (t, k) {
         return '<label class="gv-zm ' + t.loai + '"><input type="checkbox" data-k="' + k + '"' + (t.loai === 'tl' ? ' checked' : '') + (z.xong ? ' disabled' : '') + '>' +
           '<span class="gv-zg">' + esc(t.gio) + '</span><span class="gv-zn">' + esc(t.nd) + '</span><em title="' + esc(t.lyDo || '') + '">' + nhanLoai[t.loai] + '</em></label>';
       }).join('') + '</details>' : '') + '</div>';
@@ -4807,7 +4807,7 @@ function gvVeBangZoom_() {
         c.parentNode.classList.toggle('chon', c.checked);
         e.querySelector('.gv-zd').value = diemTu(n);
         var zdem = e.querySelector('.gv-zdem'); if (zdem) zdem.textContent = n;
-        dem();
+        dem(); nutTich();
       };
     });
   });
@@ -4819,12 +4819,33 @@ function gvVeBangZoom_() {
       if (c.checked !== v) { c.checked = v; c.onchange(); }
     });
   };
+  /* một nút bật/tắt: chưa tích hết thì chọn tất cả, đã tích hết thì bỏ chọn hết */
+  var tichHet = function (ds) {
+    var cb = [];
+    Array.prototype.forEach.call(ds, function (e) { Array.prototype.push.apply(cb, e.querySelectorAll('.gv-ztin input[type=checkbox]')); });
+    return cb.length > 0 && cb.every(function (c) { return c.checked; });
+  };
+  function nutTich() {
+    Array.prototype.forEach.call(hang, function (e) {
+      var b = e.querySelector('[data-all="tg"]');
+      if (b) b.textContent = tichHet([e]) ? '☐ Bỏ chọn' : '☑ Chọn tất cả';
+    });
+    var g = kq.querySelector('[data-allg="tg"]');
+    if (g) g.textContent = tichHet(hang) ? '☐ Bỏ chọn hết' : '☑ Chọn tất cả tin';
+  }
   Array.prototype.forEach.call(hang, function (e) {
-    Array.prototype.forEach.call(e.querySelectorAll('[data-all]'), function (b) { b.onclick = function () { datTich(e, b.dataset.all); }; });
+    Array.prototype.forEach.call(e.querySelectorAll('[data-all]'), function (b) {
+      b.onclick = function () { datTich(e, b.dataset.all === 'tg' ? (tichHet([e]) ? '0' : '1') : b.dataset.all); nutTich(); };
+    });
   });
   Array.prototype.forEach.call(kq.querySelectorAll('[data-allg]'), function (b) {
-    b.onclick = function () { Array.prototype.forEach.call(hang, function (e) { datTich(e, b.dataset.allg); }); };
+    b.onclick = function () {
+      var kieu = b.dataset.allg === 'tg' ? (tichHet(hang) ? '0' : '1') : b.dataset.allg;
+      Array.prototype.forEach.call(hang, function (e) { datTich(e, kieu); });
+      nutTich();
+    };
   });
+  nutTich();
   Array.prototype.forEach.call(kq.querySelectorAll('.gv-zd'), function (x) { x.oninput = dem; if (z.xong) x.disabled = true; });
   function lay() {
     var o = [];
