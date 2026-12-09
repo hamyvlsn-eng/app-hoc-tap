@@ -32,7 +32,7 @@ for (const s of ds) {
     const th = ctx.thangTuTenTab_(tab.ten);
     if (!th || th < '2026-07' || th > '2026-12') continue;
     const d = ctx.docTabThang_(tab.hang, th);
-    (d.hocSinh || []).map(h => ctx.boNgayToi_(h, th, ctx.homNay_ ? ctx.homNay_() : '2026-12-10')).forEach(hs => {
+    (d.hocSinh || []).map(h => ctx.boNgayToi_(h, th, new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }))).forEach(hs => {
       if (!String(hs.ten || '').trim()) return;
       const e = ctx.tinhExpThang_(hs, cfg);
       if (!(e.tong > 0) && !(hs.dd || []).length) return;
