@@ -4806,7 +4806,7 @@ function gvVeBangZoom_() {
         var n = 0; Array.prototype.forEach.call(cb, function (x) { if (x.checked) n++; });
         c.parentNode.classList.toggle('chon', c.checked);
         e.querySelector('.gv-zd').value = diemTu(n);
-        e.querySelector('.gv-zdem').textContent = n;
+        var zdem = e.querySelector('.gv-zdem'); if (zdem) zdem.textContent = n;
         dem();
       };
     });
