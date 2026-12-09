@@ -664,6 +664,11 @@ button.fx-b{cursor:pointer}
   body #app[data-v=gv]{max-width:1100px}
 }
 button,input,select,textarea{font-family:inherit}
+.nv-the{cursor:pointer;transition:transform .14s ease-out,border-color .14s}
+.nv-the:active{transform:scale(.99)}
+@media (hover:hover){.nv-the:hover{border-color:var(--primary)}}
+.nv-di{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--primary);font-weight:800;font-size:14px}
+.nv-di b{font-size:18px;line-height:1}
 /* mod_de.css */
 /* Mô-đun D v0.7: kiểu câu mới + kho đề (tiền tố de-) */
 .de-c0{--dc:var(--primary);--dcs:var(--primary-soft);--dci:var(--primary-ink)}
@@ -1630,8 +1635,9 @@ function veToi() {
     '<div>📅<b>+' + d.exp.thangNay + '</b><span>EXP tháng này</span></div>' +
     '<div>📝<b>' + d.exp.expLuyen + '</b><span>EXP luyện đề</span></div></div><div id="slot-toi-giua"></div>';
   var xong = d.nhiemVu.filter(function (n) { return n.xong; }).length;
-  h += '<div class="sec"><h3>Nhiệm vụ hôm nay</h3><span>' + xong + '/' + d.nhiemVu.length + '</span></div><div class="card">' + d.nhiemVu.map(function (n) {
-    return '<div class="nv' + (n.xong ? ' xong' : '') + '"><span class="ck">' + (n.xong ? '✓' : '') + '</span><div class="sp">' + esc(n.ten) + '</div></div>'; }).join('') + '</div>';
+  h += '<div class="sec"><h3>Nhiệm vụ hôm nay</h3><span>' + xong + '/' + d.nhiemVu.length + '</span></div><div class="card nv-the" id="nvThe" role="button" tabindex="0" title="Sang Luyện đề">' + d.nhiemVu.map(function (n) {
+    return '<div class="nv' + (n.xong ? ' xong' : '') + '"><span class="ck">' + (n.xong ? '✓' : '') + '</span><div class="sp">' + esc(n.ten) + '</div></div>'; }).join('') +
+    '<div class="nv-di">' + (xong === d.nhiemVu.length ? 'Luyện thêm' : 'Đi luyện đề') + ' <b>›</b></div></div>';
   var ic = { CHUYEN_CAN: '📅', VO_DEP: '📒', BTVN_DU: '📚', DIEM_10: '💯', CHUOI_7: '🔥', CAU_100: '🎯', CAP_5: '⭐' };
   var mauHH = ['mint', 'gold', 'sky', 'pink', 'peach', 'primary', 'gold'];
   var dat = d.huyHieu.filter(function (b) { return b.dat; }).length;
@@ -1643,6 +1649,12 @@ function veToi() {
   $('app').innerHTML = h;
   HOOK('sau_ve', $('app').dataset.v);
   $('bOut').onclick = function () { if (confirm('Đăng xuất?')) dangXuat(); };
+  var nvThe = $('nvThe');
+  if (nvThe) {
+    var diLuyen = function () { S.tab = 'luyen'; S.de = null; ve(); };
+    nvThe.onclick = diLuyen;
+    nvThe.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); diLuyen(); } };
+  }
 }
 
 /* ---------- Lên cấp ---------- */
