@@ -1544,7 +1544,7 @@ function veDe() {
     var con = de.cau.length - de.cau.filter(function (q) { var v = st.tl[q.maCau]; return v && String(v).replace(/-/g, '').length; }).length;
     if (con && !confirm('Còn ' + con + ' câu chưa làm. Nộp bài?')) return;
     $('app').innerHTML = '<div class="spin">Đang chấm…</div>';
-    call('nopBai', [S.token, de.maLuot, st.tl]).then(function (kq) {
+    call('nopBai', [S.token, de.maLuot, st.tl, de.ve || '']).then(function (kq) {
       st.kq = kq; veKetQua();
       HOOK('nop_bai', kq);
       if (kq.lenCap) moLenCap(kq.cap);

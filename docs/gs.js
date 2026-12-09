@@ -1161,6 +1161,30 @@ function expCuaHs_(ma) {
     { expHocTap: 0, expLuyen: 0, tong: 0, cap: 0, thangNay: 0, chuoi: 0, ngayLuyenCuoi: '', expDiemLop: 0, expTaTu: 0 };
 }
 
+/* ---------- Vé đề: đề đang làm được ký và gửi kèm về máy học sinh ----------
+ * Bộ nhớ đệm trên máy chủ có thể mất khi máy chủ khởi động lại (làm đề lâu thì không nộp được).
+ * Vé chứa mã HS, danh sách mã câu, giờ bắt đầu, tên đề + chữ ký HMAC; nộp bài thì dựng lại đề từ vé. */
+var DE_HAN_GIAY = 7200;
+function kyVeDe_(maLuot, o) {
+  var du = encodeURIComponent(JSON.stringify(o));
+  var sig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('de|' + maLuot + '|' + du, biMat_())).replace(/=+$/, '');
+  return du + '.' + sig;
+}
+function deTuVe_(maLuot, ve, hs) {
+  if (!ve || typeof ve !== 'string' || ve.indexOf('.') < 0) return null;
+  var cat = ve.lastIndexOf('.'), du = ve.slice(0, cat), sig = ve.slice(cat + 1);
+  var dung = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('de|' + maLuot + '|' + du, biMat_())).replace(/=+$/, '');
+  if (dung !== sig) return null;
+  var o;
+  try { o = JSON.parse(decodeURIComponent(du)); } catch (e) { return null; }
+  if (!o || o.m !== hs.ma || !(Date.now() - Number(o.b) < DE_HAN_GIAY * 1000)) return null;
+  var theoMa = {};
+  nganHang_().forEach(function (c) { theoMa[c.MaCau] = c; });
+  var cau = (o.c || []).map(function (m) { return theoMa[m]; }).filter(Boolean);
+  if (!cau.length) return null;
+  return { ma: o.m, chuong: o.n || '', cau: cau, bd: Number(o.b) };
+}
+
 function luotCuaHs_(ma) {
   return docBang_(TAB.LUOT).filter(function (r) { return String(r[1]) === ma; }).map(function (r) {
     return { maLuot: r[0], thoiGian: String(r[2]), de: r[3], soCau: Number(r[4]), soDung: Number(r[5]), giay: Number(r[6]), exp: Number(r[7]) };
@@ -1299,9 +1323,10 @@ var API = {
     var maLuot = 'L' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
     var nhanDe = String(chuong || '').indexOf('@mon:') === 0 ? 'Tổng hợp ' + String(chuong).slice(5)
       : String(chuong || '').indexOf('@bai:') === 0 ? String(chuong).slice(5).split('|').slice(1).join('|') : (chuong || '');
-    CacheService.getScriptCache().put('de:' + maLuot, JSON.stringify({ ma: hs.ma, chuong: nhanDe, cau: cau, bd: Date.now() }), 7200);
+    var bd = Date.now();
+    CacheService.getScriptCache().put('de:' + maLuot, JSON.stringify({ ma: hs.ma, chuong: nhanDe, cau: cau, bd: bd }), 7200);
     return {
-      maLuot: maLuot, chuong: nhanDe || 'Tổng hợp',
+      maLuot: maLuot, chuong: nhanDe || 'Tổng hợp', ve: kyVeDe_(maLuot, { m: hs.ma, c: cau.map(function (c) { return c.MaCau; }), b: bd, n: nhanDe }),
       cau: cau.map(function (c) {
         var o = { maCau: c.MaCau, loai: c.Loai, de: c.De, luaChon: c.LuaChon ? JSON.parse(c.LuaChon) : [], anh: c.Anh ? String(c.Anh).split(';') : [] };
         return typeof modDeGuiCau_ === 'function' ? modDeGuiCau_(c, o) : o;
@@ -1309,10 +1334,11 @@ var API = {
     };
   },
 
-  nopBai: function (token, maLuot, traLoi) {
+  nopBai: function (token, maLuot, traLoi, ve) {
     var hs = auth_(token), cache = CacheService.getScriptCache(), raw = cache.get('de:' + maLuot);
-    if (!raw) throw new Error('Đề đã nộp hoặc đã hết hạn.');
-    var de = JSON.parse(raw);
+    var de = raw ? JSON.parse(raw) : deTuVe_(maLuot, ve, hs);
+    if (!de) throw new Error('Đề đã nộp hoặc đã hết hạn.');
+    if (luotCuaHs_(hs.ma).some(function (l) { return String(l.maLuot) === String(maLuot); })) { cache.remove('de:' + maLuot); throw new Error('Đề này em đã nộp rồi.'); }
     if (de.ma !== hs.ma) throw new Error('Đề không thuộc tài khoản này.');
     cache.remove('de:' + maLuot);
     traLoi = traLoi || {};
