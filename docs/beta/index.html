@@ -4944,9 +4944,12 @@ function gvNapNhac_() {
   if (GVS.nhac && Date.now() - GVS.nhac.luc < 120000) { ve(GVS.nhac.r); return; }
   call('gvNhacViec', [doc('gvToken')]).then(function (r) { GVS.nhac = { r: r, luc: Date.now() }; ve(r); }).catch(function () { });
 }
-function gvVeNhac_(r) {
+function gvVeNhac_(r0) {
+  var gon = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ''); };
+  var dungLop = function (l) { return gon(l) === gon(GVS.lop); };
+  var r = { thang: r0.thang, linkSo: r0.linkSo, kt: (r0.kt || []).filter(dungLop), viec: (r0.viec || []).filter(function (v) { return dungLop(v.lop); }) };
   var o = $('gvNhac'), h = '', ngay = function (s) { return s.slice(8, 10) + '/' + s.slice(5, 7); };
-  if (r.kt && r.kt.length) h += '<div class="gv-nhac-kt">📝 <b>Tháng ' + Number(r.thang.slice(5, 7)) + ' chưa có bài kiểm tra:</b> ' + r.kt.map(esc).join(', ') +
+  if (r.kt && r.kt.length) h += '<div class="gv-nhac-kt">📝 <b>Tháng ' + Number(r.thang.slice(5, 7)) + ' lớp này chưa có bài kiểm tra nào.</b>' +
     '<small>Mỗi lớp cần ít nhất 1 bài kiểm tra trong tháng. Nhập điểm vào Sổ theo dõi; Sheet lớp cập nhật thì nhắc tự mất.</small></div>';
   var ds = r.viec || [];
   if (ds.length) {
@@ -4956,7 +4959,7 @@ function gvVeNhac_(r) {
           ? '<button class="gv-nut" data-nv-zoom="' + esc(v.lop) + '">💬 Nhập chat Zoom</button><button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có Zoom">Buổi này không có Zoom</button>'
           : '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có BTVN">Buổi đó không có BTVN</button><a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Chuyển tới web Sổ theo dõi ↗</a>';
         return '<div class="gv-nhac-dong' + (i >= 4 ? ' an' : '') + '"><div class="sp"><b>' + (v.loai === 'zoom' ? '💬 Chưa nhập chat Zoom' : '📚 Chưa có điểm BTVN') + '</b>' +
-          '<small>' + esc(v.lop) + ' · ' + GV_THU[v.thu] + ' ' + ngay(v.ngay) + ' · buổi ' + v.buoi + '</small></div><div class="gv-nhac-nut">' + nut + '</div></div>';
+          '<small>' + GV_THU[v.thu] + ' ' + ngay(v.ngay) + ' · buổi ' + v.buoi + '</small></div><div class="gv-nhac-nut">' + nut + '</div></div>';
       }).join('') +
       (ds.length > 4 ? '<button class="gv-nhac-them" id="gvNhacThem">Xem thêm ' + (ds.length - 4) + ' việc ▾</button>' : '') + '</div>';
   }
@@ -4974,7 +4977,7 @@ function gvVeNhac_(r) {
       b.disabled = true;
       call('gvNhacBo', [doc('gvToken'), k, b.getAttribute('data-gc')]).then(function () {
         if (GVS.nhac) GVS.nhac.r.viec = GVS.nhac.r.viec.filter(function (v) { return v.khoa !== k; });
-        gvVeNhac_(GVS.nhac ? GVS.nhac.r : { kt: r.kt, viec: [] , thang: r.thang });
+        gvVeNhac_(GVS.nhac ? GVS.nhac.r : { kt: r0.kt, viec: [], thang: r0.thang, linkSo: r0.linkSo });
         if (typeof toast === 'function') toast('Đã ghi: ' + b.getAttribute('data-gc'));
       }).catch(function (e) { b.disabled = false; if (typeof toast === 'function') toast('⚠️ ' + ((e && e.message) || e)); });
     };
