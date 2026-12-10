@@ -5248,7 +5248,9 @@ function gvNhacViec(token) {
   if (SpreadsheetApp.getActive().getSheetByName('NhacViec')) ddDoc_('NhacViec').forEach(function (r) { if (r[0]) daTat[String(r[0])] = true; });
   var zoom = ddDongDiem_().filter(function (d) { return d.nguon === 'zoom'; });
   var viec = [];
-  nvBuoiDaQua_(L.lich, homNay, gio, L.cfg).forEach(function (b) {
+  var tu = thang + '-01', tuCh = String(L.cfg.NHAC_TU_NGAY || '').trim();   /* chỉ nhắc các buổi trong tháng này (và từ ngày cấu hình, nếu có) */
+  if (/^\d{4}-\d{2}-\d{2}$/.test(tuCh) && tuCh > tu) tu = tuCh;
+  nvBuoiDaQua_(L.lich, homNay, gio, L.cfg).filter(function (b) { return b.ngay >= tu; }).forEach(function (b) {
     var th = b.ngay.slice(0, 7), d = th === thang ? dl : (dlTruoc = dlTruoc || nvDuLieuThang_(th));
     var o = d[b.lop] || { btvn: {}, dd: {}, kt: false }, n = nvSoBuoi_(b, L.lich, o.dd);
     var them = function (loai) {
