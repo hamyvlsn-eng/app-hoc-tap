@@ -953,6 +953,20 @@ button,input,select,textarea{font-family:inherit}
 .gv-chbi{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;cursor:pointer}
 .gv-chbi input{width:16px;height:16px;flex:none}
 .gv-chbi small{display:block;color:var(--muted);font-size:11px}
+
+.gv-nhac-kt{background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1.5px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px;line-height:1.45}
+.gv-nhac-kt small{display:block;color:var(--muted);margin-top:2px}
+.gv-nhac{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;margin:10px 0}
+.gv-nhac-dau{display:flex;align-items:center;gap:8px;padding:4px 0 6px}
+.gv-nhac-dau span{margin-left:auto;background:var(--primary);color:var(--primary-ink);border-radius:99px;font-size:12px;font-weight:800;padding:1px 9px}
+.gv-nhac-dong{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line)}
+.gv-nhac-dong.an{display:none}
+.gv-nhac-dong small{display:block;color:var(--muted);font-size:12.5px}
+.gv-nhac-nut{display:flex;gap:6px;flex-wrap:wrap}
+.gv-nhac-nut .gv-nut{text-decoration:none;white-space:nowrap}
+.gv-nhac-nut .gv-nut.phu{background:transparent;color:var(--muted)}
+.gv-nhac-them{width:100%;border:0;background:none;color:var(--primary);font:inherit;font-weight:700;padding:6px;cursor:pointer}
+.gv-nhac-nut .gv-nut{padding:6px 12px;font-size:13.5px;border-radius:10px}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -4379,7 +4393,7 @@ function gvLvSvg_(it) {
 }
 
 function gvVeLop_() {
-  var h = gvTop_('Điểm lớp', 'gvSelL') +
+  var h = gvTop_('Điểm lớp', 'gvSelL') + '<div id="gvNhac"></div>' +
     '<div class="seg" id="gvKy"><button data-k="tuan">Tuần</button><button data-k="thang">Tháng</button><button data-k="tong">Tổng</button></div>' +
     '<div class="gv-bar" id="gvBar"></div><div id="gvLuoi" class="gv-luoi"><div class="spin">Đang tải lớp…</div></div>';
   $('app').innerHTML = h;
@@ -4389,6 +4403,7 @@ function gvVeLop_() {
     b.onclick = function () { GVS.ky = b.dataset.k; GVS.du = null; gvVeLop_(); };
   });
   $('gvLuoi').onclick = gvBamLuoi_;
+  gvNapNhac_();
   gvTaiLop_(false);
   GVS.tm = setInterval(function () {
     if (document.hidden || GVS.tab !== 'lop' || $('gvBang')) return;
@@ -4918,6 +4933,52 @@ function gvVeMan_(id) {
   if ($('gvLui')) $('gvLui').onclick = function () { gvVao_('them'); };
   if (!m) { $('gvManEl').innerHTML = '<div class="warn">Không tìm thấy công cụ.</div>'; return; }
   try { m.ve($('gvManEl')); } catch (e) { $('gvManEl').innerHTML = '<div class="warn">Lỗi: ' + esc(e && e.message) + '</div>'; }
+}
+
+
+/* ---------- Nhắc việc sau buổi học (đầu trang Lớp) ---------- */
+var GV_THU = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+function gvNapNhac_() {
+  var o = $('gvNhac'); if (!o) return;
+  var ve = function (r) { if ($('gvNhac')) gvVeNhac_(r); };
+  if (GVS.nhac && Date.now() - GVS.nhac.luc < 120000) { ve(GVS.nhac.r); return; }
+  call('gvNhacViec', [doc('gvToken')]).then(function (r) { GVS.nhac = { r: r, luc: Date.now() }; ve(r); }).catch(function () { });
+}
+function gvVeNhac_(r) {
+  var o = $('gvNhac'), h = '', ngay = function (s) { return s.slice(8, 10) + '/' + s.slice(5, 7); };
+  if (r.kt && r.kt.length) h += '<div class="gv-nhac-kt">📝 <b>Tháng ' + Number(r.thang.slice(5, 7)) + ' chưa có bài kiểm tra:</b> ' + r.kt.map(esc).join(', ') +
+    '<small>Mỗi lớp cần ít nhất 1 bài kiểm tra trong tháng. Nhập điểm vào Sổ theo dõi; Sheet lớp cập nhật thì nhắc tự mất.</small></div>';
+  var ds = r.viec || [];
+  if (ds.length) {
+    h += '<div class="gv-nhac"><div class="gv-nhac-dau">🔔 <b>Việc cần làm sau buổi học</b><span>' + ds.length + '</span></div>' +
+      ds.map(function (v, i) {
+        var nut = v.loai === 'zoom'
+          ? '<button class="gv-nut" data-nv-zoom="' + esc(v.lop) + '">💬 Nhập chat Zoom</button><button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có Zoom">Buổi này không có Zoom</button>'
+          : '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có BTVN">Buổi đó không có BTVN</button><a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Chuyển tới web Sổ theo dõi ↗</a>';
+        return '<div class="gv-nhac-dong' + (i >= 4 ? ' an' : '') + '"><div class="sp"><b>' + (v.loai === 'zoom' ? '💬 Chưa nhập chat Zoom' : '📚 Chưa có điểm BTVN') + '</b>' +
+          '<small>' + esc(v.lop) + ' · ' + GV_THU[v.thu] + ' ' + ngay(v.ngay) + ' · buổi ' + v.buoi + '</small></div><div class="gv-nhac-nut">' + nut + '</div></div>';
+      }).join('') +
+      (ds.length > 4 ? '<button class="gv-nhac-them" id="gvNhacThem">Xem thêm ' + (ds.length - 4) + ' việc ▾</button>' : '') + '</div>';
+  }
+  o.innerHTML = h;
+  if ($('gvNhacThem')) $('gvNhacThem').onclick = function () {
+    Array.prototype.forEach.call(o.querySelectorAll('.gv-nhac-dong.an'), function (x) { x.classList.remove('an'); });
+    this.remove();
+  };
+  Array.prototype.forEach.call(o.querySelectorAll('[data-nv-zoom]'), function (b) {
+    b.onclick = function () { GVS.lop = b.getAttribute('data-nv-zoom'); gvVao_('zoom'); };
+  });
+  Array.prototype.forEach.call(o.querySelectorAll('[data-nv-bo]'), function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute('data-nv-bo'), dong = b.closest('.gv-nhac-dong');
+      b.disabled = true;
+      call('gvNhacBo', [doc('gvToken'), k, b.getAttribute('data-gc')]).then(function () {
+        if (GVS.nhac) GVS.nhac.r.viec = GVS.nhac.r.viec.filter(function (v) { return v.khoa !== k; });
+        gvVeNhac_(GVS.nhac ? GVS.nhac.r : { kt: r.kt, viec: [] , thang: r.thang });
+        if (typeof toast === 'function') toast('Đã ghi: ' + b.getAttribute('data-gc'));
+      }).catch(function (e) { b.disabled = false; if (typeof toast === 'function') toast('⚠️ ' + ((e && e.message) || e)); });
+    };
+  });
 }
 /* ===== Mô-đun B: Điểm lớp + màn Lớp (tiền tố dl-) ===== */
 var DL = { ky: 'tuan', lop: '', ds: null, tongLop: 0, timer: 0, tai: 0, daBao: {}, dangBao: false, diemToiCu: null, loi: '' };
