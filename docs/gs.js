@@ -5265,7 +5265,7 @@ function gvNhacViec(token) {
   var lopCo = {};
   L.lich.forEach(function (l) { lopCo[l.lop] = true; });
   var kt = Object.keys(lopCo).filter(function (lop) { return !(dl[lop] && dl[lop].kt); });
-  return { kt: kt, viec: viec, thang: thang, coLich: L.lich.length > 0, linkSo: String(L.cfg.LINK_SO_THEO_DOI || 'https://jobs.vatlysieunham.edu.vn/') };
+  return { kt: kt, viec: viec, thang: thang, coLich: L.lich.length > 0, linkSo: String(L.cfg.LINK_SO_THEO_DOI || 'https://jobs.vatlysieunham.edu.vn/#so-web') };
 }
 
 function gvNhacBo(token, khoa, ghiChu) {
