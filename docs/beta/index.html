@@ -968,6 +968,7 @@ button,input,select,textarea{font-family:inherit}
 .gv-nhac-them{width:100%;border:0;background:none;color:var(--primary);font:inherit;font-weight:700;padding:6px;cursor:pointer}
 .gv-nhac-nut .gv-nut{padding:6px 12px;font-size:13.5px;border-radius:10px}
 .gv-nhac-nut{align-items:center}.gv-nhac-nut .gv-nut{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.2;box-sizing:border-box;min-height:38px;margin:0;vertical-align:middle}
+.gv-nhac-kt .gv-nhac-nut{margin-top:8px}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -4951,7 +4952,9 @@ function gvVeNhac_(r0) {
   var r = { thang: r0.thang, linkSo: r0.linkSo, kt: (r0.kt || []).filter(dungLop), viec: (r0.viec || []).filter(function (v) { return dungLop(v.lop); }) };
   var o = $('gvNhac'), h = '', ngay = function (s) { return s.slice(8, 10) + '/' + s.slice(5, 7); };
   if (r.kt && r.kt.length) h += '<div class="gv-nhac-kt">📝 <b>Tháng ' + Number(r.thang.slice(5, 7)) + ' lớp này chưa có bài kiểm tra nào.</b>' +
-    '<small>Mỗi lớp cần ít nhất 1 bài kiểm tra trong tháng. Nhập điểm vào Sổ theo dõi; Sheet lớp cập nhật thì nhắc tự mất.</small></div>';
+    '<small>Mỗi lớp cần ít nhất 1 bài kiểm tra trong tháng. Nhập điểm vào Sổ theo dõi; Sheet lớp cập nhật thì nhắc tự mất.</small>' +
+    '<div class="gv-nhac-nut"><a class="gv-nut" target="_blank" rel="noopener" href="' + 'https:' + '/' + '/claude.ai/new?q=' + encodeURIComponent('/cham-azota-gui-phu-huynh Chấm bài kiểm tra lớp ' + GVS.lop + ' tháng ' + Number(r.thang.slice(5, 7)) + ', nhập điểm và nhận xét vào Sổ theo dõi. Cô gửi kèm file zip kết quả Azota và file Excel bảng điểm.') + '">🤖 Chấm bài với Claude ↗</a>' +
+    '<a class="gv-nut phu" target="_blank" rel="noopener" href="' + esc(r.linkSo || '') + '">📒 Mở Sổ theo dõi ↗</a></div></div>';
   var ds = r.viec || [];
   if (ds.length) {
     h += '<div class="gv-nhac"><div class="gv-nhac-dau">🔔 <b>Việc cần làm sau buổi học</b><span>' + ds.length + '</span></div>' +
