@@ -546,13 +546,18 @@ function capNhatExpDiemLop_(mas) {
  */
 function ghepLop_(lop, cacThang, st, gioLam) {
   var ghep = [], cho = {}, moi = [];
+  var demThang = {}, sau = [];
   cacThang.forEach(function (th) {
-    var dem = {};
-    th.hocSinh.forEach(function (hs) { var k = khoaTen_(hs.ho, hs.ten); dem[k] = (dem[k] || 0) + 1; });
+    var dem = demThang[th.thang] = {};
+    /* Sheet có cột số thứ tự (Mã HS) mà dòng để trống số = em đã nghỉ / đã chuyển lớp:
+       không tính trùng tên, không tự ghép, không tạo mã mới, không đưa vào chờ ghép. */
+    var conStt = function (hs) { return !hs.coCotMa || !!String(hs.maCu || '').trim(); };
+    th.hocSinh.forEach(function (hs) { if (!conStt(hs)) return; var k = khoaTen_(hs.ho, hs.ten); dem[k] = (dem[k] || 0) + 1; });
     th.hocSinh.forEach(function (hs) {
       var k = khoaTen_(hs.ho, hs.ten), nv = hs.ngayVao.toLowerCase();
       var hoTen = chuanChu_(hs.ho + ' ' + hs.ten);
       var ma = st.biDanh[lop + '|' + k + '|' + nv];
+      if (!conStt(hs)) { sau.push({ hs: hs, k: k, nv: nv, dem: dem }); return; }
       if (!ma && dem[k] === 1) ma = st.biDanh[lop + '|' + k + '|'];
       if (ma) { ghep.push({ hs: hs, ma: ma }); return; }
       var lyDo = '', goiY = [];
@@ -592,6 +597,13 @@ function ghepLop_(lop, cacThang, st, gioLam) {
       ghep.push({ hs: hs, ma: maMoi });
     });
   });
+  /* dòng đã nghỉ: xét sau cùng (khi mọi mã của các tháng đã có), chỉ giữ dữ liệu nếu em đã có mã sẵn — để suy trạng thái Nghỉ.
+     Tháng đó còn dòng cùng tên có số thứ tự thì bỏ dòng thừa. */
+  sau.forEach(function (x) {
+    if (x.dem[x.k]) return;
+    var ma = st.biDanh[lop + '|' + x.k + '|' + x.nv] || st.biDanh[lop + '|' + x.k + '|'];
+    if (ma) ghep.push({ hs: x.hs, ma: ma });
+  });
   return { ghep: ghep, cho: cho, moi: moi };
 }
 
@@ -608,7 +620,12 @@ function timGhepTuDong_(st, lop, nhom, k) {
   }
   if (k.split(' ').length < 2) return null;
   var duoi = function (dai, ngan) { return dai.length > ngan.length && dai.slice(-(ngan.length + 1)) === ' ' + ngan; };
-  var ung = st.hocSinh.filter(function (x) { return x.khoa !== k && cungCho(x) && (duoi(x.khoa, k) || duoi(k, x.khoa)) && Math.min(x.khoa.split(' ').length, k.split(' ').length) >= 2; });
+  /* không bao giờ ghép 2 họ tên đầy đủ khác họ: mã đã gắn tên đầy đủ (≥ 3 chữ) khác hẳn tên này thì loại */
+  var khacHo = function (x) {
+    var dsKhoa = (st.khoaCuaMa && st.khoaCuaMa[x.ma]) || [x.khoa];
+    return dsKhoa.some(function (a) { return a !== k && a.split(' ').length >= 3 && k.split(' ').length >= 3 && !duoi(a, k) && !duoi(k, a); });
+  };
+  var ung = st.hocSinh.filter(function (x) { return x.khoa !== k && cungCho(x) && (duoi(x.khoa, k) || duoi(k, x.khoa)) && Math.min(x.khoa.split(' ').length, k.split(' ').length) >= 2 && !khacHo(x); });
   var ma = {};
   ung.forEach(function (x) { ma[x.ma] = 1; });
   if (Object.keys(ma).length === 1 && !st.hocSinh.some(function (x) { return x.khoa === k && cungCho(x); })) return { ma: ung[0].ma, lyDo: 'Tự động (tên ngắn/đầy đủ)' };
@@ -617,12 +634,20 @@ function timGhepTuDong_(st, lop, nhom, k) {
 
 /** Các lớp em đang học, từ HocTap: em có tên trong tháng mới nhất của lớp đó. Hàm thuần.
     hocTap: [Ma, Lop, Thang, ...] → { ma: [lop, ...] } */
+/** Dòng HocTap (cột ChiTiet) cho thấy em đã nghỉ lớp đó: Ngày vào lớp ghi "nghỉ", "sang…", "chỉ học…", hoặc bỏ trống số thứ tự. */
+function laDongNghi_(ct) {
+  try {
+    var o = JSON.parse(ct || '{}'), nv = String(o.ngayVao || '');
+    return /nghỉ|nghi hoc|thôi học|^\s*sang\b|chỉ học/i.test(nv) || (o.coStt === true && !String(o.stt || '').trim());
+  } catch (e) { return false; }
+}
+
 function cacLopTuHocTap_(hocTap) {
   var moi = {}, out = {};
   hocTap.forEach(function (r) { var l = String(r[1]), t = String(r[2]); if (!moi[l] || t > moi[l]) moi[l] = t; });
   hocTap.forEach(function (r) {
     var ma = String(r[0]), l = String(r[1]);
-    if (!ma || String(r[2]) !== moi[l]) return;
+    if (!ma || String(r[2]) !== moi[l] || laDongNghi_(r[5])) return;
     var a = out[ma] = out[ma] || [];
     if (a.indexOf(l) < 0) a.push(l);
   });
@@ -641,10 +666,7 @@ var NGHI_TU_DONG = 'Nghỉ (tự động: không còn tên trong tháng mới nh
 function suyNghiHoc_(hocTap, hsRows, boQua) {
   var moi = {}, dangHoc = {}, daCo = {}, out = [];
   /* nghỉ: cột Ngày vào lớp ghi "nghỉ…", hoặc Sheet có cột số thứ tự (Mã HS) mà dòng của em để trống số */
-  var laNghi = function (ct) {
-    try { var o = JSON.parse(ct || '{}'); return /nghỉ|nghi hoc|thôi học/i.test(String(o.ngayVao || '')) || (o.coStt === true && !String(o.stt || '').trim()); }
-    catch (e) { return false; }
-  };
+  var laNghi = laDongNghi_;
   hocTap.forEach(function (r) { var l = String(r[1]), t = String(r[2]); if (r[0] && (!moi[l] || t > moi[l])) moi[l] = t; });
   hocTap.forEach(function (r) {
     var ma = String(r[0]), l = String(r[1]);
@@ -769,8 +791,12 @@ function napTrangThai_() {
     var so = Number(String(r[0]).replace(/\D/g, ''));
     if (so > st.soCuoi) st.soCuoi = so;
   });
+  st.khoaCuaMa = {};
+  st.hocSinh.forEach(function (x) { st.khoaCuaMa[x.ma] = [x.khoa]; });
   docBang_(TAB.BIDANH).forEach(function (r) {
     if (r[0] && r[1] && r[3]) st.biDanh[r[0] + '|' + r[1] + '|' + String(r[2] || '').toLowerCase()] = String(r[3]);
+    var a = r[3] && (st.khoaCuaMa[String(r[3])] = st.khoaCuaMa[String(r[3])] || []);
+    if (a && r[1] && a.indexOf(String(r[1])) < 0) a.push(String(r[1]));
   });
   return st;
 }
