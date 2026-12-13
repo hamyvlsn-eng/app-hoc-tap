@@ -2263,7 +2263,7 @@ if (typeof module !== 'undefined') {
    - DiemLop    : MaLan, ThoiGian, Lop, MaHS, Diem, MaLoai, GhiChu, Nguon, GiaoVien, Xoa, KhoaTuDong (cột cuối: ModTuDong)
    - GiaoVien   : Ten, Lop (phẩy ngăn, * = mọi lớp), MatKhauBam, TrangThai
    - ZoomBiDanh : Lop, TenZoom, MaHS
-   - ZoomDaNhap : MaBam, Lop, ThoiGian, GiaoVien
+   - ZoomDaNhap : MaBam, Lop, ThoiGian, GiaoVien, NgayBuoi (ngày buổi học của file chat)
    Đọc không bao giờ tạo tab hay ghi Sheet; ghi nằm trong LockService.
    Script Properties: DLX_<ma> (mốc đã xem), DL_VER_<lop> (đổi sau mỗi lần ghi, đưa vào khoá đệm). */
 
@@ -2273,7 +2273,7 @@ var DD_HEAD = {
   GiaoVien: ['Ten', 'Lop', 'MatKhauBam', 'TrangThai', 'Ma', 'Email'],
   NhacViec: ['Khoa', 'Lop', 'Loai', 'Ngay', 'GhiChu', 'GiaoVien', 'Luc'],
   ZoomBiDanh: ['Lop', 'TenZoom', 'MaHS'],
-  ZoomDaNhap: ['MaBam', 'Lop', 'ThoiGian', 'GiaoVien'],
+  ZoomDaNhap: ['MaBam', 'Lop', 'ThoiGian', 'GiaoVien', 'NgayBuoi'],
   TenGoi: ['MaHS', 'TenGoi', 'GiaoVien', 'ThoiGian']
 };
 
@@ -2703,6 +2703,11 @@ function gvLichSu(token, lop) {
 var DD_TU_DEM = ['ok', 'oke', 'okie', 'okay', 'okela', 'da', 'vang', 'u', 'uk', 'um', 'uh', 'hi', 'hii', 'hello', 'helo', 'alo', 'em', 'con',
   'chao', 'thay', 'co', 'moi', 'nguoi', 'ca', 'lop', 'nha', 'nhe', 'a', 'ah', 'oh', 'o', 'yes', 'yeah', 'yep', 'thanks', 'thank', 'you', 'cam', 'on', 'nghe', 'ro', 'roi'];
 
+/** Zoom ghi lại việc thả / gỡ cảm xúc thành tin: "Đã phản ứng với "…" bằng 👍", "Đã xóa 👍 khỏi "…"", "Reacted to "…" with", "Removed a 👍 reaction from "…"". */
+var DD_RE_CAM_XUC = /^(da phan ung voi |da tha (cam xuc|bieu tuong)|reacted to |da (xoa|go|bo) .{0,12}khoi |removed (a |an )?.{0,12}(reaction )?from )/;
+/** Tin chỉ có dòng trích dẫn "Trả lời "…"" / "Replying to "…"" mà không có nội dung. */
+var DD_RE_TRICH = /^(tra loi|replying to|reply to)\s*["\u201c\u2018'][^"\u201d]*["\u201d\u2019']?\s*:?\s*$/;
+
 /** Đọc chat Zoom. Hàm thuần.
     → [{ten, soTin, soNc, soBo, tin}] theo thứ tự xuất hiện:
       soTin = số tin TRẢ LỜI (được tính điểm), soNc = tin nói chuyện riêng / hỏi việc khác, soBo = tin spam;
@@ -2733,7 +2738,9 @@ function docChatZoom_(noiDung, dsGv, tuyChon) {
     var nd = boDau_(goc).replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ').trim();
     var tu = nd ? nd.split(' ').map(function (w) { return w.replace(/(.)\1{2,}/g, '$1'); }) : [];
     var loai = 'tl', lyDo = '';
-    if (!tu.length || /^reacted to /.test(boDau_(goc))) { loai = 'bo'; lyDo = 'emoji / thả cảm xúc'; }
+    var gocK = boDau_(goc);
+    if (!tu.length || DD_RE_CAM_XUC.test(gocK)) { loai = 'bo'; lyDo = 'emoji / thả cảm xúc'; }
+    else if (DD_RE_TRICH.test(gocK)) { loai = 'bo'; lyDo = 'chỉ trích dẫn tin khác'; }
     else if (tu.every(function (w) { return dem[w] || /^(ha|hi|he|ho|ke|k)+$/.test(w) || /^(.)\1+$/.test(w) && w.length > 2; }) &&
       !(tu.length === 1 && /^[a-d]$/.test(tu[0]))) { loai = 'bo'; lyDo = 'chào hỏi / từ đệm'; }
     o.ganDay = o.ganDay.filter(function (g) { return t.giay >= g.giay && t.giay - g.giay <= 60; });
@@ -2891,7 +2898,7 @@ function ddDiemZoom_(soTin) {
   return soTin >= 1 ? Math.min(toiDa, coTin + moiTin * soTin) : 0;
 }
 
-function gvZoomDoc(token, lop, noiDung) {
+function gvZoomDoc(token, lop, noiDung, goiY) {
   var a = gvAuth_(token);
   lop = ddLopCuaGv_(a, lop);
   var nd = ddChuanZoom_(noiDung);
@@ -2912,14 +2919,19 @@ function gvZoomDoc(token, lop, noiDung) {
     return { goc: l.goc, ten: l.ten, ma: g.ma, tenHs: h ? h.hoTen : '', diem: Math.max(-DD_DIEM_TOI_DA, Math.min(DD_DIEM_TOI_DA, l.diem)), lyDo: l.lyDo || g.lyDo };
   });
   var c = docCauHinh_(), soCh = function (k, md) { var v = Number(c[k]); return c[k] === '' || c[k] == null || !isFinite(v) ? md : v; };
-  return { maBam: maBam, daNhap: daNhap, dong: dong, lenh: lenh, dsHs: ds,
+  goiY = goiY || {};
+  var buoi = typeof nvBuoiCuaLop_ === 'function' ? nvBuoiCuaLop_(a, lop, 35) : [];
+  var chon = typeof nvChonBuoiZoom_ === 'function' ? nvChonBuoiZoom_(buoi, String(goiY.ngayNhac || ''), String(goiY.ngayFile || '')) : { ngay: '', theo: '' };
+  return { maBam: maBam, daNhap: daNhap, dong: dong, lenh: lenh, dsHs: ds, buoi: buoi, ngayChon: chon.ngay, theo: chon.theo, homNay: homNay_(),
     diemCH: { coTin: soCh('ZOOM_DIEM_CO_TIN', 0), moiTin: soCh('ZOOM_DIEM_MOI_TIN', 1), toiDa: soCh('ZOOM_DIEM_TOI_DA', 5) } };
 }
 
-function gvZoomGhi(token, lop, maBam, dong) {
+function gvZoomGhi(token, lop, maBam, dong, ngayBuoi) {
   var a = gvAuth_(token);
   lop = ddLopCuaGv_(a, lop);
   maBam = String(maBam || '');
+  ngayBuoi = String(ngayBuoi || '');
+  if (ngayBuoi && (!/^\d{4}-\d{2}-\d{2}$/.test(ngayBuoi) || ngayBuoi > homNay_() || ngayBuoi < nvNgayCong_(homNay_(), -62))) throw new Error('Ngày buổi học không hợp lệ (chỉ chọn trong 2 tháng gần đây).');
   if (!/^[0-9a-f]{64}$/.test(maBam)) throw new Error('Mã file chat không hợp lệ, hãy đọc file lại.');
   var dsHs = ddHsLop_(lop), hang = [];
   (Array.isArray(dong) ? dong : []).forEach(function (x) {
@@ -2937,7 +2949,9 @@ function gvZoomGhi(token, lop, maBam, dong) {
   try {
     if (ddDoc_('ZoomDaNhap').some(function (r) { return String(r[0]) === maBam; })) throw new Error('File chat này đã được cộng điểm rồi.');
     var maLan = ddMaLan_('Z'), gio = gioNay_();
-    ddThem_('DiemLop', hang.map(function (h) { return [maLan, gio, lop, h.ma, h.diem, 'ZOOM', h.ghiChu || ('Chat Zoom: ' + h.tenZoom), 'zoom', a.ten, '']; }));
+    /* điểm tính vào ngày buổi học (không phải ngày nhập) để tuần/tháng đúng */
+    var gioDiem = ngayBuoi && ngayBuoi !== gio.slice(0, 10) ? ngayBuoi + gio.slice(10) : gio;
+    ddThem_('DiemLop', hang.map(function (h) { return [maLan, gioDiem, lop, h.ma, h.diem, 'ZOOM', h.ghiChu || ('Chat Zoom: ' + h.tenZoom), 'zoom', a.ten, '']; }));
     if (typeof capNhatExpDiemLop_ === 'function') try { capNhatExpDiemLop_(hang.map(function (h) { return h.ma; })); } catch (e) { }
     /* nhớ bí danh cho dòng ghép tay (tự ghép theo tên được cùng kết quả thì không cần nhớ) */
     var sh = SpreadsheetApp.getActive().getSheetByName('ZoomBiDanh'), bd = ddDoc_('ZoomBiDanh'), moi = [];
@@ -2953,7 +2967,7 @@ function gvZoomGhi(token, lop, maBam, dong) {
       }
     });
     ddThem_('ZoomBiDanh', moi);
-    ddThem_('ZoomDaNhap', [[maBam, lop, gio, a.ten]]);
+    ddThem_('ZoomDaNhap', [[maBam, lop, gio, a.ten, ngayBuoi]]);
     ddTangPhienBan_(lop);
     return { maLan: maLan, so: hang.length };
   } finally {
@@ -5210,9 +5224,9 @@ function nvNgayCong_(ngay, n) {
 function nvThuCua_(ngay) { return new Date(Date.UTC(Number(ngay.slice(0, 4)), Number(ngay.slice(5, 7)) - 1, Number(ngay.slice(8, 10)))).getUTCDay(); }
 
 /** Các buổi đã học xong trong NV_SO_NGAY ngày gần nhất. Hàm thuần. homNay 'yyyy-MM-dd', gio 'HH:mm'. */
-function nvBuoiDaQua_(lich, homNay, gio, cfg) {
+function nvBuoiDaQua_(lich, homNay, gio, cfg, soNgay) {
   var ra = [];
-  for (var i = 0; i < NV_SO_NGAY; i++) {
+  for (var i = 0; i < (soNgay || NV_SO_NGAY); i++) {
     var ngay = nvNgayCong_(homNay, -i), thu = nvThuCua_(ngay);
     lich.forEach(function (l) {
       if (l.thu !== thu) return;
@@ -5276,15 +5290,21 @@ function nvGanZoom_(buoi, nhap, diem) {
   buoi.forEach(function (b) { (theoLop[b.lop] = theoLop[b.lop] || []).push(b.ngay); });
   Object.keys(theoLop).forEach(function (lop) {
     var ds = theoLop[lop].filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
-    var su = nhap.filter(function (z) { return ddLopBang_(z.lop, lop); }).map(function (z) { return z.ngay; });
-    if (!su.length) su = (diem || []).filter(function (z) { return ddLopBang_(z.lop, lop); }).map(function (z) { return String(z.thoiGian).slice(0, 10); })
-      .filter(function (v, i, a) { return a.indexOf(v) === i; });
-    su.sort().forEach(function (ng) {
-      for (var i = ds.length - 1; i >= 0; i--) {
-        var k = lop + '|' + ds[i];
-        if (ds[i] <= ng && ng < nvNgayCong_(ds[i], 14) && !out[k]) { out[k] = true; break; }
-      }
-    });
+    var cuaLop = nhap.filter(function (z) { return ddLopBang_(z.lop, lop); });
+    /* lần nhập đã ghi rõ ngày buổi (v1.x): gán đúng buổi đó */
+    cuaLop.forEach(function (z) { if (z.ngayBuoi) out[lop + '|' + z.ngayBuoi] = true; });
+    var su = cuaLop.filter(function (z) { return !z.ngayBuoi; }).map(function (z) { return z.ngay; });
+    if (cuaLop.length) { ganTham(su); return; }
+    ganTham((diem || []).filter(function (z) { return ddLopBang_(z.lop, lop); }).map(function (z) { return String(z.thoiGian).slice(0, 10); })
+      .filter(function (v, i, a) { return a.indexOf(v) === i; }));
+    function ganTham(su) {
+      su.sort().forEach(function (ng) {
+        for (var i = ds.length - 1; i >= 0; i--) {
+          var k = lop + '|' + ds[i];
+          if (ds[i] <= ng && ng < nvNgayCong_(ds[i], 14) && !out[k]) { out[k] = true; break; }
+        }
+      });
+    }
   });
   return out;
 }
@@ -5295,7 +5315,7 @@ function gvNhacViec(token) {
   var daTat = {};
   if (SpreadsheetApp.getActive().getSheetByName('NhacViec')) ddDoc_('NhacViec').forEach(function (r) { if (r[0]) daTat[String(r[0])] = true; });
   var zoom = ddDongDiem_().filter(function (d) { return d.nguon === 'zoom'; });
-  var nhapZoom = SpreadsheetApp.getActive().getSheetByName('ZoomDaNhap') ? ddDoc_('ZoomDaNhap').filter(function (r) { return r[0] && r[1]; }).map(function (r) { return { lop: String(r[1]), ngay: String(r[2]).slice(0, 10) }; }) : [];
+  var nhapZoom = SpreadsheetApp.getActive().getSheetByName('ZoomDaNhap') ? ddDoc_('ZoomDaNhap').filter(function (r) { return r[0] && r[1]; }).map(function (r) { return { lop: String(r[1]), ngay: String(r[2]).slice(0, 10), ngayBuoi: /^\d{4}-\d{2}-\d{2}$/.test(String(r[4] || '')) ? String(r[4]) : '' }; }) : [];
   var buoiAll = nvBuoiDaQua_(L.lich, homNay, gio, L.cfg);
   var coZoom = nvGanZoom_(buoiAll, nhapZoom, zoom);
   var viec = [];
@@ -5335,4 +5355,31 @@ function gvNhacBo(token, khoa, ghiChu) {
     sh.appendRow([khoa, p[0], p[1], p[2], String(ghiChu || '').slice(0, 200), a.ten, gioNay_()]);
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+
+/** Các buổi đã học của 1 lớp trong soNgay ngày gần nhất (mới nhất trước), kèm đã có chat Zoom chưa. Dùng cho ô "Chat của buổi". */
+function nvBuoiCuaLop_(a, lop, soNgay) {
+  var L;
+  try { L = nvLichGv_(a); } catch (e) { return []; }
+  var lich = L.lich.filter(function (l) { return ddLopBang_(l.lop, lop); });
+  if (!lich.length) return [];
+  var homNay = homNay_(), gio = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm');
+  var buoi = nvBuoiDaQua_(lich, homNay, gio, L.cfg, soNgay || 35);
+  var nhap = SpreadsheetApp.getActive().getSheetByName('ZoomDaNhap') ? ddDoc_('ZoomDaNhap').filter(function (r) { return r[0] && ddLopBang_(r[1], lop); }).map(function (r) { return { lop: String(r[1]), ngay: String(r[2]).slice(0, 10), ngayBuoi: /^\d{4}-\d{2}-\d{2}$/.test(String(r[4] || '')) ? String(r[4]) : '' }; }) : [];
+  var co = nvGanZoom_(buoi, nhap, ddDongDiem_().filter(function (d) { return d.nguon === 'zoom' && ddLopBang_(d.lop, lop); }));
+  return buoi.map(function (b) { return { ngay: b.ngay, thu: b.thu, buoi: nvSoBuoi_(b, lich, {}), coZoom: !!co[b.lop + '|' + b.ngay] }; });
+}
+
+/** Chọn sẵn buổi cho file chat: ngày lời nhắc → ngày lưu file (buổi gần nhất ≤ ngày đó, cách ≤ 6 ngày) → buổi gần nhất chưa có chat → buổi gần nhất. Hàm thuần.
+    buoi: mới nhất trước. → { ngay, theo } */
+function nvChonBuoiZoom_(buoi, ngayNhac, ngayFile) {
+  var hop = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); };
+  if (hop(ngayNhac) && buoi.some(function (b) { return b.ngay === ngayNhac; })) return { ngay: ngayNhac, theo: 'nhac' };
+  if (hop(ngayFile)) {
+    var f = buoi.filter(function (b) { return b.ngay <= ngayFile && ngayFile < nvNgayCong_(b.ngay, 7); })[0];
+    if (f) return { ngay: f.ngay, theo: 'file' };
+  }
+  var chua = buoi.filter(function (b) { return !b.coZoom; })[0];
+  if (chua) return { ngay: chua.ngay, theo: 'chua' };
+  return buoi.length ? { ngay: buoi[0].ngay, theo: 'moi' } : { ngay: hop(ngayFile) ? ngayFile : '', theo: hop(ngayFile) ? 'file' : '' };
 }

@@ -969,6 +969,11 @@ button,input,select,textarea{font-family:inherit}
 .gv-nhac-nut .gv-nut{padding:6px 12px;font-size:13.5px;border-radius:10px}
 .gv-nhac-nut{align-items:center}.gv-nhac-nut .gv-nut{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.2;box-sizing:border-box;min-height:38px;margin:0;vertical-align:middle}
 .gv-nhac-kt .gv-nhac-nut{margin-top:8px}
+
+.gv-zbuoi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 12px;padding:10px 12px;border:1px solid var(--line,#e3e7ea);border-radius:12px;background:var(--card,#fff)}
+.gv-zbuoi label{font-weight:700;font-size:14px}
+.gv-zbuoi select,.gv-zbuoi input[type=date]{width:auto;min-width:0;flex:0 1 auto;margin:0;padding:6px 10px;font-size:14px}
+.gv-zbuoi small{flex-basis:100%;font-size:12px}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -4742,15 +4747,18 @@ function gvVeZoom_() {
   if (z) { $('gvTxt').value = z.nd; if (z.r && z.lop === GVS.lop) gvVeBangZoom_(); }
   $('gvFile').onchange = function () {
     var f = this.files && this.files[0]; if (!f) return;
+    /* Zoom lưu file chat ngay trong buổi học → ngày lưu file = ngày học */
+    GVS.zNgayFile = f.lastModified ? gvNgayIso_(new Date(f.lastModified)) : '';
     var rd = new FileReader();
     rd.onload = function () { $('gvTxt').value = String(rd.result || ''); toast('Đã nạp ' + f.name); };
     rd.readAsText(f, 'utf-8');
   };
+  $('gvTxt').oninput = function () { GVS.zNgayFile = ''; };
   $('gvDoc').onclick = function () {
     var nd = $('gvTxt').value; if (!nd.replace(/\s/g, '')) { toast('Chưa có nội dung chat.'); return; }
     if (!GVS.lop) { toast('Chưa có lớp.'); return; }
     var b = $('gvDoc'); b.disabled = true; b.textContent = 'Đang đọc…';
-    gvGoi_('gvZoomDoc', [GVS.lop, nd]).then(function (r) {
+    gvGoi_('gvZoomDoc', [GVS.lop, nd, { ngayFile: GVS.zNgayFile || '', ngayNhac: GVS.zNgayNhac || '' }]).then(function (r) {
       GVS.zoom = { nd: nd, r: r, lop: GVS.lop, xong: !!r.daNhap };
       b.disabled = false; b.textContent = 'Đọc file';
       gvVeBangZoom_();
@@ -4770,6 +4778,7 @@ function gvVeBangZoom_() {
   };
   var h = gvDsGoiY_('gvZDs', hs.map(function (x) { return { ten: x.ten, hoTen: x.goi && x.goi !== x.ten ? x.goi : '' }; }));
   if (z.xong) h += '<div class="warn">⚠️ File chat này đã được cộng điểm rồi, không cộng lại được.</div>';
+  else h += gvOBuoiZoom_(r);
   if (!(r.dong || []).length && !(r.lenh || []).length) h += '<div class="warn">Không thấy tin nhắn của học sinh nào trong file.</div>';
   if ((r.dong || []).length) h += '<p class="muted small">Chỉ tin <b>✅ trả lời</b> được tính điểm. Bấm "Xem tin nhắn" ở từng bạn để tích thêm hoặc bỏ tích, điểm tự tính lại.</p>' +
     (z.xong ? '' : '<div class="gv-zall"><b class="small">Cả lớp:</b><button type="button" class="gv-nut" data-allg="tg">☑ Chọn tất cả tin</button><button type="button" class="gv-nut" data-allg="tl">↺ Như app gợi ý</button></div>');
@@ -4880,13 +4889,45 @@ function gvVeBangZoom_() {
   dem();
   $('gvZG').onclick = function () {
     var l = lay(); if (!l.length) { toast('Chưa có em nào để cộng.'); return; }
-    if (!confirm('Cộng điểm Zoom cho ' + l.length + ' em?')) return;
+    var nb = gvLayBuoiZoom_(r);
+    if (nb.loi) { toast(nb.loi); return; }
+    if (nb.coZoom && !confirm('Buổi ' + gvNgayNgan_(nb.ngay) + ' đã nhập chat Zoom rồi. Vẫn cộng thêm file này cho buổi đó?')) return;
+    if (!confirm('Cộng điểm Zoom cho ' + l.length + ' em' + (nb.ngay ? ' (buổi ' + gvNgayNgan_(nb.ngay) + ')' : '') + '?')) return;
     var b = $('gvZG'); b.disabled = true; b.textContent = 'Đang ghi…';
-    gvGoi_('gvZoomGhi', [GVS.lop, r.maBam, l]).then(function () {
+    gvGoi_('gvZoomGhi', [GVS.lop, r.maBam, l, nb.ngay]).then(function () {
+      GVS.zNgayNhac = ''; GVS.zNgayFile = ''; GVS.nhac = null;
       z.xong = true; toast('✅ Đã cộng điểm Zoom cho ' + l.length + ' em'); GVS.du = null; GVS.ls = null; gvVeBangZoom_();
     }, function (e) { b.disabled = false; b.textContent = '➕ Cộng điểm'; gvLoi_(e); });
   };
 }
+
+/* ---------- Chat Zoom: chọn buổi học ---------- */
+function gvNgayIso_(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function gvNgayNgan_(s) { return s ? Number(s.slice(8, 10)) + '/' + Number(s.slice(5, 7)) : ''; }
+function gvOBuoiZoom_(r) {
+  var ds = r.buoi || [], chon = r.ngayChon || '';
+  var theo = { nhac: 'theo lời nhắc', file: 'theo ngày lưu file chat', chua: 'buổi gần nhất chưa nhập Zoom', moi: 'buổi gần nhất' }[r.theo] || '';
+  var h = '<div class="gv-zbuoi"><label for="gvZB">Chat của buổi</label>';
+  if (ds.length) {
+    h += '<select id="gvZB" class="inp">' + ds.map(function (b) {
+      return '<option value="' + b.ngay + '"' + (b.ngay === chon ? ' selected' : '') + '>' + (GV_THU[b.thu] || '') + ' ' + gvNgayNgan_(b.ngay) + ' · buổi ' + b.buoi + (b.coZoom ? ' (đã nhập Zoom)' : '') + '</option>';
+    }).join('') + '<option value="khac"' + (chon && !ds.some(function (b) { return b.ngay === chon; }) ? ' selected' : '') + '>Ngày khác…</option></select>';
+  }
+  h += '<input type="date" id="gvZBn" class="inp' + (ds.length && (!chon || ds.some(function (b) { return b.ngay === chon; })) ? ' hide' : '') + '" max="' + esc(r.homNay || '') + '" value="' + esc(chon || r.homNay || '') + '">';
+  if (theo) h += '<small class="muted">App chọn sẵn ' + theo + '. Sai thì cô chọn lại.</small>';
+  return h + '</div>';
+}
+function gvLayBuoiZoom_(r) {
+  var sel = $('gvZB'), o = $('gvZBn');
+  var v = sel && sel.value !== 'khac' ? sel.value : (o ? o.value : '');
+  if (!v) return { loi: 'Chọn buổi học của file chat.' };
+  if (r.homNay && v > r.homNay) return { loi: 'Ngày buổi học chưa tới.' };
+  var b = (r.buoi || []).filter(function (x) { return x.ngay === v; })[0];
+  return { ngay: v, coZoom: !!(b && b.coZoom) };
+}
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'gvZB') { var o = $('gvZBn'); if (o) o.classList.toggle('hide', e.target.value !== 'khac'); }
+});
 
 /* ---------- Màn Lịch sử ---------- */
 function gvVeLichSu_() {
@@ -4960,7 +5001,7 @@ function gvVeNhac_(r0) {
     h += '<div class="gv-nhac"><div class="gv-nhac-dau">🔔 <b>Việc cần làm sau buổi học</b><span>' + ds.length + '</span></div>' +
       ds.map(function (v, i) {
         var nut = v.loai === 'zoom'
-          ? '<button class="gv-nut" data-nv-zoom="' + esc(v.lop) + '">💬 Nhập chat Zoom</button><button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có Zoom">Buổi này không có Zoom</button>'
+          ? '<button class="gv-nut" data-nv-zoom="' + esc(v.lop) + '" data-ngay="' + esc(v.ngay) + '">💬 Nhập chat Zoom</button><button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có Zoom">Buổi này không có Zoom</button>'
           : '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có BTVN">Buổi đó không có BTVN</button><a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Chuyển tới web Sổ theo dõi ↗</a>';
         return '<div class="gv-nhac-dong' + (i >= 4 ? ' an' : '') + '"><div class="sp"><b>' + (v.loai === 'zoom' ? '💬 Chưa nhập chat Zoom' : '📚 Chưa có điểm BTVN') + '</b>' +
           '<small>' + GV_THU[v.thu] + ' ' + ngay(v.ngay) + ' · buổi ' + v.buoi + '</small></div><div class="gv-nhac-nut">' + nut + '</div></div>';
@@ -4973,7 +5014,7 @@ function gvVeNhac_(r0) {
     this.remove();
   };
   Array.prototype.forEach.call(o.querySelectorAll('[data-nv-zoom]'), function (b) {
-    b.onclick = function () { GVS.lop = b.getAttribute('data-nv-zoom'); gvVao_('zoom'); };
+    b.onclick = function () { GVS.lop = b.getAttribute('data-nv-zoom'); GVS.zNgayNhac = b.getAttribute('data-ngay') || ''; GVS.zoom = null; gvVao_('zoom'); };
   });
   Array.prototype.forEach.call(o.querySelectorAll('[data-nv-bo]'), function (b) {
     b.onclick = function () {
