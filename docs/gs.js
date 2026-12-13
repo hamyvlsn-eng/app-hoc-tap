@@ -5267,16 +5267,41 @@ function nvLichGv_(a) {
   return { cfg: cfg, lich: lich };
 }
 
+/** Gán mỗi lần nhập chat Zoom cho 1 buổi: lần nhập (theo thời gian) nhận buổi gần nhất ĐÃ diễn ra trước đó (trong 14 ngày) mà chưa có chat.
+    Nhập bù 2 buổi cùng ngày → buổi mới nhất trước, rồi buổi trước nữa. Hàm thuần.
+    buoi: [{lop, ngay}]; nhap: [{lop, ngay}] (ZoomDaNhap); diem: dòng điểm zoom {lop, thoiGian} (dùng khi lớp chưa có ZoomDaNhap).
+    → { 'lop|ngay': true } */
+function nvGanZoom_(buoi, nhap, diem) {
+  var out = {}, theoLop = {};
+  buoi.forEach(function (b) { (theoLop[b.lop] = theoLop[b.lop] || []).push(b.ngay); });
+  Object.keys(theoLop).forEach(function (lop) {
+    var ds = theoLop[lop].filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+    var su = nhap.filter(function (z) { return ddLopBang_(z.lop, lop); }).map(function (z) { return z.ngay; });
+    if (!su.length) su = (diem || []).filter(function (z) { return ddLopBang_(z.lop, lop); }).map(function (z) { return String(z.thoiGian).slice(0, 10); })
+      .filter(function (v, i, a) { return a.indexOf(v) === i; });
+    su.sort().forEach(function (ng) {
+      for (var i = ds.length - 1; i >= 0; i--) {
+        var k = lop + '|' + ds[i];
+        if (ds[i] <= ng && ng < nvNgayCong_(ds[i], 14) && !out[k]) { out[k] = true; break; }
+      }
+    });
+  });
+  return out;
+}
+
 function gvNhacViec(token) {
   var a = gvAuth_(token), L = nvLichGv_(a), homNay = homNay_(), gio = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm');
   var thang = homNay.slice(0, 7), dl = nvDuLieuThang_(thang), dlTruoc = null;
   var daTat = {};
   if (SpreadsheetApp.getActive().getSheetByName('NhacViec')) ddDoc_('NhacViec').forEach(function (r) { if (r[0]) daTat[String(r[0])] = true; });
   var zoom = ddDongDiem_().filter(function (d) { return d.nguon === 'zoom'; });
+  var nhapZoom = SpreadsheetApp.getActive().getSheetByName('ZoomDaNhap') ? ddDoc_('ZoomDaNhap').filter(function (r) { return r[0] && r[1]; }).map(function (r) { return { lop: String(r[1]), ngay: String(r[2]).slice(0, 10) }; }) : [];
+  var buoiAll = nvBuoiDaQua_(L.lich, homNay, gio, L.cfg);
+  var coZoom = nvGanZoom_(buoiAll, nhapZoom, zoom);
   var viec = [];
   var tu = thang + '-01', tuCh = String(L.cfg.NHAC_TU_NGAY || '').trim();   /* chỉ nhắc các buổi trong tháng này (và từ ngày cấu hình, nếu có) */
   if (/^\d{4}-\d{2}-\d{2}$/.test(tuCh) && tuCh > tu) tu = tuCh;
-  nvBuoiDaQua_(L.lich, homNay, gio, L.cfg).filter(function (b) { return b.ngay >= tu; }).forEach(function (b) {
+  buoiAll.filter(function (b) { return b.ngay >= tu; }).forEach(function (b) {
     var th = b.ngay.slice(0, 7), d = th === thang ? dl : (dlTruoc = dlTruoc || nvDuLieuThang_(th));
     var o = d[b.lop] || { btvn: {}, dd: {}, kt: false }, n = nvSoBuoi_(b, L.lich, o.dd);
     var them = function (loai) {
@@ -5284,8 +5309,7 @@ function gvNhacViec(token) {
       if (!daTat[khoa]) viec.push({ khoa: khoa, lop: b.lop, loai: loai, ngay: b.ngay, thu: b.thu, ca: b.ca, buoi: n });
     };
     if (/onl/i.test(b.lop)) {
-      var het = nvNgayCong_(b.ngay, 7);
-      if (!zoom.some(function (z) { return ddLopBang_(z.lop, b.lop) && z.thoiGian.slice(0, 10) >= b.ngay && z.thoiGian.slice(0, 10) < het; })) them('zoom');
+      if (!coZoom[b.lop + '|' + b.ngay]) them('zoom');
     }
     if (!o.btvn[n]) them('btvn');
   });
