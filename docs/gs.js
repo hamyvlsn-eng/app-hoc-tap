@@ -2267,6 +2267,7 @@ if (typeof module !== 'undefined') {
    - GiaoVien   : Ten, Lop (phẩy ngăn, * = mọi lớp), MatKhauBam, TrangThai
    - ZoomBiDanh : Lop, TenZoom, MaHS
    - ZoomDaNhap : MaBam, Lop, ThoiGian, GiaoVien, NgayBuoi (ngày buổi học của file chat)
+   - ZoomTuHoc  : Khoa (câu đã chuẩn hoá), Loai (bo = thầy cô bỏ tích / tl = thầy cô tích), SoLan, Lop, GiaoVien, CapNhat — app học từ thầy cô
    Đọc không bao giờ tạo tab hay ghi Sheet; ghi nằm trong LockService.
    Script Properties: DLX_<ma> (mốc đã xem), DL_VER_<lop> (đổi sau mỗi lần ghi, đưa vào khoá đệm). */
 
@@ -2277,6 +2278,7 @@ var DD_HEAD = {
   NhacViec: ['Khoa', 'Lop', 'Loai', 'Ngay', 'GhiChu', 'GiaoVien', 'Luc'],
   ZoomBiDanh: ['Lop', 'TenZoom', 'MaHS'],
   ZoomDaNhap: ['MaBam', 'Lop', 'ThoiGian', 'GiaoVien', 'NgayBuoi'],
+  ZoomTuHoc: ['Khoa', 'Loai', 'SoLan', 'Lop', 'GiaoVien', 'CapNhat'],
   TenGoi: ['MaHS', 'TenGoi', 'GiaoVien', 'ThoiGian']
 };
 
@@ -2756,6 +2758,16 @@ function docChatZoom_(noiDung, dsGv, tuyChon) {
         if (hoi.length && !sauHoi) { loai = 'nc'; lyDo = 'không ngay sau câu hỏi của thầy cô'; }
       }
     }
+    /* học từ thầy cô: câu đã từng bỏ tích / tích tay; câu có từ khoá spam đã học */
+    var hoc = tuyChon.hoc, kh = hoc ? ddKhoaTin_(goc) : '';
+    if (hoc && kh) {
+      if (hoc.tl[kh]) { if (loai !== 'tl' && lyDo !== 'lặp lại') { loai = 'tl'; lyDo = 'thầy cô đã tích câu này trước đây'; } }
+      else if (hoc.bo[kh]) { if (loai !== 'bo') { loai = 'bo'; lyDo = 'thầy cô đã bỏ câu này trước đây'; } }
+      else if (loai === 'tl' && ddPhanLoaiTin_(goc, nd, tu) !== 'tl') {
+        var tk = ddTimTuKhoa_(kh, hoc.tuKhoa);
+        if (tk) { loai = 'bo'; lyDo = 'có từ khoá spam đã học: "' + tk + '"'; }
+      }
+    }
     if (loai === 'tl' && o.giayCuoi != null && t.giay >= o.giayCuoi && t.giay - o.giayCuoi < giayMin) { loai = 'bo'; lyDo = 'gửi dồn dập'; }
     if (nd) o.ganDay.push({ nd: nd, giay: t.giay });
     if (loai === 'tl') { o.soTin++; o.giayCuoi = t.giay; } else if (loai === 'nc') o.soNc++; else o.soBo++;
@@ -2864,7 +2876,78 @@ function ddGhepLenh_(chu, tachLyDo, dsHs) {
 /** Tuỳ chọn lọc spam từ CauHinh. */
 function ddTuyChonChat_() {
   var c = docCauHinh_();
-  return { giay: c.CHAT_GIAY_GIUA_2_TIN, tuBo: String(c.CHAT_TU_BO || '').split(',').map(function (x) { return x.trim(); }).filter(String) };
+  return { giay: c.CHAT_GIAY_GIUA_2_TIN, tuBo: String(c.CHAT_TU_BO || '').split(',').map(function (x) { return x.trim(); }).filter(String), hoc: ddHocZoom_() };
+}
+
+/* ---------- App học từ thầy cô (chat Zoom) ---------- */
+
+/** Khoá so sánh 1 câu chat: bỏ dấu, bỏ ký tự đặc biệt, gộp chữ lặp ("hahaaa" → "haha"). Hàm thuần. */
+function ddKhoaTin_(goc) {
+  return boDau_(goc).replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ').trim().split(' ')
+    .map(function (w) { return w.replace(/(.)\1{2,}/g, '$1$1'); }).join(' ').slice(0, 120);
+}
+
+/** Từ hay gặp, không bao giờ coi là từ khoá spam. */
+var DD_TU_THUONG = ['em', 'con', 'co', 'thay', 'la', 'va', 'cua', 'khong', 'ko', 'k', 'duoc', 'dc', 'roi', 'cho', 'voi', 'nay', 'do', 'thi', 'ma',
+  'lam', 'bai', 'cau', 'de', 'gi', 'sao', 'nhu', 'vay', 'nao', 'oi', 'cung', 'nhe', 'nha', 'a', 'mot', 'hai', 'ba', 'bon', 'nam', 'cai', 'nguoi',
+  'ban', 'minh', 'toi', 'tui', 'no', 'cac', 'nhung', 'co', 'trong', 'ngoai', 'len', 'xuong', 'vao', 'ra', 'di', 'den', 'tu', 'hay', 'qua', 'rat', 'lai', 'nua'];
+
+/** Từ khoá spam: từ (≥ 2 ký tự, không phải số / từ thường) có trong ≥ 3 câu thầy cô đã bỏ và không có trong câu nào thầy cô đã tích. Hàm thuần. */
+function ddTuKhoaSpam_(bo, tl) {
+  var dem = {}, coTl = {};
+  Object.keys(tl).forEach(function (k) { k.split(' ').forEach(function (w) { coTl[w] = 1; }); });
+  Object.keys(bo).forEach(function (k) {
+    var da = {};
+    k.split(' ').forEach(function (w) {
+      if (da[w] || w.length < 2 || /\d/.test(w) || DD_TU_THUONG.indexOf(w) >= 0 || coTl[w]) return;
+      da[w] = 1; dem[w] = (dem[w] || 0) + 1;
+    });
+  });
+  return Object.keys(dem).filter(function (w) { return dem[w] >= 3; }).sort();
+}
+
+function ddTimTuKhoa_(kh, tuKhoa) {
+  var s = ' ' + kh + ' ';
+  for (var i = 0; i < (tuKhoa || []).length; i++) if (s.indexOf(' ' + tuKhoa[i] + ' ') >= 0) return tuKhoa[i];
+  return '';
+}
+
+/** Đọc những gì đã học: { bo: {khoa:1}, tl: {khoa:1}, tuKhoa: [...] } (null nếu chưa có tab). */
+function ddHocZoom_() {
+  if (!SpreadsheetApp.getActive().getSheetByName('ZoomTuHoc')) return null;
+  var bo = {}, tl = {};
+  ddDoc_('ZoomTuHoc').forEach(function (r) { var k = String(r[0] || ''); if (!k) return; if (String(r[1]) === 'tl') tl[k] = 1; else if (String(r[1]) === 'bo') bo[k] = 1; });
+  return { bo: bo, tl: tl, tuKhoa: ddTuKhoaSpam_(bo, tl) };
+}
+
+/** Ghi những gì thầy cô sửa so với app gợi ý. hoc = { bo: [câu bỏ tích], tl: [câu tích thêm] }. Câu trông như đáp án (A–D, số…) không học bỏ. */
+function ddGhiHocZoom_(lop, gv, hoc) {
+  if (!hoc || typeof hoc !== 'object') return 0;
+  var moi = {};
+  ['bo', 'tl'].forEach(function (loai) {
+    (Array.isArray(hoc[loai]) ? hoc[loai] : []).slice(0, 300).forEach(function (goc) {
+      goc = String(goc || '').trim();
+      var k = ddKhoaTin_(goc);
+      if (!k || k.length > 100) return;
+      if (loai === 'bo') {
+        var tu = k.split(' ');
+        if (ddPhanLoaiTin_(goc, k, tu) === 'tl') return;
+      }
+      moi[k] = loai;
+    });
+  });
+  var ks = Object.keys(moi);
+  if (!ks.length) return 0;
+  ddDamBaoTab_(['ZoomTuHoc']);
+  var sh = SpreadsheetApp.getActive().getSheetByName('ZoomTuHoc'), cu = ddDoc_('ZoomTuHoc'), gio = gioNay_(), them = [];
+  ks.forEach(function (k) {
+    var i = -1;
+    cu.forEach(function (r, j) { if (String(r[0]) === k) i = j; });
+    if (i >= 0) sh.getRange(i + 2, 2, 1, 5).setValues([[moi[k], (Number(cu[i][2]) || 0) + 1, lop, gv, gio]]);
+    else them.push([k, moi[k], 1, lop, gv, gio]);
+  });
+  ddThem_('ZoomTuHoc', them);
+  return ks.length;
 }
 
 function ddChuanZoom_(s) {
@@ -2947,7 +3030,7 @@ function gvZoomDoc(token, lop, noiDung, goiY) {
     diemCH: { coTin: soCh('ZOOM_DIEM_CO_TIN', 0), moiTin: soCh('ZOOM_DIEM_MOI_TIN', 1), toiDa: soCh('ZOOM_DIEM_TOI_DA', 5) } };
 }
 
-function gvZoomGhi(token, lop, maBam, dong, ngayBuoi) {
+function gvZoomGhi(token, lop, maBam, dong, ngayBuoi, hoc) {
   var a = gvAuth_(token);
   lop = ddLopCuaGv_(a, lop);
   maBam = String(maBam || '');
@@ -2989,6 +3072,7 @@ function gvZoomGhi(token, lop, maBam, dong, ngayBuoi) {
     });
     ddThem_('ZoomBiDanh', moi);
     ddThem_('ZoomDaNhap', [[maBam, lop, gio, a.ten, ngayBuoi]]);
+    try { ddGhiHocZoom_(lop, a.ten, hoc); } catch (e) { }
     ddTangPhienBan_(lop);
     return { maLan: maLan, so: hang.length };
   } finally {

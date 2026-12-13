@@ -4780,7 +4780,7 @@ function gvVeBangZoom_() {
   if (z.xong) h += '<div class="warn">⚠️ File chat này đã được cộng điểm rồi, không cộng lại được.</div>';
   else h += gvOBuoiZoom_(r);
   if (!(r.dong || []).length && !(r.lenh || []).length) h += '<div class="warn">Không thấy tin nhắn của học sinh nào trong file.</div>';
-  if ((r.dong || []).length) h += '<p class="muted small">Chỉ tin <b>✅ trả lời</b> được tính điểm. Bấm "Xem tin nhắn" ở từng bạn để tích thêm hoặc bỏ tích, điểm tự tính lại.</p>' +
+  if ((r.dong || []).length) h += '<p class="muted small">Chỉ tin <b>✅ trả lời</b> được tính điểm. Bấm "Xem tin nhắn" ở từng bạn để tích thêm hoặc bỏ tích, điểm tự tính lại. App <b>nhớ</b> câu cô bỏ tích / tích thêm cho lần sau (🧠 = app đã học).</p>' +
     (z.xong ? '' : '<div class="gv-zall"><b class="small">Cả lớp:</b><button type="button" class="gv-nut" data-allg="tg">☑ Chọn tất cả tin</button><button type="button" class="gv-nut" data-allg="tl">↺ Như app gợi ý</button></div>');
   h += '<div class="gv-zl">';
   (r.dong || []).forEach(function (x, i) {
@@ -4792,7 +4792,7 @@ function gvVeBangZoom_() {
       (tin.length ? '<details class="gv-ztin"><summary>💬 Xem tin nhắn (' + tin.length + ')</summary>' +
         (z.xong ? '' : '<div class="gv-zall"><button type="button" class="gv-nut" data-all="tg">☑ Chọn tất cả</button><button type="button" class="gv-nut" data-all="tl">↺ Như app gợi ý</button></div>') + tin.map(function (t, k) {
         return '<label class="gv-zm ' + t.loai + '"><input type="checkbox" data-k="' + k + '"' + (t.loai === 'tl' ? ' checked' : '') + (z.xong ? ' disabled' : '') + '>' +
-          '<span class="gv-zg">' + esc(t.gio) + '</span><span class="gv-zn">' + esc(t.nd) + '</span><em title="' + esc(t.lyDo || '') + '">' + nhanLoai[t.loai] + '</em></label>';
+          '<span class="gv-zg">' + esc(t.gio) + '</span><span class="gv-zn">' + esc(t.nd) + '</span><em title="' + esc(t.lyDo || '') + '">' + nhanLoai[t.loai] + (/đã (bỏ|tích) câu này|từ khoá spam/.test(t.lyDo || '') ? ' 🧠' : '') + '</em></label>';
       }).join('') + '</details>' : '') + '</div>';
   });
   h += '</div>';
@@ -4895,7 +4895,17 @@ function gvVeBangZoom_() {
     if (nb.coZoom && !confirm('Buổi ' + gvNgayNgan_(nb.ngay) + ' đã nhập chat Zoom rồi. Vẫn cộng thêm file này cho buổi đó?')) return;
     if (!confirm('Cộng điểm Zoom cho ' + l.length + ' em' + (nb.ngay ? ' (buổi ' + gvNgayNgan_(nb.ngay) + ')' : '') + '?')) return;
     var b = $('gvZG'); b.disabled = true; b.textContent = 'Đang ghi…';
-    gvGoi_('gvZoomGhi', [GVS.lop, r.maBam, l, nb.ngay]).then(function () {
+    /* app học từ cô: câu app tích mà cô bỏ, câu app bỏ mà cô tích */
+    var hoc = { bo: [], tl: [] };
+    Array.prototype.forEach.call(hang, function (e) {
+      var d = r.dong[Number(e.dataset.i)], tin = (d && d.tin) || [];
+      Array.prototype.forEach.call(e.querySelectorAll('.gv-ztin input[type=checkbox]'), function (c) {
+        var t = tin[Number(c.dataset.k)]; if (!t) return;
+        if (t.loai === 'tl' && !c.checked) hoc.bo.push(t.nd);
+        else if (t.loai !== 'tl' && c.checked && !/lặp lại|dồn dập/.test(t.lyDo || '')) hoc.tl.push(t.nd);
+      });
+    });
+    gvGoi_('gvZoomGhi', [GVS.lop, r.maBam, l, nb.ngay, hoc]).then(function () {
       GVS.zNgayNhac = ''; GVS.zNgayFile = ''; GVS.nhac = null;
       z.xong = true; toast('✅ Đã cộng điểm Zoom cho ' + l.length + ' em'); GVS.du = null; GVS.ls = null; gvVeBangZoom_();
     }, function (e) { b.disabled = false; b.textContent = '➕ Cộng điểm'; gvLoi_(e); });
