@@ -55,6 +55,9 @@ var CAUHINH_MAC_DINH = [
   ['ZOOM_DIEM_CO_TIN', 0, 'Chat: điểm cho em có ít nhất 1 lần trả lời hợp lệ'],
   ['ZOOM_DIEM_MOI_TIN', 1, 'Chat: điểm cho mỗi lần trả lời hợp lệ (đã lọc spam)'],
   ['ZOOM_DIEM_TOI_DA', 5, 'Chat: điểm tối đa mỗi em mỗi buổi'],
+  ['ZOOM_NOI_NHIEU_HE_SO', 2, 'Chat: em có số tin nhắn KHÔNG phải trả lời (nói chuyện + spam) gấp bao nhiêu lần trung bình lớp thì gắn "nói chuyện nhiều" (0 = tắt)'],
+  ['ZOOM_NOI_NHIEU_TOI_THIEU', 5, 'Chat: phải có ít nhất bấy nhiêu tin không phải trả lời mới bị gắn "nói chuyện nhiều"'],
+  ['ZOOM_NOI_NHIEU_DIEM', -1, 'Chat: điểm gợi ý cho em nói chuyện nhiều (thầy cô sửa / bỏ được trước khi cộng)'],
   ['CHAT_GIAY_GIUA_2_TIN', 5, 'Chat: 2 tin của 1 em cách nhau ít hơn số giây này thì tin sau bị loại (dồn dập)'],
   ['ZOOM_TEN_GV', '', 'Chat Zoom: tên Zoom của thầy/cô (phẩy ngăn), vd "Siêu Nhẩm Vật Lý". Tin của các tên này không tính điểm trả lời và được đọc lệnh +1/-1'],
   ['CHAT_TU_BO', '', 'Chat: từ đệm thêm, không tính là trả lời (phẩy ngăn). Đã có sẵn: ok, dạ, vâng, chào thầy/cô, haha…'],
@@ -2898,6 +2901,15 @@ function ddDiemZoom_(soTin) {
   return soTin >= 1 ? Math.min(toiDa, coTin + moiTin * soTin) : 0;
 }
 
+/** Em nói chuyện nhiều: so[i] = số tin không phải trả lời của em i. TB tính trên các em có nhắn tin.
+    Gắn cờ khi so > heSo × TB và so ≥ toiThieu. Hàm thuần. → { tb, nguong, co: [bool] } */
+function ddNoiNhieu_(so, heSo, toiThieu) {
+  var n = so.length, tong = 0;
+  so.forEach(function (x) { tong += x; });
+  var tb = n ? Math.round(tong / n * 10) / 10 : 0, nguong = Math.round(tb * heSo * 10) / 10;
+  return { tb: tb, nguong: nguong, co: so.map(function (x) { return heSo > 0 && n >= 3 && x > nguong && x >= toiThieu; }) };
+}
+
 function gvZoomDoc(token, lop, noiDung, goiY) {
   var a = gvAuth_(token);
   lop = ddLopCuaGv_(a, lop);
@@ -2919,6 +2931,15 @@ function gvZoomDoc(token, lop, noiDung, goiY) {
     return { goc: l.goc, ten: l.ten, ma: g.ma, tenHs: h ? h.hoTen : '', diem: Math.max(-DD_DIEM_TOI_DA, Math.min(DD_DIEM_TOI_DA, l.diem)), lyDo: l.lyDo || g.lyDo };
   });
   var c = docCauHinh_(), soCh = function (k, md) { var v = Number(c[k]); return c[k] === '' || c[k] == null || !isFinite(v) ? md : v; };
+  /* nói chuyện nhiều: số tin không phải trả lời vượt (hệ số × trung bình lớp) → gợi ý trừ điểm */
+  var nn = ddNoiNhieu_(dong.map(function (x) { return (x.soNc || 0) + (x.soBo || 0); }), soCh('ZOOM_NOI_NHIEU_HE_SO', 2), soCh('ZOOM_NOI_NHIEU_TOI_THIEU', 5));
+  dong.forEach(function (x, i) {
+    if (!nn.co[i]) return;
+    x.noiNhieu = true;
+    var so = (x.soNc || 0) + (x.soBo || 0);
+    lenh.push({ tuDong: true, goc: x.tenZoom + ': ' + so + ' tin nói chuyện / spam (TB lớp ' + nn.tb + ', ngưỡng ' + nn.nguong + ')', ten: x.tenZoom,
+      ma: x.ma, tenHs: x.tenHs, diem: Math.max(-DD_DIEM_TOI_DA, Math.min(0, soCh('ZOOM_NOI_NHIEU_DIEM', -1))), lyDo: 'Nói chuyện nhiều trong giờ (' + so + ' tin, TB lớp ' + nn.tb + ')' });
+  });
   goiY = goiY || {};
   var buoi = typeof nvBuoiCuaLop_ === 'function' ? nvBuoiCuaLop_(a, lop, 35) : [];
   var chon = typeof nvChonBuoiZoom_ === 'function' ? nvChonBuoiZoom_(buoi, String(goiY.ngayNhac || ''), String(goiY.ngayFile || '')) : { ngay: '', theo: '' };
@@ -2940,7 +2961,7 @@ function gvZoomGhi(token, lop, maBam, dong, ngayBuoi) {
     if (!dsHs.some(function (h) { return h.ma === ma; })) throw new Error('Mã ' + ma + ' không thuộc lớp ' + lop + '.');
     if (Math.abs(d) > DD_DIEM_TOI_DA) throw new Error('Số điểm tối đa ' + DD_DIEM_TOI_DA + '.');
     hang.push({ tenZoom: x.lenh ? '' : String(x.tenZoom || '').trim().slice(0, 100), ma: ma, diem: d,
-      ghiChu: x.lenh ? 'Thầy/cô (chat Zoom)' + (x.lyDo ? ': ' + String(x.lyDo).trim().slice(0, 100) : '') : '' });
+      ghiChu: x.lenh ? (x.tuDong ? 'Chat Zoom' : 'Thầy/cô (chat Zoom)') + (x.lyDo ? ': ' + String(x.lyDo).trim().slice(0, 100) : '') : '' });
   });
   if (!hang.length) throw new Error('Chưa có em nào được ghép để cộng điểm.');
   ddDamBaoTab_(['LoaiDiem', 'DiemLop', 'ZoomBiDanh', 'ZoomDaNhap']);

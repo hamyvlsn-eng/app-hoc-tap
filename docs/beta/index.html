@@ -4786,7 +4786,7 @@ function gvVeBangZoom_() {
   (r.dong || []).forEach(function (x, i) {
     var cg = x.cachGhep === 'nho' ? '<em class="gv-cg">đã nhớ</em>' : (x.cachGhep === 'ten' ? '<em class="gv-cg">khớp tên</em>' : '<em class="gv-cg chua">chưa ghép</em>');
     var tin = x.tin || [];
-    h += '<div class="gv-zr" data-i="' + i + '"><div class="gv-zt"><b>' + esc(x.tenZoom) + '</b><span class="gv-zso">' + x.soTin + ' trả lời' +
+    h += '<div class="gv-zr" data-i="' + i + '"><div class="gv-zt"><b>' + esc(x.tenZoom) + '</b>' + (x.noiNhieu ? '<em class="gv-cg chua">🗣 nói chuyện nhiều</em>' : '') + '<span class="gv-zso">' + x.soTin + ' trả lời' +
       (x.soNc ? ' · ' + x.soNc + ' nói chuyện' : '') + (x.soBo ? ' · <s class="gv-spam">' + x.soBo + ' spam</s>' : '') + '</span>' + cg + '</div>' +
       '<div class="gv-zc">' + oTen(x.ma) + '<input class="inp gv-zd" type="number" min="0" max="20" value="' + (Number(x.diem) || 0) + '" inputmode="numeric"></div>' +
       (tin.length ? '<details class="gv-ztin"><summary>💬 Xem tin nhắn (' + tin.length + ')</summary>' +
@@ -4797,15 +4797,16 @@ function gvVeBangZoom_() {
   });
   h += '</div>';
   var lenh = r.lenh || [];
-  if (lenh.length) {
-    h += '<h3 class="gv-zh">✍️ Lệnh của thầy/cô trong chat (' + lenh.length + ')</h3><div class="gv-zl">';
-    lenh.forEach(function (x, i) {
-      h += '<div class="gv-zr gv-lenh" data-l="' + i + '"><div class="gv-zt"><b>' + esc(x.goc) + '</b>' + (x.ma ? '<em class="gv-cg">khớp tên</em>' : '<em class="gv-cg chua">gõ tên em</em>') + '</div>' +
-        '<div class="gv-zc">' + oTen(x.ma) + '<input class="inp gv-zd" type="number" min="-20" max="20" value="' + (Number(x.diem) || 0) + '" inputmode="numeric"></div>' +
-        (x.lyDo ? '<div class="muted small">Lý do: ' + esc(x.lyDo) + '</div>' : '') + '</div>';
-    });
-    h += '</div>';
-  }
+  var oLenh = function (x, i) {
+    return '<div class="gv-zr gv-lenh" data-l="' + i + '"><div class="gv-zt"><b>' + esc(x.goc) + '</b>' + (x.ma ? '<em class="gv-cg">khớp tên</em>' : '<em class="gv-cg chua">gõ tên em</em>') + '</div>' +
+      '<div class="gv-zc">' + oTen(x.ma) + '<input class="inp gv-zd" type="number" min="-20" max="20" value="' + (Number(x.diem) || 0) + '" inputmode="numeric"></div>' +
+      (x.lyDo && !x.tuDong ? '<div class="muted small">Lý do: ' + esc(x.lyDo) + '</div>' : '') + '</div>';
+  };
+  var nhomL = [false, true].map(function (td) { return lenh.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return !!o.x.tuDong === td; }); });
+  if (nhomL[0].length) h += '<h3 class="gv-zh">✍️ Lệnh của thầy/cô trong chat (' + nhomL[0].length + ')</h3><div class="gv-zl">' + nhomL[0].map(function (o) { return oLenh(o.x, o.i); }).join('') + '</div>';
+  if (nhomL[1].length) h += '<h3 class="gv-zh">🗣 Nói chuyện nhiều trong giờ (' + nhomL[1].length + ')</h3>' +
+    '<p class="muted small">Số tin nói chuyện / spam vượt ngưỡng so với trung bình lớp. App gợi ý trừ điểm; cô sửa số hoặc để 0 nếu không muốn trừ.</p>' +
+    '<div class="gv-zl">' + nhomL[1].map(function (o) { return oLenh(o.x, o.i); }).join('') + '</div>';
   h += '<div class="gv-zf"><span id="gvZn" class="muted"></span><button class="btn" id="gvZG"' + (z.xong ? ' disabled' : '') + '>➕ Cộng điểm</button></div>';
   kq.innerHTML = h;
   var hang = kq.querySelectorAll('.gv-zr:not(.gv-lenh)'), hangL = kq.querySelectorAll('.gv-lenh');
@@ -4879,9 +4880,9 @@ function gvVeBangZoom_() {
       var ma = e.querySelector('.gv-zs').dataset.ma, dg = Math.round(Number(e.querySelector('.gv-zd').value) || 0);
       if (ma && dg !== 0) o.push({ tenZoom: r.dong[i].tenZoom, ma: ma, diem: dg });
     });
-    Array.prototype.forEach.call(hangL, function (e, i) {
-      var ma = e.querySelector('.gv-zs').dataset.ma, dg = Math.round(Number(e.querySelector('.gv-zd').value) || 0);
-      if (ma && dg !== 0) o.push({ lenh: true, lyDo: lenh[i].lyDo || '', tenZoom: '', ma: ma, diem: dg });
+    Array.prototype.forEach.call(hangL, function (e) {
+      var i = Number(e.dataset.l), ma = e.querySelector('.gv-zs').dataset.ma, dg = Math.round(Number(e.querySelector('.gv-zd').value) || 0);
+      if (ma && dg !== 0) o.push({ lenh: true, tuDong: !!lenh[i].tuDong, lyDo: lenh[i].lyDo || '', tenZoom: '', ma: ma, diem: dg });
     });
     return o;
   }
