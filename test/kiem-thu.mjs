@@ -216,6 +216,36 @@ const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai
     eq(da.length, 2, 'không gửi cho máy đã xoá');
   } finally { globalThis.fetch = fetchGoc; }
 }
+{ // Thách đấu: A thách B → A làm → B nhận lời làm → chấm; trận 2: B từ chối → A được điểm mặc định + gửi lời nhắn
+  const ds = [...p2.hop[0].html.replace(/<[^>]+>/g, ' ').matchAll(/Mã:\s*(\S+)\s+PIN:\s*(\d+)/g)];
+  that(ds.length >= 2, 'có 2 học sinh cùng lớp');
+  const A = dn.v.token, dnB = await goi('dangNhap', [ds[1][1], ds[1][2]]), B = dnB.v.token, maB = ds[1][1];
+  eq(/chưa đăng nhập app/.test((await goi('modThuThachHoSo', [A, maB])).v.canhBaoTd), true, 'B chưa mở app: nhắc người thách');
+  await goi('layDuLieu', [B]);
+  const hsB = await goi('modThuThachHoSo', [A, maB]);
+  eq([hsB.v.cungLop, hsB.v.tdDang, hsB.v.canhBaoTd], [true, '', ''], 'hồ sơ bạn: cùng lớp, B vừa vào app nên không nhắc');
+  const t1 = await goi('modTdTao', [A, maB]); that(t1.ok && /^TD/.test(t1.v.ma), 'tạo trận ' + JSON.stringify(t1).slice(0, 200));
+  const dA = await goi('layDe', [A, '@td:' + t1.v.ma]); that(dA.ok && dA.v.cau.length >= 3 && /Thách đấu/.test(dA.v.chuong), 'A lấy đề thách đấu');
+  const nA = await goi('nopBai', [A, dA.v.maLuot, {}, dA.v.ve]); eq(nA.ok && nA.v.thachDau && nA.v.thachDau.cho, true, 'A nộp → chờ B');
+  const tdB = (await goi('layDuLieu', [B])).v.mod.ThachDau; eq(tdB.nhan.map(x => x.ma), [t1.v.ma], 'B thấy lời mời');
+  eq((await goi('modTdTao', [A, maB])).ok, false, 'không tạo trận thứ 2 khi đang chờ');
+  const dB = await goi('layDe', [B, '@td:' + t1.v.ma]);
+  eq(dB.v.cau.map(c => c.maCau), dA.v.cau.map(c => c.maCau), 'B làm đúng các câu của A');
+  const nB = await goi('nopBai', [B, dB.v.maLuot, {}, dB.v.ve]); that(nB.ok && nB.v.thachDau && nB.v.thachDau.xong, 'B nộp → xong ' + JSON.stringify(nB.v && nB.v.thachDau));
+  const xA = (await goi('layDuLieu', [A])).v.mod.ThachDau.xong[0];
+  that(xA && ['thang', 'hoa', 'thua'].includes(xA.kq) && xA.thuong + (nB.v.thachDau.thuong || 0) >= 24, 'chấm trận + thưởng ' + JSON.stringify(xA));
+  eq((await goi('layDe', [B, '@td:' + t1.v.ma])).ok, false, 'không làm lại trận đã xong');
+  // trận 2: B từ chối
+  const t2 = await goi('modTdTao', [B, ds[0][1]]); const d2 = await goi('layDe', [B, '@td:' + t2.v.ma]); await goi('nopBai', [B, d2.v.maLuot, {}, d2.v.ve]);
+  eq((await goi('modTdTuChoi', [A, t2.v.ma])).ok, true, 'A từ chối');
+  const xB = (await goi('layDuLieu', [B])).v.mod.ThachDau.xong.find(x => x.ma === t2.v.ma);
+  eq([xB.tt, xB.thuong, xB.daTreu], ['tuchoi', 10, false], 'B bị từ chối vẫn +10 EXP');
+  eq((await goi('modTdTreu', [B, t2.v.ma, 0])).ok, true, 'B gửi lời nhắn');
+  eq((await goi('modTdTreu', [B, t2.v.ma, 1])).ok, false, 'chỉ nhắn 1 lần');
+  const tA = (await goi('layDuLieu', [A])).v.mod.ThachDau.treu; eq(tA.map(x => x.treu), ['Bạn sợ sao B-)'], 'A nhận lời nhắn');
+  await goi('modTdDaXem', [A]); eq((await goi('layDuLieu', [A])).v.mod.ThachDau.treu.length, 0, 'đã xem lời nhắn');
+  eq((await goi('modTdTao', [A, ds[0][1]])).ok, false, 'không tự thách đấu mình');
+}
 console.log('supabase:', ok, 'đúng,', fail, 'sai');
 rest.sv.close();
 process.exit(fail ? 1 : 0);

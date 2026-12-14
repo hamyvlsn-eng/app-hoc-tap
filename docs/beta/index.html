@@ -1315,6 +1315,24 @@ button,input,select,textarea{font-family:inherit}
 @keyframes taIn{from{opacity:0}}
 @keyframes taZap{0%{opacity:0}6%{opacity:.95}14%{opacity:.1}22%{opacity:.8}40%,100%{opacity:0}}
 @keyframes taShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+/* mod_thachdau.css */
+.td-nut{width:100%;margin-top:10px}
+.td-canh{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#f08c00 14%,transparent);color:var(--ink);font-size:13px;line-height:1.45;text-align:left}
+.td-card{padding:6px 14px 10px}
+.td-dong{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line)}
+.td-dong:last-of-type{border-bottom:0}
+.td-dong.td-moi .td-trai b{color:var(--primary)}
+.td-trai{min-width:0;flex:1}
+.td-trai b{display:block;font-size:14.5px}
+.td-phai{display:flex;gap:6px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.td-nho{padding:7px 12px;font-size:13.5px;min-height:0}
+.td-exp{font-weight:800;color:#2b8a3e;font-size:13.5px;white-space:nowrap}
+.td-treu{margin-top:3px;color:var(--ink)}
+.td-goiy{padding:8px 0 2px}
+.td-hop{text-align:center;max-width:380px;margin:auto}
+.td-to{font-size:52px;line-height:1.1}
+.td-ti{font-size:30px;font-weight:900;margin:4px 0}
+.td-mau{display:grid;gap:8px;margin:10px 0}
 /* mod_thongbao.css */
 .tb-nut{position:relative}
 .tb-nut:not(.bat){opacity:.75}
@@ -5553,6 +5571,7 @@ var HD_ND = {
     lop: { ten: 'Lớp', b: [
       { s: '.dl-seg', t: 'Tuần / Tháng / Tổng', d: 'Chọn xem điểm lớp của tuần này, tháng này hay từ đầu.' },
       { s: '#dl-luoi', t: 'Điểm từng bạn', d: 'Thầy cô cộng / trừ điểm trong giờ học (phát biểu, trả lời chat Zoom, nói chuyện riêng…). Số ở góc là điểm của bạn đó. Ô <b>Lớp</b> là tổng cả lớp.' },
+      { s: '#dl-luoi [data-ma]', t: 'Cổ vũ & thách đấu bạn', d: 'Bấm vào một bạn để xem hồ sơ, <b>👏 cổ vũ</b> hoặc <b>⚔️ thách đấu</b> làm đề: ai đúng nhiều hơn được +25 EXP.' },
       { s: '#dl-tt', t: 'Toàn trung tâm', d: 'So điểm với các lớp khác trong trung tâm.' }
     ] },
     hoc: { ten: 'Học tập', b: [
@@ -5563,6 +5582,7 @@ var HD_ND = {
     luyen: { ten: 'Luyện đề', b: [
       { s: '.luyenhero', t: 'EXP hôm nay', d: 'Mỗi câu đúng <b>+2 EXP</b>, tối đa 30 EXP mỗi ngày. Đủ rồi vẫn luyện thêm được.' },
       { s: '.degiao', t: 'Đề cô giao', d: 'Đề thầy cô giao cho lớp: có hạn nộp, số lần làm, có thể tính giờ. Đang làm mà <b>chuyển tab, thu nhỏ, sang app khác</b> là bị ghi lại.' },
+      { s: '#tdKhung .td-card', t: 'Thách đấu ⚔️', d: 'Bạn thách đấu em sẽ hiện ở đây: <b>Nhận lời</b> để làm đúng 10 câu bạn ấy đã làm, ai đúng nhiều hơn được <b>+25 EXP</b>. Muốn thách bạn nào: vào tab <b>Lớp</b>, bấm vào bạn đó.' },
       { s: '.card.chcard:not(.degiao)', t: 'Tự luyện', d: 'Mỗi đề 10 câu ngẫu nhiên. "Tổng hợp" lấy câu ở mọi chương.' },
       { s: '.monbox', t: 'Theo môn, chương, bài', d: 'Mở từng môn để chọn chương. Bấm <b>📖 … bài</b> để ôn đúng một bài.' },
       { s: '', t: 'Sau khi nộp bài', d: 'Em xem đáp án đúng và lời giải từng câu để rút kinh nghiệm.' }
@@ -6720,6 +6740,136 @@ function evoTaB(br, k, cls){
 }
 return { BR: TA_BR, SAY: TA_SAY, TITLE: TA_TITLE, ve: evoTaB };
 })();
+/* ---------- Mô-đun thách đấu (tiền tố td-): nút ⚔️ trong hồ sơ bạn (tab Lớp) + khu "Thách đấu" ở tab Luyện đề ----------
+   Máy chủ: ModThachDau.gs (modTdTao, layDe '@td:<mã>', modTdTuChoi, modTdTreu, modTdDaXem, d.mod.ThachDau). */
+var TDX = { dangBao: false };
+function tdDuLieu_() { return S.data && S.data.mod && S.data.mod.ThachDau && !S.data.mod.ThachDau.loi ? S.data.mod.ThachDau : null; }
+function tdSo_(x) { return String(Math.round((Number(x) || 0) * 100) / 100).replace('.', ','); }
+
+/* làm đề của 1 trận (cả người thách lẫn người nhận lời) */
+function tdLamDe_(ma) {
+  S.tab = 'luyen';
+  $('app').innerHTML = '<div class="spin">Đang lấy đề thách đấu…</div>';
+  call('layDe', [S.token, '@td:' + ma]).then(function (de) {
+    S.de = { de: de, i: 0, tl: {}, kq: null }; veDe();
+  }).catch(function (e) { toast('⚠️ ' + (e.message || e)); S.de = null; ve(); });
+}
+
+/* hồ sơ bạn: thêm nút thách đấu + lời nhắc nếu bạn ít vào app */
+if (typeof ttMoHoSo === 'function') {
+  ttMoHoSo = function (ma) {
+    call('modThuThachHoSo', [S.token, ma]).then(function (h) {
+      var html = ttHoSoHtml(h, S.data), td = '';
+      if (!h.laToi && h.cungLop) {
+        var nut = h.tdDang === 'cho' ? '<button class="btn ghost td-nut" disabled>⏳ Đang chờ bạn nhận lời</button>'
+          : h.tdDang === 'nhan' ? '<button class="btn td-nut" data-dong="nhanloi">⚔️ Bạn ấy đang thách em: nhận lời</button>'
+          : h.tdDang === 'nhap' ? '<button class="btn td-nut" data-dong="thach">⚔️ Làm tiếp đề thách đấu</button>'
+          : '<button class="btn td-nut" data-dong="thach">⚔️ Thách đấu làm đề (+' + (h.tdExp || 25) + ' EXP)</button>';
+        td = nut + (h.canhBaoTd && h.tdDang !== 'nhan' ? '<div class="td-canh">⚠️ ' + esc(h.canhBaoTd) + '</div>' : '');
+      }
+      html = html.replace('<button class="btn ghost tt-dong"', td + '<button class="btn ghost tt-dong"');
+      hienOver(html, function (v) {
+        if (v === 'covu') {
+          call('modThuThachCoVu', [S.token, h.ma]).then(function (r) { toast('👏 Đã cổ vũ ' + r.ten + '! Em còn ' + r.conLai + ' lượt hôm nay'); })
+            .catch(function (e) { toast(String((e && e.message) || e)); });
+        } else if (v === 'nhanloi') tdLamDe_(h.tdMa);
+        else if (v === 'thach') {
+          if (h.tdDang !== 'nhap' && !confirm('Thách đấu ' + h.ten + '?\n\nEm làm 10 câu trước, bạn ấy sẽ làm đúng 10 câu đó. Ai đúng nhiều hơn được +' + (h.tdExp || 25) + ' EXP (bằng điểm thì ai nhanh hơn thắng).' + (h.canhBaoTd ? '\n\n⚠️ ' + h.canhBaoTd : ''))) return;
+          call('modTdTao', [S.token, h.ma]).then(function (r) { tdLamDe_(r.ma); }).catch(function (e) { toast('⚠️ ' + ((e && e.message) || e)); });
+        }
+      });
+    }).catch(function (e) { toast(String((e && e.message) || e)); });
+  };
+}
+
+/* khu Thách đấu ở tab Luyện đề */
+function tdVe_() {
+  var m = tdDuLieu_(), app = $('app');
+  if (!app || !m) return;
+  var cu = $('tdKhung'); if (cu) cu.remove();
+  var co = m.nhan.length + m.nhap.length + m.cho.length + m.xong.length;
+  var k = document.createElement('div'); k.id = 'tdKhung';
+  var dong = function (x) {
+    var trai = '', phai = '';
+    if (x.tt === 'cho' && !x.laTu) {
+      trai = '<b>⚔️ ' + esc(x.ban) + ' thách đấu em!</b><div class="muted small">' + x.soCau + ' câu · bạn ấy đã làm xong, đến lượt em · thắng +' + m.expThang + ' EXP</div>';
+      phai = '<button class="btn td-nho" data-td="lam" data-ma="' + esc(x.ma) + '">Nhận lời ›</button><button class="btn ghost td-nho" data-td="tuchoi" data-ma="' + esc(x.ma) + '">Từ chối</button>';
+    } else if (x.tt === 'nhap') {
+      trai = '<b>⚔️ Đề thách đấu ' + esc(x.ban) + '</b><div class="muted small">Em chưa làm xong, làm để gửi lời thách</div>';
+      phai = '<button class="btn td-nho" data-td="lam" data-ma="' + esc(x.ma) + '">Làm ›</button>';
+    } else if (x.tt === 'cho') {
+      trai = '<b>⏳ Chờ ' + esc(x.ban) + ' nhận lời</b><div class="muted small">Em được ' + tdSo_(x.toi) + '/' + x.soCau + ' · quá ' + m.han + ' ngày không trả lời: em được +' + m.expTuChoi + ' EXP</div>';
+    } else if (x.tt === 'xong') {
+      var ic = x.kq === 'thang' ? '🏆' : x.kq === 'hoa' ? '🤝' : '😅', ch = x.kq === 'thang' ? 'Em thắng ' : x.kq === 'hoa' ? 'Hoà với ' : 'Em thua ';
+      trai = '<b>' + ic + ' ' + ch + esc(x.ban) + '</b><div class="muted small">Tỉ số ' + tdSo_(x.toi) + ' – ' + tdSo_(x.banDung) + ' · ' + esc(x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7)) + '</div>';
+      phai = x.thuong ? '<span class="td-exp">+' + x.thuong + ' EXP</span>' : '';
+    } else if (x.laTu) {
+      trai = '<b>' + (x.tt === 'het' ? '⌛ ' + esc(x.ban) + ' không nhận lời' : '🙅 ' + esc(x.ban) + ' đã từ chối') + '</b><div class="muted small">' + (x.daTreu ? 'Em đã gửi lời nhắn' : 'Em có thể gửi 1 lời nhắn cho bạn ấy') + '</div>';
+      phai = (x.thuong ? '<span class="td-exp">+' + x.thuong + ' EXP</span>' : '') + (x.daTreu ? '' : '<button class="btn ghost td-nho" data-td="treu" data-ma="' + esc(x.ma) + '">💬 Nhắn</button>');
+    } else {
+      trai = '<b>' + (x.tt === 'het' ? '⌛ Lời thách của ' + esc(x.ban) + ' đã hết hạn' : '🙅 Em đã từ chối ' + esc(x.ban)) + '</b>' + (x.treu ? '<div class="small td-treu">💬 ' + esc(x.ban) + ': ' + esc(x.treu) + '</div>' : '');
+    }
+    return '<div class="td-dong' + (x.tt === 'cho' && !x.laTu ? ' td-moi' : '') + '"><div class="td-trai">' + trai + '</div>' + (phai ? '<div class="td-phai">' + phai + '</div>' : '') + '</div>';
+  };
+  var ds = m.nhan.concat(m.nhap, m.cho, m.xong);
+  k.innerHTML = '<div class="sec"><h3>⚔️ Thách đấu</h3><span>' + (m.nhan.length ? m.nhan.length + ' lời mời' : '') + '</span></div>' +
+    '<div class="card td-card">' + (co ? ds.map(dong).join('') : '') +
+    '<div class="muted small td-goiy">' + (co ? '' : 'Chưa có trận nào. ') + 'Vào tab <b>Lớp</b>, bấm vào một bạn → <b>⚔️ Thách đấu</b>. Ai đúng nhiều hơn được +' + m.expThang + ' EXP.</div></div>';
+  var neo = $('slot-luyen-top');
+  if (neo && neo.parentNode === app) app.insertBefore(k, neo.nextSibling); else app.insertBefore(k, app.firstChild);
+  Array.prototype.forEach.call(k.querySelectorAll('[data-td]'), function (b) {
+    b.onclick = function () {
+      var ma = b.dataset.ma, l = b.dataset.td;
+      if (l === 'lam') tdLamDe_(ma);
+      else if (l === 'tuchoi') {
+        if (!confirm('Từ chối lời thách đấu này? Bạn ấy vẫn được +' + m.expTuChoi + ' EXP và có thể nhắn lại cho em.')) return;
+        call('modTdTuChoi', [S.token, ma]).then(function () { toast('Đã từ chối'); taiDuLieu(true); }).catch(function (e) { toast('⚠️ ' + e.message); });
+      } else if (l === 'treu') tdChonTreu_(ma, m.mau);
+    };
+  });
+}
+function tdChonTreu_(ma, mau) {
+  var h = '<div class="card td-hop"><h3>💬 Nhắn bạn ấy</h3><div class="td-mau">' + mau.map(function (t, i) {
+    return '<button class="btn ghost" data-dong="m' + i + '">' + esc(t) + '</button>';
+  }).join('') + '</div><button class="btn ghost tt-dong" data-dong="dong">Thôi</button></div>';
+  hienOver(h, function (v) {
+    if (!/^m\d+$/.test(v)) return;
+    call('modTdTreu', [S.token, ma, Number(v.slice(1))]).then(function () { toast('💬 Đã gửi'); taiDuLieu(true); }).catch(function (e) { toast('⚠️ ' + e.message); });
+  });
+}
+/* lời nhắn mới cho em (sau khi em từ chối) */
+function tdBaoTreu_() {
+  var m = tdDuLieu_();
+  if (TDX.dangBao || !m || !m.treu.length) return;
+  TDX.dangBao = true;
+  var h = '<div class="card td-hop"><div class="td-to">💬</div>' + m.treu.map(function (x) { return '<p><b>' + esc(x.ban) + '</b> nhắn em: <b>' + esc(x.treu) + '</b></p>'; }).join('') +
+    '<div class="muted small">Lần sau nhận lời thách đấu để chứng minh nhé! 💪</div><button class="btn" data-dong="ok" style="margin-top:12px;min-width:160px">Được thôi 😎</button></div>';
+  hienOver(h, function () { TDX.dangBao = false; m.treu = []; call('modTdDaXem', [S.token]).catch(function () { }); });
+}
+/* sau khi nộp đề thách đấu */
+(function () {
+  if (typeof call !== 'function') return;
+  var goc = call;
+  call = function (fn, args) {
+    var p = goc(fn, args);
+    if (fn === 'nopBai') p.then(function (kq) {
+      var t = kq && kq.thachDau; if (!t) return;
+      if (t.cho) toast('⚔️ Đã gửi lời thách đấu tới ' + t.ten + '!');
+      if (t.xong) {
+        var ic = t.ketQua === 'thang' ? '🏆' : t.ketQua === 'hoa' ? '🤝' : '😅';
+        hienOver('<div class="card td-hop"><div class="td-to">' + ic + '</div><h2>' + (t.ketQua === 'thang' ? 'Em thắng ' : t.ketQua === 'hoa' ? 'Hoà với ' : 'Em thua ') + esc(t.ten) + '</h2>' +
+          '<p class="td-ti">' + esc(t.tiSo) + '</p>' + (t.thuong ? '<p><b>+' + t.thuong + ' EXP</b> thách đấu</p>' : '<p class="muted">Luyện thêm rồi thách lại bạn ấy nhé!</p>') +
+          '<button class="btn" data-dong="ok" style="margin-top:12px;min-width:160px">OK</button></div>', function () { });
+      }
+    }, function () { });
+    return p;
+  };
+})();
+
+onHook('sau_ve', function (man) {
+  if (man === 'luyen' && !S.de) tdVe_();
+  tdBaoTreu_();
+});
 /* ---------- Mô-đun thông báo đẩy: nút 🔔 cạnh nút sáng / tối + tab "📖 Hướng dẫn" (học sinh và giáo viên) ----------
    Bấm 🔔: xin quyền → đăng ký Web Push (khoá VAPID của máy chủ) → gửi đăng ký lên máy chủ → gửi 1 tin thử.
    Bấm lại khi đang bật: tắt trên máy này. Đăng xuất / Thoát: tự tắt để máy dùng chung không nhận tin của người trước. */
