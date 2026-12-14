@@ -3293,7 +3293,7 @@ function ttVeThuThach() {
   var t = m.thuThach;
   slot.innerHTML = '<div class="card tt-card' + (t.xong ? ' tt-xong' : '') + '">' +
     '<div class="tt-dau"><span class="tt-cup">' + (t.xong ? '🎉' : '🏆') + '</span><div class="tt-ten"><b>' + esc(t.ten) + '</b>' +
-    '<div class="muted small">Thử thách ' + esc(tenThang(t.thang)) + (t.lop !== '*' ? ' · lớp em' : ' · cả trung tâm') + '</div></div></div>' +
+    '<div class="muted small">Thử thách ' + esc(tenThang(t.thang)) + ' · lớp ' + esc(t.lop || 'em') + (t.moiEm ? ' · mục tiêu ' + so(t.moiEm) + ' câu đúng/bạn × ' + t.siSo + ' bạn' : '') + '</div></div></div>' +
     (t.mucTieu > 0 ? ttThanhTienDo(t) : '') +
     (t.moTa ? '<div class="muted small tt-mt">' + esc(t.moTa) + '</div>' : '') +
     (t.xong ? '<div class="tt-chuc">Cả lớp đã hoàn thành thử thách! Cảm ơn các em 💚</div>' :

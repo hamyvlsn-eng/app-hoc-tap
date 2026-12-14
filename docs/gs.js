@@ -3464,8 +3464,8 @@ function modThuThachCaiDat() {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    modTtTaoTab_(TT_TAB, TT_HEAD, [homNay_().slice(0, 7), '*', 'Thử thách tháng: cả trung tâm cùng luyện đề', 500, 50,
-      'Cả lớp cùng luyện đề: đủ số câu đúng là cả lớp được thưởng!']);
+    modTtTaoTab_(TT_TAB, TT_HEAD, [homNay_().slice(0, 7), '*', 'Thử thách tháng: cả lớp cùng luyện đề', 20, 50,
+      'Mỗi lớp một mục tiêu riêng (trung bình 20 câu đúng mỗi bạn). Cả lớp cùng luyện đề: đủ số câu đúng là cả lớp được thưởng!']);
     modTtTaoTab_(CV_TAB, CV_HEAD, null);
   } finally { lock.releaseLock(); }
   return 'Đã có tab ' + TT_TAB + ' và ' + CV_TAB;
@@ -3521,6 +3521,14 @@ function modDuLieuThuThach_(hs, d) {
   }
   var t = modTtChonThuThach_(thang, hs.lop);
   if (t) {
+    /* dòng "*" = thử thách chung cho MỌI lớp nhưng mỗi lớp tính riêng: cột MucTieuCauDung là số câu đúng trung bình mỗi em,
+       mục tiêu của lớp = số đó × sĩ số lớp. Dòng ghi tên lớp cụ thể: MucTieuCauDung là mục tiêu của cả lớp. */
+    if (t.lop === '*') {
+      var siSo = docBang_(TAB.HS).filter(function (r) { return String(r[2]) === hs.lop && !/nghỉ|gộp/i.test(String(r[5])); }).length || 1;
+      t.moiEm = t.mucTieu; t.siSo = siSo;
+      t.mucTieu = Math.max(10, Math.round(t.mucTieu * siSo));
+      t.lop = hs.lop;
+    }
     var td = modTtTienDo_(thang, t.lop);
     t.tienDo = td.tong;
     t.emDong = Math.round((td.m[hs.ma] || 0) * 100) / 100;
