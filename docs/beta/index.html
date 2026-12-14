@@ -1019,6 +1019,25 @@ button,input,select,textarea{font-family:inherit}
 .gv-zbuoi label{font-weight:700;font-size:14px}
 .gv-zbuoi select,.gv-zbuoi input[type=date]{width:auto;min-width:0;flex:0 1 auto;margin:0;padding:6px 10px;font-size:14px}
 .gv-zbuoi small{flex-basis:100%;font-size:12px}
+/* mod_huongdan.css */
+/* Hướng dẫn lần đầu */
+#nav button{position:relative}
+.hd-dau{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:8px;background:#e8590c;color:#fff;font-style:normal;font-size:11px;font-weight:900;text-align:center;box-shadow:0 0 0 2px var(--card,#fff);animation:hdNay 1.6s ease-in-out infinite}
+@keyframes hdNay{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.hd-dau{animation:none}}
+.hd-the{margin:0 0 12px;border-radius:14px;border:1px solid color-mix(in srgb,#e8590c 35%,var(--line,#e3e7ea));background:color-mix(in srgb,#f08c00 7%,var(--card,#fff));overflow:hidden}
+.hd-the summary{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;list-style:none;font-size:15px}
+.hd-the summary::-webkit-details-marker{display:none}
+.hd-ic{font-size:18px}
+.hd-moi{font-size:11px;font-weight:800;color:#fff;background:#e8590c;border-radius:999px;padding:1px 8px}
+.hd-mui{margin-left:auto;color:var(--muted,#6b7780);transition:transform .2s}
+.hd-the[open] .hd-mui{transform:rotate(180deg)}
+.hd-ds{display:grid;gap:10px;padding:0 14px 6px}
+.hd-y{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5}
+.hd-yi{flex:0 0 28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--card,#fff);border:1px solid var(--line,#e3e7ea);font-size:15px}
+.hd-yt{display:block;color:var(--ink,#1d2b33)}
+.hd-cuoi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 14px 12px}
+.hd-cuoi .btn{width:auto;min-height:38px;padding:6px 18px}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -5353,6 +5372,139 @@ function gvVeNhac_(r0) {
     };
   });
 }
+/* Hướng dẫn lần đầu (học sinh + giáo viên).
+   - Tab chưa mở lần nào có dấu "!" màu cam.
+   - Mở tab: đầu màn có thanh "📖 Hướng dẫn" — lần đầu tự mở ra, bấm "Em đã hiểu" / "Đã hiểu" thì thu gọn; sau đó vẫn bấm mở lại được.
+   - Nhớ trên máy (localStorage), mỗi vai một bộ. */
+var HD_ND = {
+  hs: {
+    toi: { ten: 'Trang của em', y: [
+      ['⭐', 'Điểm & cấp', 'Ô trên cùng là điểm lớp tuần này và hạng của em trong lớp. Vòng tròn là <b>cấp</b>: EXP càng nhiều, cấp càng cao.'],
+      ['🐣', 'Linh vật', 'Linh vật của em lớn lên theo cấp. Bấm "Đổi linh vật" để chọn con khác.'],
+      ['🔥', 'Chuỗi ngày', 'Mỗi ngày luyện đề là thêm 1 ô xanh. Luyện liên tiếp để giữ chuỗi.'],
+      ['✅', 'Nhiệm vụ hôm nay', 'Mỗi ngày có vài nhiệm vụ nhỏ, làm xong sẽ được tích xanh. Bấm "Luyện thêm" để đi làm đề.'],
+      ['🏅', 'Huy hiệu', 'Huy hiệu sáng màu là em đã đạt; huy hiệu bí mật sẽ tự mở khi em làm đều.']
+    ] },
+    lop: { ten: 'Lớp', y: [
+      ['🐾', 'Điểm lớp', 'Thầy cô cộng / trừ điểm trong giờ học (phát biểu, trả lời chat Zoom, nói chuyện riêng…). Số trên mỗi ô là điểm của bạn đó.'],
+      ['📅', 'Tuần / Tháng / Tổng', 'Bấm ở trên để xem điểm tuần này, tháng này hoặc từ đầu.'],
+      ['👀', 'Xem hồ sơ', 'Bấm vào một bạn để xem linh vật và điểm. Ô "Lớp" là tổng điểm cả lớp.'],
+      ['🏫', 'Toàn trung tâm', 'Bấm "Bảng toàn trung tâm" ở cuối để so với các lớp khác.']
+    ] },
+    hoc: { ten: 'Học tập', y: [
+      ['📊', 'Kết quả từng tháng', 'Điểm danh, bài tập về nhà (BTVN), vở ghi, bài kiểm tra 15 phút / 50 phút của em, lấy từ sổ của thầy cô.'],
+      ['⚠️', 'Nhắc nhở', 'Khung vàng báo buổi vắng, vở chưa nộp, BTVN dưới 50%… để em bổ sung.'],
+      ['💬', 'Nhận xét', 'Nhận xét của thầy cô hiện ngay dưới từng bài BTVN và bài kiểm tra.'],
+      ['⭐', 'EXP học tập', 'Đi học đủ, nộp bài đầy đủ, điểm cao đều được cộng EXP.']
+    ] },
+    luyen: { ten: 'Luyện đề', y: [
+      ['📌', 'Đề cô giao', 'Đề thầy cô giao cho lớp nằm trên cùng: có hạn nộp, số lần làm, có thể tính giờ. Đang làm mà <b>chuyển tab / thu nhỏ / sang app khác</b> là bị ghi lại.'],
+      ['🎲', 'Tự luyện', 'Chọn "Tổng hợp" hoặc một môn, một chương: mỗi đề 10 câu ngẫu nhiên. Bấm "📖 … bài" để ôn đúng từng bài.'],
+      ['⭐', 'EXP', 'Mỗi câu đúng +2 EXP, tối đa 30 EXP mỗi ngày. Vẫn luyện thêm được khi đã đủ.'],
+      ['💡', 'Sau khi nộp', 'Em xem đáp án đúng và lời giải từng câu để rút kinh nghiệm.']
+    ] }
+  },
+  gv: {
+    lop: { ten: 'Lớp', y: [
+      ['🏫', 'Chọn lớp', 'Ô chọn lớp ở góc trên. Mỗi màn đều theo lớp đang chọn.'],
+      ['🔔', 'Nhắc việc', 'Đầu trang nhắc buổi chưa nhập chat Zoom / BTVN và lớp chưa có bài kiểm tra trong tháng. Bấm nút bên cạnh để làm ngay hoặc báo "buổi này không có".'],
+      ['➕', 'Cộng / trừ điểm', 'Bấm vào ô một em → chọn loại điểm (phát biểu, nói chuyện…). Bấm "☑️ Chọn nhiều" để cộng cho cả nhóm, ô "🏫 Cả lớp" để cộng cả lớp.'],
+      ['📈', 'Tuần / Tháng / Tổng', 'Đổi cách xem điểm. Số trên ô là điểm của em trong khoảng đó.']
+    ] },
+    zoom: { ten: 'Zoom', y: [
+      ['📂', 'Đưa chat vào', 'Bấm "Chọn file .txt" (file chat Zoom lưu trong máy) hoặc dán chữ vào ô, rồi bấm <b>Đọc file</b>.'],
+      ['📅', 'Chat của buổi', 'App tự chọn buổi học của file chat; sai thì cô chọn lại. Điểm được tính vào đúng ngày học.'],
+      ['✅', 'Tin được tính', 'Chỉ tin <b>trả lời</b> được cộng điểm. Bấm "Xem tin nhắn" ở từng em để tích thêm / bỏ tích; app <b>nhớ</b> lựa chọn của cô cho lần sau (🧠).'],
+      ['🗣', 'Nói chuyện nhiều', 'Em có nhiều tin nói chuyện / spam hơn hẳn cả lớp được gợi ý trừ 1 điểm, cô sửa được trước khi cộng.'],
+      ['➕', 'Cộng điểm', 'Ghép tên Zoom với học sinh (lần sau app tự nhớ) rồi bấm <b>Cộng điểm</b>. Mỗi file chỉ cộng được 1 lần.']
+    ] },
+    ls: { ten: 'Lịch sử', y: [
+      ['🕘', 'Các lần cộng / trừ', 'Mọi lần cộng / trừ của lớp, mới nhất ở trên: tay, 💬 Zoom hay 🤖 tự động.'],
+      ['↩️', 'Xoá nhầm', 'Bấm <b>Xoá</b> ở dòng cộng nhầm, điểm các em trả về như trước.']
+    ] },
+    'man:de': { ten: 'Kho đề', y: [
+      ['🔎', 'Tìm & chọn câu', 'Lọc theo lớp / môn / chương / bài, tích câu rồi gom thành <b>bộ đề</b>. Mỗi câu có nút ✏️ Sửa và tỉ lệ học sinh làm đúng.'],
+      ['➕', 'Thêm câu', 'Gửi file Word hoặc dán đề theo mẫu → <b>Đọc</b> → xem thử → <b>Lưu</b>. App báo câu <b>trùng</b> với câu đã có. Bấm 📷 để chèn ảnh.'],
+      ['📤', 'Bộ đề → Giao cho lớp', 'Mở bộ đề, bấm <b>Giao cho lớp</b>: chọn lớp, hạn nộp, số lần làm, thời gian, số lần rời bài cho phép. Xem điểm từng em ở "Đề đã giao".'],
+      ['🏷️', 'Gắn bài', 'Chia câu theo từng bài SGK để học sinh ôn đúng bài. Số màu cam trên tab là số câu chưa gắn bài.'],
+      ['🎯', 'Độ khó tự động', 'Câu có từ 10 lượt làm: app tự đặt độ khó theo tỉ lệ học sinh làm đúng.']
+    ] },
+    'man:exp': { ten: 'EXP', y: [
+      ['⭐', 'EXP học sinh', 'Bảng EXP của từng em: học tập, luyện đề, điểm lớp, chuỗi ngày.'],
+      ['↕️', 'Sắp xếp & tìm', 'Chọn cột để sắp, gõ tên để tìm. "📋 Chép bảng" để dán sang Excel.']
+    ] },
+    them: { ten: 'Thêm', y: [
+      ['➕', 'Các mục khác', 'Kho đề, EXP và các công cụ khác nằm ở đây.']
+    ] }
+  }
+};
+
+function hdVai() {
+  var n = document.getElementById('nav');
+  if (!n || n.classList.contains('hide')) return '';
+  if (n.querySelector('[data-gv]')) return 'gv';
+  if (n.querySelector('[data-tab]')) return 'hs';
+  return '';
+}
+function hdKhoa(vai, tab, loai) { return 'hd:' + vai + ':' + tab + ':' + loai; }
+function hdCo(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return true; } }
+function hdDat(k) { try { localStorage.setItem(k, '1'); } catch (e) { } }
+function hdTabNut(b) { return b.dataset.gv || b.dataset.tab || ''; }
+function hdTabHienTai(vai) {
+  if (vai === 'gv') return (window.GVS && GVS.tab) || '';
+  return (window.S && S.tab) || '';
+}
+
+/* dấu "!" trên tab chưa mở */
+function hdVeDau() {
+  var vai = hdVai(); if (!vai) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
+    var t = hdTabNut(b), co = HD_ND[vai][t] && !hdCo(hdKhoa(vai, t, 'mo'));
+    var d = b.querySelector('.hd-dau');
+    if (co && !d) { d = document.createElement('i'); d.className = 'hd-dau'; d.textContent = '!'; d.setAttribute('aria-label', 'Mục mới'); b.appendChild(d); }
+    else if (!co && d) d.remove();
+  });
+}
+
+/* thanh hướng dẫn đầu màn */
+var HD_MO = {};
+function hdVeThe() {
+  var vai = hdVai(), app = document.getElementById('app');
+  if (!vai || !app) return;
+  var tab = hdTabHienTai(vai), nd = HD_ND[vai][tab];
+  if (!nd || app.dataset.v === 'de') return;
+  if (vai === 'hs' && window.S && S.de) return;
+  if (!hdCo(hdKhoa(vai, tab, 'mo'))) { hdDat(hdKhoa(vai, tab, 'mo')); setTimeout(hdVeDau, 0); }
+  var cu = app.querySelector(':scope > .hd-the');
+  if (cu && cu.dataset.tab === tab) return;
+  if (cu) cu.remove();
+  var daHieu = hdCo(hdKhoa(vai, tab, 'hieu')), mo = HD_MO[vai + tab] != null ? HD_MO[vai + tab] : !daHieu;
+  var d = document.createElement('details');
+  d.className = 'hd-the'; d.dataset.tab = tab; if (mo) d.open = true;
+  d.innerHTML = '<summary><span class="hd-ic">📖</span><b>Hướng dẫn: ' + esc(nd.ten) + '</b>' + (daHieu ? '' : '<span class="hd-moi">Mới</span>') + '<span class="hd-mui">▾</span></summary>' +
+    '<div class="hd-ds">' + nd.y.map(function (y) { return '<div class="hd-y"><span class="hd-yi">' + y[0] + '</span><div><b class="hd-yt">' + esc(y[1]) + '</b><div>' + y[2] + '</div></div></div>'; }).join('') + '</div>' +
+    '<div class="hd-cuoi"><button type="button" class="btn">' + (vai === 'hs' ? 'Em đã hiểu' : 'Đã hiểu') + '</button><span class="muted small">Bấm thanh "📖 Hướng dẫn" để mở lại bất cứ lúc nào.</span></div>';
+  d.addEventListener('toggle', function () { HD_MO[vai + tab] = d.open; });
+  d.querySelector('.hd-cuoi button').onclick = function () {
+    hdDat(hdKhoa(vai, tab, 'hieu')); HD_MO[vai + tab] = false; d.open = false;
+    var m = d.querySelector('.hd-moi'); if (m) m.remove();
+  };
+  var dau = app.firstElementChild;
+  if (dau && /gv-top|hero|top/.test(dau.className || '') && dau.nextSibling) app.insertBefore(d, dau.nextSibling);
+  else app.insertBefore(d, dau);
+}
+
+function hdKhoiDong() {
+  var nav = document.getElementById('nav'), app = document.getElementById('app');
+  if (!nav || !app || window.HD_GAN) return;
+  window.HD_GAN = true;
+  var hen = 0, chay = function () { hen = 0; hdVeDau(); hdVeThe(); };
+  var mo = new MutationObserver(function () { if (!hen) hen = setTimeout(chay, 60); });
+  mo.observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  mo.observe(app, { childList: true });
+  chay();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hdKhoiDong); else hdKhoiDong();
 /* ===== Mô-đun B: Điểm lớp + màn Lớp (tiền tố dl-) ===== */
 var DL = { ky: 'tuan', lop: '', ds: null, tongLop: 0, timer: 0, tai: 0, daBao: {}, dangBao: false, diemToiCu: null, loi: '' };
 
