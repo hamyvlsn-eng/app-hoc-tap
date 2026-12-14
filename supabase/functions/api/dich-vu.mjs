@@ -59,6 +59,16 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
 
   async function app(fn, args) {
     await damBao();
+    if (fn === 'gvTaiAnhDe') {   /* [token, base64 ảnh đã thu nhỏ ở trình duyệt, kiểu] → { url } */
+      await may.goi('gvXacThuc', [args[0]]);
+      const loai = /^image\/(jpeg|png|webp|gif)$/.test(String(args[2] || '')) ? String(args[2]) : 'image/jpeg';
+      const bytes = tuB64(args[1] || '');
+      if (!bytes.length) throw new Error('Ảnh trống.');
+      if (bytes.length > 3 * 1024 * 1024) throw new Error('Ảnh quá lớn (tối đa 3 MB).');
+      const d = new Date(), thang = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2);
+      const ten = thang + '/' + d.getTime().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + loai.split('/')[1].replace('jpeg', 'jpg');
+      return { url: await kho.taiAnh(ten, bytes, loai) };
+    }
     if (fn === 'gvCapNhatNgay') {
       await may.dongBo();
       const ids = may.idNgoai(String(args[1] || ''));

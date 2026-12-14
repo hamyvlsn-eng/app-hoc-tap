@@ -35,6 +35,12 @@ export function taoKho(url, khoa) {
     ghiNgoai: (id, ten, nguon, tabs) => goi('sheet_ngoai?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [{ id, ten, nguon, cap_nhat: new Date().toISOString(), du_lieu: tabs }] }),
     xoaNgoai: id => goi('sheet_ngoai?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }),
     ghiNhatKy: (viec, kq) => goi('nhat_ky', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: [{ viec: String(viec).slice(0, 200), ket_qua: String(kq).slice(0, 2000) }] }).catch(() => {}),
+    /* ảnh câu hỏi: kho lưu trữ công khai "anh-de" */
+    taiAnh: async (ten, bytes, loai) => {
+      const r = await fetch(url + '/storage/v1/object/anh-de/' + ten, { method: 'POST', headers: Object.assign({}, dau, { 'Content-Type': loai, 'x-upsert': 'true', 'Cache-Control': 'max-age=31536000' }), body: bytes });
+      if (!r.ok) throw new Error('Không lưu được ảnh (' + r.status + '): ' + (await r.text()).slice(0, 200));
+      return url + '/storage/v1/object/public/anh-de/' + ten;
+    },
     docNhatKy: n => goi('nhat_ky?select=luc,viec,ket_qua&order=id.desc&limit=' + (n || 30)),
     thayTatCa: async dsTab => { /* nhập dữ liệu: xoá hết tab rồi ghi mới */
       await goi('bang_tab?ten=neq.__khong_co__', { method: 'DELETE' });
