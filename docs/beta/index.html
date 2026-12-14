@@ -5813,9 +5813,9 @@ function dlVeGanDay_(mo) {
       return '<div class="dl-gd-buoi"><div class="dl-gd-ngay"><span>Buổi học ' + esc(dlNgayChu_(g.ngay)) + (nhieuLop ? ' · ' + esc(g.lop) : '') + '</span>' +
         '<b class="' + (g.tong < 0 ? 'am' : '') + '">' + dlSo_(g.tong) + '</b></div>' +
         g.ds.map(function (x) {
-          var am = (+x.diem || 0) < 0, ly = x.zoom ? (x.ghiChu || 'Chat Zoom').replace(/^Chat Zoom:\s*/, 'Tương tác trong chat Zoom: ') : x.ten + (x.ghiChu ? ' – ' + x.ghiChu : '');
-          return '<div class="dl-gd-dong' + (am ? ' am' : '') + '"><span class="dl-gd-ic">' + esc(x.icon || (am ? '📝' : '⭐')) + '</span>' +
-            '<span class="dl-gd-ly">' + (am ? 'Bị trừ ' : 'Được cộng ') + '<b>' + Math.abs(+x.diem || 0) + ' điểm</b> vì ' + esc(ly) + '</span></div>';
+          var am = (+x.diem || 0) < 0, zoom = x.zoom || /zoom/i.test(x.ten || ''), ly = zoom ? ' trên chat Zoom' : ' vì ' + x.ten + (x.ghiChu ? ' – ' + x.ghiChu : '');
+          return '<div class="dl-gd-dong' + (am ? ' am' : '') + '"><span class="dl-gd-ic">' + esc(zoom ? '💬' : x.icon || (am ? '📝' : '⭐')) + '</span>' +
+            '<span class="dl-gd-ly">' + (am ? 'Bị trừ ' : 'Được cộng ') + '<b>' + Math.abs(+x.diem || 0) + ' điểm</b>' + esc(ly) + '</span></div>';
         }).join('') + '</div>';
     }).join('') +
     (nhom.length > 3 ? '<button type="button" class="dl-gd-them" id="dl-gd-them">' + (mo ? 'Thu gọn ▴' : 'Xem thêm ' + (nhom.length - 3) + ' buổi ▾') + '</button>' : '') + '</div>';
@@ -5926,7 +5926,8 @@ function dlHtmlMoi_(o) {
   var am = (+o.diem || 0) < 0, ten = o.ten || (am ? 'Trừ điểm' : 'Cộng điểm');
   return '<div class="dl-ov' + (am ? ' am' : '') + '"><div class="dl-ov-ic">' + esc(o.icon || (am ? '📝' : '⭐')) + '</div>' +
     '<h2 class="dl-ov-so">' + dlSo_(o.diem) + ' ' + esc(ten) + '</h2>' +
-    (o.ghiChu ? '<p class="dl-ov-gc">' + esc(o.ghiChu) + '</p>' : '') +
+    (o.ghiChu && !/^Chat Zoom/.test(o.ghiChu) ? '<p class="dl-ov-gc">' + esc(o.ghiChu) + '</p>' : '') +
+    (/^Chat Zoom/.test(o.ghiChu || '') ? '<p class="dl-ov-gc">Cộng điểm trên chat Zoom</p>' : '') +
     (o.thoiGian ? '<p class="dl-ov-gc">Buổi học ' + esc(dlNgayChu_(String(o.thoiGian).slice(0, 10))) + '</p>' : '') +
     '<p class="dl-ov-ph">' + (am ? 'Không sao, buổi sau em làm tốt hơn nhé.' : 'Giỏi lắm, cố lên em!') + '</p>' +
     '<button type="button" class="btn" data-dong="ok" style="margin-top:18px;min-width:180px">' + (am ? 'Em hiểu rồi' : 'Tuyệt!') + '</button></div>';
