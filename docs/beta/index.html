@@ -1026,10 +1026,8 @@ button,input,select,textarea{font-family:inherit}
 .gv-thoat-tren:hover{border-color:color-mix(in srgb,#e03131 55%,var(--line));color:#c92a2a}
 @media (min-width:900px){.gv-thoat-tren{height:44px;padding:0 16px}}
 @media (max-width:480px){
-  .brand.co-thoat{grid-template-columns:auto minmax(0,1fr) auto auto}
-  .brand.co-thoat .gv-thoat-tren{grid-row:1/3;grid-column:3;flex-direction:column;justify-content:center;gap:2px;height:auto;align-self:stretch;padding:4px 10px;font-size:12px}
-  .brand.co-thoat .gv-thoat-tren span{font-size:18px;line-height:1}
-  .brand.co-thoat #slot-brand,.brand.co-thoat #themeBtn{grid-column:4}
+  .brand.co-thoat{grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px}
+  .brand.co-thoat .gv-thoat-tren{grid-row:1/3;grid-column:4;align-self:center;height:34px;padding:0 10px;gap:4px;font-size:13px}
 }
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
@@ -4718,8 +4716,7 @@ function gvNutThoatTren_() {
   var n = document.createElement('button');
   n.type = 'button'; n.className = 'gv-thoat-tren'; n.innerHTML = '<span>🚪</span>Thoát'; n.title = 'Thoát trang giáo viên';
   n.onclick = function () { if (confirm('Thoát trang giáo viên?')) gvThoat_(); };
-  var slot = document.getElementById('slot-brand');
-  br.insertBefore(n, slot || document.getElementById('themeBtn'));
+  br.appendChild(n);   /* ngoài cùng bên phải, sau nút sáng / tối */
   br.classList.add('co-thoat');
 }
 
