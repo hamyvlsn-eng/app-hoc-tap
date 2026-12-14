@@ -1026,7 +1026,7 @@ button,input,select,textarea{font-family:inherit}
 .hd-dau{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:8px;background:#e8590c;color:#fff;font-style:normal;font-size:11px;font-weight:900;text-align:center;box-shadow:0 0 0 2px var(--card,#fff);animation:hdNay 1.6s ease-in-out infinite}
 @keyframes hdNay{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 .hd-mo{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:5px 12px;border-radius:999px;border:1px solid color-mix(in srgb,#e8590c 40%,var(--line,#e3e7ea));background:color-mix(in srgb,#f08c00 8%,var(--card,#fff));color:var(--ink,#1d2b33);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.hd-lop{position:fixed;inset:0;z-index:9000}
+.hd-lop{position:fixed;inset:0;z-index:9000;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hd-lo{position:fixed;border-radius:12px;box-shadow:0 0 0 3px #f08c00,0 0 0 9999px rgba(10,20,25,.58);transition:all .25s ease;pointer-events:none}
 .hd-o{position:fixed;z-index:9001;padding:14px 16px 12px;border-radius:14px;background:var(--card,#fff);color:var(--ink,#1d2b33);box-shadow:0 12px 36px rgba(0,0,0,.28);transition:top .25s ease,left .25s ease;font-size:14px;line-height:1.5}
 .hd-o[data-mui=tren]::before,.hd-o[data-mui=duoi]::before{content:'';position:absolute;left:calc(var(--mui-x,50%) - 8px);width:16px;height:16px;background:inherit;transform:rotate(45deg)}
@@ -1043,6 +1043,7 @@ button,input,select,textarea{font-family:inherit}
 .hd-cham i{width:6px;height:6px;border-radius:3px;background:var(--line,#d5dbe0);transition:width .2s}
 .hd-cham i.on{width:16px;background:#e8590c}
 @media (prefers-reduced-motion:reduce){.hd-dau{animation:none}.hd-lo,.hd-o{transition:none}}
+.hd-cham-chu{text-align:center;font-size:11.5px;color:var(--muted,#6b7780);margin-top:4px}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -5512,7 +5513,11 @@ function hdBatDau(vai, tab) {
   var o = document.createElement('div'); o.id = 'hdLop'; o.className = 'hd-lop';
   o.innerHTML = '<div class="hd-lo"></div><div class="hd-o" role="dialog" aria-live="polite"></div>';
   document.body.appendChild(o);
-  o.addEventListener('click', function (e) { if (e.target === o) hdBuoc(HD.i + 1); });
+  /* chạm bất kỳ đâu (kể cả ô giải thích) là sang bước sau; trừ nút Trước / Bỏ qua */
+  o.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-hd=lui],[data-hd=bo],[data-hd=tiep]')) return;
+    hdBuoc(HD.i + 1);
+  });
   window.addEventListener('resize', hdDat0);
   window.addEventListener('scroll', hdDat0, true);
   hdBuoc(0);
@@ -5534,7 +5539,8 @@ function hdBuoc(i) {
     '<b class="hd-t">' + esc(b.t) + '</b><div class="hd-d">' + b.d + '</div>' +
     '<div class="hd-nut">' + (i ? '<button type="button" class="btn ghost" data-hd="lui">‹ Trước</button>' : '<button type="button" class="hd-bo" data-hd="bo">Bỏ qua</button>') +
     '<button type="button" class="btn" data-hd="tiep">' + (cuoi ? (HD.vai === 'hs' ? 'Em hiểu rồi ✓' : 'Xong ✓') : 'Tiếp tục ›') + '</button></div>' +
-    '<div class="hd-cham">' + HD.ds.map(function (x, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
+    '<div class="hd-cham">' + HD.ds.map(function (x, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+    '<div class="hd-cham-chu">Chạm vào bất kỳ đâu để ' + (cuoi ? 'kết thúc' : 'xem tiếp') + '</div>';
   hop.querySelector('[data-hd=tiep]').onclick = function () { hdBuoc(HD.i + 1); };
   var l = hop.querySelector('[data-hd=lui]'); if (l) l.onclick = function () { hdBuoc(HD.i - 1); };
   var bo = hop.querySelector('[data-hd=bo]'); if (bo) bo.onclick = hdKetThuc;
