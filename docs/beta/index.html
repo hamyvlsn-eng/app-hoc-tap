@@ -251,6 +251,8 @@ svg text{fill:var(--muted);font-size:10px}
 .monds .chcard{margin:0;box-shadow:none;border:1px solid var(--line)}
 .degiao{border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
 .degiao.xong{cursor:default;opacity:.8;border-color:var(--line)}
+.roibai{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;width:min(340px,90vw);padding:16px;border-radius:16px;background:var(--card);border:2px solid var(--pink);box-shadow:0 12px 40px rgba(0,0,0,.25);display:grid;gap:10px;text-align:center}
+.roibai-h{font-size:16px}
 .dongho{font-weight:800;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:999px;background:var(--sky-soft);color:var(--sky);margin-right:6px}
 .dongho.gap{background:var(--pink-soft);color:var(--pink);animation:dhNhay 1s steps(2) infinite}
 @keyframes dhNhay{50%{opacity:.55}}
@@ -832,6 +834,9 @@ button,input,select,textarea{font-family:inherit}
 .de-luuy{display:flex;gap:10px;align-items:flex-start;margin:6px 0 4px;padding:10px 12px;border-radius:12px;border-left:4px solid #e8590c;background:color-mix(in srgb,#f08c00 12%,var(--card,#fff));font-size:14px;line-height:1.5}
 .de-luuy-ic{font-size:20px;line-height:1.2}
 .de-luuy b{color:var(--ink,#1d2b33)}
+
+.de-roi{font-size:12px;font-weight:700;color:#b35c00;white-space:nowrap}
+.de-roi.nop{color:#c92a2a}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -1511,9 +1516,9 @@ function veLuyen() {
       if (g.hetHan) trang = g.soLanLam ? 'Hết hạn · điểm ' + so(g.diemCao, 1) + '/10' : 'Đã hết hạn, em chưa làm';
       else if (!g.conLuot) trang = 'Đã làm đủ ' + g.soLan + ' lần · điểm ' + so(g.diemCao, 1) + '/10';
       else trang = (g.soLanLam ? 'Đã làm ' + g.soLanLam + (g.soLan ? '/' + g.soLan : '') + ' lần · điểm cao nhất ' + so(g.diemCao, 1) + '/10' : 'Chưa làm') + (han ? ' · hạn ' + han : '');
-      return '<div class="card chcard degiao' + (g.conLuot ? '' : ' xong') + '"' + (g.conLuot ? ' data-ch="' + esc('@giao:' + g.ma) + '" data-giao="' + esc(g.ten) + '" data-phut="' + (g.phut || 0) + '"' : '') + '>' +
+      return '<div class="card chcard degiao' + (g.conLuot ? '' : ' xong') + '"' + (g.conLuot ? ' data-ch="' + esc('@giao:' + g.ma) + '" data-giao="' + esc(g.ten) + '" data-phut="' + (g.phut || 0) + '" data-roi="' + (g.roiToiDa || 0) + '"' : '') + '>' +
         '<span class="chic" style="background:var(--' + (g.soLanLam ? 'mint' : 'gold') + '-soft)">' + (g.soLanLam ? '✅' : '📌') + '</span>' +
-        '<div class="sp"><b>' + esc(g.ten) + '</b><div class="muted small">' + g.soCau + ' câu' + (g.phut ? ' · ⏱ ' + g.phut + ' phút' : '') + ' · ' + esc(trang) + '</div></div>' +
+        '<div class="sp"><b>' + esc(g.ten) + '</b><div class="muted small">' + g.soCau + ' câu' + (g.phut ? ' · ⏱ ' + g.phut + ' phút' : '') + (g.roiToiDa ? ' · 🚪 rời bài quá ' + g.roiToiDa + ' lần tự nộp' : '') + ' · ' + esc(trang) + '</div></div>' +
         (g.conLuot ? '<span class="go">' + (g.soLanLam ? 'Làm lại ›' : 'Làm ›') + '</span>' : '') + '</div>';
     }).join('');
   }
@@ -1557,7 +1562,7 @@ function veLuyen() {
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-ch]'), function (el) {
     el.onclick = function () {
-      if (el.dataset.giao && !confirm('Làm đề "' + el.dataset.giao + '"?' + (Number(el.dataset.phut) ? ' Thời gian làm bài ' + el.dataset.phut + ' phút, hết giờ app tự nộp.' : '') + ' Bấm Nộp bài mới tính 1 lần làm.')) return;
+      if (el.dataset.giao && !confirm('Làm đề "' + el.dataset.giao + '"?' + (Number(el.dataset.phut) ? ' Thời gian làm bài ' + el.dataset.phut + ' phút, hết giờ app tự nộp.' : '') + ' App ghi lại mỗi lần em rời bài (chuyển tab, thu nhỏ, sang app khác)' + (Number(el.dataset.roi) ? ', rời quá ' + el.dataset.roi + ' lần là tự nộp' : '') + '. Bấm Nộp bài mới tính 1 lần làm.')) return;
       $('app').innerHTML = '<div class="spin">Đang lấy đề…</div>';
       call('layDe', [S.token, el.dataset.ch]).then(function (de) {
         S.de = { de: de, i: 0, tl: {}, kq: null }; veDe();
@@ -1618,10 +1623,11 @@ function veDe() {
   function nop(hetGio) {
     ghiTln();
     var con = de.cau.length - de.cau.filter(function (q) { var v = st.tl[q.maCau]; return v && String(v).replace(/-/g, '').length; }).length;
-    if (hetGio !== true && con && !confirm('Còn ' + con + ' câu chưa làm. Nộp bài?')) return;
+    if (!hetGio && con) { st.dangThongBao = true; var dongY = confirm('Còn ' + con + ' câu chưa làm. Nộp bài?'); st.dangThongBao = false; if (!dongY) return; }
     st.daNop = true;
     $('app').innerHTML = '<div class="spin">Đang chấm…</div>';
-    call('nopBai', [S.token, de.maLuot, st.tl, de.ve || '']).then(function (kq) {
+    var roi = de.giao && st.roi ? { lan: st.roi.lan, giay: Math.round(st.roi.ms / 1000), tuNop: hetGio === 'roi' } : null;
+    call('nopBai', [S.token, de.maLuot, st.tl, de.ve || ''].concat(roi ? [roi] : [])).then(function (kq) {
       st.kq = kq; veKetQua();
       HOOK('nop_bai', kq);
       if (kq.lenCap) moLenCap(kq.cap);
@@ -1631,8 +1637,46 @@ function veDe() {
   if ($('bNop')) $('bNop').onclick = nop;
   $('bNop2').onclick = nop;
   st.nopHetGio = function () { toast('⏱ Hết giờ! App tự nộp bài.'); nop(true); };
+  st.nopRoi = function () { nop('roi'); };
+  if (de.giao) theoDoiRoiBai();
   if (de.phut) dongHoDe();
-  $('bBo').onclick = function () { if (confirm('Bỏ đề này? Đề sẽ không được tính.')) { S.de = null; veLuyen(); } };
+  $('bBo').onclick = function () { st.dangThongBao = true; var bo = confirm('Bỏ đề này? Đề sẽ không được tính.'); st.dangThongBao = false; if (bo) { S.de = null; veLuyen(); } };
+}
+
+/* đề giao: đếm số lần rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình). Nhắc em khi quay lại; rời quá số lần cô đặt thì tự nộp. */
+function theoDoiRoiBai() {
+  if (S.roiGan) return;
+  S.roiGan = true;
+  var dangDe = function () { var st = S.de; return st && st.de && st.de.giao && !st.kq && !st.daNop && S.tab === 'luyen'; };
+  var roi = function () {
+    if (!dangDe()) return;
+    var st = S.de; st.roi = st.roi || { lan: 0, ms: 0, tu: 0 };
+    if (!st.roi.tu) st.roi.tu = Date.now();
+  };
+  var ve = function () {
+    if (!dangDe()) return;
+    var st = S.de, r = st.roi;
+    if (!r || !r.tu) return;
+    var ms = Date.now() - r.tu; r.tu = 0;
+    if (ms < 400) return;   /* chớp nhanh (bàn phím ảo, hộp thoại của chính trang) không tính */
+    r.lan++; r.ms += ms;
+    var max = Number(st.de.roiToiDa) || 0;
+    if (max && r.lan > max) { st.dangThongBao = true; alert('Em đã rời bài ' + r.lan + ' lần, quá ' + max + ' lần cô cho phép. App tự nộp bài.'); st.dangThongBao = false; if (st.nopRoi) st.nopRoi(); return; }
+    moThongBaoRoi(r.lan, Math.round(r.ms / 1000), max ? max - r.lan : -1);
+  };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) roi(); else ve(); });
+  window.addEventListener('blur', function () { if (!(S.de && S.de.dangThongBao)) roi(); });
+  window.addEventListener('focus', ve);
+}
+function moThongBaoRoi(lan, giay, con) {
+  var o = document.getElementById('roiBai');
+  if (o) o.remove();
+  o = document.createElement('div'); o.id = 'roiBai'; o.className = 'roibai';
+  o.innerHTML = '<div class="roibai-h"><b>🚪 Em đã rời bài ' + lan + ' lần</b> (tổng ' + giay + ' giây)</div>' +
+    '<div>' + (con > 0 ? 'Rời thêm ' + con + ' lần nữa là app <b>tự nộp bài</b>.' : con === 0 ? 'Lần rời bài tiếp theo app sẽ <b>tự nộp bài</b>.' : 'Cô sẽ thấy số lần này trong kết quả.') + '</div>' +
+    '<button class="btn" type="button">Em làm tiếp</button>';
+  document.body.appendChild(o);
+  o.querySelector('button').onclick = function () { o.remove(); };
 }
 
 /* đồng hồ đếm ngược cho đề có tính giờ: 1 bộ đếm chung, tự dừng khi rời đề */
@@ -4010,7 +4054,7 @@ function mdVeBoDe(el) {
       $('kdGDs').innerHTML = r.ds.length ? r.ds.map(function (g) {
         var pt = g.soEm ? Math.round(g.daLam / g.soEm * 100) : 0;
         return '<div class="de-gd"><span class="tag">' + esc(g.ma) + '</span><div class="sp"><div class="de-gdt"><b>' + esc(g.ten) + '</b></div><div class="muted small">' +
-          esc([g.lop.join(', '), g.han ? (g.hetHan ? 'đã hết hạn ' : 'hạn ') + mdNgayVN(g.han) : 'không hạn', g.soLan ? g.soLan + ' lần làm' : 'làm không giới hạn', g.phut ? '⏱ ' + g.phut + ' phút' : ''].filter(String).join(' · ')) + '</div>' +
+          esc([g.lop.join(', '), g.han ? (g.hetHan ? 'đã hết hạn ' : 'hạn ') + mdNgayVN(g.han) : 'không hạn', g.soLan ? g.soLan + ' lần làm' : 'làm không giới hạn', g.phut ? '⏱ ' + g.phut + ' phút' : '', g.roiToiDa ? '🚪 tự nộp khi rời quá ' + g.roiToiDa + ' lần' : ''].filter(String).join(' · ')) + '</div>' +
           '<div class="de-gdtd"><i style="width:' + pt + '%"></i></div><div class="small"><b>' + g.daLam + '/' + g.soEm + '</b> em đã làm' + (g.tb != null ? ' · điểm TB <b>' + g.tb + '</b>/10' : '') + '</div></div>' +
           '<button type="button" class="btn ghost de-nho" data-gkq="' + esc(g.ma) + '">Kết quả</button></div>';
       }).join('') : 'Chưa giao đề nào. Mở 1 bộ đề bên dưới rồi bấm "📤 Giao cho lớp".';
@@ -4023,13 +4067,15 @@ function mdVeBoDe(el) {
       var lam = k.em.filter(function (e) { return e.soLanLam; }).length;
       $('kdGKq2').innerHTML = '<div class="card"><div class="row"><b class="sp">' + esc(k.ma + ' · ' + k.ten) + '</b><button type="button" class="btn ghost de-nho" id="kdGDong">✕</button></div>' +
         '<div class="muted small">' + lam + '/' + k.em.length + ' em đã làm · điểm cao nhất của mỗi em, thang 10</div>' +
-        '<table class="de-gkq"><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Lần</th><th>Lần cuối</th></tr>' + k.em.map(function (e) {
-          return '<tr' + (e.soLanLam ? '' : ' class="chua"') + '><td>' + esc(e.ten) + '</td><td>' + esc(e.lop) + '</td><td><b>' + (e.diemCao == null ? '—' : e.diemCao) + '</b></td><td>' + (e.soLanLam || '') + '</td><td class="muted">' + esc(e.lanCuoi ? e.lanCuoi.slice(8, 10) + '/' + e.lanCuoi.slice(5, 7) + ' ' + e.lanCuoi.slice(11, 16) : 'chưa làm') + '</td></tr>';
+        '<table class="de-gkq"><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Lần</th><th>Rời bài</th><th>Lần cuối</th></tr>' + k.em.map(function (e) {
+          var roi = e.roiLan ? '<span class="de-roi' + (e.tuNop ? ' nop' : '') + '" title="Tổng ' + e.roiGiay + ' giây ở ngoài bài' + (e.tuNop ? ', bị tự nộp' : '') + '">' + e.roiLan + ' lần · ' + e.roiGiay + 's' + (e.tuNop ? ' · tự nộp' : '') + '</span>' : '';
+          return '<tr' + (e.soLanLam ? '' : ' class="chua"') + '><td>' + esc(e.ten) + '</td><td>' + esc(e.lop) + '</td><td><b>' + (e.diemCao == null ? '—' : e.diemCao) + '</b></td><td>' + (e.soLanLam || '') + '</td><td>' + roi + '</td><td class="muted">' + esc(e.lanCuoi ? e.lanCuoi.slice(8, 10) + '/' + e.lanCuoi.slice(5, 7) + ' ' + e.lanCuoi.slice(11, 16) : 'chưa làm') + '</td></tr>';
         }).join('') + '</table>' +
+        '<div class="muted small">Rời bài = số lần em chuyển tab, thu nhỏ, sang app khác hoặc tắt màn hình khi đang làm (trình duyệt báo). Có thể đếm nhầm khi có cuộc gọi đến; app không biết em tra trên máy khác.</div>' +
         '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
       $('kdGDong').onclick = function () { $('kdGKq2').innerHTML = ''; };
       $('kdGChep').onclick = function () {
-        mdChepChu(['Học sinh\tLớp\tĐiểm\tSố lần'].concat(k.em.map(function (e) { return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, e.soLanLam].join('\t'); })).join('\n'),
+        mdChepChu(['Học sinh\tLớp\tĐiểm\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
           function (ok) { toast(ok ? '📋 Đã chép, dán vào Excel / Sheet được.' : 'Không chép được.'); });
       };
       $('kdGThu').onclick = function () {
@@ -4049,16 +4095,18 @@ function mdVeBoDe(el) {
       '<div class="de-hang"><label class="de-lb"><span>Hạn nộp</span><input type="date" class="inp" id="kdGHan" value="' + hanS + '"></label>' +
       '<label class="de-lb"><span>Số lần làm</span><select class="inp" id="kdGLan"><option value="1">1 lần</option><option value="2">2 lần</option><option value="3" selected>3 lần</option><option value="0">Không giới hạn</option></select></label>' +
       '<label class="de-lb"><span>⏱ Thời gian làm bài</span><select class="inp" id="kdGPhut"><option value="0">Không tính giờ</option>' +
-      [5, 10, 15, 20, 30, 45, 60, 90].map(function (p) { return '<option value="' + p + '"' + (p === 15 ? ' selected' : '') + '>' + p + ' phút</option>'; }).join('') + '</select></label></div>' +
+      [5, 10, 15, 20, 30, 45, 60, 90].map(function (p) { return '<option value="' + p + '"' + (p === 15 ? ' selected' : '') + '>' + p + ' phút</option>'; }).join('') + '</select></label>' +
+      '<label class="de-lb"><span>🚪 Rời bài (chuyển tab, thu nhỏ…)</span><select class="inp" id="kdGRoi"><option value="0">Chỉ ghi lại, không tự nộp</option>' +
+      [1, 2, 3, 5].map(function (p) { return '<option value="' + p + '"' + (p === 3 ? ' selected' : '') + '>Tự nộp khi rời quá ' + p + ' lần</option>'; }).join('') + '</select></label></div>' +
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTron" checked> Trộn thứ tự câu cho mỗi em</label>' +
-      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". Điểm tính theo lần làm cao nhất. Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài.</div>' +
+      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". Điểm tính theo lần làm cao nhất. Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
       '<div class="kd-nut"><button type="button" class="btn" id="kdGOk">📤 Giao đề</button><button type="button" class="btn ghost" id="kdGHuy">Huỷ</button></div></div>';
     $('kdGHuy').onclick = function () { o.innerHTML = ''; };
     $('kdGOk').onclick = function () {
       var lops = Array.prototype.filter.call(o.querySelectorAll('[data-glop]'), function (c) { return c.checked; }).map(function (c) { return lopGv[Number(c.dataset.glop)]; });
       if (!lops.length) { toast('Chọn ít nhất 1 lớp.'); return; }
       var b = this; b.disabled = true; b.textContent = 'Đang giao…';
-      call('gvGiaoDe', [mdToken(), bd.ma, lops, $('kdGHan').value, Number($('kdGLan').value), $('kdGTron').checked, Number($('kdGPhut').value)]).then(function (k) {
+      call('gvGiaoDe', [mdToken(), bd.ma, lops, $('kdGHan').value, Number($('kdGLan').value), $('kdGTron').checked, Number($('kdGPhut').value), Number($('kdGRoi').value)]).then(function (k) {
         toast('✅ Đã giao ' + bd.ten + ' cho ' + k.lop.join(', ') + ' (' + k.ma + ').');
         o.innerHTML = ''; taiGiao(); window.scrollTo(0, 0);
       }).catch(function (e) { b.disabled = false; b.textContent = '📤 Giao đề'; toast('⚠️ ' + mdLoi(e)); });
