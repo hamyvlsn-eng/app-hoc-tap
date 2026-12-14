@@ -5453,13 +5453,16 @@ function gvVeNhac_(r0) {
 var GV_CHUOI_ID = 0;
 function gvChuoiSvg_(n) {
   n = Number(n) || 0; if (n < 1) return '';
+  /* màu theo độ dài chuỗi: [đỉnh, đáy, lớp giữa, lõi, viền] — 1–6 cam, 7–29 đỏ, 30–99 tím, từ 100 hồng */
+  var m = n >= 100 ? ['#ff5fd6', '#d21fae', '#ff9ae6', '#ffd6f5', '#4a0a3c'] : n >= 30 ? ['#a46bff', '#6a2fd6', '#c9a4ff', '#ede1ff', '#24104d'] :
+    n >= 7 ? ['#ff4d2e', '#c81e0c', '#ff8a4a', '#ffd07a', '#3d0b04'] : ['#ff7a1a', '#e8410f', '#ffad3b', '#ffdd6e', '#3b1607'];
   var id = 'gcl' + (++GV_CHUOI_ID), so = n > 999 ? '999+' : String(n), co = so.length >= 3 ? 20 : so.length === 2 ? 27 : 30;
   return '<span class="gv-chuoi" title="Chuỗi ' + n + ' ngày luyện đề liên tiếp"><svg viewBox="0 0 60 72" aria-hidden="true">' +
-    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".6" stop-color="#f45b13"/><stop offset="1" stop-color="#e8410f"/></linearGradient></defs>' +
-    '<path d="M30 69C14 69 4 59 5 46C6 37 11 31 13 24C15 30 17 33 20 33C18 24 20 13 27 3C27 13 31 18 34 22C35 16 38 12 42 8C42 17 46 22 48 28C50 25 51 21 51 17C57 26 57 37 55 45C57 59 46 69 30 69Z" fill="url(#' + id + ')" stroke="#3b1607" stroke-width="2.6" stroke-linejoin="round"/>' +
-    '<path d="M30 66C18 66 11 59 12 50C13 44 17 40 19 35C21 40 23 42 26 42C25 36 27 30 31 25C32 32 36 35 39 39C40 36 41 33 41 31C46 37 47 46 45 52C45 61 39 66 30 66Z" fill="#ffad3b"/>' +
-    '<path d="M30 64C22 64 18 59 19 54C20 50 23 48 25 45C26 48 28 50 30 50C30 47 32 44 34 42C35 47 38 49 39 52C40 59 36 64 30 64Z" fill="#ffdd6e"/>' +
-    '<text x="30" y="' + (so.length >= 3 ? 58 : 60) + '" text-anchor="middle" style="font:900 ' + co + 'px Nunito,Arial,sans-serif;fill:#fff;stroke:#3b1607;stroke-width:5px;stroke-linejoin:round;paint-order:stroke">' + so + '</text>' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + m[0] + '"/><stop offset="1" stop-color="' + m[1] + '"/></linearGradient></defs>' +
+    '<path d="M30 69C14 69 4 59 5 46C6 37 11 31 13 24C15 30 17 33 20 33C18 24 20 13 27 3C27 13 31 18 34 22C35 16 38 12 42 8C42 17 46 22 48 28C50 25 51 21 51 17C57 26 57 37 55 45C57 59 46 69 30 69Z" fill="url(#' + id + ')" stroke="' + m[4] + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+    '<path d="M30 66C18 66 11 59 12 50C13 44 17 40 19 35C21 40 23 42 26 42C25 36 27 30 31 25C32 32 36 35 39 39C40 36 41 33 41 31C46 37 47 46 45 52C45 61 39 66 30 66Z" fill="' + m[2] + '"/>' +
+    '<path d="M30 64C22 64 18 59 19 54C20 50 23 48 25 45C26 48 28 50 30 50C30 47 32 44 34 42C35 47 38 49 39 52C40 59 36 64 30 64Z" fill="' + m[3] + '"/>' +
+    '<text x="30" y="' + (so.length >= 3 ? 58 : 60) + '" text-anchor="middle" style="font:900 ' + co + 'px Nunito,Arial,sans-serif;fill:#fff;stroke:' + m[4] + ';stroke-width:5px;stroke-linejoin:round;paint-order:stroke">' + so + '</text>' +
     '</svg></span>';
 }
 /* Hướng dẫn lần đầu (học sinh + giáo viên), dạng từng bước.
