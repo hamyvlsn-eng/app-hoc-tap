@@ -5524,6 +5524,17 @@ function hdThay(s) {
   for (var i = 0; i < ds.length; i++) { var r = ds[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0) return ds[i]; }
   return null;
 }
+/* đợi màn tải xong dữ liệu (hết vòng "Đang tải…") rồi mới bắt đầu, để không bỏ sót bước */
+function hdChoTai(vai, tab, xong) {
+  var bd = Date.now();
+  (function cho() {
+    if (HD.chay || hdTabHienTai(vai) !== tab) return;
+    var app = document.getElementById('app'), dang = app && app.querySelector('.spin');
+    var thieu = tab === 'lop' && vai === 'gv' && !document.querySelector('#gvLuoi .gv-o');
+    if ((dang || thieu) && Date.now() - bd < 10000) { setTimeout(cho, 250); return; }
+    setTimeout(function () { if (!HD.chay && hdTabHienTai(vai) === tab) xong(); }, 500);
+  })();
+}
 function hdBatDau(vai, tab) {
   var nd = HD_ND[vai] && HD_ND[vai][tab];
   if (!nd || HD.chay) return;
@@ -5605,12 +5616,12 @@ function hdVeNut() {
     var n = document.createElement('button');
     n.type = 'button'; n.className = 'hd-mo'; n.dataset.tab = tab;
     n.innerHTML = '📖 Hướng dẫn: ' + esc(nd.ten);
-    n.onclick = function () { hdBatDau(vai, tab); };
+    n.onclick = function () { hdChoTai(vai, tab, function () { hdBatDau(vai, tab); }); };
     app.insertBefore(n, app.firstChild);
   }
   if (!hdCo(hdKhoa(vai, tab, 'hieu')) && !HD.chay) {
     clearTimeout(HD.hen);
-    HD.hen = setTimeout(function () { if (hdTabHienTai(vai) === tab) hdBatDau(vai, tab); }, 900);
+    HD.hen = setTimeout(function () { hdChoTai(vai, tab, function () { hdBatDau(vai, tab); }); }, 300);
   }
 }
 
