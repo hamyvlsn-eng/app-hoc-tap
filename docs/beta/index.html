@@ -856,6 +856,20 @@ button,input,select,textarea{font-family:inherit}
 .mx-diem b{display:block;font-size:20px;color:var(--primary)}
 .mx-diem small{color:var(--muted);font-size:11px}
 @media (min-width:600px){.mx-loc{grid-template-columns:2fr 1fr}.mx-the{grid-template-columns:repeat(4,1fr)}}
+
+.mx-ttct{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.mx-ttct summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--primary);list-style:none}
+.mx-ttct summary::-webkit-details-marker{display:none}
+.mx-ttct summary::before{content:'▸ ';display:inline-block;transition:transform .2s}
+.mx-ttct[open] summary::before{transform:rotate(90deg)}
+.mx-ttds{display:grid;gap:6px;margin-top:8px}
+.mx-tth{display:grid;grid-template-columns:minmax(0,10em) 1fr auto;align-items:center;gap:8px;font-size:13.5px}
+.mx-ttten{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mx-ttthanh{height:8px;border-radius:5px;background:color-mix(in srgb,var(--primary) 12%,transparent);overflow:hidden}
+.mx-ttthanh i{display:block;height:100%;border-radius:5px;background:var(--primary)}
+.mx-ttthanh i.du{background:#2b8a3e}
+.mx-ttso{text-align:right;white-space:nowrap;min-width:5.5em}
+.mx-ttso small{color:var(--muted)}
 /* mod_gv.css */
 .gv-vao{display:block;width:100%;margin-top:12px;border:1px dashed var(--line);background:none;color:var(--muted);border-radius:12px;padding:10px;font-weight:700;font-size:14px;cursor:pointer}
 .gv-vao:hover{color:var(--primary);border-color:var(--primary)}
@@ -1032,6 +1046,11 @@ button,input,select,textarea{font-family:inherit}
 .gv-thoat-tren:hover{border-color:color-mix(in srgb,#e03131 55%,var(--line));color:#c92a2a}
 @media (min-width:900px){.gv-thoat-tren{height:36px;font-size:14.5px}.brand.co-thoat{column-gap:10px}}
 @media (max-width:480px){.gv-thoat-tren{height:28px;font-size:12.5px}.brand.co-thoat{row-gap:6px}}
+
+.gv-chuoi{position:relative;display:inline-flex;flex-direction:column;align-items:center;margin-top:-2px;line-height:1}
+.gv-chuoi svg{width:24px;height:28px;display:block}
+.gv-chuoi em{font-style:normal;font-weight:900;font-size:11px;color:#fff;padding:1px 6px;border-radius:4px;margin-top:-7px;min-width:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.25);border:1.5px solid #fff}
+@media (min-width:900px){.gv-chuoi svg{width:30px;height:34px}.gv-chuoi em{font-size:13px}}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -4554,7 +4573,7 @@ function mxVe(el) {
     '<div class="mx-loc"><label class="de-lb">Lớp<select id="mxLop" class="inp"><option value="">Đang tải…</option></select></label>' +
     '<label class="de-lb">Sắp theo<select id="mxSap" class="inp">' + MX_COT.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === MX.sap ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label></div>' +
     '<div class="mx-tim"><input id="mxTim" class="inp" placeholder="Tìm tên học sinh" maxlength="60" value="' + esc(MX.tim) + '"><button type="button" class="btn ghost de-nho" id="mxChep">📋 Chép bảng</button><button type="button" class="btn ghost de-nho" id="mxTai">↻</button></div>' +
-    '</div><div id="mxKq"><div class="spin">Đang tải…</div></div></div>';
+    '</div><div id="mxTT"></div><div id="mxKq"><div class="spin">Đang tải…</div></div></div>';
   $('mxSap').onchange = function () { MX.sap = this.value; mxBang(); };
   $('mxTim').oninput = function () { MX.tim = this.value; mxBang(); };
   $('mxLop').onchange = function () { MX.lop = this.value; mxTai(); };
@@ -4582,7 +4601,33 @@ function mxTai() {
       s.value = r.lop;
     }
     mxBang();
+    mxThuThach();
   }).catch(function (e) { $('mxKq').innerHTML = '<div class="card de-loi">⚠️ ' + esc((e && e.message) || 'Không tải được.') + '</div>'; });
+}
+
+/* thử thách tháng của lớp: thẻ như học sinh thấy + "Xem chi tiết" từng em (mặc định thu gọn) */
+function mxThuThach() {
+  var o = $('mxTT'); if (!o) return;
+  if (!MX.lop || MX.lop === '*') { o.innerHTML = ''; return; }
+  var lop = MX.lop;
+  call('gvThuThachLop', [mxToken(), lop]).then(function (t) {
+    if (MX.lop !== lop || !$('mxTT')) return;
+    if (!t.coThuThach) { o.innerHTML = ''; return; }
+    var pt = t.mucTieu > 0 ? Math.min(100, Math.round(t.tienDo / t.mucTieu * 100)) : 0;
+    var xong = t.em.filter(function (e) { return e.pt >= 100; }).length, gop = t.em.filter(function (e) { return e.dung >= 1; }).length;
+    o.innerHTML = '<div class="card tt-card' + (t.xong ? ' tt-xong' : '') + '">' +
+      '<div class="tt-dau"><span class="tt-cup">' + (t.xong ? '🎉' : '🏆') + '</span><div class="tt-ten"><b>' + esc(t.ten) + '</b>' +
+      '<div class="muted small">Lớp ' + esc(t.lop) + ' · mục tiêu ' + mxSo(t.moiEm) + ' câu đúng/bạn × ' + t.siSo + ' bạn</div></div></div>' +
+      '<div class="tt-bar"><div class="tt-fill" style="width:' + pt + '%"></div></div>' +
+      '<div class="tt-so"><span><b>' + mxSo(t.tienDo) + '</b> / ' + mxSo(t.mucTieu) + ' câu đúng (' + pt + '%)</span><span class="muted">' + gop + '/' + t.siSo + ' bạn đã góp</span></div>' +
+      (t.moTa ? '<div class="muted small tt-mt">' + esc(t.moTa) + '</div>' : '') +
+      (t.thuongExp ? '<div class="muted small tt-mt">' + (t.xong ? '✅ Lớp đã đạt: ' : 'Đạt mục tiêu: ') + gop + ' bạn có góp câu đúng ' + (t.xong ? 'được' : 'sẽ được') + ' thưởng +' + mxSo(t.thuongExp) + ' EXP; bạn chưa góp thì không được.</div>' : '') +
+      '<details class="mx-ttct"><summary>Xem chi tiết từng bạn <span class="muted small">(' + xong + ' bạn đủ phần ' + mxSo(t.moiEm) + ' câu)</span></summary>' +
+      '<div class="mx-ttds">' + t.em.map(function (e) {
+        return '<div class="mx-tth"><span class="mx-ttten">' + esc(e.ten) + '</span><div class="mx-ttthanh"><i class="' + (e.pt >= 100 ? 'du' : e.dung >= 1 ? '' : 'chua') + '" style="width:' + Math.min(100, Math.max(e.dung ? 3 : 0, e.pt)) + '%"></i></div>' +
+          '<span class="mx-ttso"><b>' + e.pt + '%</b> <small>' + mxSo(e.dung) + ' câu</small></span></div>';
+      }).join('') + '</div></details></div>';
+  }).catch(function () { if ($('mxTT')) $('mxTT').innerHTML = ''; });
 }
 
 function mxLoc() {
@@ -4865,7 +4910,7 @@ function gvVeLuoi_() {
     var d0 = Number(x.diem) || 0, sz = 54 + Math.min(Number(x.cap) || 0, 8) * 5;
     h += '<button class="gv-o' + (GVS.chon[x.ma] ? ' chon' : '') + '" data-ma="' + esc(x.ma) + '">' +
       '<span class="gv-lv" style="width:' + sz + '%">' + gvLvSvg_(x) + '</span>' +
-      '<b>' + esc(x.ten) + '</b><span class="gv-bd' + (d0 < 0 ? ' neg' : '') + '">' + (d0 > 0 ? '+' : (d0 < 0 ? '−' : '')) + Math.abs(d0) + '</span>' +
+      '<b>' + esc(x.ten) + '</b>' + gvChuoiSvg_(x.chuoi) + '<span class="gv-bd' + (d0 < 0 ? ' neg' : '') + '">' + (d0 > 0 ? '+' : (d0 < 0 ? '−' : '')) + Math.abs(d0) + '</span>' +
       (GVS.chon[x.ma] ? '<i class="gv-tick">✓</i>' : '') + '</button>';
   });
   if (!ds.length) h += '<div class="warn" style="grid-column:1/-1">Lớp chưa có học sinh.</div>';
@@ -5399,6 +5444,18 @@ function gvVeNhac_(r0) {
       }).catch(function (e) { b.disabled = false; if (typeof toast === 'function') toast('⚠️ ' + ((e && e.message) || e)); });
     };
   });
+}
+
+/* Huy hiệu chuỗi ngày luyện đề dưới tên học sinh: ngọn lửa + dải số. Màu đổi theo độ dài chuỗi. */
+function gvChuoiSvg_(n) {
+  n = Number(n) || 0; if (n < 1) return '';
+  var m = n >= 100 ? ['#ff4fd8', '#c21fa8', '#ff9be9'] : n >= 30 ? ['#a970ff', '#6a2fd6', '#d6bcff'] : n >= 7 ? ['#ff6a3d', '#d63a12', '#ffc09e'] : ['#ffb02e', '#e57a00', '#ffe2a3'];
+  var id = 'gc' + n + m[0].slice(1, 4), so = n > 999 ? '999+' : String(n);
+  return '<span class="gv-chuoi" title="Chuỗi ' + n + ' ngày luyện đề liên tiếp"><svg viewBox="0 0 40 46" aria-hidden="true">' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + m[0] + '"/><stop offset="1" stop-color="' + m[1] + '"/></linearGradient></defs>' +
+    '<path d="M20 2c2 7 10 10 11 19 1 4-1 8 2 8 0 0 0-5-1-8 4 3 5 9 4 13-2 7-9 10-16 10S5 41 4 33c-1-6 2-11 6-14-1 4 0 7 2 7 0-9 7-12 8-24z" fill="url(#' + id + ')"/>' +
+    '<path d="M20 22c1 4 6 6 6 12 0 4-3 6-6 6s-6-2-6-6c0-5 5-7 6-12z" fill="' + m[2] + '" opacity=".75"/>' +
+    '</svg><em style="background:' + m[1] + '">' + so + '</em></span>';
 }
 /* Hướng dẫn lần đầu (học sinh + giáo viên), dạng từng bước.
    - Tab chưa mở lần nào có dấu "!" màu cam.

@@ -2520,17 +2520,25 @@ function modDuLieuDiem_(hs, d) {
   return { tuan: tc.tuan, thang: tc.thang, tong: tc.tong, hang: hang, siSo: ds.length, moi: moi, lop: hs.lop, lops: hs.lops || [hs.lop], theoLop: theoLop };
 }
 
+/** Chuỗi ngày luyện còn giữ: lần luyện cuối là hôm nay hoặc hôm qua thì còn, lâu hơn thì đã đứt (0). */
+function ddChuoiConHan_(chuoi, cuoi, homNay) {
+  chuoi = Number(chuoi) || 0; cuoi = String(cuoi || '').slice(0, 10);
+  if (!chuoi || !cuoi) return 0;
+  var hq = new Date(homNay + 'T00:00:00Z'); hq.setUTCDate(hq.getUTCDate() - 1);
+  return cuoi >= hq.toISOString().slice(0, 10) ? chuoi : 0;
+}
+
 function ddBangLop_(lop, ky) {
   ky = DD_KY.indexOf(ky) >= 0 ? ky : 'tuan';
-  var cache = CacheService.getScriptCache(), key = 'dl:' + ddPhienBan_(lop) + ':' + ddKhoaLop_(lop) + ':' + ky, c = cache.get(key);
+  var cache = CacheService.getScriptCache(), key = 'dl:' + ddPhienBan_(lop) + ':' + ddKhoaLop_(lop) + ':' + ky + ':' + homNay_(), c = cache.get(key);
   if (c) return JSON.parse(c);
   var tong = ddTongDiem_(lop, ddDongDiem_()), tongLop = 0, dsHs = ddHsLop_(lop), tenHT = ddTenHienThi_(dsHs, ddTenGoi_());
   var ds = dsHs.map(function (h) {
-    var lv = '', cap = 0, diem = tong[h.ma] ? tong[h.ma][ky] : 0;
+    var lv = '', cap = 0, chuoi = 0, diem = tong[h.ma] ? tong[h.ma][ky] : 0;
     try { lv = modLinhVatCongKhai_(h.ma); } catch (e) { }
-    try { cap = expCuaHs_(h.ma).cap; } catch (e) { }
+    try { var ex = expCuaHs_(h.ma); cap = ex.cap; chuoi = ddChuoiConHan_(ex.chuoi, ex.ngayLuyenCuoi, homNay_()); } catch (e) { }
     tongLop += diem;
-    return { ma: h.ma, ten: tenHT[h.ma] || ddSoDuoi_(h.hoTen), linhVat: lv, cap: cap, diem: diem };
+    return { ma: h.ma, ten: tenHT[h.ma] || ddSoDuoi_(h.hoTen), linhVat: lv, cap: cap, diem: diem, chuoi: chuoi };
   });
   ds.sort(function (x, y) {
     var a = boDau_(x.ten), b = boDau_(y.ten);
@@ -3468,8 +3476,8 @@ function modThuThachCaiDat() {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    modTtTaoTab_(TT_TAB, TT_HEAD, [homNay_().slice(0, 7), '*', 'Thử thách tháng: cả lớp cùng luyện đề', 20, 50,
-      'Mỗi lớp một mục tiêu riêng (trung bình 20 câu đúng mỗi bạn). Cả lớp cùng luyện đề: đủ số câu đúng là cả lớp được thưởng!']);
+    modTtTaoTab_(TT_TAB, TT_HEAD, [homNay_().slice(0, 7), '*', 'Thử thách tháng: cả lớp cùng luyện đề', 60, 50,
+      'Mỗi lớp một mục tiêu riêng (trung bình 60 câu đúng mỗi bạn). Cả lớp cùng luyện đề: đủ số câu đúng là cả lớp được thưởng!']);
     modTtTaoTab_(CV_TAB, CV_HEAD, null);
   } finally { lock.releaseLock(); }
   return 'Đã có tab ' + TT_TAB + ' và ' + CV_TAB;
@@ -3650,6 +3658,26 @@ function ttThuongTatCa_(homNay) {
   var luot = docBang_(TAB.LUOT).filter(function (r) { return r[1]; })
     .map(function (r) { return { ma: String(r[1]), thang: String(r[2]).slice(0, 7), dung: Number(r[5]) || 0 }; });
   return ttTinhThuong_(rows, hs, luot, homNay || homNay_());
+}
+
+/** Giáo viên (màn EXP): thử thách tháng của 1 lớp như học sinh thấy + mức hoàn thành của từng em.
+    Mỗi em: số câu đúng tháng này, % so với phần của mỗi em (mục tiêu lớp ÷ sĩ số). */
+function gvThuThachLop(token, lop) {
+  var a = gvAuth_(token);
+  lop = ddLopCuaGv_(a, String(lop || ''));
+  var thang = homNay_().slice(0, 7), t = modTtChonThuThach_(thang, lop);
+  if (!t) return { coThuThach: false, lop: lop };
+  var em = docBang_(TAB.HS).filter(function (r) { return String(r[2]) === lop && !/nghỉ|gộp/i.test(String(r[5])); });
+  var siSo = em.length || 1, moiEm;
+  if (t.lop === '*') { moiEm = t.mucTieu; t.mucTieu = Math.max(10, Math.round(t.mucTieu * siSo)); }
+  else moiEm = t.mucTieu / siSo;
+  var td = modTtTienDo_(thang, lop);
+  var ds = em.map(function (r) {
+    var d = Math.round((td.m[String(r[0])] || 0) * 100) / 100;
+    return { ma: String(r[0]), ten: String(r[1]), dung: d, pt: moiEm > 0 ? Math.round(d / moiEm * 100) : 0 };
+  }).sort(function (x, y) { return y.dung - x.dung || x.ten.localeCompare(y.ten); });
+  return { coThuThach: true, lop: lop, ten: t.ten, thang: thang, moTa: t.moTa, thuongExp: t.thuongExp, mucTieu: t.mucTieu,
+    moiEm: Math.round(moiEm * 10) / 10, siSo: siSo, tienDo: td.tong, xong: t.mucTieu > 0 && td.tong >= t.mucTieu, em: ds };
 }
 
 /* ===== ModTuDong.gs ===== */
