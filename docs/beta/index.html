@@ -1019,25 +1019,30 @@ button,input,select,textarea{font-family:inherit}
 .gv-zbuoi label{font-weight:700;font-size:14px}
 .gv-zbuoi select,.gv-zbuoi input[type=date]{width:auto;min-width:0;flex:0 1 auto;margin:0;padding:6px 10px;font-size:14px}
 .gv-zbuoi small{flex-basis:100%;font-size:12px}
+.gv-nhac-dong > .sp{flex:1 1 200px;min-width:180px}
 /* mod_huongdan.css */
-/* Hướng dẫn lần đầu */
+/* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
 .hd-dau{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:8px;background:#e8590c;color:#fff;font-style:normal;font-size:11px;font-weight:900;text-align:center;box-shadow:0 0 0 2px var(--card,#fff);animation:hdNay 1.6s ease-in-out infinite}
 @keyframes hdNay{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-@media (prefers-reduced-motion:reduce){.hd-dau{animation:none}}
-.hd-the{margin:0 0 12px;border-radius:14px;border:1px solid color-mix(in srgb,#e8590c 35%,var(--line,#e3e7ea));background:color-mix(in srgb,#f08c00 7%,var(--card,#fff));overflow:hidden}
-.hd-the summary{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;list-style:none;font-size:15px}
-.hd-the summary::-webkit-details-marker{display:none}
-.hd-ic{font-size:18px}
-.hd-moi{font-size:11px;font-weight:800;color:#fff;background:#e8590c;border-radius:999px;padding:1px 8px}
-.hd-mui{margin-left:auto;color:var(--muted,#6b7780);transition:transform .2s}
-.hd-the[open] .hd-mui{transform:rotate(180deg)}
-.hd-ds{display:grid;gap:10px;padding:0 14px 6px}
-.hd-y{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5}
-.hd-yi{flex:0 0 28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--card,#fff);border:1px solid var(--line,#e3e7ea);font-size:15px}
-.hd-yt{display:block;color:var(--ink,#1d2b33)}
-.hd-cuoi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 14px 12px}
-.hd-cuoi .btn{width:auto;min-height:38px;padding:6px 18px}
+.hd-mo{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:5px 12px;border-radius:999px;border:1px solid color-mix(in srgb,#e8590c 40%,var(--line,#e3e7ea));background:color-mix(in srgb,#f08c00 8%,var(--card,#fff));color:var(--ink,#1d2b33);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.hd-lop{position:fixed;inset:0;z-index:9000}
+.hd-lo{position:fixed;border-radius:12px;box-shadow:0 0 0 3px #f08c00,0 0 0 9999px rgba(10,20,25,.58);transition:all .25s ease;pointer-events:none}
+.hd-o{position:fixed;z-index:9001;padding:14px 16px 12px;border-radius:14px;background:var(--card,#fff);color:var(--ink,#1d2b33);box-shadow:0 12px 36px rgba(0,0,0,.28);transition:top .25s ease,left .25s ease;font-size:14px;line-height:1.5}
+.hd-o[data-mui=tren]::before,.hd-o[data-mui=duoi]::before{content:'';position:absolute;left:calc(var(--mui-x,50%) - 8px);width:16px;height:16px;background:inherit;transform:rotate(45deg)}
+.hd-o[data-mui=tren]::before{top:-7px}
+.hd-o[data-mui=duoi]::before{bottom:-7px}
+.hd-dem{font-size:12px;font-weight:700;color:#e8590c;margin-bottom:2px}
+.hd-t{display:block;font-size:16px;margin-bottom:4px}
+.hd-d{color:var(--ink,#1d2b33)}
+.hd-nut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.hd-nut .btn{width:auto;min-height:40px;padding:6px 18px;margin:0}
+.hd-nut .btn:last-child{margin-left:auto}
+.hd-bo{border:0;background:none;color:var(--muted,#6b7780);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 2px}
+.hd-cham{display:flex;justify-content:center;gap:5px;margin-top:10px}
+.hd-cham i{width:6px;height:6px;border-radius:3px;background:var(--line,#d5dbe0);transition:width .2s}
+.hd-cham i.on{width:16px;background:#e8590c}
+@media (prefers-reduced-motion:reduce){.hd-dau{animation:none}.hd-lo,.hd-o{transition:none}}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -5372,69 +5377,79 @@ function gvVeNhac_(r0) {
     };
   });
 }
-/* Hướng dẫn lần đầu (học sinh + giáo viên).
+/* Hướng dẫn lần đầu (học sinh + giáo viên), dạng từng bước.
    - Tab chưa mở lần nào có dấu "!" màu cam.
-   - Mở tab: đầu màn có thanh "📖 Hướng dẫn" — lần đầu tự mở ra, bấm "Em đã hiểu" / "Đã hiểu" thì thu gọn; sau đó vẫn bấm mở lại được.
-   - Nhớ trên máy (localStorage), mỗi vai một bộ. */
+   - Mở tab lần đầu: app làm nổi từng phần trên màn, kèm ô giải thích ngay cạnh; bấm "Tiếp tục ›" để sang bước sau, "Bỏ qua" để tắt.
+   - Đầu mỗi màn có nút nhỏ "📖 Hướng dẫn" để xem lại bất cứ lúc nào.
+   - Nhớ trên máy (localStorage), mỗi vai một bộ. Mở link có ?hd=lai để xem lại từ đầu.
+   Mỗi bước: { s: 'bộ chọn phần cần chỉ (lấy phần đầu tiên đang hiện)', t: tiêu đề, d: lời giải thích }. Không có s (hoặc không thấy) thì hiện giữa màn. */
 var HD_ND = {
   hs: {
-    toi: { ten: 'Trang của em', y: [
-      ['⭐', 'Điểm & cấp', 'Ô trên cùng là điểm lớp tuần này và hạng của em trong lớp. Vòng tròn là <b>cấp</b>: EXP càng nhiều, cấp càng cao.'],
-      ['🐣', 'Linh vật', 'Linh vật của em lớn lên theo cấp. Bấm "Đổi linh vật" để chọn con khác.'],
-      ['🔥', 'Chuỗi ngày', 'Mỗi ngày luyện đề là thêm 1 ô xanh. Luyện liên tiếp để giữ chuỗi.'],
-      ['✅', 'Nhiệm vụ hôm nay', 'Mỗi ngày có vài nhiệm vụ nhỏ, làm xong sẽ được tích xanh. Bấm "Luyện thêm" để đi làm đề.'],
-      ['🏅', 'Huy hiệu', 'Huy hiệu sáng màu là em đã đạt; huy hiệu bí mật sẽ tự mở khi em làm đều.']
+    toi: { ten: 'Trang của em', b: [
+      { s: '#dl-the', t: 'Điểm lớp tuần này', d: 'Điểm thầy cô cộng trong giờ học tuần này và hạng của em trong lớp. Bấm vào để xem cả lớp.' },
+      { s: '.lvcard', t: 'Cấp & EXP', d: 'Vòng tròn là <b>cấp</b> của em. EXP có được từ đi học, làm bài, luyện đề… EXP càng nhiều, cấp càng cao.' },
+      { s: '.lv-card', t: 'Linh vật', d: 'Linh vật lớn lên theo cấp của em. Dòng dưới cho biết cần lên cấp mấy để tiến hoá.' },
+      { s: '#lvDoi', t: 'Đổi linh vật', d: 'Thích con khác thì bấm đây để chọn lại.' },
+      { s: '.ch-card', t: 'Chuỗi ngày', d: 'Mỗi ngày luyện đề là thêm một ô xanh. Luyện liên tiếp để giữ chuỗi.' },
+      { s: '#nvThe', t: 'Nhiệm vụ hôm nay', d: 'Vài việc nhỏ mỗi ngày. Bấm vào thẻ để đi luyện đề ngay.' },
+      { s: '#slot-toi-cuoi', t: 'Huy hiệu', d: 'Huy hiệu sáng màu là em đã đạt. Huy hiệu bí mật sẽ tự mở khi em học đều.' },
+      { s: '#nav', t: 'Các mục khác', d: 'Thanh dưới: <b>Lớp</b> (điểm cả lớp), <b>Học tập</b> (kết quả trên lớp), <b>Luyện đề</b>. Mục có dấu <b>!</b> là em chưa xem.' }
     ] },
-    lop: { ten: 'Lớp', y: [
-      ['🐾', 'Điểm lớp', 'Thầy cô cộng / trừ điểm trong giờ học (phát biểu, trả lời chat Zoom, nói chuyện riêng…). Số trên mỗi ô là điểm của bạn đó.'],
-      ['📅', 'Tuần / Tháng / Tổng', 'Bấm ở trên để xem điểm tuần này, tháng này hoặc từ đầu.'],
-      ['👀', 'Xem hồ sơ', 'Bấm vào một bạn để xem linh vật và điểm. Ô "Lớp" là tổng điểm cả lớp.'],
-      ['🏫', 'Toàn trung tâm', 'Bấm "Bảng toàn trung tâm" ở cuối để so với các lớp khác.']
+    lop: { ten: 'Lớp', b: [
+      { s: '.dl-seg', t: 'Tuần / Tháng / Tổng', d: 'Chọn xem điểm lớp của tuần này, tháng này hay từ đầu.' },
+      { s: '#dl-luoi', t: 'Điểm từng bạn', d: 'Thầy cô cộng / trừ điểm trong giờ học (phát biểu, trả lời chat Zoom, nói chuyện riêng…). Số ở góc là điểm của bạn đó. Ô <b>Lớp</b> là tổng cả lớp.' },
+      { s: '#dl-tt', t: 'Toàn trung tâm', d: 'So điểm với các lớp khác trong trung tâm.' }
     ] },
-    hoc: { ten: 'Học tập', y: [
-      ['📊', 'Kết quả từng tháng', 'Điểm danh, bài tập về nhà (BTVN), vở ghi, bài kiểm tra 15 phút / 50 phút của em, lấy từ sổ của thầy cô.'],
-      ['⚠️', 'Nhắc nhở', 'Khung vàng báo buổi vắng, vở chưa nộp, BTVN dưới 50%… để em bổ sung.'],
-      ['💬', 'Nhận xét', 'Nhận xét của thầy cô hiện ngay dưới từng bài BTVN và bài kiểm tra.'],
-      ['⭐', 'EXP học tập', 'Đi học đủ, nộp bài đầy đủ, điểm cao đều được cộng EXP.']
+    hoc: { ten: 'Học tập', b: [
+      { s: '.card.thang', t: 'Kết quả tháng', d: 'Chuyên cần, bài tập về nhà, vở ghi của em trong tháng, lấy từ sổ của thầy cô.' },
+      { s: '#app .warn', t: 'Nhắc nhở', d: 'Khung vàng báo buổi vắng, vở chưa nộp, BTVN dưới 50%… để em bổ sung.' },
+      { s: '', t: 'Chi tiết từng phần', d: 'Kéo xuống để xem điểm danh, BTVN, vở ghi, bài kiểm tra kèm <b>nhận xét của thầy cô</b>, và biểu đồ điểm theo tháng.' }
     ] },
-    luyen: { ten: 'Luyện đề', y: [
-      ['📌', 'Đề cô giao', 'Đề thầy cô giao cho lớp nằm trên cùng: có hạn nộp, số lần làm, có thể tính giờ. Đang làm mà <b>chuyển tab / thu nhỏ / sang app khác</b> là bị ghi lại.'],
-      ['🎲', 'Tự luyện', 'Chọn "Tổng hợp" hoặc một môn, một chương: mỗi đề 10 câu ngẫu nhiên. Bấm "📖 … bài" để ôn đúng từng bài.'],
-      ['⭐', 'EXP', 'Mỗi câu đúng +2 EXP, tối đa 30 EXP mỗi ngày. Vẫn luyện thêm được khi đã đủ.'],
-      ['💡', 'Sau khi nộp', 'Em xem đáp án đúng và lời giải từng câu để rút kinh nghiệm.']
+    luyen: { ten: 'Luyện đề', b: [
+      { s: '.luyenhero', t: 'EXP hôm nay', d: 'Mỗi câu đúng <b>+2 EXP</b>, tối đa 30 EXP mỗi ngày. Đủ rồi vẫn luyện thêm được.' },
+      { s: '.degiao', t: 'Đề cô giao', d: 'Đề thầy cô giao cho lớp: có hạn nộp, số lần làm, có thể tính giờ. Đang làm mà <b>chuyển tab, thu nhỏ, sang app khác</b> là bị ghi lại.' },
+      { s: '.card.chcard', t: 'Tự luyện', d: 'Mỗi đề 10 câu ngẫu nhiên. "Tổng hợp" lấy câu ở mọi chương.' },
+      { s: '.monbox', t: 'Theo môn, chương, bài', d: 'Mở từng môn để chọn chương. Bấm <b>📖 … bài</b> để ôn đúng một bài.' },
+      { s: '', t: 'Sau khi nộp bài', d: 'Em xem đáp án đúng và lời giải từng câu để rút kinh nghiệm.' }
     ] }
   },
   gv: {
-    lop: { ten: 'Lớp', y: [
-      ['🏫', 'Chọn lớp', 'Ô chọn lớp ở góc trên. Mỗi màn đều theo lớp đang chọn.'],
-      ['🔔', 'Nhắc việc', 'Đầu trang nhắc buổi chưa nhập chat Zoom / BTVN và lớp chưa có bài kiểm tra trong tháng. Bấm nút bên cạnh để làm ngay hoặc báo "buổi này không có".'],
-      ['➕', 'Cộng / trừ điểm', 'Bấm vào ô một em → chọn loại điểm (phát biểu, nói chuyện…). Bấm "☑️ Chọn nhiều" để cộng cho cả nhóm, ô "🏫 Cả lớp" để cộng cả lớp.'],
-      ['📈', 'Tuần / Tháng / Tổng', 'Đổi cách xem điểm. Số trên ô là điểm của em trong khoảng đó.']
+    lop: { ten: 'Lớp', b: [
+      { s: '#gvSelL, .gv-lopten', t: 'Chọn lớp', d: 'Chọn lớp ở góc trên. Mỗi màn chỉ hiện các lớp thầy cô đang dạy; cộng điểm, chat Zoom, lịch sử… đều theo lớp đang chọn.' },
+      { s: '#gvNhac', t: 'Nhắc việc', d: 'Đầu trang nhắc buổi chưa nhập chat Zoom / BTVN và lớp chưa có bài kiểm tra trong tháng. Bấm nút bên cạnh để làm ngay hoặc báo "buổi này không có".' },
+      { s: '#gvKy', t: 'Tuần / Tháng / Tổng', d: 'Đổi khoảng thời gian tính điểm hiện trên các ô học sinh.' },
+      { s: '#gvLuoi .gv-o:not(.gv-lop)', t: 'Cộng / trừ cho một em', d: 'Bấm vào ô của em rồi chọn loại điểm (phát biểu, làm bài tốt, nói chuyện…). Số ở góc ô là điểm của em.' },
+      { s: '.gv-o.gv-lop', t: 'Cả lớp', d: 'Bấm ô <b>Cả lớp</b> để cộng / trừ cho tất cả các em cùng lúc.' },
+      { s: '#gvNhieu', t: 'Chọn nhiều', d: 'Bật lên, bấm chọn vài em, rồi cộng một lần cho cả nhóm.' },
+      { s: '#gvGoTen', t: 'Gõ tên', d: 'Gõ tên rồi Enter để chọn nhanh, gõ nhiều tên cách nhau dấu phẩy.' },
+      { s: '#gvTuDong', t: 'Điểm tự động', d: 'App tự cộng điểm theo điểm danh, BTVN, vở… mỗi giờ. Bấm để cập nhật ngay.' },
+      { s: '#gvChuong', t: 'Chương đã học', d: 'Chọn các chương lớp đã học: học sinh chỉ luyện đề trong các chương này.' },
+      { s: '#nav', t: 'Các mục khác', d: 'Thanh dưới: <b>Zoom</b> (cộng điểm từ chat), <b>Lịch sử</b>, <b>Kho đề</b>, <b>EXP</b>. Mục có dấu <b>!</b> là chưa xem.' }
     ] },
-    zoom: { ten: 'Zoom', y: [
-      ['📂', 'Đưa chat vào', 'Bấm "Chọn file .txt" (file chat Zoom lưu trong máy) hoặc dán chữ vào ô, rồi bấm <b>Đọc file</b>.'],
-      ['📅', 'Chat của buổi', 'App tự chọn buổi học của file chat; sai thì cô chọn lại. Điểm được tính vào đúng ngày học.'],
-      ['✅', 'Tin được tính', 'Chỉ tin <b>trả lời</b> được cộng điểm. Bấm "Xem tin nhắn" ở từng em để tích thêm / bỏ tích; app <b>nhớ</b> lựa chọn của cô cho lần sau (🧠).'],
-      ['🗣', 'Nói chuyện nhiều', 'Em có nhiều tin nói chuyện / spam hơn hẳn cả lớp được gợi ý trừ 1 điểm, cô sửa được trước khi cộng.'],
-      ['➕', 'Cộng điểm', 'Ghép tên Zoom với học sinh (lần sau app tự nhớ) rồi bấm <b>Cộng điểm</b>. Mỗi file chỉ cộng được 1 lần.']
+    zoom: { ten: 'Zoom', b: [
+      { s: '#gvSelZ, .gv-lopten', t: 'Chọn lớp', d: 'Chọn đúng lớp của buổi học có file chat.' },
+      { s: '.gv-file', t: 'Chọn file chat', d: 'Bấm để chọn file chat Zoom (.txt) đã lưu trong máy. App tự nhận ra buổi học theo ngày lưu file.' },
+      { s: '#gvTxt', t: 'Hoặc dán chữ', d: 'Không có file thì chép nội dung chat rồi dán vào ô này.' },
+      { s: '#gvDoc', t: 'Đọc file', d: 'Bấm để app đọc chat, nhận ra tin <b>trả lời</b>, tin nói chuyện và spam của từng em.' },
+      { s: '', t: 'Sau khi đọc', d: 'Kiểm tra ô <b>Chat của buổi</b>; ghép tên Zoom với học sinh (lần sau app tự nhớ); bấm "Xem tin nhắn" ở từng em để tích thêm / bỏ tích (app <b>nhớ</b> lựa chọn của cô, dấu 🧠); xem mục <b>🗣 Nói chuyện nhiều</b>; cuối cùng bấm <b>Cộng điểm</b>. Mỗi file chỉ cộng được 1 lần.' }
     ] },
-    ls: { ten: 'Lịch sử', y: [
-      ['🕘', 'Các lần cộng / trừ', 'Mọi lần cộng / trừ của lớp, mới nhất ở trên: tay, 💬 Zoom hay 🤖 tự động.'],
-      ['↩️', 'Xoá nhầm', 'Bấm <b>Xoá</b> ở dòng cộng nhầm, điểm các em trả về như trước.']
+    ls: { ten: 'Lịch sử', b: [
+      { s: '#gvSelH, .gv-lopten', t: 'Chọn lớp', d: 'Xem lịch sử cộng / trừ của lớp đang chọn.' },
+      { s: '#gvLs .gv-ls', t: 'Từng lần cộng / trừ', d: 'Mới nhất ở trên. Ghi rõ ai cộng, lúc nào, cộng tay, 💬 Zoom hay 🤖 tự động.' },
+      { s: '#gvLs .gv-do', t: 'Xoá nhầm', d: 'Cộng nhầm thì bấm <b>Xoá</b>, điểm các em trả về như trước.' }
     ] },
-    'man:de': { ten: 'Kho đề', y: [
-      ['🔎', 'Tìm & chọn câu', 'Lọc theo lớp / môn / chương / bài, tích câu rồi gom thành <b>bộ đề</b>. Mỗi câu có nút ✏️ Sửa và tỉ lệ học sinh làm đúng.'],
-      ['➕', 'Thêm câu', 'Gửi file Word hoặc dán đề theo mẫu → <b>Đọc</b> → xem thử → <b>Lưu</b>. App báo câu <b>trùng</b> với câu đã có. Bấm 📷 để chèn ảnh.'],
-      ['📤', 'Bộ đề → Giao cho lớp', 'Mở bộ đề, bấm <b>Giao cho lớp</b>: chọn lớp, hạn nộp, số lần làm, thời gian, số lần rời bài cho phép. Xem điểm từng em ở "Đề đã giao".'],
-      ['🏷️', 'Gắn bài', 'Chia câu theo từng bài SGK để học sinh ôn đúng bài. Số màu cam trên tab là số câu chưa gắn bài.'],
-      ['🎯', 'Độ khó tự động', 'Câu có từ 10 lượt làm: app tự đặt độ khó theo tỉ lệ học sinh làm đúng.']
+    'man:de': { ten: 'Kho đề', b: [
+      { s: '[data-t=tim]', t: 'Tìm & chọn câu', d: 'Lọc theo lớp, môn, chương, bài; tích câu rồi gom thành <b>bộ đề</b>. Mỗi câu có nút ✏️ Sửa và tỉ lệ học sinh làm đúng.' },
+      { s: '[data-t=them]', t: 'Thêm câu / file Word', d: 'Gửi file Word hoặc dán đề theo mẫu → <b>Đọc</b> → xem thử → <b>Lưu</b>. App báo câu <b>trùng</b> với câu đã có; bấm 📷 để chèn ảnh.' },
+      { s: '[data-t=bo]', t: 'Bộ đề & giao đề', d: 'Mở bộ đề, bấm <b>📤 Giao cho lớp</b>: chọn lớp, hạn nộp, số lần làm, thời gian, số lần rời bài cho phép. Xem điểm từng em ở "Đề đã giao".' },
+      { s: '[data-t=gan]', t: 'Gắn bài', d: 'Chia câu theo từng bài SGK để học sinh ôn đúng bài. Số màu cam là số câu chưa gắn bài.' },
+      { s: '', t: 'Độ khó tự động', d: 'Câu có từ 10 lượt học sinh làm: app tự đặt độ khó theo tỉ lệ làm đúng (trên 80% là Dễ … dưới 20% là Rất khó).' }
     ] },
-    'man:exp': { ten: 'EXP', y: [
-      ['⭐', 'EXP học sinh', 'Bảng EXP của từng em: học tập, luyện đề, điểm lớp, chuỗi ngày.'],
-      ['↕️', 'Sắp xếp & tìm', 'Chọn cột để sắp, gõ tên để tìm. "📋 Chép bảng" để dán sang Excel.']
-    ] },
-    them: { ten: 'Thêm', y: [
-      ['➕', 'Các mục khác', 'Kho đề, EXP và các công cụ khác nằm ở đây.']
+    'man:exp': { ten: 'EXP', b: [
+      { s: '#mxLop', t: 'Chọn lớp', d: 'Xem EXP của từng em trong lớp.' },
+      { s: '#mxSap', t: 'Sắp xếp', d: 'Sắp theo tổng EXP, tháng này, học tập, luyện đề, điểm lớp, chuỗi ngày hoặc tên.' },
+      { s: '#mxTim', t: 'Tìm tên', d: 'Gõ để lọc nhanh một em.' },
+      { s: '#mxChep', t: 'Chép bảng', d: 'Chép cả bảng để dán sang Excel / Google Sheet.' }
     ] }
   }
 };
@@ -5455,45 +5470,6 @@ function hdTabHienTai(vai) {
   return (window.S && S.tab) || '';
 }
 
-/* dấu "!" trên tab chưa mở */
-function hdVeDau() {
-  var vai = hdVai(); if (!vai) return;
-  Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
-    var t = hdTabNut(b), co = HD_ND[vai][t] && !hdCo(hdKhoa(vai, t, 'mo'));
-    var d = b.querySelector('.hd-dau');
-    if (co && !d) { d = document.createElement('i'); d.className = 'hd-dau'; d.textContent = '!'; d.setAttribute('aria-label', 'Mục mới'); b.appendChild(d); }
-    else if (!co && d) d.remove();
-  });
-}
-
-/* thanh hướng dẫn đầu màn */
-var HD_MO = {};
-function hdVeThe() {
-  var vai = hdVai(), app = document.getElementById('app');
-  if (!vai || !app) return;
-  var tab = hdTabHienTai(vai), nd = HD_ND[vai][tab];
-  if (!nd || app.dataset.v === 'de') return;
-  if (vai === 'hs' && window.S && S.de) return;
-  if (!hdCo(hdKhoa(vai, tab, 'mo'))) { hdDat(hdKhoa(vai, tab, 'mo')); setTimeout(hdVeDau, 0); }
-  var cu = app.querySelector(':scope > .hd-the');
-  if (cu && cu.dataset.tab === tab) return;
-  if (cu) cu.remove();
-  var daHieu = hdCo(hdKhoa(vai, tab, 'hieu')), mo = HD_MO[vai + tab] != null ? HD_MO[vai + tab] : !daHieu;
-  var d = document.createElement('details');
-  d.className = 'hd-the'; d.dataset.tab = tab; if (mo) d.open = true;
-  d.innerHTML = '<summary><span class="hd-ic">📖</span><b>Hướng dẫn: ' + esc(nd.ten) + '</b>' + (daHieu ? '' : '<span class="hd-moi">Mới</span>') + '<span class="hd-mui">▾</span></summary>' +
-    '<div class="hd-ds">' + nd.y.map(function (y) { return '<div class="hd-y"><span class="hd-yi">' + y[0] + '</span><div><b class="hd-yt">' + esc(y[1]) + '</b><div>' + y[2] + '</div></div></div>'; }).join('') + '</div>' +
-    '<div class="hd-cuoi"><button type="button" class="btn">' + (vai === 'hs' ? 'Em đã hiểu' : 'Đã hiểu') + '</button><span class="muted small">Bấm thanh "📖 Hướng dẫn" để mở lại bất cứ lúc nào.</span></div>';
-  d.addEventListener('toggle', function () { HD_MO[vai + tab] = d.open; });
-  d.querySelector('.hd-cuoi button').onclick = function () {
-    hdDat(hdKhoa(vai, tab, 'hieu')); HD_MO[vai + tab] = false; d.open = false;
-    var m = d.querySelector('.hd-moi'); if (m) m.remove();
-  };
-  var dau = app.firstElementChild;
-  if (dau && /gv-top|hero|top/.test(dau.className || '') && dau.nextSibling) app.insertBefore(d, dau.nextSibling);
-  else app.insertBefore(d, dau);
-}
-
 /* ?hd=lai (hoặc #hd-lai): xoá trạng thái đã xem để trải nghiệm lại từ đầu */
 function hdLamLai() {
   var co = /[?&]hd=lai\b/.test(location.search) || location.hash === '#hd-lai';
@@ -5507,14 +5483,123 @@ function hdLamLai() {
 }
 hdLamLai();
 
+/* dấu "!" trên tab chưa mở */
+function hdVeDau() {
+  var vai = hdVai(); if (!vai) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
+    var t = hdTabNut(b), co = HD_ND[vai][t] && !hdCo(hdKhoa(vai, t, 'mo'));
+    var d = b.querySelector('.hd-dau');
+    if (co && !d) { d = document.createElement('i'); d.className = 'hd-dau'; d.textContent = '!'; d.setAttribute('aria-label', 'Mục mới'); b.appendChild(d); }
+    else if (!co && d) d.remove();
+  });
+}
+
+/* ---------- Đi từng bước ---------- */
+var HD = { chay: false, ds: [], i: 0, vai: '', tab: '' };
+function hdThay(s) {
+  if (!s) return null;
+  var ds = document.querySelectorAll(s);
+  for (var i = 0; i < ds.length; i++) { var r = ds[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0) return ds[i]; }
+  return null;
+}
+function hdBatDau(vai, tab) {
+  var nd = HD_ND[vai] && HD_ND[vai][tab];
+  if (!nd || HD.chay) return;
+  /* chỉ giữ bước có phần cần chỉ đang hiện (bước không có s luôn giữ) */
+  var ds = nd.b.filter(function (b) { return !b.s || hdThay(b.s); });
+  if (!ds.length) return;
+  HD = { chay: true, ds: ds, i: 0, vai: vai, tab: tab, ten: nd.ten };
+  var o = document.createElement('div'); o.id = 'hdLop'; o.className = 'hd-lop';
+  o.innerHTML = '<div class="hd-lo"></div><div class="hd-o" role="dialog" aria-live="polite"></div>';
+  document.body.appendChild(o);
+  o.addEventListener('click', function (e) { if (e.target === o) hdBuoc(HD.i + 1); });
+  window.addEventListener('resize', hdDat0);
+  window.addEventListener('scroll', hdDat0, true);
+  hdBuoc(0);
+}
+function hdKetThuc() {
+  if (!HD.chay) return;
+  hdDat(hdKhoa(HD.vai, HD.tab, 'hieu'));
+  HD.chay = false;
+  window.removeEventListener('resize', hdDat0);
+  window.removeEventListener('scroll', hdDat0, true);
+  var o = document.getElementById('hdLop'); if (o) o.remove();
+}
+function hdBuoc(i) {
+  if (i >= HD.ds.length) { hdKetThuc(); return; }
+  if (i < 0) i = 0;
+  HD.i = i;
+  var b = HD.ds[i], el = hdThay(b.s), hop = document.querySelector('#hdLop .hd-o'), cuoi = i === HD.ds.length - 1;
+  hop.innerHTML = '<div class="hd-dem">📖 ' + esc(HD.ten) + ' · ' + (i + 1) + '/' + HD.ds.length + '</div>' +
+    '<b class="hd-t">' + esc(b.t) + '</b><div class="hd-d">' + b.d + '</div>' +
+    '<div class="hd-nut">' + (i ? '<button type="button" class="btn ghost" data-hd="lui">‹ Trước</button>' : '<button type="button" class="hd-bo" data-hd="bo">Bỏ qua</button>') +
+    '<button type="button" class="btn" data-hd="tiep">' + (cuoi ? (HD.vai === 'hs' ? 'Em hiểu rồi ✓' : 'Xong ✓') : 'Tiếp tục ›') + '</button></div>' +
+    '<div class="hd-cham">' + HD.ds.map(function (x, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
+  hop.querySelector('[data-hd=tiep]').onclick = function () { hdBuoc(HD.i + 1); };
+  var l = hop.querySelector('[data-hd=lui]'); if (l) l.onclick = function () { hdBuoc(HD.i - 1); };
+  var bo = hop.querySelector('[data-hd=bo]'); if (bo) bo.onclick = hdKetThuc;
+  HD.el = el;
+  if (el && el.id !== 'nav') {
+    var r = el.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - 200) el.scrollIntoView({ block: r.height > window.innerHeight * 0.5 ? 'start' : 'center' });
+  }
+  setTimeout(hdDat0, 30);
+  hop.querySelector('[data-hd=tiep]').focus({ preventScroll: true });
+}
+/* đặt khung sáng + ô giải thích cạnh phần đang chỉ */
+function hdDat0() {
+  var lo = document.querySelector('#hdLop .hd-lo'), hop = document.querySelector('#hdLop .hd-o');
+  if (!lo || !hop) return;
+  var el = HD.el, W = window.innerWidth, H = window.innerHeight, w = Math.min(340, W - 24);
+  hop.style.width = w + 'px';
+  if (!el || !document.body.contains(el)) {
+    lo.style.cssText = 'left:50%;top:50%;width:0;height:0';
+    hop.style.left = Math.round((W - w) / 2) + 'px'; hop.style.top = Math.round(H * 0.3) + 'px';
+    hop.dataset.mui = ''; return;
+  }
+  var r = el.getBoundingClientRect(), p = 6;
+  var top = Math.max(4, r.top - p), bot = Math.min(H - 4, r.bottom + p);
+  lo.style.cssText = 'left:' + (r.left - p) + 'px;top:' + top + 'px;width:' + (r.width + 2 * p) + 'px;height:' + Math.max(0, bot - top) + 'px';
+  var h = hop.offsetHeight, x = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), W - w - 12), y, mui;
+  if (bot + 12 + h < H) { y = bot + 12; mui = 'tren'; }
+  else if (top - 12 - h > 0) { y = top - 12 - h; mui = 'duoi'; }
+  else { y = Math.max(12, H - h - 12); mui = ''; }
+  hop.style.left = Math.round(x) + 'px'; hop.style.top = Math.round(y) + 'px';
+  hop.dataset.mui = mui;
+  hop.style.setProperty('--mui-x', Math.round(Math.min(Math.max(18, r.left + r.width / 2 - x), w - 18)) + 'px');
+}
+
+/* nút "📖 Hướng dẫn" đầu màn + tự chạy lần đầu */
+function hdVeNut() {
+  var vai = hdVai(), app = document.getElementById('app');
+  if (!vai || !app) return;
+  var tab = hdTabHienTai(vai), nd = HD_ND[vai][tab];
+  if (!nd || app.dataset.v === 'de' || (vai === 'hs' && window.S && S.de)) return;
+  if (!hdCo(hdKhoa(vai, tab, 'mo'))) { hdDat(hdKhoa(vai, tab, 'mo')); setTimeout(hdVeDau, 0); }
+  var cu = app.querySelector(':scope > .hd-mo');
+  if (!cu || cu.dataset.tab !== tab) {
+    if (cu) cu.remove();
+    var n = document.createElement('button');
+    n.type = 'button'; n.className = 'hd-mo'; n.dataset.tab = tab;
+    n.innerHTML = '📖 Hướng dẫn: ' + esc(nd.ten);
+    n.onclick = function () { hdBatDau(vai, tab); };
+    app.insertBefore(n, app.firstChild);
+  }
+  if (!hdCo(hdKhoa(vai, tab, 'hieu')) && !HD.chay) {
+    clearTimeout(HD.hen);
+    HD.hen = setTimeout(function () { if (hdTabHienTai(vai) === tab) hdBatDau(vai, tab); }, 900);
+  }
+}
+
 function hdKhoiDong() {
   var nav = document.getElementById('nav'), app = document.getElementById('app');
   if (!nav || !app || window.HD_GAN) return;
   window.HD_GAN = true;
-  var hen = 0, chay = function () { hen = 0; hdVeDau(); hdVeThe(); };
+  var hen = 0, chay = function () { hen = 0; hdVeDau(); hdVeNut(); };
   var mo = new MutationObserver(function () { if (!hen) hen = setTimeout(chay, 60); });
   mo.observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   mo.observe(app, { childList: true });
+  document.addEventListener('keydown', function (e) { if (!HD.chay) return; if (e.key === 'Escape') hdKetThuc(); else if (e.key === 'ArrowRight') hdBuoc(HD.i + 1); else if (e.key === 'ArrowLeft') hdBuoc(HD.i - 1); });
   chay();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hdKhoiDong); else hdKhoiDong();
