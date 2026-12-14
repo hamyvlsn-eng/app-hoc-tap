@@ -1151,6 +1151,11 @@ button,input,select,textarea{font-family:inherit}
 .dl-gd-ly b{color:#2b8a3e}
 .dl-gd-dong.am .dl-gd-ly b{color:#c92a2a}
 .dl-gd-them{display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;font-size:14px}
+
+/* bạn chưa từng vào app: không tên, không điểm, xếp cuối */
+.dl-o.dl-an{opacity:.55;cursor:default;border-style:dashed;box-shadow:none;background:transparent}
+.dl-an-ic{font-size:26px;line-height:1;margin:14px 0 6px;filter:grayscale(1)}
+.dl-o.dl-an .dl-ten{color:var(--muted);font-weight:600}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -5692,8 +5697,7 @@ function hdChoTai(vai, tab, xong) {
     var app = document.getElementById('app'), dang = app && app.querySelector('.spin');
     var thieu = tab === 'lop' && vai === 'gv' && !document.querySelector('#gvLuoi .gv-o');
     if ((dang || thieu) && Date.now() - bd < 10000) { setTimeout(cho, 250); return; }
-    if (hdBan_()) { setTimeout(cho, 400); return; }   /* bảng chúc mừng / lên cấp / điểm mới đang mở: đợi đóng hết */
-    setTimeout(function () { if (hdBan_()) { cho(); return; } if (!HD.chay && hdTabHienTai(vai) === tab) xong(); }, 500);
+    setTimeout(function () { if (!HD.chay && hdTabHienTai(vai) === tab) xong(); }, 500);
   })();
 }
 function hdBatDau(vai, tab) {
@@ -5704,6 +5708,10 @@ function hdBatDau(vai, tab) {
   if (!ds.length) return;
   clearInterval(HD.nhip);
   HD = { chay: true, ds: ds, i: 0, vai: vai, tab: tab, ten: nd.ten };
+  /* hướng dẫn chạy trước: bảng chúc mừng huy hiệu / lên cấp / điểm mới đang mở thì cất lại (vẫn giữ trong hàng chờ), xong hướng dẫn mới hiện */
+  var ovC = document.getElementById('over'), hopTb = document.getElementById('tbHop');
+  if (ovC && ovC.children.length && typeof OVQ !== 'undefined' && OVQ.length) ovC.innerHTML = '';
+  if (hopTb) hopTb.remove();
   var o = document.createElement('div'); o.id = 'hdLop'; o.className = 'hd-lop';
   o.innerHTML = '<div class="hd-lo"></div><div class="hd-o" role="dialog" aria-live="polite"></div>';
   document.body.appendChild(o);
@@ -5934,7 +5942,9 @@ function dlLuoi_() {
   var ds = DL.ds || [], ma = S.data ? S.data.hs.ma : '', h = '', i, e, px, am;
   h += '<div class="dl-o dl-lop"><span class="dl-lop-ic">🏫</span><b>Lớp</b><span class="dl-lop-so ' + (DL.tongLop < 0 ? 'am' : '') + '">' + dlSo_(DL.tongLop).replace('+', '') + '</span></div>';
   for (i = 0; i < ds.length; i++) {
-    e = ds[i]; px = 44 + Math.min(Math.max(+e.cap || 0, 0), 9) * 3;
+    e = ds[i];
+    if (e.an) { h += '<div class="dl-o dl-an" aria-label="Bạn chưa đăng nhập"><span class="dl-an-ic">🔒</span><span class="dl-ten">Chưa đăng nhập</span></div>'; continue; }
+    px = 44 + Math.min(Math.max(+e.cap || 0, 0), 9) * 3;
     am = (+e.diem || 0) < 0;
     h += '<button type="button" class="dl-o' + (e.ma === ma ? ' toi' : '') + '" data-ma="' + esc(e.ma) + '" aria-label="' + esc(e.ten) + ', ' + (+e.diem || 0) + ' điểm">' +
       '<span class="dl-hy ' + (am ? 'am' : 'duong') + '">' + dlSo_(e.diem).replace('+', '') + '</span>' +
