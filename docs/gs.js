@@ -440,7 +440,7 @@ function chuoiNgay_(ngays, homNay) {
  * Bảng Exp: EXP học tập (cộng từ HocTap, tính lại mỗi lần đồng bộ nên không cộng trùng)
  * + EXP luyện đề (cộng từ LuotLuyen). hocTap: dòng HocTap; luot: dòng LuotLuyen.
  */
-function tongHopExp_(hocTap, luot, homNay, heSoCap, gio, diemLop, taTu) {
+function tongHopExp_(hocTap, luot, homNay, heSoCap, gio, diemLop, taTu, thuongTT) {
   var m = {}, order = [], thangNay = homNay.slice(0, 7);
   function lay(ma) { if (!m[ma]) { m[ma] = { hoTen: '', lop: '', thangLop: '', hocTap: 0, luyen: 0, thangNay: 0, ngays: [], cuoi: '', dl: 0, dlThang: 0 }; order.push(ma); } return m[ma]; }
   hocTap.forEach(function (r) {
@@ -465,6 +465,8 @@ function tongHopExp_(hocTap, luot, homNay, heSoCap, gio, diemLop, taTu) {
   });
   /* v0.10: EXP tà tu (thưởng x2, thiên kiếp, tẩu hoả) – taTu: { ma: exp } */
   Object.keys(taTu || {}).forEach(function (ma) { lay(ma).tt = Number(taTu[ma]) || 0; });
+  /* thưởng thử thách tháng của lớp (chỉ em có góp câu đúng) – thuongTT: { ma: { exp, thang } }, tính vào EXP luyện đề */
+  Object.keys(thuongTT || {}).forEach(function (ma) { var o = lay(ma), t = thuongTT[ma]; o.luyen += Number(t.exp) || 0; o.thangNay += Number(t.thang) || 0; });
   return order.map(function (ma) {
     var o = m[ma], tt = o.tt || 0, tong = Math.max(0, o.hocTap + o.luyen + o.dl + tt);
     return [ma, o.hoTen, o.lop, o.hocTap, o.luyen, tong, capTuExp_(tong, heSoCap).cap, o.thangNay + o.dlThang, chuoiNgay_(o.ngays, homNay), o.cuoi, gio, o.dl, o.dlThang, tt];
@@ -899,7 +901,9 @@ function dongBo_(chiLop, tuy) {
     if (!chiLop && typeof cmCapNhatGoiY_ === 'function') try { cmCapNhatGoiY_(); } catch (e) { loi.push('Kế hoạch dạy học: ' + e.message); }
     var taTuExp = {};
     if (typeof ttExpTatCa_ === 'function') try { taTuExp = ttExpTatCa_(); } catch (e) { loi.push('Tà tu: ' + e.message); }
-    var expRows = tongHopExp_(hocTap, docBang_(TAB.LUOT), homNay, soCH_(cfg, 'CAP_HE_SO'), gio, expDiemLopTatCa_(cfg, homNay), taTuExp);
+    var thuongTT = {};
+    if (typeof ttThuongTatCa_ === 'function') try { thuongTT = ttThuongTatCa_(homNay); } catch (e) { loi.push('Thưởng thử thách: ' + e.message); }
+    var expRows = tongHopExp_(hocTap, docBang_(TAB.LUOT), homNay, soCH_(cfg, 'CAP_HE_SO'), gio, expDiemLopTatCa_(cfg, homNay), taTuExp, thuongTT);
     ghiBang_(TAB.EXP, expRows);
     if (typeof tongQuan_ === 'function') ghiBang_(TAB.TQ, tongQuan_(hocTapThat, expRows.filter(function (r) { return !laThu(r); }), docBang_(TAB.HS).filter(function (r) { return !laThu(r); }), homNay));
     ghiBang_(TAB.CHO, cho);
@@ -3602,6 +3606,50 @@ function modThuThachDaXem(token) {
     if (dem) sh.getRange(2, 5, n, 1).setNumberFormat('@').setValues(cot);
     return { ok: true, soDong: dem };
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- Thưởng thử thách: lớp đạt mục tiêu → chỉ em có góp câu đúng mới được cộng EXP ---------- */
+/** Hàm thuần. rows: dòng ThuThach; hs: [{ma, lop, conHoc}]; luot: [{ma, thang, dung}].
+    → { ma: { exp, thang } } (thang = phần EXP thuộc tháng homNay) */
+function ttTinhThuong_(rows, hs, luot, homNay) {
+  var out = {}, thangNay = String(homNay).slice(0, 7), lopCua = {}, siSo = {}, dung = {};
+  hs.forEach(function (h) { lopCua[h.ma] = h.lop; if (h.conHoc) siSo[h.lop] = (siSo[h.lop] || 0) + 1; });
+  luot.forEach(function (l) { var k = l.thang + '|' + l.ma; dung[k] = (dung[k] || 0) + (Number(l.dung) || 0); });
+  var thangs = {};
+  rows.forEach(function (r) { var t = modTtThangStr_(r[0]); if (t && String(r[2]).trim()) thangs[t] = 1; });
+  Object.keys(thangs).forEach(function (thang) {
+    var chung = null, rieng = {};
+    rows.forEach(function (r) {
+      if (modTtThangStr_(r[0]) !== thang || !String(r[2]).trim()) return;
+      var l = String(r[1]).trim();
+      if (l === '*' || l === '') { if (!chung) chung = r; } else if (!rieng[l]) rieng[l] = r;
+    });
+    Object.keys(siSo).forEach(function (lop) {
+      var r = rieng[lop] || chung; if (!r) return;
+      var thuong = Number(r[4]) || 0, muc = Number(r[3]) || 0;
+      if (!(thuong > 0) || !(muc > 0)) return;
+      if (!rieng[lop]) muc = Math.max(10, Math.round(muc * siSo[lop]));
+      var em = Object.keys(lopCua).filter(function (ma) { return lopCua[ma] === lop; });
+      var tong = em.reduce(function (s, ma) { return s + (dung[thang + '|' + ma] || 0); }, 0);
+      if (tong < muc) return;
+      em.forEach(function (ma) {
+        if ((dung[thang + '|' + ma] || 0) < 1) return;   /* không góp câu đúng nào → không thưởng */
+        var o = out[ma] = out[ma] || { exp: 0, thang: 0 };
+        o.exp += thuong; if (thang === thangNay) o.thang += thuong;
+      });
+    });
+  });
+  return out;
+}
+
+function ttThuongTatCa_(homNay) {
+  var rows = modTtDoc_(TT_TAB, TT_HEAD.length);
+  if (!rows.length) return {};
+  var hs = docBang_(TAB.HS).filter(function (r) { return r[0] && !/^TN\d/.test(String(r[0])); })
+    .map(function (r) { return { ma: String(r[0]), lop: String(r[2]), conHoc: !/nghỉ|gộp/i.test(String(r[5])) }; });
+  var luot = docBang_(TAB.LUOT).filter(function (r) { return r[1]; })
+    .map(function (r) { return { ma: String(r[1]), thang: String(r[2]).slice(0, 7), dung: Number(r[5]) || 0 }; });
+  return ttTinhThuong_(rows, hs, luot, homNay || homNay_());
 }
 
 /* ===== ModTuDong.gs ===== */

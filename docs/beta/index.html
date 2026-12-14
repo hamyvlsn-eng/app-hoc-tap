@@ -3296,8 +3296,8 @@ function ttVeThuThach() {
     '<div class="muted small">Thử thách ' + esc(tenThang(t.thang)) + ' · lớp ' + esc(t.lop || 'em') + (t.moiEm ? ' · mục tiêu ' + so(t.moiEm) + ' câu đúng/bạn × ' + t.siSo + ' bạn' : '') + '</div></div></div>' +
     (t.mucTieu > 0 ? ttThanhTienDo(t) : '') +
     (t.moTa ? '<div class="muted small tt-mt">' + esc(t.moTa) + '</div>' : '') +
-    (t.xong ? '<div class="tt-chuc">Cả lớp đã hoàn thành thử thách! Cảm ơn các em 💚</div>' :
-      (t.thuongExp ? '<div class="muted small tt-mt">Hoàn thành: cả lớp nhận thưởng +' + so(t.thuongExp) + ' EXP</div>' : '')) +
+    (t.xong ? '<div class="tt-chuc">Cả lớp đã hoàn thành thử thách! ' + (t.thuongExp ? (t.emDong >= 1 ? 'Em được thưởng +' + so(t.thuongExp) + ' EXP 💚' : 'Em chưa góp câu đúng nào nên chưa được thưởng: làm 1 đề là nhận +' + so(t.thuongExp) + ' EXP.') : 'Cảm ơn các em 💚') + '</div>' :
+      (t.thuongExp ? '<div class="muted small tt-mt">Hoàn thành: bạn nào <b>có góp câu đúng</b> được thưởng +' + so(t.thuongExp) + ' EXP' + (t.emDong >= 1 ? ' (em đã góp ✓)' : ' (em chưa góp: luyện 1 đề để được tính)') + '</div>' : '')) +
     '</div>';
 }
 
