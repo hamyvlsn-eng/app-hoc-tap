@@ -1021,14 +1021,17 @@ button,input,select,textarea{font-family:inherit}
 .gv-zbuoi small{flex-basis:100%;font-size:12px}
 .gv-nhac-dong > .sp{flex:1 1 200px;min-width:180px}
 
-/* nút Thoát trên thanh đầu trang (giáo viên) */
-.gv-thoat-tren{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+/* nút Thoát trên thanh đầu trang (giáo viên): Thoát ở trên, dài bằng 2 nút âm thanh + sáng/tối ở dưới */
+.brand.co-thoat{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:8px;row-gap:8px;align-items:center}
+.brand.co-thoat > img{grid-row:1/3;grid-column:1}
+.brand.co-thoat > .bt{grid-row:1/3;grid-column:2;margin-left:4px}
+.brand.co-thoat > .gv-thoat-tren{grid-row:1;grid-column:3/5;justify-self:stretch}
+.brand.co-thoat > #slot-brand{grid-row:2;grid-column:3;display:flex;justify-content:center}
+.brand.co-thoat > #themeBtn{grid-row:2;grid-column:4;justify-self:center}
+.gv-thoat-tren{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .gv-thoat-tren:hover{border-color:color-mix(in srgb,#e03131 55%,var(--line));color:#c92a2a}
-@media (min-width:900px){.gv-thoat-tren{height:44px;padding:0 16px}}
-@media (max-width:480px){
-  .brand.co-thoat{grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px}
-  .brand.co-thoat .gv-thoat-tren{grid-row:1/3;grid-column:4;align-self:center;height:34px;padding:0 10px;gap:4px;font-size:13px}
-}
+@media (min-width:900px){.gv-thoat-tren{height:36px;font-size:14.5px}.brand.co-thoat{column-gap:10px}}
+@media (max-width:480px){.gv-thoat-tren{height:28px;font-size:12.5px}.brand.co-thoat{row-gap:6px}}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
