@@ -3371,7 +3371,9 @@ var HHA_DS = [
   { ma: 'BACH_PHAT', ten: 'Bách phát bách trúng' },
   { ma: 'TAP_TRUNG', ten: 'Tập trung tuyệt đối' },
   { ma: 'CANH_TAY_VANG', ten: 'Cánh tay vàng' },
-  { ma: 'NAM_MOI', ten: 'Khởi đầu năm mới' }
+  { ma: 'NAM_MOI', ten: 'Khởi đầu năm mới' },
+  { ma: 'NOP_SOM', ten: 'Nộp sớm' },
+  { ma: 'TRUYEN_LUA', ten: 'Người truyền lửa' }
 ];
 
 function hhaGio_(t) { return Number(String(t).slice(11, 13)) || 0; }
@@ -3382,7 +3384,8 @@ function hhaSoNgay_(s) {
 }
 
 /** Hàm thuần: nhận mảng lượt {thoiGian, soCau, soDung, de, roiLan} (+ điểm lớp [{thoiGian, diem, nguon}]), trả về [{ma, ten, ngay}] đã đạt. */
-function modTinhHuyHieuAn_(luot, diemLop) {
+function modTinhHuyHieuAn_(luot, diemLop, them) {
+  them = them || {};
   var ls = (luot || []).filter(function (l) { return l && l.thoiGian; })
     .sort(function (a, b) { return a.thoiGian < b.thoiGian ? -1 : a.thoiGian > b.thoiGian ? 1 : 0; });
   var ten = {};
@@ -3402,6 +3405,9 @@ function modTinhHuyHieuAn_(luot, diemLop) {
     if (lien10 >= 5) cho('BACH_PHAT', l);
     /* đề cô giao: không rời bài lần nào, đúng từ 80% */
     if (/\[GD\d+\]\s*$/.test(String(l.de || '')) && !(Number(l.roiLan) > 0) && l.soCau > 0 && l.soDung / l.soCau >= 0.8) cho('TAP_TRUNG', l);
+    /* nộp đề cô giao trước hạn ít nhất 2 ngày */
+    var gd = /\[(GD\d+)\]\s*$/.exec(String(l.de || '')), han = gd && them.hanGiao ? them.hanGiao[gd[1]] : '';
+    if (han && hhaSoNgay_(han) - hhaSoNgay_(ng) >= 2) cho('NOP_SOM', l);
     tongDung += l.soDung || 0;
     if (tongDung >= 1000) cho('NGHIN_CAU', l);
     demNgay[ng] = (demNgay[ng] || 0) + 1;
@@ -3420,6 +3426,9 @@ function modTinhHuyHieuAn_(luot, diemLop) {
     theoThang[th] = (theoThang[th] || 0) + 1;
     if (theoThang[th] >= 10) cho('CANH_TAY_VANG', r);
   });
+  /* Người truyền lửa: cổ vũ bạn 10 lần (ngayCoVu: ngày của từng lần cổ vũ) */
+  var cv = (them.ngayCoVu || []).slice().sort();
+  if (cv.length >= 10) cho('TRUYEN_LUA', { thoiGian: cv[9] });
   return HHA_DS.filter(function (h) { return dat[h.ma]; })
     .map(function (h) { return { ma: h.ma, ten: ten[h.ma], ngay: dat[h.ma] }; });
 }
@@ -3433,7 +3442,10 @@ function hhaLuotHopLe_(luot) {
 function modDuLieuHuyHieuAn_(hs, d) {
   var dl = [];
   try { dl = ddDongDiem_().filter(function (r) { return r.ma === hs.ma; }); } catch (e) { }
-  return { ds: modTinhHuyHieuAn_(hhaLuotHopLe_(luotCuaHs_(hs.ma)), dl), tong: HHA_DS.length };
+  var them = { hanGiao: {}, ngayCoVu: [] };
+  try { kdDocGiao_().forEach(function (g) { if (g.han) them.hanGiao[g.ma] = g.han; }); } catch (e) { }
+  try { modTtDoc_(CV_TAB, CV_HEAD.length).forEach(function (r) { if (String(r[0]) === hs.ma && r[2]) them.ngayCoVu.push(String(r[2])); }); } catch (e) { }
+  return { ds: modTinhHuyHieuAn_(hhaLuotHopLe_(luotCuaHs_(hs.ma)), dl, them), tong: HHA_DS.length };
 }
 
 /* ===== ModLinhVat.gs ===== */
