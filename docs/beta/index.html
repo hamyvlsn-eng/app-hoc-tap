@@ -992,6 +992,7 @@ button,input,select,textarea{font-family:inherit}
 .gv-zm em{flex:none;font-style:normal;font-size:11px;color:var(--muted)}
 .gv-zm.tl em{color:var(--primary)}
 .gv-zm.bo .gv-zn{color:var(--muted);text-decoration:line-through}
+.gv-zm.cx .gv-zn,.gv-zm.cx em{color:var(--muted)}
 
 .gv-zall{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .gv-zall .gv-nut{padding:6px 10px;font-size:13px;min-height:0}
@@ -5197,7 +5198,7 @@ function gvVeBangZoom_() {
   var ch = r.diemCH || { coTin: 0, moiTin: 1, toiDa: 5 };
   var diemTu = function (n) { return n >= 1 ? Math.min(ch.toiDa, ch.coTin + ch.moiTin * n) : 0; };
   var tenCua = function (ma) { for (var i = 0; i < hs.length; i++) if (hs[i].ma === ma) return hs[i].ten; return ''; };
-  var nhanLoai = { tl: '✅ trả lời', nc: '💬 nói chuyện', bo: '🚫 spam' };
+  var nhanLoai = { tl: '✅ trả lời', nc: '💬 nói chuyện', bo: '🚫 spam', cx: '👍 cảm xúc' };
   var oTen = function (ma) {
     return '<div class="gv-zten"><input class="inp gv-zs" list="gvZDs" placeholder="Gõ tên học sinh…" autocomplete="off" value="' + esc(tenCua(ma)) + '" data-ma="' + esc(ma || '') + '"><em class="gv-zk"></em></div>';
   };
@@ -5211,8 +5212,8 @@ function gvVeBangZoom_() {
   (r.dong || []).forEach(function (x, i) {
     var cg = x.cachGhep === 'nho' ? '<em class="gv-cg">đã nhớ</em>' : (x.cachGhep === 'ten' ? '<em class="gv-cg">khớp tên</em>' : '<em class="gv-cg chua">chưa ghép</em>');
     var tin = x.tin || [];
-    h += '<div class="gv-zr" data-i="' + i + '"><div class="gv-zt"><b>' + esc(x.tenZoom) + '</b>' + (x.noiNhieu ? '<em class="gv-cg chua">🗣 nói chuyện nhiều</em>' : '') + '<span class="gv-zso">' + x.soTin + ' trả lời' +
-      (x.soNc ? ' · ' + x.soNc + ' nói chuyện' : '') + (x.soBo ? ' · <s class="gv-spam">' + x.soBo + ' spam</s>' : '') + '</span>' + cg + '</div>' +
+    h += '<div class="gv-zr" data-i="' + i + '"><div class="gv-zt"><b>' + esc(x.tenZoom) + '</b>' + (x.noiNhieu ? '<em class="gv-cg chua">😶 không tập trung</em>' : '') + '<span class="gv-zso">' + x.soTin + ' trả lời' +
+      (x.soNc ? ' · ' + x.soNc + ' nói chuyện' : '') + (x.soBo ? ' · <s class="gv-spam">' + x.soBo + ' spam</s>' : '') + (x.soCx ? ' · ' + x.soCx + ' cảm xúc' : '') + '</span>' + cg + '</div>' +
       '<div class="gv-zc">' + oTen(x.ma) + '<input class="inp gv-zd" type="number" min="0" max="20" value="' + (Number(x.diem) || 0) + '" inputmode="numeric"></div>' +
       (tin.length ? '<details class="gv-ztin"><summary>💬 Xem tin nhắn (' + tin.length + ')</summary>' +
         (z.xong ? '' : '<div class="gv-zall"><button type="button" class="gv-nut" data-all="tg">☑ Chọn tất cả</button><button type="button" class="gv-nut" data-all="tl">↺ Như app gợi ý</button></div>') + tin.map(function (t, k) {
@@ -5229,8 +5230,8 @@ function gvVeBangZoom_() {
   };
   var nhomL = [false, true].map(function (td) { return lenh.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return !!o.x.tuDong === td; }); });
   if (nhomL[0].length) h += '<h3 class="gv-zh">✍️ Lệnh của thầy/cô trong chat (' + nhomL[0].length + ')</h3><div class="gv-zl">' + nhomL[0].map(function (o) { return oLenh(o.x, o.i); }).join('') + '</div>';
-  if (nhomL[1].length) h += '<h3 class="gv-zh">🗣 Nói chuyện nhiều trong giờ (' + nhomL[1].length + ')</h3>' +
-    '<p class="muted small">Số tin nói chuyện / spam vượt ngưỡng so với trung bình lớp. App gợi ý trừ điểm; cô sửa số hoặc để 0 nếu không muốn trừ.</p>' +
+  if (nhomL[1].length) h += '<h3 class="gv-zh">😶 Không tập trung trong giờ (' + nhomL[1].length + ')</h3>' +
+    '<p class="muted small">Số tin không liên quan bài (nói chuyện riêng, spam) vượt ngưỡng so với trung bình lớp. Thả cảm xúc không tính, trừ khi thả đi thả lại vào cùng 1 tin. App gợi ý trừ điểm; cô sửa số hoặc để 0 nếu không muốn trừ.</p>' +
     '<div class="gv-zl">' + nhomL[1].map(function (o) { return oLenh(o.x, o.i); }).join('') + '</div>';
   h += '<div class="gv-zf"><span id="gvZn" class="muted"></span><button class="btn" id="gvZG"' + (z.xong ? ' disabled' : '') + '>➕ Cộng điểm</button></div>';
   kq.innerHTML = h;
@@ -5537,7 +5538,7 @@ var HD_ND = {
       { s: '.gv-file', t: 'Chọn file chat', d: 'Bấm để chọn file chat Zoom (.txt) đã lưu trong máy. App tự nhận ra buổi học theo ngày lưu file.' },
       { s: '#gvTxt', t: 'Hoặc dán chữ', d: 'Không có file thì chép nội dung chat rồi dán vào ô này.' },
       { s: '#gvDoc', t: 'Đọc file', d: 'Bấm để app đọc chat, nhận ra tin <b>trả lời</b>, tin nói chuyện và spam của từng em.' },
-      { s: '', t: 'Sau khi đọc', d: 'Kiểm tra ô <b>Chat của buổi</b>; ghép tên Zoom với học sinh (lần sau app tự nhớ); bấm "Xem tin nhắn" ở từng em để tích thêm / bỏ tích (app <b>nhớ</b> lựa chọn của cô, dấu 🧠); xem mục <b>🗣 Nói chuyện nhiều</b>; cuối cùng bấm <b>Cộng điểm</b>. Mỗi file chỉ cộng được 1 lần.' }
+      { s: '', t: 'Sau khi đọc', d: 'Kiểm tra ô <b>Chat của buổi</b>; ghép tên Zoom với học sinh (lần sau app tự nhớ); bấm "Xem tin nhắn" ở từng em để tích thêm / bỏ tích (app <b>nhớ</b> lựa chọn của cô, dấu 🧠); xem mục <b>😶 Không tập trung trong giờ</b>; cuối cùng bấm <b>Cộng điểm</b>. Mỗi file chỉ cộng được 1 lần.' }
     ] },
     ls: { ten: 'Lịch sử', b: [
       { s: '#gvSelH, .gv-lopten', t: 'Chọn lớp', d: 'Xem lịch sử cộng / trừ của lớp đang chọn.' },

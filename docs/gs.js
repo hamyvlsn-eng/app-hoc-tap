@@ -56,9 +56,9 @@ var CAUHINH_MAC_DINH = [
   ['ZOOM_DIEM_MOI_TIN', 1, 'Chat: điểm cho mỗi lần trả lời hợp lệ (đã lọc spam)'],
   ['ZOOM_DIEM_TOI_DA', 5, 'Chat: điểm tối đa mỗi em mỗi buổi'],
   ['DO_KHO_TU_DONG_TOI_THIEU', 10, 'Độ khó tự động: câu có ít nhất bấy nhiêu lượt học sinh làm thì app tự đặt độ khó theo tỉ lệ làm đúng (0 = tắt)'],
-  ['ZOOM_NOI_NHIEU_HE_SO', 2, 'Chat: em có số tin nhắn KHÔNG phải trả lời (nói chuyện + spam) gấp bao nhiêu lần trung bình lớp thì gắn "nói chuyện nhiều" (0 = tắt)'],
-  ['ZOOM_NOI_NHIEU_TOI_THIEU', 5, 'Chat: phải có ít nhất bấy nhiêu tin không phải trả lời mới bị gắn "nói chuyện nhiều"'],
-  ['ZOOM_NOI_NHIEU_DIEM', -1, 'Chat: điểm gợi ý cho em nói chuyện nhiều (thầy cô sửa / bỏ được trước khi cộng)'],
+  ['ZOOM_NOI_NHIEU_HE_SO', 2, 'Chat: em có số tin nhắn KHÔNG phải trả lời (nói chuyện + spam) (không tính thả cảm xúc) gấp bao nhiêu lần trung bình lớp thì gắn "không tập trung trong giờ" (0 = tắt)'],
+  ['ZOOM_NOI_NHIEU_TOI_THIEU', 5, 'Chat: phải có ít nhất bấy nhiêu tin không phải trả lời mới bị gắn "không tập trung trong giờ"'],
+  ['ZOOM_NOI_NHIEU_DIEM', -1, 'Chat: điểm gợi ý cho em không tập trung trong giờ (thầy cô sửa / bỏ được trước khi cộng)'],
   ['CHAT_GIAY_GIUA_2_TIN', 5, 'Chat: 2 tin của 1 em cách nhau ít hơn số giây này thì tin sau bị loại (dồn dập)'],
   ['ZOOM_TEN_GV', '', 'Chat Zoom: tên Zoom của thầy/cô (phẩy ngăn), vd "Siêu Nhẩm Vật Lý". Tin của các tên này không tính điểm trả lời và được đọc lệnh +1/-1'],
   ['CHAT_TU_BO', '', 'Chat: từ đệm thêm, không tính là trả lời (phẩy ngăn). Đã có sẵn: ok, dạ, vâng, chào thầy/cô, haha…'],
@@ -2788,12 +2788,15 @@ var DD_TU_DEM = ['ok', 'oke', 'okie', 'okay', 'okela', 'da', 'vang', 'u', 'uk', 
 /** Zoom ghi lại việc thả / gỡ cảm xúc thành tin: "Đã phản ứng với "…" bằng 👍", "Đã xóa 👍 khỏi "…"", "Reacted to "…" with", "Removed a 👍 reaction from "…"". */
 var DD_RE_CAM_XUC = /^(da phan ung voi |da tha (cam xuc|bieu tuong)|reacted to |da (xoa|go|bo) .{0,12}khoi |removed (a |an )?.{0,12}(reaction )?from )/;
 /** Tin chỉ có dòng trích dẫn "Trả lời "…"" / "Replying to "…"" mà không có nội dung. */
+/** Thả cảm xúc (không phải gỡ): mỗi em thả nhiều lần vào CÙNG 1 tin thì từ lần thứ 2 tính là spam. */
+var DD_RE_THA_CX = /^(da phan ung voi |da tha (cam xuc|bieu tuong)|reacted to )/;
 var DD_RE_TRICH = /^(tra loi|replying to|reply to)\s*["\u201c\u2018'][^"\u201d]*["\u201d\u2019']?\s*:?\s*$/;
 
 /** Đọc chat Zoom. Hàm thuần.
     → [{ten, soTin, soNc, soBo, tin}] theo thứ tự xuất hiện:
-      soTin = số tin TRẢ LỜI (được tính điểm), soNc = tin nói chuyện riêng / hỏi việc khác, soBo = tin spam;
-      tin = [{gio, nd, loai: 'tl'|'nc'|'bo', lyDo}] (tối đa 80 tin/em) để thầy cô xem và tích lại.
+      soTin = số tin TRẢ LỜI (được tính điểm), soNc = tin nói chuyện riêng / hỏi việc khác, soBo = tin spam,
+      soCx = số lần thả / gỡ cảm xúc (không tính điểm, không tính là spam — trừ khi thả đi thả lại vào cùng 1 tin);
+      tin = [{gio, nd, loai: 'tl'|'nc'|'bo'|'cx', lyDo}] (tối đa 80 tin/em) để thầy cô xem và tích lại.
     Bỏ tin của thầy/cô/GV. dsGv (tuỳ chọn): tên giáo viên cần bỏ thêm.
     tuyChon: { giay: khoảng cách tối thiểu giữa 2 tin trả lời của 1 em (mặc định 5), tuBo: [từ đệm thêm] }.
     Spam: không có chữ/số, "Reacted to…", chỉ gồm từ đệm/chào hỏi, lặp lại trong 60 giây, gửi dồn dập.
@@ -2815,13 +2818,21 @@ function docChatZoom_(noiDung, dsGv, tuyChon) {
     var k = boDau_(t.ten);
     if (!k || laGvZoom_(t.ten, bo)) return;
     var o = khoa[k];
-    if (!o) { o = khoa[k] = { ten: t.ten, soTin: 0, soNc: 0, soBo: 0, tin: [], ganDay: [], giayCuoi: null }; ds.push(o); }
+    if (!o) { o = khoa[k] = { ten: t.ten, soTin: 0, soNc: 0, soBo: 0, soCx: 0, cx: {}, tin: [], ganDay: [], giayCuoi: null }; ds.push(o); }
     var goc = String(t.nd || '').trim();
     var nd = boDau_(goc).replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ').trim();
     var tu = nd ? nd.split(' ').map(function (w) { return w.replace(/(.)\1{2,}/g, '$1'); }) : [];
     var loai = 'tl', lyDo = '';
     var gocK = boDau_(goc);
-    if (!tu.length || DD_RE_CAM_XUC.test(gocK)) { loai = 'bo'; lyDo = 'emoji / thả cảm xúc'; }
+    if (DD_RE_CAM_XUC.test(gocK)) {
+      loai = 'cx'; lyDo = 'thả / gỡ cảm xúc (không tính)';
+      if (DD_RE_THA_CX.test(gocK)) {
+        var dich = /["\u201c\u2018]([^"\u201d\u2019]*)/.exec(goc), kd = boDau_(dich ? dich[1] : goc).replace(/[^a-z0-9]+/g, ' ').trim();
+        o.cx[kd] = (o.cx[kd] || 0) + 1;
+        if (o.cx[kd] >= 2) { loai = 'bo'; lyDo = 'thả cảm xúc lặp lại vào cùng 1 tin (lần ' + o.cx[kd] + ')'; }
+      }
+    }
+    else if (!tu.length) { loai = 'bo'; lyDo = 'chỉ có emoji / ký hiệu'; }
     else if (DD_RE_TRICH.test(gocK)) { loai = 'bo'; lyDo = 'chỉ trích dẫn tin khác'; }
     else if (tu.every(function (w) { return dem[w] || /^(ha|hi|he|ho|ke|k)+$/.test(w) || /^(.)\1+$/.test(w) && w.length > 2; }) &&
       !(tu.length === 1 && /^[a-d]$/.test(tu[0]))) { loai = 'bo'; lyDo = 'chào hỏi / từ đệm'; }
@@ -2838,7 +2849,8 @@ function docChatZoom_(noiDung, dsGv, tuyChon) {
     /* học từ thầy cô: câu đã từng bỏ tích / tích tay; câu có từ khoá spam đã học */
     var hoc = tuyChon.hoc, kh = hoc ? ddKhoaTin_(goc) : '';
     if (hoc && kh) {
-      if (hoc.tl[kh]) { if (loai !== 'tl' && lyDo !== 'lặp lại') { loai = 'tl'; lyDo = 'thầy cô đã tích câu này trước đây'; } }
+      if (loai === 'cx') { }
+      else if (hoc.tl[kh]) { if (loai !== 'tl' && lyDo !== 'lặp lại') { loai = 'tl'; lyDo = 'thầy cô đã tích câu này trước đây'; } }
       else if (hoc.bo[kh]) { if (loai !== 'bo') { loai = 'bo'; lyDo = 'thầy cô đã bỏ câu này trước đây'; } }
       else if (loai === 'tl' && ddPhanLoaiTin_(goc, nd, tu) !== 'tl') {
         var tk = ddTimTuKhoa_(kh, hoc.tuKhoa);
@@ -2846,14 +2858,14 @@ function docChatZoom_(noiDung, dsGv, tuyChon) {
       }
     }
     if (loai === 'tl' && o.giayCuoi != null && t.giay >= o.giayCuoi && t.giay - o.giayCuoi < giayMin) { loai = 'bo'; lyDo = 'gửi dồn dập'; }
-    if (nd) o.ganDay.push({ nd: nd, giay: t.giay });
-    if (loai === 'tl') { o.soTin++; o.giayCuoi = t.giay; } else if (loai === 'nc') o.soNc++; else o.soBo++;
+    if (nd && loai !== 'cx') o.ganDay.push({ nd: nd, giay: t.giay });
+    if (loai === 'tl') { o.soTin++; o.giayCuoi = t.giay; } else if (loai === 'nc') o.soNc++; else if (loai === 'cx') o.soCx++; else o.soBo++;
     if (o.tin.length < 80) {
       var hh = Math.floor(t.giay / 3600), mm = Math.floor(t.giay / 60) % 60, ss = t.giay % 60, p2 = function (x) { return (x < 10 ? '0' : '') + x; };
       o.tin.push({ gio: p2(hh) + ':' + p2(mm) + ':' + p2(ss), nd: goc.slice(0, 300), loai: loai, lyDo: lyDo });
     }
   });
-  return ds.map(function (o) { return { ten: o.ten, soTin: o.soTin, soNc: o.soNc, soBo: o.soBo, tin: o.tin }; });
+  return ds.map(function (o) { return { ten: o.ten, soTin: o.soTin, soNc: o.soNc, soBo: o.soBo, soCx: o.soCx, tin: o.tin }; });
 }
 
 /** Tin của thầy cô có phải câu hỏi cho lớp không. */
@@ -3061,7 +3073,7 @@ function ddDiemZoom_(soTin) {
   return soTin >= 1 ? Math.min(toiDa, coTin + moiTin * soTin) : 0;
 }
 
-/** Em nói chuyện nhiều: so[i] = số tin không phải trả lời của em i. TB tính trên các em có nhắn tin.
+/** Em không tập trung trong giờ (nhắn nhiều tin không liên quan bài): so[i] = số tin không phải trả lời của em i. TB tính trên các em có nhắn tin.
     Gắn cờ khi so > heSo × TB và so ≥ toiThieu. Hàm thuần. → { tb, nguong, co: [bool] } */
 function ddNoiNhieu_(so, heSo, toiThieu) {
   var n = so.length, tong = 0;
@@ -3080,7 +3092,7 @@ function gvZoomDoc(token, lop, noiDung, goiY) {
     .concat(String(docCauHinh_().ZOOM_TEN_GV || '').split(',').map(function (x) { return x.trim(); }).filter(String));
   var dong = docChatZoom_(nd, gv, ddTuyChonChat_()).map(function (z) {
     var g = ddGhepZoom_(lop, z.ten, dsHs, bd), h = dsHs.filter(function (x) { return x.ma === g.ma; })[0];
-    return { tenZoom: z.ten, soTin: z.soTin, soNc: z.soNc, soBo: z.soBo, tin: z.tin, ma: g.ma, tenHs: h ? h.hoTen : '', diem: ddDiemZoom_(z.soTin), cachGhep: g.cachGhep };
+    return { tenZoom: z.ten, soTin: z.soTin, soNc: z.soNc, soBo: z.soBo, soCx: z.soCx || 0, tin: z.tin, ma: g.ma, tenHs: h ? h.hoTen : '', diem: ddDiemZoom_(z.soTin), cachGhep: g.cachGhep };
   });
   var daNhap = ddDoc_('ZoomDaNhap').some(function (r) { return String(r[0]) === maBam; });
   var ht = ddTenHienThi_(dsHs, ddTenGoi_());
@@ -3091,14 +3103,14 @@ function gvZoomDoc(token, lop, noiDung, goiY) {
     return { goc: l.goc, ten: l.ten, ma: g.ma, tenHs: h ? h.hoTen : '', diem: Math.max(-DD_DIEM_TOI_DA, Math.min(DD_DIEM_TOI_DA, l.diem)), lyDo: l.lyDo || g.lyDo };
   });
   var c = docCauHinh_(), soCh = function (k, md) { var v = Number(c[k]); return c[k] === '' || c[k] == null || !isFinite(v) ? md : v; };
-  /* nói chuyện nhiều: số tin không phải trả lời vượt (hệ số × trung bình lớp) → gợi ý trừ điểm */
+  /* không tập trung: số tin nói chuyện + spam (không tính thả cảm xúc) vượt (hệ số × trung bình lớp) → gợi ý trừ điểm */
   var nn = ddNoiNhieu_(dong.map(function (x) { return (x.soNc || 0) + (x.soBo || 0); }), soCh('ZOOM_NOI_NHIEU_HE_SO', 2), soCh('ZOOM_NOI_NHIEU_TOI_THIEU', 5));
   dong.forEach(function (x, i) {
     if (!nn.co[i]) return;
     x.noiNhieu = true;
     var so = (x.soNc || 0) + (x.soBo || 0);
-    lenh.push({ tuDong: true, goc: x.tenZoom + ': ' + so + ' tin nói chuyện / spam (TB lớp ' + nn.tb + ', ngưỡng ' + nn.nguong + ')', ten: x.tenZoom,
-      ma: x.ma, tenHs: x.tenHs, diem: Math.max(-DD_DIEM_TOI_DA, Math.min(0, soCh('ZOOM_NOI_NHIEU_DIEM', -1))), lyDo: 'Nói chuyện nhiều trong giờ (' + so + ' tin, TB lớp ' + nn.tb + ')' });
+    lenh.push({ tuDong: true, goc: x.tenZoom + ': ' + so + ' tin không liên quan bài (TB lớp ' + nn.tb + ', ngưỡng ' + nn.nguong + ')', ten: x.tenZoom,
+      ma: x.ma, tenHs: x.tenHs, diem: Math.max(-DD_DIEM_TOI_DA, Math.min(0, soCh('ZOOM_NOI_NHIEU_DIEM', -1))), lyDo: 'Không tập trung trong giờ (' + so + ' tin không liên quan bài, TB lớp ' + nn.tb + ')' });
   });
   goiY = goiY || {};
   var buoi = typeof nvBuoiCuaLop_ === 'function' ? nvBuoiCuaLop_(a, lop, 35) : [];
