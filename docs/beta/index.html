@@ -676,6 +676,12 @@ button,input,select,textarea{font-family:inherit}
 @media (hover:hover){.nv-the:hover{border-color:var(--primary)}}
 .nv-di{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--primary);font-weight:800;font-size:14px}
 .nv-di b{font-size:18px;line-height:1}
+
+/* Màn rộng (iPad ngang, máy tính): cột trái = chuỗi + nhiệm vụ, cột phải bắt đầu bằng Huy hiệu (không để tụt xuống cuối cột trái khi danh sách huy hiệu bí mật dài ra) */
+@media (min-width:900px){
+  #app[data-v=toi] > .sec-hh{break-before:column;-webkit-column-break-before:always;margin-top:0}
+  #app[data-v=toi] .badges.fx-an{grid-template-columns:repeat(4,1fr)}
+}
 /* mod_de.css */
 /* Mô-đun D v0.7: kiểu câu mới + kho đề (tiền tố de-) */
 .de-c0{--dc:var(--primary);--dcs:var(--primary-soft);--dci:var(--primary-ink)}
@@ -1081,6 +1087,8 @@ button,input,select,textarea{font-family:inherit}
 .hd-cham i.on{width:16px;background:#e8590c}
 @media (prefers-reduced-motion:reduce){.hd-dau{animation:none}.hd-lo,.hd-o{transition:none}}
 @media (min-width:900px){.hd-dau{position:static;display:inline-block;margin-left:6px;vertical-align:1px}}
+
+.hd-tb{display:block;width:100%;margin:10px 0 2px}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -1888,7 +1896,7 @@ function veToi() {
   var ic = { CHUYEN_CAN: '📅', VO_DEP: '📒', BTVN_DU: '📚', DIEM_10: '💯', CHUOI_7: '🔥', CAU_100: '🎯', CAP_5: '⭐' };
   var mauHH = ['mint', 'gold', 'sky', 'pink', 'peach', 'primary', 'gold'];
   var dat = d.huyHieu.filter(function (b) { return b.dat; }).length;
-  h += '<div class="sec"><h3>Huy hiệu</h3><span>' + dat + '/' + d.huyHieu.length + '</span></div><div class="badges">' + d.huyHieu.map(function (b, i) {
+  h += '<div class="sec sec-hh"><h3>Huy hiệu</h3><span>' + dat + '/' + d.huyHieu.length + '</span></div><div class="badges">' + d.huyHieu.map(function (b, i) {
     return '<div class="badge ' + (b.dat ? '' : 'off') + '" title="' + esc(b.moTa) + '" style="background:var(--' + mauHH[i % mauHH.length] + '-soft)"><span class="ic">' + (ic[b.ma] || '🏅') + '</span><b>' + esc(b.ten) + '</b><div class="muted" style="font-size:11px">' + esc(b.moTa) + '</div></div>';
   }).join('') + '</div><div id="slot-toi-cuoi"></div>';
   h += '<div class="card"><div class="row"><div class="who" style="margin:0;flex:1"><div class="av">' + esc(String(d.hs.hoTen || '?').trim().split(/\s+/).pop().charAt(0).toUpperCase()) + '</div><div class="nm"><b>' + esc(d.hs.hoTen) + '</b><small>' + esc(d.hs.ma) + ' · ' + esc(d.hs.lop) + '</small></div></div></div></div>';
@@ -5538,8 +5546,8 @@ var HD_ND = {
       { s: '#lvDoi', t: 'Đổi linh vật', d: 'Thích con khác thì bấm đây để chọn lại.' },
       { s: '.ch-card', t: 'Chuỗi ngày', d: 'Mỗi ngày luyện đề là thêm một ô xanh. Luyện liên tiếp để giữ chuỗi.' },
       { s: '#nvThe', t: 'Nhiệm vụ hôm nay', d: 'Vài việc nhỏ mỗi ngày. Bấm vào thẻ để đi luyện đề ngay.' },
-      { s: '#slot-toi-cuoi', t: 'Huy hiệu', d: 'Huy hiệu sáng màu là em đã đạt. Huy hiệu bí mật sẽ tự mở khi em học đều.' },
-      { s: '#tbBtn', t: 'Bật thông báo 🔔', d: 'Bấm nút này rồi chọn <b>Cho phép</b> để điện thoại báo khi cô giao đề, khi em được cộng điểm, và nhắc giữ chuỗi lúc 20h. Trên iPhone: thêm app vào <b>Màn hình chính</b> trước (Safari → Chia sẻ ⬆︎ → Thêm vào MH chính).' },
+      { s: '.sec-hh + .badges', t: 'Huy hiệu', d: 'Huy hiệu sáng màu là em đã đạt. Huy hiệu bí mật sẽ tự mở khi em học đều.' },
+      { s: '#tbBtn', nut: 'tb', t: 'Bật thông báo 🔔', d: 'Bấm nút này rồi chọn <b>Cho phép</b> để điện thoại báo khi cô giao đề, khi em được cộng điểm, và nhắc giữ chuỗi lúc 20h. Trên iPhone: thêm app vào <b>Màn hình chính</b> trước (Safari → Chia sẻ ⬆︎ → Thêm vào MH chính).' },
       { s: '#nav', t: 'Các mục khác', d: 'Thanh dưới: <b>Lớp</b> (điểm cả lớp), <b>Học tập</b> (kết quả trên lớp), <b>Luyện đề</b>. Mục có dấu <b>!</b> là em chưa xem.' }
     ] },
     lop: { ten: 'Lớp', b: [
@@ -5555,7 +5563,7 @@ var HD_ND = {
     luyen: { ten: 'Luyện đề', b: [
       { s: '.luyenhero', t: 'EXP hôm nay', d: 'Mỗi câu đúng <b>+2 EXP</b>, tối đa 30 EXP mỗi ngày. Đủ rồi vẫn luyện thêm được.' },
       { s: '.degiao', t: 'Đề cô giao', d: 'Đề thầy cô giao cho lớp: có hạn nộp, số lần làm, có thể tính giờ. Đang làm mà <b>chuyển tab, thu nhỏ, sang app khác</b> là bị ghi lại.' },
-      { s: '.card.chcard', t: 'Tự luyện', d: 'Mỗi đề 10 câu ngẫu nhiên. "Tổng hợp" lấy câu ở mọi chương.' },
+      { s: '.card.chcard:not(.degiao)', t: 'Tự luyện', d: 'Mỗi đề 10 câu ngẫu nhiên. "Tổng hợp" lấy câu ở mọi chương.' },
       { s: '.monbox', t: 'Theo môn, chương, bài', d: 'Mở từng môn để chọn chương. Bấm <b>📖 … bài</b> để ôn đúng một bài.' },
       { s: '', t: 'Sau khi nộp bài', d: 'Em xem đáp án đúng và lời giải từng câu để rút kinh nghiệm.' }
     ] }
@@ -5573,7 +5581,7 @@ var HD_ND = {
       { s: '#gvTuDong', t: 'Điểm tự động', d: 'App tự cộng điểm theo điểm danh, BTVN, vở… mỗi giờ. Bấm để cập nhật ngay.' },
       { s: '#gvChuong', t: 'Chương đã học', d: 'Chọn các chương lớp đã học: học sinh chỉ luyện đề trong các chương này.' },
       { s: '#nav', t: 'Các mục khác', d: 'Thanh mục: <b>Zoom</b> (cộng điểm từ chat), <b>Lịch sử</b>, <b>Kho đề</b>, <b>EXP</b>. Mục có dấu <b>!</b> là chưa xem.' },
-      { s: '#tbBtn', t: 'Bật thông báo 🔔', d: 'Bấm nút này rồi chọn <b>Cho phép</b>: app nhắc lúc 20h những buổi chưa nhập chat Zoom / chưa tích BTVN, và báo khi học sinh nộp đề cô giao. Trên iPhone: thêm app vào <b>Màn hình chính</b> trước.' },
+      { s: '#tbBtn', nut: 'tb', t: 'Bật thông báo 🔔', d: 'Bấm nút này rồi chọn <b>Cho phép</b>: app nhắc lúc 20h những buổi chưa nhập chat Zoom / chưa tích BTVN, và báo khi học sinh nộp đề cô giao. Trên iPhone: thêm app vào <b>Màn hình chính</b> trước.' },
       { s: '.gv-thoat-tren', t: 'Thoát', d: 'Nút <b>Thoát</b> ở góc trên, cạnh nút âm thanh và sáng / tối.' }
     ] },
     zoom: { ten: 'Zoom', b: [
@@ -5674,6 +5682,7 @@ function hdBatDau(vai, tab) {
   /* chỉ giữ bước có phần cần chỉ đang hiện (bước không có s luôn giữ) */
   var ds = nd.b.filter(function (b) { return !b.s || hdThay(b.s); });
   if (!ds.length) return;
+  clearInterval(HD.nhip);
   HD = { chay: true, ds: ds, i: 0, vai: vai, tab: tab, ten: nd.ten };
   var o = document.createElement('div'); o.id = 'hdLop'; o.className = 'hd-lop';
   o.innerHTML = '<div class="hd-lo"></div><div class="hd-o" role="dialog" aria-live="polite"></div>';
@@ -5682,6 +5691,8 @@ function hdBatDau(vai, tab) {
   o.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('button'))) { e.preventDefault(); e.stopPropagation(); } });
   window.addEventListener('resize', hdDat0);
   window.addEventListener('scroll', hdDat0, true);
+  if (window.visualViewport) { visualViewport.addEventListener('resize', hdDat0); visualViewport.addEventListener('scroll', hdDat0); }
+  clearInterval(HD.nhip); HD.nhip = setInterval(hdDat0, 250);
   hdBuoc(0);
 }
 function hdKetThuc() {
@@ -5690,6 +5701,8 @@ function hdKetThuc() {
   HD.chay = false;
   window.removeEventListener('resize', hdDat0);
   window.removeEventListener('scroll', hdDat0, true);
+  if (window.visualViewport) { visualViewport.removeEventListener('resize', hdDat0); visualViewport.removeEventListener('scroll', hdDat0); }
+  clearInterval(HD.nhip);
   var o = document.getElementById('hdLop'); if (o) o.remove();
   var ov = document.getElementById('over');
   if (typeof OVQ !== 'undefined' && OVQ.length && ov && !ov.children.length) moOverDau_();   /* bảng đã dồn lại trong lúc hướng dẫn */
@@ -5701,12 +5714,21 @@ function hdBuoc(i) {
   var b = HD.ds[i], el = hdThay(b.s), hop = document.querySelector('#hdLop .hd-o'), cuoi = i === HD.ds.length - 1;
   hop.innerHTML = '<div class="hd-dem">📖 ' + esc(HD.ten) + ' · ' + (i + 1) + '/' + HD.ds.length + '</div>' +
     '<b class="hd-t">' + esc(b.t) + '</b><div class="hd-d">' + b.d + '</div>' +
+    (b.nut === 'tb' && typeof tbBam_ === 'function' ? '<button type="button" class="btn hd-tb" data-hd="tb">🔔 Bật thông báo ngay</button>' : '') +
     '<div class="hd-nut">' + (i ? '<button type="button" class="btn ghost" data-hd="lui">‹ Trước</button>' : '<button type="button" class="hd-bo" data-hd="bo">Bỏ qua</button>') +
     '<button type="button" class="btn" data-hd="tiep">' + (cuoi ? (HD.vai === 'hs' ? 'Em hiểu rồi ✓' : 'Xong ✓') : 'Tiếp tục ›') + '</button></div>' +
     '<div class="hd-cham">' + HD.ds.map(function (x, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
   hop.querySelector('[data-hd=tiep]').onclick = function () { hdBuoc(HD.i + 1); };
   var l = hop.querySelector('[data-hd=lui]'); if (l) l.onclick = function () { hdBuoc(HD.i - 1); };
   var bo = hop.querySelector('[data-hd=bo]'); if (bo) bo.onclick = hdKetThuc;
+  var tb = hop.querySelector('[data-hd=tb]');
+  if (tb) {
+    tb.onclick = function () {
+      tb.disabled = true; tb.textContent = 'Đang bật…';
+      tbBam_();
+      setTimeout(function () { var c = document.getElementById('tbBtn'); tb.disabled = false; tb.textContent = c && c.classList.contains('bat') ? '✅ Đã bật thông báo' : '🔔 Bật thông báo ngay'; }, 2500);
+    };
+  }
   HD.el = el;
   if (el && el.id !== 'nav') {
     var r = el.getBoundingClientRect();
@@ -5720,6 +5742,7 @@ function hdDat0() {
   var lo = document.querySelector('#hdLop .hd-lo'), hop = document.querySelector('#hdLop .hd-o');
   if (!lo || !hop) return;
   var el = HD.el, W = window.innerWidth, H = window.innerHeight, w = Math.min(340, W - 24);
+  if (el && !document.body.contains(el) && HD.ds && HD.ds[HD.i] && HD.ds[HD.i].s) el = HD.el = hdThay(HD.ds[HD.i].s);   /* màn vừa vẽ lại */
   hop.style.width = w + 'px';
   if (!el || !document.body.contains(el)) {
     lo.style.cssText = 'left:50%;top:50%;width:0;height:0';
@@ -6756,6 +6779,12 @@ function tbBam_() {
   if (!v) { toast('Đăng nhập trước rồi bấm 🔔 để bật thông báo'); return; }
   if (!tbHoTro_() || Notification.permission === 'denied') { tbMoHuongDan_(); return; }
   TB.dangLam = true;
+  var xong = function () { TB.dangLam = false; tbVeNut_(); };
+  /* chưa cho phép: xin quyền NGAY trong lúc bấm (Safari iPhone / iPad chỉ cho xin trong thao tác bấm) */
+  if (Notification.permission !== 'granted') {
+    tbBat_(v).catch(function (e) { toast('⚠️ ' + (e && e.message || e)); }).then(xong);
+    return;
+  }
   tbDangKyHienTai_().then(function (s) {
     if (s && Notification.permission === 'granted') {
       if (!confirm('Tắt thông báo trên máy này?')) return;
