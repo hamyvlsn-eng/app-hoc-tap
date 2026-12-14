@@ -1047,14 +1047,12 @@ button,input,select,textarea{font-family:inherit}
 @media (min-width:900px){.gv-thoat-tren{height:36px;font-size:14.5px}.brand.co-thoat{column-gap:10px}}
 @media (max-width:480px){.gv-thoat-tren{height:28px;font-size:12.5px}.brand.co-thoat{row-gap:6px}}
 
-.gv-chuoi{position:relative;display:inline-flex;flex-direction:column;align-items:center;margin-top:-2px;line-height:1}
-.gv-chuoi svg{width:24px;height:28px;display:block}
-.gv-chuoi em{font-style:normal;font-weight:900;font-size:11px;color:#fff;padding:1px 6px;border-radius:4px;margin-top:-7px;min-width:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.25);border:1.5px solid #fff}
-@media (min-width:900px){.gv-chuoi svg{width:30px;height:34px}.gv-chuoi em{font-size:13px}}
-
-.ten-chuoi{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ten-chuoi .gv-chuoi svg{width:22px;height:25px}
-.ten-chuoi .gv-chuoi em{font-size:10.5px}
+.gv-chuoi{display:inline-block;line-height:0}
+.gv-chuoi svg{width:36px;height:43px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.gv-o .gv-chuoi{position:absolute;top:-10px;left:-6px;z-index:2;pointer-events:none}
+@media (min-width:900px){.gv-o .gv-chuoi svg{width:42px;height:50px}}
+.ten-chuoi{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ten-chuoi .gv-chuoi svg{width:24px;height:29px}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -5451,16 +5449,18 @@ function gvVeNhac_(r0) {
   });
 }
 
-/* Huy hiệu chuỗi ngày luyện đề dưới tên học sinh: ngọn lửa + dải số. Màu đổi theo độ dài chuỗi. */
+/* Huy hiệu chuỗi ngày luyện đề: ngọn lửa cam nhiều lưỡi, viền đậm, số trắng ở giữa. */
+var GV_CHUOI_ID = 0;
 function gvChuoiSvg_(n) {
   n = Number(n) || 0; if (n < 1) return '';
-  var m = n >= 100 ? ['#ff4fd8', '#c21fa8', '#ff9be9'] : n >= 30 ? ['#a970ff', '#6a2fd6', '#d6bcff'] : n >= 7 ? ['#ff6a3d', '#d63a12', '#ffc09e'] : ['#ffb02e', '#e57a00', '#ffe2a3'];
-  var id = 'gc' + n + m[0].slice(1, 4), so = n > 999 ? '999+' : String(n);
-  return '<span class="gv-chuoi" title="Chuỗi ' + n + ' ngày luyện đề liên tiếp"><svg viewBox="0 0 40 46" aria-hidden="true">' +
-    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + m[0] + '"/><stop offset="1" stop-color="' + m[1] + '"/></linearGradient></defs>' +
-    '<path d="M20 2c2 7 10 10 11 19 1 4-1 8 2 8 0 0 0-5-1-8 4 3 5 9 4 13-2 7-9 10-16 10S5 41 4 33c-1-6 2-11 6-14-1 4 0 7 2 7 0-9 7-12 8-24z" fill="url(#' + id + ')"/>' +
-    '<path d="M20 22c1 4 6 6 6 12 0 4-3 6-6 6s-6-2-6-6c0-5 5-7 6-12z" fill="' + m[2] + '" opacity=".75"/>' +
-    '</svg><em style="background:' + m[1] + '">' + so + '</em></span>';
+  var id = 'gcl' + (++GV_CHUOI_ID), so = n > 999 ? '999+' : String(n), co = so.length >= 3 ? 20 : so.length === 2 ? 27 : 30;
+  return '<span class="gv-chuoi" title="Chuỗi ' + n + ' ngày luyện đề liên tiếp"><svg viewBox="0 0 60 72" aria-hidden="true">' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".6" stop-color="#f45b13"/><stop offset="1" stop-color="#e8410f"/></linearGradient></defs>' +
+    '<path d="M30 69C14 69 4 59 5 46C6 37 11 31 13 24C15 30 17 33 20 33C18 24 20 13 27 3C27 13 31 18 34 22C35 16 38 12 42 8C42 17 46 22 48 28C50 25 51 21 51 17C57 26 57 37 55 45C57 59 46 69 30 69Z" fill="url(#' + id + ')" stroke="#3b1607" stroke-width="2.6" stroke-linejoin="round"/>' +
+    '<path d="M30 66C18 66 11 59 12 50C13 44 17 40 19 35C21 40 23 42 26 42C25 36 27 30 31 25C32 32 36 35 39 39C40 36 41 33 41 31C46 37 47 46 45 52C45 61 39 66 30 66Z" fill="#ffad3b"/>' +
+    '<path d="M30 64C22 64 18 59 19 54C20 50 23 48 25 45C26 48 28 50 30 50C30 47 32 44 34 42C35 47 38 49 39 52C40 59 36 64 30 64Z" fill="#ffdd6e"/>' +
+    '<text x="30" y="' + (so.length >= 3 ? 58 : 60) + '" text-anchor="middle" style="font:900 ' + co + 'px Nunito,Arial,sans-serif;fill:#fff;stroke:#3b1607;stroke-width:5px;stroke-linejoin:round;paint-order:stroke">' + so + '</text>' +
+    '</svg></span>';
 }
 /* Hướng dẫn lần đầu (học sinh + giáo viên), dạng từng bước.
    - Tab chưa mở lần nào có dấu "!" màu cam.
