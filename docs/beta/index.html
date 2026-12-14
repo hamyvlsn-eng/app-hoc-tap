@@ -1020,6 +1020,17 @@ button,input,select,textarea{font-family:inherit}
 .gv-zbuoi select,.gv-zbuoi input[type=date]{width:auto;min-width:0;flex:0 1 auto;margin:0;padding:6px 10px;font-size:14px}
 .gv-zbuoi small{flex-basis:100%;font-size:12px}
 .gv-nhac-dong > .sp{flex:1 1 200px;min-width:180px}
+
+/* nút Thoát trên thanh đầu trang (giáo viên) */
+.gv-thoat-tren{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.gv-thoat-tren:hover{border-color:color-mix(in srgb,#e03131 55%,var(--line));color:#c92a2a}
+@media (min-width:900px){.gv-thoat-tren{height:44px;padding:0 16px}}
+@media (max-width:480px){
+  .brand.co-thoat{grid-template-columns:auto minmax(0,1fr) auto auto}
+  .brand.co-thoat .gv-thoat-tren{grid-row:1/3;grid-column:3;flex-direction:column;justify-content:center;gap:2px;height:auto;align-self:stretch;padding:4px 10px;font-size:12px}
+  .brand.co-thoat .gv-thoat-tren span{font-size:18px;line-height:1}
+  .brand.co-thoat #slot-brand,.brand.co-thoat #themeBtn{grid-column:4}
+}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -1043,6 +1054,7 @@ button,input,select,textarea{font-family:inherit}
 .hd-cham i{width:6px;height:6px;border-radius:3px;background:var(--line,#d5dbe0);transition:width .2s}
 .hd-cham i.on{width:16px;background:#e8590c}
 @media (prefers-reduced-motion:reduce){.hd-dau{animation:none}.hd-lo,.hd-o{transition:none}}
+@media (min-width:900px){.hd-dau{position:static;display:inline-block;margin-left:6px;vertical-align:1px}}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -4690,14 +4702,25 @@ function gvVeNav_() {
   var h = '<button data-gv="lop"><b>🐾</b>Lớp</button><button data-gv="zoom"><b>💬</b>Zoom</button><button data-gv="ls"><b>🕘</b>Lịch sử</button>';
   if (GV.man.length > 2) h += '<button data-gv="them"><b>➕</b>Thêm</button>';
   else GV.man.forEach(function (m) { h += '<button data-gv="man:' + esc(m.id) + '"><b>' + esc(m.icon) + '</b>' + esc(m.ten) + '</button>'; });
-  h += '<button data-gv="thoat"><b>🚪</b>Thoát</button>';
   $('nav').innerHTML = '<div>' + h + '</div>';
+  gvNutThoatTren_();
   Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) {
     b.onclick = function () {
       if (b.dataset.gv === 'thoat') { if (confirm('Thoát trang giáo viên?')) gvThoat_(); return; }
       gvVao_(b.dataset.gv);
     };
   });
+}
+
+/* nút Thoát đặt trên thanh đầu trang (cạnh nút âm thanh / sáng tối), không nằm ở thanh mục */
+function gvNutThoatTren_() {
+  var br = document.querySelector('.brand'); if (!br || br.querySelector('.gv-thoat-tren')) return;
+  var n = document.createElement('button');
+  n.type = 'button'; n.className = 'gv-thoat-tren'; n.innerHTML = '<span>🚪</span>Thoát'; n.title = 'Thoát trang giáo viên';
+  n.onclick = function () { if (confirm('Thoát trang giáo viên?')) gvThoat_(); };
+  var slot = document.getElementById('slot-brand');
+  br.insertBefore(n, slot || document.getElementById('themeBtn'));
+  br.classList.add('co-thoat');
 }
 
 function gvVao_(tab) {
@@ -5422,9 +5445,11 @@ var HD_ND = {
       { s: '.gv-o.gv-lop', t: 'Cả lớp', d: 'Bấm ô <b>Cả lớp</b> để cộng / trừ cho tất cả các em cùng lúc.' },
       { s: '#gvNhieu', t: 'Chọn nhiều', d: 'Bật lên, bấm chọn vài em, rồi cộng một lần cho cả nhóm.' },
       { s: '#gvGoTen', t: 'Gõ tên', d: 'Gõ tên rồi Enter để chọn nhanh, gõ nhiều tên cách nhau dấu phẩy.' },
+      { s: '[data-gv=zoom]', t: 'Không kịp cộng tay trên lớp?', d: 'Buổi học đông, cô không kịp bấm cộng điểm ngay? Cô cứ <b>ghi chú trong khung chat của buổi họp Zoom</b>, ví dụ <b>+2 Gia Bảo: trả lời hay</b> hoặc <b>-1 Minh Anh nói chuyện</b>. Sau buổi, đưa file chat vào mục <b>💬 Zoom</b>: hệ thống ghi nhận và tự cộng điểm.' },
       { s: '#gvTuDong', t: 'Điểm tự động', d: 'App tự cộng điểm theo điểm danh, BTVN, vở… mỗi giờ. Bấm để cập nhật ngay.' },
       { s: '#gvChuong', t: 'Chương đã học', d: 'Chọn các chương lớp đã học: học sinh chỉ luyện đề trong các chương này.' },
-      { s: '#nav', t: 'Các mục khác', d: 'Thanh dưới: <b>Zoom</b> (cộng điểm từ chat), <b>Lịch sử</b>, <b>Kho đề</b>, <b>EXP</b>. Mục có dấu <b>!</b> là chưa xem.' }
+      { s: '#nav', t: 'Các mục khác', d: 'Thanh mục: <b>Zoom</b> (cộng điểm từ chat), <b>Lịch sử</b>, <b>Kho đề</b>, <b>EXP</b>. Mục có dấu <b>!</b> là chưa xem.' },
+      { s: '.gv-thoat-tren', t: 'Thoát', d: 'Nút <b>Thoát</b> ở góc trên, cạnh nút âm thanh và sáng / tối.' }
     ] },
     zoom: { ten: 'Zoom', b: [
       { s: '#gvSelZ, .gv-lopten', t: 'Chọn lớp', d: 'Chọn đúng lớp của buổi học có file chat.' },
