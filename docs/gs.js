@@ -2517,7 +2517,8 @@ function modDuLieuDiem_(hs, d) {
     dsl.forEach(function (h) { if (h.ma !== hs.ma && (tl[h.ma] ? tl[h.ma].tuan : 0) > x.tuan) hg++; });
     theoLop.push({ lop: l, tuan: x.tuan, thang: x.thang, tong: x.tong, hang: hg, siSo: dsl.length });
   });
-  return { tuan: tc.tuan, thang: tc.thang, tong: tc.tong, hang: hang, siSo: ds.length, moi: moi, lop: hs.lop, lops: hs.lops || [hs.lop], theoLop: theoLop };
+  return { tuan: tc.tuan, thang: tc.thang, tong: tc.tong, hang: hang, siSo: ds.length, moi: moi, lop: hs.lop, lops: hs.lops || [hs.lop], theoLop: theoLop,
+    ganDay: ddGanDayHs_(dong, hs.ma, loai, homNay_()) };
 }
 
 /** Chuỗi ngày luyện còn giữ: lần luyện cuối là hôm nay hoặc hôm qua thì còn, lâu hơn thì đã đứt (0). */
@@ -2526,6 +2527,18 @@ function ddChuoiConHan_(chuoi, cuoi, homNay) {
   if (!chuoi || !cuoi) return 0;
   var hq = new Date(homNay + 'T00:00:00Z'); hq.setUTCDate(hq.getUTCDate() - 1);
   return cuoi >= hq.toISOString().slice(0, 10) ? chuoi : 0;
+}
+
+/** Học sinh xem lại: những lần thầy cô cộng/trừ điểm lớp trong 45 ngày gần đây (mới trước, tối đa 60 dòng). */
+function ddGanDayHs_(dong, ma, loai, homNay) {
+  var t = new Date(homNay + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 45);
+  var tu = t.toISOString().slice(0, 10);
+  return dong.filter(function (r) { return r.ma === ma && r.thoiGian.slice(0, 10) >= tu && r.diem !== 0; })
+    .sort(function (x, y) { return x.thoiGian < y.thoiGian ? 1 : x.thoiGian > y.thoiGian ? -1 : 0; })
+    .slice(0, 60).map(function (r) {
+      var l = ddThongTinLoai_(r.maLoai, loai);
+      return { diem: r.diem, ten: l.ten, icon: l.icon, ghiChu: r.ghiChu, ngay: r.thoiGian.slice(0, 10), lop: r.lop, zoom: r.maLoai === 'ZOOM' || /^Chat Zoom/.test(r.ghiChu) };
+    });
 }
 
 function ddBangLop_(lop, ky) {

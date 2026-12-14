@@ -1127,6 +1127,20 @@ button,input,select,textarea{font-family:inherit}
 .dl-2o .card{margin:0}
 .dl-the-lop{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:2px}
 @media (min-width:640px){.dl-2o{grid-template-columns:1fr 1fr}}
+
+/* Thầy cô đã cộng điểm cho em */
+.dl-gd{margin-top:12px;padding:14px 16px}
+.dl-gd-dau{font-weight:800;font-size:15.5px;margin-bottom:8px}
+.dl-gd-buoi{padding:8px 0;border-top:1px dashed var(--line)}
+.dl-gd-buoi:first-of-type{border-top:0;padding-top:2px}
+.dl-gd-ngay{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.dl-gd-ngay b{color:#2b8a3e;font-size:14px}
+.dl-gd-ngay b.am{color:#c92a2a}
+.dl-gd-dong{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4;padding:3px 0}
+.dl-gd-ic{flex:none;width:22px;text-align:center}
+.dl-gd-ly b{color:#2b8a3e}
+.dl-gd-dong.am .dl-gd-ly b{color:#c92a2a}
+.dl-gd-them{display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;font-size:14px}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -5777,6 +5791,38 @@ function dlVeThe_() {
   }
 }
 
+/* ---------- Thầy cô đã cộng điểm cho em (màn Tôi, theo từng buổi) ---------- */
+var DL_THU = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+function dlNgayChu_(n) {
+  var d = new Date(n + 'T00:00:00');
+  return isNaN(d) ? n : DL_THU[d.getDay()] + ', ' + n.slice(8, 10) + '/' + n.slice(5, 7);
+}
+function dlVeGanDay_(mo) {
+  var el = $('slot-toi-dau'), m = dlMod_();
+  if (!el || !m || !m.ganDay || !m.ganDay.length) return;
+  var cu = $('dl-gd'); if (cu) cu.remove();
+  var nhom = [], theo = {};
+  m.ganDay.forEach(function (x) {
+    var k = x.ngay + '|' + x.lop;
+    if (!theo[k]) { theo[k] = { ngay: x.ngay, lop: x.lop, ds: [], tong: 0 }; nhom.push(theo[k]); }
+    theo[k].ds.push(x); theo[k].tong += +x.diem || 0;
+  });
+  var hien = mo ? nhom : nhom.slice(0, 3), nhieuLop = (m.lops || []).length > 1;
+  var h = '<div class="card dl-gd" id="dl-gd"><div class="dl-gd-dau">🌟 Thầy cô đã cộng điểm cho em</div>' +
+    hien.map(function (g) {
+      return '<div class="dl-gd-buoi"><div class="dl-gd-ngay"><span>Buổi học ' + esc(dlNgayChu_(g.ngay)) + (nhieuLop ? ' · ' + esc(g.lop) : '') + '</span>' +
+        '<b class="' + (g.tong < 0 ? 'am' : '') + '">' + dlSo_(g.tong) + '</b></div>' +
+        g.ds.map(function (x) {
+          var am = (+x.diem || 0) < 0, ly = x.zoom ? (x.ghiChu || 'Chat Zoom').replace(/^Chat Zoom:\s*/, 'Tương tác trong chat Zoom: ') : x.ten + (x.ghiChu ? ' – ' + x.ghiChu : '');
+          return '<div class="dl-gd-dong' + (am ? ' am' : '') + '"><span class="dl-gd-ic">' + esc(x.icon || (am ? '📝' : '⭐')) + '</span>' +
+            '<span class="dl-gd-ly">' + (am ? 'Bị trừ ' : 'Được cộng ') + '<b>' + Math.abs(+x.diem || 0) + ' điểm</b> vì ' + esc(ly) + '</span></div>';
+        }).join('') + '</div>';
+    }).join('') +
+    (nhom.length > 3 ? '<button type="button" class="dl-gd-them" id="dl-gd-them">' + (mo ? 'Thu gọn ▴' : 'Xem thêm ' + (nhom.length - 3) + ' buổi ▾') + '</button>' : '') + '</div>';
+  el.insertAdjacentHTML('beforeend', h);
+  var b = $('dl-gd-them'); if (b) b.onclick = function () { dlVeGanDay_(!mo); };
+}
+
 /* ---------- Màn Lớp ---------- */
 function dlDungHen_() {
   if (DL.timer) { clearInterval(DL.timer); DL.timer = 0; }
@@ -5881,6 +5927,7 @@ function dlHtmlMoi_(o) {
   return '<div class="dl-ov' + (am ? ' am' : '') + '"><div class="dl-ov-ic">' + esc(o.icon || (am ? '📝' : '⭐')) + '</div>' +
     '<h2 class="dl-ov-so">' + dlSo_(o.diem) + ' ' + esc(ten) + '</h2>' +
     (o.ghiChu ? '<p class="dl-ov-gc">' + esc(o.ghiChu) + '</p>' : '') +
+    (o.thoiGian ? '<p class="dl-ov-gc">Buổi học ' + esc(dlNgayChu_(String(o.thoiGian).slice(0, 10))) + '</p>' : '') +
     '<p class="dl-ov-ph">' + (am ? 'Không sao, buổi sau em làm tốt hơn nhé.' : 'Giỏi lắm, cố lên em!') + '</p>' +
     '<button type="button" class="btn" data-dong="ok" style="margin-top:18px;min-width:180px">' + (am ? 'Em hiểu rồi' : 'Tuyệt!') + '</button></div>';
 }
@@ -5907,7 +5954,7 @@ function dlBaoMoi_(d) {
 
 onHook('du_lieu', dlBaoMoi_);
 onHook('sau_ve', function (man) {
-  if (man === 'toi') dlVeThe_();
+  if (man === 'toi') { dlVeThe_(); dlVeGanDay_(false); }
   if (man !== 'lop') { dlDungHen_(); DL.ds = null; DL.diemToiCu = null; }
 });
 document.addEventListener('visibilitychange', function () {
