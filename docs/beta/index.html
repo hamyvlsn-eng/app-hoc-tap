@@ -1037,12 +1037,13 @@ button,input,select,textarea{font-family:inherit}
 .gv-nhac-dong > .sp{flex:1 1 200px;min-width:180px}
 
 /* nút Thoát trên thanh đầu trang (giáo viên): Thoát ở trên, dài bằng 2 nút âm thanh + sáng/tối ở dưới */
-.brand.co-thoat{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:8px;row-gap:8px;align-items:center}
+.brand.co-thoat{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-rows:auto auto;column-gap:8px;row-gap:8px;align-items:center}
 .brand.co-thoat > img{grid-row:1/3;grid-column:1}
 .brand.co-thoat > .bt{grid-row:1/3;grid-column:2;margin-left:4px}
-.brand.co-thoat > .gv-thoat-tren{grid-row:1;grid-column:3/5;justify-self:stretch}
+.brand.co-thoat > .gv-thoat-tren{grid-row:1;grid-column:3/6;justify-self:stretch}
 .brand.co-thoat > #slot-brand{grid-row:2;grid-column:3;display:flex;justify-content:center}
-.brand.co-thoat > #themeBtn{grid-row:2;grid-column:4;justify-self:center}
+.brand.co-thoat > #tbBtn{grid-row:2;grid-column:4;justify-self:center}
+.brand.co-thoat > #themeBtn{grid-row:2;grid-column:5;justify-self:center}
 .gv-thoat-tren{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .gv-thoat-tren:hover{border-color:color-mix(in srgb,#e03131 55%,var(--line));color:#c92a2a}
 @media (min-width:900px){.gv-thoat-tren{height:36px;font-size:14.5px}.brand.co-thoat{column-gap:10px}}
@@ -1306,6 +1307,48 @@ button,input,select,textarea{font-family:inherit}
 @keyframes taIn{from{opacity:0}}
 @keyframes taZap{0%{opacity:0}6%{opacity:.95}14%{opacity:.1}22%{opacity:.8}40%,100%{opacity:0}}
 @keyframes taShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+/* mod_thongbao.css */
+.tb-nut{position:relative}
+.tb-nut:not(.bat){opacity:.75}
+.tb-nut.bat::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#2b8a3e;box-shadow:0 0 0 2px var(--card)}
+.tb-dau-h{display:flex;gap:12px;align-items:center}
+.tb-chuong{font-size:28px;line-height:1}
+.tb-nutd{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.tb-nutd .btn{flex:1 1 160px}
+.tb-gc ul{margin:4px 0 6px;padding-left:18px}
+.tb-gc li{margin:2px 0}
+.tb-h3{display:block;font-size:15.5px;margin-bottom:6px}
+.tb-may{border-top:1px solid var(--line);padding:8px 0}
+.tb-may:first-of-type{border-top:0}
+.tb-may summary{cursor:pointer;font-weight:700;list-style:none}
+.tb-may summary::-webkit-details-marker{display:none}
+.tb-may summary::before{content:'▸ ';display:inline-block;transition:transform .2s}
+.tb-may[open] summary::before{transform:rotate(90deg)}
+.tb-mayd{font-size:14px;line-height:1.55}
+.tb-mayd ol,.tb-mayd ul{margin:6px 0;padding-left:20px}
+.tb-mayd li{margin:3px 0}
+.tb-xem{display:flex;flex-wrap:wrap;gap:8px}
+.tb-xemb{flex:0 1 auto}
+#nav button[data-tab=hd] b{filter:saturate(.9)}
+/* thêm nút 🔔: đầu trang chật hơn → chữ tên app được co / cắt, nút nhỏ lại trên điện thoại */
+.brand .bt{overflow:hidden}
+.brand .b1{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){
+  .brand .themebtn{width:34px;height:34px;font-size:15.5px;border-radius:10px}
+  .brand .b1{white-space:normal;font-size:19px;line-height:1.05}
+  .brand.co-thoat{column-gap:6px}
+}
+@media (max-width:360px){.brand .themebtn{width:31px;height:31px;font-size:14px}}
+.nav > div:has(> button:nth-child(6)) button{font-size:10.5px;white-space:nowrap;letter-spacing:-.2px}
+@media (max-width:520px){.nav > div:has(> button:nth-child(5)) button{white-space:nowrap}}
+@media (max-width:520px){.brand .b1 .b2{white-space:nowrap}}
+/* học sinh, điện thoại hẹp: cột nút bên phải thành 2 cột — 🔊 🔔 / 🌙 */
+@media (max-width:480px){
+  .brand:not(.co-thoat){grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px}
+  .brand:not(.co-thoat) #slot-brand{grid-row:1;grid-column:3}
+  .brand:not(.co-thoat) #tbBtn{grid-row:1;grid-column:4;justify-self:center;width:34px;height:34px;font-size:15px}
+  .brand:not(.co-thoat) #themeBtn{grid-row:2;grid-column:3/5;justify-self:center}
+}
 /* mod_zmau.css */
 /* Bảng màu Biển lặng (giống APP HABIT v14.11.104+). Tệp tên mod_zmau để ghép cuối cùng, đè các màu trước. */
 :root:not([data-theme=light]){--bg:#111A1F;--card:#1A252C;--card2:#22303A;--line:#2A3841;--ink:#E4ECEF;--muted:#9FB0B8;--primary:#5CC8B8;--primary-ink:#0B1A18;--primary-soft:color-mix(in srgb,#5CC8B8 14%,transparent);--gold:#F2A27C;--gold-soft:color-mix(in srgb,#F2A27C 16%,transparent);--peach:#EF6F6F;--peach-soft:color-mix(in srgb,#EF6F6F 14%,transparent);--edge:color-mix(in srgb,#5CC8B8 13%,transparent);--glow:color-mix(in srgb,#5CC8B8 7%,transparent)}
@@ -2110,7 +2153,11 @@ var FX_AN = {
   TRO_LAI: { e: '🔥', ten: 'Trở lại rồi đây', thoai: ['Nghỉ cả tuần rồi, em vẫn quay lại!', 'Quan trọng là bắt đầu lại, thầy mừng lắm.'] },
   NGHIN_CAU: { e: '🏔️', ten: 'Nghìn câu đúng', thoai: ['1000 câu đúng! Một ngọn núi em đã leo qua.', 'Kiến thức này giờ là của em.'] },
   CAY_NAM_DE: { e: '💪', ten: 'Năm đề một ngày', thoai: ['Một ngày làm năm đề, sức bền đáng nể!', 'Nghỉ ngơi một chút cho tay đỡ mỏi nhé.'] },
-  DUNG_DAY: { e: '🌱', ten: 'Ngã đâu đứng đó', thoai: ['Đề trước làm chưa tốt, đề sau em đã bật dậy ngay.', 'Sai là để biết chỗ cần sửa, em làm đúng rồi.'] }
+  DUNG_DAY: { e: '🌱', ten: 'Ngã đâu đứng đó', thoai: ['Đề trước làm chưa tốt, đề sau em đã bật dậy ngay.', 'Sai là để biết chỗ cần sửa, em làm đúng rồi.'] },
+  BACH_PHAT: { e: '🏹', ten: 'Bách phát bách trúng', thoai: ['Năm đề liền đúng tuyệt đối!', 'Bắn đâu trúng đó, thầy phục em thật.'] },
+  TAP_TRUNG: { e: '🧘', ten: 'Tập trung tuyệt đối', thoai: ['Làm đề cô giao mà không rời bài lần nào, lại đúng gần hết!', 'Trung thực và tập trung, đó mới là giỏi thật.'] },
+  CANH_TAY_VANG: { e: '🙋', ten: 'Cánh tay vàng', thoai: ['Một tháng được thầy cô cộng điểm 10 lần trên lớp!', 'Cứ hăng hái phát biểu như vậy nhé.'] },
+  NAM_MOI: { e: '🎆', ten: 'Khởi đầu năm mới', thoai: ['Ngày đầu năm mà em đã mở đề ra luyện.', 'Một năm mới thật nhiều câu đúng nhé!'] }
 };
 var FX_EM = { CHUYEN_CAN: '🎒', VO_DEP: '✍️', BTVN_DU: '📚', DIEM_10: '💯', CHUOI_7: '🔥', CAU_100: '🎯', CAP_5: '⭐' };
 
@@ -4766,7 +4813,7 @@ GV.batDau = function () {
 
 function gvVeNav_() {
   var h = '<button data-gv="lop"><b>🐾</b>Lớp</button><button data-gv="zoom"><b>💬</b>Zoom</button><button data-gv="ls"><b>🕘</b>Lịch sử</button>';
-  if (GV.man.length > 2) h += '<button data-gv="them"><b>➕</b>Thêm</button>';
+  if (GV.man.length > 3) h += '<button data-gv="them"><b>➕</b>Thêm</button>';
   else GV.man.forEach(function (m) { h += '<button data-gv="man:' + esc(m.id) + '"><b>' + esc(m.icon) + '</b>' + esc(m.ten) + '</button>'; });
   $('nav').innerHTML = '<div>' + h + '</div>';
   gvNutThoatTren_();
@@ -5409,7 +5456,7 @@ function gvVeThem_() {
 
 function gvVeMan_(id) {
   var m = null; GV.man.forEach(function (x) { if (x.id === id) m = x; });
-  $('app').innerHTML = (GV.man.length > 2 ? '<button class="gv-nut gv-lui" id="gvLui">← Công cụ khác</button>' : '') + '<div id="gvManEl"></div>';
+  $('app').innerHTML = (GV.man.length > 3 ? '<button class="gv-nut gv-lui" id="gvLui">← Công cụ khác</button>' : '') + '<div id="gvManEl"></div>';
   if ($('gvLui')) $('gvLui').onclick = function () { gvVao_('them'); };
   if (!m) { $('gvManEl').innerHTML = '<div class="warn">Không tìm thấy công cụ.</div>'; return; }
   try { m.ve($('gvManEl')); } catch (e) { $('gvManEl').innerHTML = '<div class="warn">Lỗi: ' + esc(e && e.message) + '</div>'; }
@@ -6647,6 +6694,194 @@ function evoTaB(br, k, cls){
 }
 return { BR: TA_BR, SAY: TA_SAY, TITLE: TA_TITLE, ve: evoTaB };
 })();
+/* ---------- Mô-đun thông báo đẩy: nút 🔔 cạnh nút sáng / tối + tab "📖 Hướng dẫn" (học sinh và giáo viên) ----------
+   Bấm 🔔: xin quyền → đăng ký Web Push (khoá VAPID của máy chủ) → gửi đăng ký lên máy chủ → gửi 1 tin thử.
+   Bấm lại khi đang bật: tắt trên máy này. Đăng xuất / Thoát: tự tắt để máy dùng chung không nhận tin của người trước. */
+var TB = { pub: '', dangLam: false };
+function tbHoTro_() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:'; }
+function tbLaApp_() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
+var TB_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var TB_TRONG_APP = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line[/]/i.test(navigator.userAgent);
+
+function tbVai_() {
+  if (window.GVS && GVS.tk) return { gv: true, tk: GVS.tk };
+  if (window.S && S.token) return { gv: false, tk: S.token };
+  return null;
+}
+function tbThietBi_() {
+  var u = navigator.userAgent;
+  var may = TB_IOS ? (/iPad/.test(u) ? 'iPad' : 'iPhone') : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Máy tính';
+  var tr = /Edg[/]/.test(u) ? 'Edge' : /CocCoc|coc_coc/i.test(u) ? 'Cốc Cốc' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : '';
+  return may + (tr ? ' · ' + tr : '') + (tbLaApp_() ? ' · app' : '');
+}
+function tbKhoa_(s) {
+  var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i);
+  return o;
+}
+function tbDangKyHienTai_() {
+  if (!tbHoTro_()) return Promise.resolve(null);
+  return navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.pushManager.getSubscription() : null; }).catch(function () { return null; });
+}
+
+/* ---------- Nút 🔔 ---------- */
+function tbNut_() {
+  var br = document.querySelector('.brand'), th = $('themeBtn');
+  if (!br || !th) return null;
+  var b = $('tbBtn');
+  if (!b) {
+    b = document.createElement('button'); b.id = 'tbBtn'; b.type = 'button'; b.className = 'themebtn tb-nut';
+    b.onclick = tbBam_;
+    br.insertBefore(b, th);
+  }
+  return b;
+}
+function tbVeNut_() {
+  var b = tbNut_(); if (!b) return;
+  var dat = function (bat) {
+    b.innerHTML = bat ? '🔔' : '🔕';
+    b.classList.toggle('bat', !!bat);
+    b.title = bat ? 'Thông báo đang bật trên máy này (bấm để tắt)' : 'Bật thông báo trên máy này';
+    b.setAttribute('aria-label', b.title);
+  };
+  if (!tbHoTro_() || Notification.permission !== 'granted') { dat(false); return; }
+  tbDangKyHienTai_().then(function (s) { dat(!!s && !!tbVai_()); });
+}
+function tbBam_() {
+  if (TB.dangLam) return;
+  var v = tbVai_();
+  if (!v) { toast('Đăng nhập trước rồi bấm 🔔 để bật thông báo'); return; }
+  if (!tbHoTro_()) { tbMoHuongDan_(); toast(TB_IOS && !tbLaApp_() ? 'Trên iPhone: cần thêm app vào Màn hình chính trước' : 'Trình duyệt này chưa nhận được thông báo'); return; }
+  if (Notification.permission === 'denied') { tbMoHuongDan_(); toast('Thông báo đang bị chặn, xem cách mở lại trong Hướng dẫn'); return; }
+  TB.dangLam = true;
+  tbDangKyHienTai_().then(function (s) {
+    if (s && Notification.permission === 'granted') {
+      if (!confirm('Tắt thông báo trên máy này?')) return;
+      return tbTat_(v, s).then(function () { toast('🔕 Đã tắt thông báo trên máy này'); });
+    }
+    return tbBat_(v);
+  }).catch(function (e) { toast('⚠️ ' + (e && e.message || e)); }).then(function () { TB.dangLam = false; tbVeNut_(); });
+}
+function tbBat_(v) {
+  return Notification.requestPermission().then(function (q) {
+    if (q !== 'granted') { tbMoHuongDan_(); throw new Error('Chưa cho phép thông báo'); }
+    return Promise.all([TB.pub ? TB.pub : call('tbKhoa', []).then(function (k) { TB.pub = k.pub; return k.pub; }), navigator.serviceWorker.ready]);
+  }).then(function (x) {
+    return x[1].pushManager.getSubscription().then(function (cu) {
+      return cu || x[1].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: tbKhoa_(x[0]) });
+    });
+  }).then(function (s) {
+    return call(v.gv ? 'gvTbDangKy' : 'modTbDangKy', [v.tk, JSON.parse(JSON.stringify(s)), tbThietBi_()]);
+  }).then(function () {
+    toast('🔔 Đã bật thông báo. Sắp có 1 tin thử gửi tới máy này');
+    return call(v.gv ? 'gvTbThu' : 'modTbThu', [v.tk]).catch(function () { });
+  });
+}
+function tbTat_(v, s) {
+  var ep = s.endpoint;
+  return s.unsubscribe().catch(function () { }).then(function () {
+    if (v) return call(v.gv ? 'gvTbHuy' : 'modTbHuy', [v.tk, ep]).catch(function () { });
+  });
+}
+/* đăng xuất / thoát: tắt trên máy này trước khi xoá phiên */
+function tbTatKhiThoat_() {
+  var v = tbVai_();
+  return tbDangKyHienTai_().then(function (s) { if (s) return tbTat_(v, s); }).catch(function () { });
+}
+(function () {
+  if (typeof dangXuat === 'function') {
+    var dx = dangXuat;
+    dangXuat = function () { var a = arguments, t = this; tbTatKhiThoat_().then(function () { dx.apply(t, a); tbVeNut_(); }); };
+  }
+  if (typeof gvThoat_ === 'function') {
+    var gt = gvThoat_;
+    gvThoat_ = function () { var a = arguments, t = this; tbTatKhiThoat_().then(function () { gt.apply(t, a); }); };
+  }
+})();
+
+/* ---------- Tab "📖 Hướng dẫn" ---------- */
+function tbMucMay_() {
+  var u = navigator.userAgent, la = TB_IOS ? 'ios' : /Android/.test(u) ? 'android' : 'pc';
+  var muc = [
+    { id: 'ios', t: '📱 iPhone / iPad', d: '<ol><li>Mở trang bằng <b>Safari</b> (không mở trong Zalo / Messenger).</li><li>Bấm <b>Chia sẻ ⬆︎</b> ở thanh dưới → <b>Thêm vào MH chính</b> → <b>Thêm</b>.</li><li>Mở app từ <b>biểu tượng mới trên màn hình chính</b>, đăng nhập.</li><li>Bấm nút <b>🔕</b> ở góc trên → <b>Cho phép</b>. Nút đổi thành <b>🔔</b> là xong.</li></ol><p class="muted small">Cần iOS 16.4 trở lên (Cài đặt → Cài đặt chung → Giới thiệu → Phiên bản iOS).</p>' },
+    { id: 'android', t: '🤖 Điện thoại Android', d: '<ol><li>Mở trang bằng <b>Chrome</b> (không mở trong Zalo / Messenger: bấm <b>⋯</b> → <b>Mở bằng trình duyệt</b>).</li><li>Đăng nhập, bấm nút <b>🔕</b> ở góc trên → <b>Cho phép</b>.</li><li>Nên cài app: menu <b>⋮</b> → <b>Cài đặt ứng dụng</b> để mở bằng 1 chạm.</li></ol>' },
+    { id: 'pc', t: '💻 Máy tính', d: '<ol><li>Dùng Chrome, Edge, Cốc Cốc hoặc Firefox.</li><li>Đăng nhập, bấm nút <b>🔕</b> ở góc trên → <b>Cho phép</b> (hộp hỏi hiện cạnh thanh địa chỉ).</li><li>Thông báo hiện ở góc màn hình khi trình duyệt đang mở.</li></ol>' },
+    { id: 'chan', t: '🚫 Lỡ bấm "Chặn"', d: '<ul><li><b>Máy tính / Android:</b> bấm biểu tượng <b>ổ khoá</b> cạnh địa chỉ trang → <b>Thông báo</b> → <b>Cho phép</b>, rồi tải lại trang.</li><li><b>iPhone:</b> Cài đặt → <b>Thông báo</b> → chọn app <b>Học tập VLSN</b> → bật <b>Cho phép thông báo</b>.</li></ul>' }
+  ];
+  return muc.sort(function (a, b) { return (b.id === la) - (a.id === la); });
+}
+function tbVeHuongDan_(el, vai) {
+  var hoTro = tbHoTro_(), q = hoTro ? Notification.permission : '';
+  var trang = !hoTro ? (TB_TRONG_APP ? 'Em đang mở trong Zalo / Messenger: hãy mở bằng trình duyệt.' : TB_IOS && !tbLaApp_() ? 'Trên iPhone cần thêm app vào Màn hình chính trước (xem bên dưới).' : 'Trình duyệt này chưa hỗ trợ thông báo.')
+    : q === 'denied' ? 'Thông báo đang bị chặn trên máy này (xem mục "Lỡ bấm Chặn").' : '';
+  var nhan = vai === 'gv'
+    ? ['📝 Tối (20h): việc còn lại — buổi chưa nhập chat Zoom, chưa tích BTVN, lớp chưa có bài kiểm tra', '📤 Học sinh nộp đề cô giao; 🚪 em bị tự nộp vì rời bài']
+    : ['📌 Cô giao đề mới; ⏰ đề sắp hết hạn mà em chưa làm', '⭐ Em được cộng (hoặc trừ) điểm lớp', '🔥 Tối (20h): nhắc giữ chuỗi ngày luyện đề', '🏆 Lớp sắp đạt / đã đạt thử thách tháng'];
+  var hdNd = window.HD_ND && HD_ND[vai] ? HD_ND[vai] : {};
+  var h = '<div class="card tb-dau"><div class="tb-dau-h"><span class="tb-chuong">🔔</span><div><b>Thông báo trên máy này</b><div class="muted small" id="tbTrang">' + (trang ? esc(trang) : 'Đang kiểm tra…') + '</div></div></div>' +
+    '<div class="tb-nutd"><button class="btn" id="tbBatTat" type="button">Bật thông báo</button><button class="btn ghost" id="tbThu" type="button">Gửi tin thử</button></div>' +
+    '<div class="muted small tb-gc">Sẽ nhận:<ul>' + nhan.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>Không gửi từ 22h đến 6h sáng (tin lúc đó gửi vào 7h).</div></div>' +
+    '<div class="card"><b class="tb-h3">Cách bật thông báo</b>' + tbMucMay_().map(function (m, i) {
+      return '<details class="tb-may"' + (i === 0 ? ' open' : '') + '><summary>' + m.t + '</summary><div class="tb-mayd">' + m.d + '</div></details>';
+    }).join('') + '</div>' +
+    '<div class="card"><b class="tb-h3">Xem lại hướng dẫn từng màn</b><div class="tb-xem">' + Object.keys(hdNd).map(function (k) {
+      return '<button type="button" class="gv-nut tb-xemb" data-tbhd="' + esc(k) + '">📖 ' + esc(hdNd[k].ten) + '</button>';
+    }).join('') + '</div></div>';
+  el.innerHTML = h;
+  var nut = $('tbBatTat'), thu = $('tbThu');
+  var capNhat = function () {
+    tbDangKyHienTai_().then(function (s) {
+      var bat = !!s && hoTro && Notification.permission === 'granted';
+      if (!$('tbBatTat')) return;
+      nut.textContent = bat ? '🔕 Tắt trên máy này' : '🔔 Bật thông báo';
+      nut.className = bat ? 'btn ghost' : 'btn';
+      thu.style.display = bat ? '' : 'none';
+      if (!trang) $('tbTrang').textContent = bat ? 'Đang bật — ' + tbThietBi_() : 'Chưa bật trên máy này.';
+    });
+  };
+  nut.onclick = function () { tbBam_(); setTimeout(capNhat, 1500); setTimeout(capNhat, 4000); };
+  thu.onclick = function () { var v = tbVai_(); if (!v) return; call(v.gv ? 'gvTbThu' : 'modTbThu', [v.tk]).then(function () { toast('Đã gửi, tin thử tới sau vài giây'); }, function (e) { toast('⚠️ ' + e.message); }); };
+  Array.prototype.forEach.call(el.querySelectorAll('[data-tbhd]'), function (b) {
+    b.onclick = function () {
+      var tab = b.dataset.tbhd;
+      if (vai === 'gv') gvVao_(tab); else { S.tab = tab; S.de = null; ve(); }
+      if (typeof hdChoTai === 'function') hdChoTai(vai, tab, function () { hdBatDau(vai, tab); });
+    };
+  });
+  capNhat();
+}
+function tbMoHuongDan_() {
+  var v = tbVai_(); if (!v) return;
+  if (v.gv) gvVao_('man:hd'); else { S.tab = 'hd'; ve(); }
+}
+
+/* học sinh: thêm tab vào thanh dưới; ve() vẽ tab "hd" */
+(function () {
+  var nav = $('nav'), d = nav && nav.querySelector('div');
+  if (d && !d.querySelector('[data-tab=hd]')) {
+    var b = document.createElement('button'); b.dataset.tab = 'hd'; b.innerHTML = '<b>📖</b>Hướng dẫn';
+    b.onclick = function () { S.tab = 'hd'; ve(); };
+    d.appendChild(b);
+  }
+  if (typeof ve === 'function') {
+    var veCu = ve;
+    ve = function () {
+      if (!(window.S && S.tab === 'hd' && S.data)) return veCu.apply(this, arguments);
+      $('nav').classList.remove('hide');
+      Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (x) { x.classList.toggle('on', x.dataset.tab === 'hd'); });
+      $('app').dataset.v = 'hd';
+      $('app').innerHTML = '<div id="tbHd"></div>';
+      tbVeHuongDan_($('tbHd'), 'hs');
+      window.scrollTo(0, 0);
+    };
+  }
+})();
+/* giáo viên: thêm màn "Hướng dẫn" */
+if (window.GV && GV.man) GV.man.push({ id: 'hd', icon: '📖', ten: 'Hướng dẫn', ve: function (el) { tbVeHuongDan_(el, 'gv'); } });
+
+onHook('sau_ve', function () { tbVeNut_(); });
+setTimeout(tbVeNut_, 0);
+setInterval(function () { if (!document.hidden) tbVeNut_(); }, 60000);
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {

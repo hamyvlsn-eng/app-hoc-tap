@@ -5,6 +5,7 @@ import XLSX from 'xlsx';
 import { taoKho } from '../supabase/functions/api/kho.mjs';
 import { taoExcel, taiGoogle } from '../supabase/functions/api/excel.mjs';
 import { May } from '../supabase/functions/api/may.mjs';
+import { guiHangCho } from '../supabase/functions/api/day.mjs';
 import fs from 'node:fs';
 const GS = fs.readFileSync(new URL('../docs/gs.js', import.meta.url), 'utf8');
 
@@ -27,6 +28,8 @@ for (const [id, nhan] of ids) {
 }
 const ham = cheDo === 'day-du' ? 'dongBoNgay' : 'capNhatMoiGio_';
 const kq = await may.chay(G => G[ham](), { ngoai: [...ids.keys()] });
-const tom = tin.concat(kq.tin, kq.log).join(' | ');
+let tb = '';
+try { const g = await guiHangCho(may); if (g.gui || g.loi) tb = 'Thông báo: gửi ' + g.gui + (g.loi ? ', lỗi ' + g.loi : ''); } catch (e) { tb = 'Thông báo lỗi: ' + e.message; }
+const tom = tin.concat(kq.tin, kq.log, tb ? [tb] : []).join(' | ');
 await kho.ghiNhatKy('GitHub Actions: ' + ham, tom || 'xong');
 console.log(tom || 'xong');

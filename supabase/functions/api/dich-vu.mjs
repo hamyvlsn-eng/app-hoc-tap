@@ -4,6 +4,7 @@
    - Quản trị:  { quanTri: 'việc', matKhau, ... }      → { ok, ... } | { ok:false, loi } */
 import { May, CanNhap, dinhDangNgay } from './may.mjs';
 import { layId, taiGoogle } from './excel.mjs';
+import { layVapid, guiHangCho } from './day.mjs';
 
 export const HAM_MENU = [
   ['caiDat', '1. Cài đặt các tab', 'Tạo tab còn thiếu, thêm dòng cấu hình mới. Không mất dữ liệu.'],
@@ -75,7 +76,10 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
       may.ngoai.clear();   /* dùng bản sao Sheet lớp mới nhất (GitHub Actions tải lại mỗi giờ); không đọc Excel trong Edge cho khỏi vượt giới hạn CPU */
       return (await may.chay(G => G.goi(fn, args), { ngoai: [...ids.keys()] })).kq;
     }
-    return may.goi(fn, args);
+    if (fn === 'tbKhoa') return { pub: (await layVapid(may)).pub };   /* khoá công khai để trình duyệt đăng ký nhận thông báo */
+    const kq = await may.goi(fn, args);
+    if (may.kv.TB_CO) { try { await guiHangCho(may); } catch (e) { } }   /* có tin đến hạn (vd vừa cộng điểm / giao đề) → gửi luôn */
+    return kq;
   }
 
   async function quanTri(b) {

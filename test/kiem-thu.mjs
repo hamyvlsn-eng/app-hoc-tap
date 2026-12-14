@@ -179,6 +179,43 @@ const lu2 = await qt('ngoai-luu', { id: ID, ten: 'Lớp TEST', tabs: tabsLop });
 const tt3 = await qt('trang-thai'); eq(tt3.lopId['Lớp TEST'], ID, 'trang thái có link từng lớp');
 const n0 = soLanTai; const dk = await qt('dong-bo-lop', { lop: 'Lớp TEST', khongTai: true }); that(dk.ok && soLanTai === n0, 'đồng bộ lớp không tải lại trong máy chủ');
 const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai, n1, 'nút cập nhật ngay không đọc Excel trong máy chủ');
+{ // Thông báo đẩy: HS bật 🔔 → GV cộng điểm → máy chủ mã hoá và gửi ngay; máy đã huỷ (410) bị xoá
+  const WC = globalThis.crypto.subtle, b64u = u8 => Buffer.from(u8).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const k = await goi('tbKhoa', []); eq(k.ok && k.v.pub.length, 87, 'khoá VAPID công khai');
+  eq((await goi('tbKhoa', [])).v.pub, k.v.pub, 'khoá VAPID giữ nguyên');
+  await qt('tab-sua', { ten: 'CauHinh', them: [['TB_YEN_TU', 0, ''], ['TB_YEN_DEN', 0, '']] });   /* tắt giờ yên lặng cho kiểm thử */
+  const ua = await WC.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']), auth = crypto.getRandomValues(new Uint8Array(16));
+  const sub = { endpoint: 'https://push.example.test/may-1', keys: { p256dh: b64u(new Uint8Array(await WC.exportKey('raw', ua.publicKey))), auth: b64u(auth) } };
+  that((await goi('modTbDangKy', [dn.v.token, sub, 'Android'])).ok, 'HS bật thông báo');
+  eq((await goi('modTbKiem', [dn.v.token, sub.endpoint])).v.co, true, 'máy đã đăng ký');
+  const fetchGoc = globalThis.fetch, da = []; let maTra = 201;
+  globalThis.fetch = async (u, o) => { if (String(u).startsWith('https://push.example.test')) { da.push({ u, o }); return new Response('', { status: maTra }); } return fetchGoc(u, o); };
+  try {
+    const cg = await goi('gvCong', [tk, 'Lớp TEST', [m[1]], '', 2, 'Phát biểu hay']); that(cg.ok, 'GV cộng điểm ' + JSON.stringify(cg).slice(0, 200));
+    eq(da.length, 1, 'gửi 1 thông báo');
+    const h = da[0] && da[0].o.headers;
+    that(h && h['Content-Encoding'] === 'aes128gcm' && /^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=/.test(h.Authorization), 'tiêu đề Web Push + VAPID');
+    if (da[0]) { /* máy nhận giải mã */
+      const than = new Uint8Array(da[0].o.body), salt = than.slice(0, 16), asPub = than.slice(21, 86), ma = than.slice(86);
+      const hm = async (kk, d) => new Uint8Array(await WC.sign('HMAC', await WC.importKey('raw', kk, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), d));
+      const hk = async (s2, i, info, n) => (await hm(await hm(s2, i), Buffer.concat([Buffer.from(info), Buffer.from([1])]))).slice(0, n);
+      const chung = new Uint8Array(await WC.deriveBits({ name: 'ECDH', public: await WC.importKey('raw', asPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, ua.privateKey, 256));
+      const uaPub = new Uint8Array(await WC.exportKey('raw', ua.publicKey));
+      const ikm = await hk(auth, chung, Buffer.concat([Buffer.from('WebPush: info\0'), uaPub, asPub]), 32);
+      const kq = await WC.decrypt({ name: 'AES-GCM', iv: await hk(salt, ikm, Buffer.from('Content-Encoding: nonce\0'), 12) },
+        await WC.importKey('raw', await hk(salt, ikm, Buffer.from('Content-Encoding: aes128gcm\0'), 16), { name: 'AES-GCM' }, false, ['decrypt']), ma);
+      const tin = JSON.parse(Buffer.from(new Uint8Array(kq).slice(0, -1)).toString('utf8'));
+      eq([tin.tieuDe, /Phát biểu hay/.test(tin.noiDung)], ['⭐ Em được cộng 2 điểm', true], 'nội dung thông báo cộng điểm');
+    }
+    maTra = 410;
+    await goi('gvCong', [tk, 'Lớp TEST', [m[1]], '', 1, '']);
+    eq(da.length, 2, 'gửi lần 2');
+    eq((await goi('modTbKiem', [dn.v.token, sub.endpoint])).v.co, false, 'máy đã huỷ (410) bị xoá');
+    maTra = 201;
+    await goi('gvCong', [tk, 'Lớp TEST', [m[1]], '', 1, '']);
+    eq(da.length, 2, 'không gửi cho máy đã xoá');
+  } finally { globalThis.fetch = fetchGoc; }
+}
 console.log('supabase:', ok, 'đúng,', fail, 'sai');
 rest.sv.close();
 process.exit(fail ? 1 : 0);
