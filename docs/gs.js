@@ -427,6 +427,12 @@ function capTuExp_(exp, heSo) {
 }
 
 /** Chuỗi ngày luyện liên tiếp tính đến hôm nay (hoặc hôm qua nếu hôm nay chưa luyện). */
+/** Lượt luyện được tính chuỗi ngày: mọi lượt (kể cả 0 câu đúng), trừ lượt bị app tự nộp vì rời bài quá số lần. */
+function luotHopLe_(soDung, roiBai) {
+  if (roiBai) { try { var o = typeof roiBai === 'string' ? JSON.parse(roiBai) : roiBai; if (o && o.tuNop) return false; } catch (e) { } }
+  return true;
+}
+
 function chuoiNgay_(ngays, homNay) {
   var co = {};
   ngays.forEach(function (d) { co[d] = 1; });
@@ -454,8 +460,7 @@ function tongHopExp_(hocTap, luot, homNay, heSoCap, gio, diemLop, taTu, thuongTT
     var o = lay(String(r[1])), ngay = String(r[2]).slice(0, 10), exp = Number(r[7]) || 0;
     o.luyen += exp;
     if (ngay.slice(0, 7) === thangNay) o.thangNay += exp;
-    o.ngays.push(ngay);
-    if (ngay > o.cuoi) o.cuoi = ngay;
+    if (luotHopLe_(r[5], r[9])) { o.ngays.push(ngay); if (ngay > o.cuoi) o.cuoi = ngay; }
   });
   /* v0.9.2: điểm lớp đổi ra EXP – diemLop: { ma: { exp, thang, hoTen, lop } } (đã nhân hệ số) */
   Object.keys(diemLop || {}).forEach(function (ma) {
@@ -971,7 +976,7 @@ function apDungXacNhan() {
 
 /* Cho phép node kiểm thử hàm thuần */
 if (typeof module !== 'undefined') {
-  module.exports = { tongHopExp_: tongHopExp_, chuoiNgay_: chuoiNgay_, tinhExpThang_: tinhExpThang_, capTuExp_: capTuExp_, docTabThang_: docTabThang_, tomTatThang_: tomTatThang_, ghepLop_: ghepLop_,
+  module.exports = { tongHopExp_: tongHopExp_, chuoiNgay_: chuoiNgay_, luotHopLe_: luotHopLe_, tinhExpThang_: tinhExpThang_, capTuExp_: capTuExp_, docTabThang_: docTabThang_, tomTatThang_: tomTatThang_, ghepLop_: ghepLop_,
     thangTuTenTab_: thangTuTenTab_, khoaTen_: khoaTen_, doGiong_: doGiong_, tenCoTheTrung_: tenCoTheTrung_, layIdFile_: layIdFile_ };
 }
 
@@ -1224,7 +1229,8 @@ function deTuVe_(maLuot, ve, hs) {
 
 function luotCuaHs_(ma) {
   return docBang_(TAB.LUOT).filter(function (r) { return String(r[1]) === ma; }).map(function (r) {
-    return { maLuot: r[0], thoiGian: String(r[2]), de: r[3], soCau: Number(r[4]), soDung: Number(r[5]), giay: Number(r[6]), exp: Number(r[7]) };
+    var roi = null; try { roi = r[9] ? JSON.parse(String(r[9])) : null; } catch (e) { }
+    return { maLuot: r[0], thoiGian: String(r[2]), de: r[3], soCau: Number(r[4]), soDung: Number(r[5]), giay: Number(r[6]), exp: Number(r[7]), tuNopRoi: !!(roi && roi.tuNop) };
   });
 }
 
@@ -1262,7 +1268,7 @@ function nganHang_() {
 function capNhatExpSauLuot_(hs, them, hn, cfg) {
   var sh = SpreadsheetApp.getActive().getSheetByName(TAB.EXP);
   var f = sh.getRange('A:A').createTextFinder(hs.ma).matchEntireCell(true).findNext();
-  var ngays = luotCuaHs_(hs.ma).map(function (l) { return l.thoiGian.slice(0, 10); });
+  var ngays = luotCuaHs_(hs.ma).filter(function (l) { return !l.tuNopRoi; }).map(function (l) { return l.thoiGian.slice(0, 10); });
   var chuoi = chuoiNgay_(ngays, hn), heSo = soCH_(cfg, 'CAP_HE_SO');
   if (f) {
     var row = f.getRow(), v = sh.getRange(row, 1, 1, HEADERS.Exp.length).getValues()[0];
@@ -1691,7 +1697,8 @@ function chuoiPhanTich_(ma) {
     var k = String(l.thoiGian).slice(0, 10);
     if (!k) return;
     var o = ngay[k] || (ngay[k] = { de: 0, dung: 0 });
-    o.de++; o.dung += Number(l.soDung) || 0; hd[k] = 1;
+    o.de++; o.dung += Number(l.soDung) || 0;
+    if (!l.tuNopRoi) hd[k] = 1;   /* lượt bị tự nộp vì rời bài quá số lần: không giữ chuỗi */
   });
   var dongBang = chuoiDocDongBang_(ma);
   var t = chuoiTinh_(hd, dongBang, hn);
@@ -3384,9 +3391,14 @@ function modTinhHuyHieuAn_(luot) {
     .map(function (h) { return { ma: h.ma, ten: ten[h.ma], ngay: dat[h.ma] }; });
 }
 
+/** Lượt được xét huy hiệu: bỏ lượt bị app tự nộp vì rời bài quá số lần, và lượt không đúng câu nào. Hàm thuần. */
+function hhaLuotHopLe_(luot) {
+  return (luot || []).filter(function (l) { return l && !l.tuNopRoi && Number(l.soDung) > 0; });
+}
+
 /** Gắn vào d.mod.HuyHieuAn. */
 function modDuLieuHuyHieuAn_(hs, d) {
-  return { ds: modTinhHuyHieuAn_(luotCuaHs_(hs.ma)), tong: HHA_DS.length };
+  return { ds: modTinhHuyHieuAn_(hhaLuotHopLe_(luotCuaHs_(hs.ma))), tong: HHA_DS.length };
 }
 
 /* ===== ModLinhVat.gs ===== */
