@@ -42,8 +42,8 @@ var CAUHINH_MAC_DINH = [
   ['EXP_KT15_HE_SO', 5, 'KT 15 phút: điểm (lấy điểm cao hơn nếu kiểm tra lại) × hệ số'],
   ['EXP_KT50_HE_SO', 10, 'KT 50 phút: (điểm − mốc) × hệ số'],
   ['KT_DIEM_SAN', 7, 'Kiểm tra 15p / 50p: chỉ cộng EXP cho phần điểm trên mốc này (VD 9 điểm → 2 × hệ số)'],
-  ['EXP_THUONG_CHUYEN_CAN', 50, 'Thưởng tháng: từ 4 buổi trở lên, không vắng không phép'],
-  ['EXP_THUONG_BTVN_DU', 50, 'Thưởng tháng: từ 3 bài trở lên, bài nào cũng ≥ 80%'],
+  ['EXP_THUONG_CHUYEN_CAN', 50, 'Thưởng tháng: đi đủ mọi buổi (ít nhất 4 buổi), không vắng không phép'],
+  ['EXP_THUONG_BTVN_DU', 50, 'Thưởng tháng: từ 2 bài trở lên, bài nào cũng ≥ 80%'],
   ['EXP_CAU_DUNG', 2, 'Mỗi câu luyện đề đúng'],
   ['EXP_LUYEN_TOI_DA_NGAY', 30, 'Tối đa EXP luyện đề mỗi ngày'],
   ['GIAY_TOI_THIEU_MOI_CAU', 5, 'Nộp nhanh hơn (số câu × số giây này) thì không nhận EXP'],
@@ -412,7 +412,7 @@ function tinhExpThang_(hs, cfg) {
   e.kt50 = kt(hs.kt50, 'EXP_KT50_HE_SO');
   if (hs.dd.length >= 4 && vang === 0) e.thuong += soCH_(cfg, 'EXP_THUONG_CHUYEN_CAN');
   var bt = hs.btvn.filter(function (b) { return typeof b.pt === 'number'; });
-  if (bt.length >= 3 && bt.every(function (b) { return b.pt >= 80; })) e.thuong += soCH_(cfg, 'EXP_THUONG_BTVN_DU');
+  if (bt.length >= 2 && bt.every(function (b) { return b.pt >= 80; })) e.thuong += soCH_(cfg, 'EXP_THUONG_BTVN_DU');
   var tong = 0;
   Object.keys(e).forEach(function (k) { e[k] = Math.round(e[k]); tong += e[k]; });
   e.tong = tong;
@@ -1045,10 +1045,19 @@ function chonCau_(bank, chuong, n, rnd) {
 function tinhHuyHieu_(hocTap, exp, tongCauDung) {
   var thang = hocTap.map(function (h) { return h.tomTat || {}; });
   function co(f) { return thang.some(f); }
+  /* Chuyên cần / Vở đẹp / Không nợ bài: gộp mọi lớp của em trong cùng tháng (em học 2 lớp có gấp đôi số buổi) */
+  var gop = {};
+  hocTap.forEach(function (h) {
+    var t = h.tomTat || {}, k = String(h.thang || ''), g = gop[k] || (gop[k] = { buoi: 0, vang: 0, voBuoi: 0, sachDep: 0, bt: [] });
+    g.buoi += Number(t.soBuoi) || 0; g.vang += Number(t.vang) || 0;
+    g.voBuoi += Number(t.voSoBuoi) || 0; g.sachDep += t.vo ? Number(t.vo.sachDep) || 0 : 0;
+    ((h.chiTiet || {}).btvn || []).forEach(function (b) { if (typeof b.pt === 'number') g.bt.push(b.pt); });
+  });
+  function coThang(f) { return Object.keys(gop).some(function (k) { return f(gop[k]); }); }
   return [
-    { ma: 'CHUYEN_CAN', ten: 'Chuyên cần', moTa: 'Một tháng đi học từ 4 buổi, không vắng', dat: co(function (t) { return t.soBuoi >= 4 && !t.vang; }) },
-    { ma: 'VO_DEP', ten: 'Vở đẹp', moTa: 'Một tháng có từ 5 buổi vở sạch chữ đẹp', dat: co(function (t) { return t.vo && t.vo.sachDep >= 5; }) },
-    { ma: 'BTVN_DU', ten: 'Không nợ bài', moTa: 'Một tháng có từ 3 bài BTVN, bài nào cũng từ 80%', dat: co(function (t) { return t.exp && t.exp.thuong >= 50 && t.btvnSoBai >= 3 && t.btvnTB >= 80; }) },
+    { ma: 'CHUYEN_CAN', ten: 'Chuyên cần', moTa: 'Một tháng đi đủ mọi buổi (ít nhất 4 buổi), không vắng', dat: coThang(function (g) { return g.buoi >= 4 && g.vang === 0; }) },
+    { ma: 'VO_DEP', ten: 'Vở đẹp', moTa: 'Một tháng có từ 4 buổi vở sạch chữ đẹp, chiếm từ 3/4 số buổi chấm vở', dat: coThang(function (g) { return g.sachDep >= 4 && g.sachDep >= 0.75 * g.voBuoi; }) },
+    { ma: 'BTVN_DU', ten: 'Không nợ bài', moTa: 'Một tháng có từ 2 bài BTVN, bài nào cũng từ 80%', dat: coThang(function (g) { return g.bt.length >= 2 && g.bt.every(function (x) { return x >= 80; }); }) },
     { ma: 'DIEM_10', ten: 'Điểm 10', moTa: 'Đạt 10 điểm trung bình kiểm tra trong một tháng', dat: co(function (t) { return t.kt15TB === 10 || t.kt50TB === 10; }) },
     { ma: 'CHUOI_7', ten: 'Bền bỉ', moTa: 'Luyện đề 7 ngày liên tiếp', dat: (exp.chuoi || 0) >= 7 },
     { ma: 'CAU_100', ten: 'Trăm câu', moTa: 'Làm đúng 100 câu luyện đề', dat: tongCauDung >= 100 },
