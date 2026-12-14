@@ -1490,7 +1490,7 @@ function HOOK(ten, a) { (HOOKS[ten] || []).forEach(function (f) { try { f(a); } 
 var OVQ = [];
 function hienOver(html, xong) {
   OVQ.push({ html: html, xong: xong });
-  if (OVQ.length === 1) moOverDau_();
+  if (OVQ.length === 1 && !(window.HD && HD.chay)) moOverDau_();   /* đang chạy hướng dẫn lần đầu: đợi hướng dẫn xong mới hiện */
 }
 function moOverDau_() {
   var o = OVQ[0]; if (!o) return;
@@ -5653,6 +5653,10 @@ function hdThay(s) {
   return null;
 }
 /* đợi màn tải xong dữ liệu (hết vòng "Đang tải…") rồi mới bắt đầu, để không bỏ sót bước */
+function hdBan_() {
+  var o = document.getElementById('over');
+  return !!((o && o.children.length) || (typeof OVQ !== 'undefined' && OVQ.length) || (window.FX && (FX.ban || (FX.hang && FX.hang.length))) || document.getElementById('tbHop'));
+}
 function hdChoTai(vai, tab, xong) {
   var bd = Date.now();
   (function cho() {
@@ -5660,7 +5664,8 @@ function hdChoTai(vai, tab, xong) {
     var app = document.getElementById('app'), dang = app && app.querySelector('.spin');
     var thieu = tab === 'lop' && vai === 'gv' && !document.querySelector('#gvLuoi .gv-o');
     if ((dang || thieu) && Date.now() - bd < 10000) { setTimeout(cho, 250); return; }
-    setTimeout(function () { if (!HD.chay && hdTabHienTai(vai) === tab) xong(); }, 500);
+    if (hdBan_()) { setTimeout(cho, 400); return; }   /* bảng chúc mừng / lên cấp / điểm mới đang mở: đợi đóng hết */
+    setTimeout(function () { if (hdBan_()) { cho(); return; } if (!HD.chay && hdTabHienTai(vai) === tab) xong(); }, 500);
   })();
 }
 function hdBatDau(vai, tab) {
@@ -5686,6 +5691,8 @@ function hdKetThuc() {
   window.removeEventListener('resize', hdDat0);
   window.removeEventListener('scroll', hdDat0, true);
   var o = document.getElementById('hdLop'); if (o) o.remove();
+  var ov = document.getElementById('over');
+  if (typeof OVQ !== 'undefined' && OVQ.length && ov && !ov.children.length) moOverDau_();   /* bảng đã dồn lại trong lúc hướng dẫn */
 }
 function hdBuoc(i) {
   if (i >= HD.ds.length) { hdKetThuc(); return; }
