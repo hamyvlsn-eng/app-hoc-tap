@@ -1027,6 +1027,13 @@ function chamCau_(cau, tl) {
 }
 
 /** EXP 1 lượt: điểm × EXP_CAU_DUNG, không vượt phần còn lại trong ngày; làm quá nhanh thì 0. */
+/** EXP bị trừ vì rời bài n lần: lần 1 trừ P, lần 2 trừ 2P, lần 3 trừ 3P… (P = CauHinh PHAT_ROI_BAI, mặc định 5). Hàm thuần. */
+function phatRoiBai_(lan, cfg) {
+  var p = Number(cfg && cfg.PHAT_ROI_BAI); if (!(p >= 0) || (cfg && cfg.PHAT_ROI_BAI === undefined)) p = 5;
+  lan = Math.max(0, Math.floor(Number(lan) || 0));
+  return p * lan * (lan + 1) / 2;
+}
+
 function tinhExpLuot_(diem, soCau, giay, daCoHomNay, cfg) {
   if (giay < soCau * soCH_(cfg, 'GIAY_TOI_THIEU_MOI_CAU')) return { exp: 0, lyDo: 'Làm quá nhanh nên không tính EXP' };
   var conLai = Math.max(0, soCH_(cfg, 'EXP_LUYEN_TOI_DA_NGAY') - daCoHomNay);
@@ -1421,7 +1428,7 @@ var API = {
     };
   },
 
-  /** roi (đề giao): { lan, giay, tuNop } — số lần học sinh rời bài (chuyển tab, thu nhỏ, tắt màn hình) do trình duyệt báo. */
+  /** roi (mọi đề: giao, thách đấu, tự luyện): { lan, giay, tuNop } — số lần học sinh rời bài (chuyển tab, thu nhỏ, tắt màn hình) do trình duyệt báo. */
   nopBai: function (token, maLuot, traLoi, ve, roi) {
     var hs = auth_(token), cache = CacheService.getScriptCache(), raw = cache.get('de:' + maLuot);
     var de = raw ? JSON.parse(raw) : deTuVe_(maLuot, ve, hs);
@@ -1442,7 +1449,11 @@ var API = {
       var hn = homNay_();
       var daCo = luotCuaHs_(hs.ma).filter(function (l) { return l.thoiGian.slice(0, 10) === hn; })
         .reduce(function (s, l) { return s + l.exp; }, 0);
-      var e = tinhExpLuot_(diem, de.cau.length, giay, daCo, cfg);
+      var e = tinhExpLuot_(diem, de.cau.length, giay, daCo, cfg), phatRoi = 0, expGoc = e.exp;
+      if (roi && typeof roi === 'object' && Number(roi.lan) > 0) {
+        phatRoi = phatRoiBai_(Math.min(999, Number(roi.lan)), cfg);
+        e = { exp: Math.max(0, e.exp - phatRoi), lyDo: e.lyDo };   /* trừ nhiều hơn EXP bài này thì về 0, không âm */
+      }
       var capCu = expCuaHs_(hs.ma).cap;
       var roiS = '';
       if (roi && typeof roi === 'object' && (Number(roi.lan) > 0 || roi.tuNop)) {
@@ -1458,7 +1469,7 @@ var API = {
       if (typeof thdSauNop_ === 'function') try { td = thdSauNop_(hs, de, soDung, giay, maLuot); } catch (e3) { Logger.log('thdSauNop_: ' + e3.message); }
       if (typeof ttSauLuot_ === 'function') try { ttSauLuot_(hs); } catch (e) { Logger.log('ttSauLuot_: ' + e.message); }
       var moi = expCuaHs_(hs.ma);
-      return { soCau: de.cau.length, soDung: soDung, exp: e.exp, lyDo: e.lyDo, giay: giay, ketQua: ketQua,
+      return { soCau: de.cau.length, soDung: soDung, exp: e.exp, lyDo: e.lyDo, giay: giay, ketQua: ketQua, phatRoi: phatRoi, expGoc: expGoc, roiLan: roi ? Number(roi.lan) || 0 : 0,
         tongExp: moi.tong, cap: moi.cap, lenCap: moi.cap > capCu, thachDau: td };
     } finally {
       lock.releaseLock();

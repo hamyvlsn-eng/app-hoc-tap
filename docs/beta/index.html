@@ -251,6 +251,7 @@ svg text{fill:var(--muted);font-size:10px}
 .monds .chcard{margin:0;box-shadow:none;border:1px solid var(--line)}
 .degiao{border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
 .degiao.xong{cursor:default;opacity:.8;border-color:var(--line)}
+.roibai-phat{background:#fff0f0;color:#a61e1e;border-radius:10px;padding:8px 10px;font-size:14px}.kq-phat{margin-top:6px;background:#fff0f0;color:#a61e1e;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
 .roibai{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;width:min(340px,90vw);padding:16px;border-radius:16px;background:var(--card);border:2px solid var(--pink);box-shadow:0 12px 40px rgba(0,0,0,.25);display:grid;gap:10px;text-align:center}
 .roibai-h{font-size:16px}
 .dongho{font-weight:800;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:999px;background:var(--sky-soft);color:var(--sky);margin-right:6px}
@@ -1998,7 +1999,7 @@ function veDe() {
     if (!hetGio && con && typeof xacNhanNop_ !== 'function') { st.dangThongBao = true; var dongY = confirm('Còn ' + con + ' câu chưa làm. Nộp bài?'); st.dangThongBao = false; if (!dongY) return; }
     st.daNop = true;
     $('app').innerHTML = '<div class="spin">Đang chấm…</div>';
-    var roi = de.giao && st.roi ? { lan: st.roi.lan, giay: Math.round(st.roi.ms / 1000), tuNop: hetGio === 'roi' } : null;
+    var roi = st.roi && st.roi.lan ? { lan: st.roi.lan, giay: Math.round(st.roi.ms / 1000), tuNop: hetGio === 'roi' } : null;
     call('nopBai', [S.token, de.maLuot, st.tl, de.ve || ''].concat(roi ? [roi] : [])).then(function (kq) {
       st.kq = kq; veKetQua();
       HOOK('nop_bai', kq);
@@ -2011,7 +2012,7 @@ function veDe() {
   if ($('bKN')) $('bKN').onclick = function () { knMo_(c.maCau, $('bKN')); };
   st.nopHetGio = function () { toast('⏱ Hết giờ! App tự nộp bài.'); nop(true); };
   st.nopRoi = function () { nop('roi'); };
-  if (de.giao) theoDoiRoiBai();
+  theoDoiRoiBai();
   if (de.phut) dongHoDe();
   $('bBo').onclick = function () { st.dangThongBao = true; var bo = confirm('Bỏ đề này? Đề sẽ không được tính.'); st.dangThongBao = false; if (bo) { S.de = null; veLuyen(); } };
 }
@@ -2020,7 +2021,7 @@ function veDe() {
 function theoDoiRoiBai() {
   if (S.roiGan) return;
   S.roiGan = true;
-  var dangDe = function () { var st = S.de; return st && st.de && st.de.giao && !st.kq && !st.daNop && S.tab === 'luyen'; };
+  var dangDe = function () { var st = S.de; return st && st.de && !st.kq && !st.daNop && S.tab === 'luyen'; };
   /* iPad/Safari: một lần rời app phát ra cả blur, visibilitychange và đôi khi blur/focus thêm lúc quay lại
      → chỉ tính một lần; trong 2 giây sau khi em quay lại, mọi tín hiệu rời bài đều bỏ qua. */
   var sauVe = 0;
@@ -2052,6 +2053,7 @@ function moThongBaoRoi(lan, giay, con) {
   if (o) o.remove();
   o = document.createElement('div'); o.id = 'roiBai'; o.className = 'roibai';
   o.innerHTML = '<div class="roibai-h"><b>🚪 Em đã rời bài ' + lan + ' lần</b> (tổng ' + giay + ' giây)</div>' +
+    '<div class="roibai-phat">Lần này bị trừ <b>' + (5 * lan) + ' EXP</b>, cả bài đã trừ <b>' + (5 * lan * (lan + 1) / 2) + ' EXP</b>. Rời bài lần sau trừ ' + (5 * (lan + 1)) + ' EXP.</div>' +
     '<div>' + (con > 0 ? 'Rời thêm ' + con + ' lần nữa là app <b>tự nộp bài</b>.' : con === 0 ? 'Lần rời bài tiếp theo app sẽ <b>tự nộp bài</b>.' : 'Cô sẽ thấy số lần này trong kết quả.') + '</div>' +
     '<button class="btn" type="button">Em làm tiếp</button>';
   document.body.appendChild(o);
@@ -6583,6 +6585,14 @@ function knMo_(maCau, nut) {
   var cu = veKetQua;
   veKetQua = function () {
     cu.apply(this, arguments);
+    try {
+      var kq0 = S.de && S.de.kq, hero = document.querySelector('#app .kqhero .sp');
+      if (kq0 && kq0.phatRoi && hero) {
+        var p = document.createElement('div'); p.className = 'kq-phat';
+        p.textContent = '🚪 Rời bài ' + kq0.roiLan + ' lần: bị trừ ' + kq0.phatRoi + ' EXP' + (kq0.phatRoi >= kq0.expGoc ? ' (bài được ' + kq0.expGoc + ' EXP nên còn 0 EXP)' : ' (bài được ' + kq0.expGoc + ' EXP, còn ' + kq0.exp + ' EXP)');
+        hero.appendChild(p);
+      }
+    } catch (e) { }
     try {
       var de = S.de && S.de.de, the = document.querySelectorAll('#app .kqc'), da = knDaGui_();
       if (!de || !de.cau) return;
