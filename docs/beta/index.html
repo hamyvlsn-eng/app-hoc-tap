@@ -6239,6 +6239,19 @@ function qzSo_(s) {
   return Number(s.replace(',', '.'));
 }
 var QZ_BO = /^(bảng xếp hạng|xếp hạng|leaderboard|ranking|rank|player|players|người chơi|name|tên|họ tên|score|scores|điểm|points|kết quả|results?|top \d+|podium|câu hỏi|question)\b/i;
+var QZ_BO_MOI_CHO = /\b(questions?|players?|accuracy|average|leaderboard|quiz\.com|wayground|quizizz|kahoot|câu hỏi|người chơi|độ chính xác)\b/i;
+
+/* tìm lần khớp đầu (hoặc cuối) mà số đứng riêng: trước nó không phải chữ / số (bỏ Q12, 3A…) */
+function qzTimRieng_(re, s, cuoi) {
+  var m, kq = null;
+  re.lastIndex = 0;
+  while ((m = re.exec(s))) {
+    var tr = m.index ? s.charAt(m.index - 1) : ' ';
+    if (!/[\p{L}\d]/u.test(tr)) { kq = m; if (!cuoi) break; }
+    if (m[0] === '') re.lastIndex++;
+  }
+  return kq;
+}
 
 /** Một dòng chữ → { ten, diem, toiDa } hoặc null. */
 function qzDocDong_(dong) {
@@ -6246,21 +6259,22 @@ function qzDocDong_(dong) {
   if (!s || s.length < 3) return null;
   s = s.replace(/^(#|no\.?|stt)?\s*\d{1,3}\s*[.):\-]?\s+(?=\D)/i, '').replace(/^[🥇🥈🥉🏆⭐👑\s]+/u, '');
   var m, diem = NaN, toiDa = 0, vt = -1;
-  if ((m = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(s))) { diem = qzSo_(m[1]); toiDa = qzSo_(m[2]); vt = m.index; }
-  else if ((m = /(\d+(?:[.,]\d+)?)\s*%/.exec(s))) { diem = qzSo_(m[1]); toiDa = 100; vt = m.index; }
-  else {
-    var re = /\d{1,3}(?:[ ., ]\d{3})+(?!\d)|\d+(?:[.,]\d+)?/g, cuoi = null;
-    while ((m = re.exec(s))) cuoi = m;
-    if (cuoi) { diem = qzSo_(cuoi[0]); vt = cuoi.index; }
-  }
-  if (!isFinite(diem) || vt < 0) return null;
+  if ((m = qzTimRieng_(/(\d+(?:[.,]\d+)?)\s*%/g, s))) { diem = qzSo_(m[1]); toiDa = 100; vt = m.index; }
+  else if ((m = qzTimRieng_(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)(?![\d\/])/g, s))) { diem = qzSo_(m[1]); toiDa = qzSo_(m[2]); vt = m.index; }
+  else if ((m = qzTimRieng_(/\d{1,3}(?:[ .,\u00a0]\d{3})+(?![\d%])|\d+(?:[.,]\d+)?(?![\d%]|\s*s\b)/g, s, true))) { diem = qzSo_(m[0]); vt = m.index; }
+  if (!isFinite(diem) || vt < 0 || (toiDa && diem > toiDa)) return null;
   var ten = s.slice(0, vt);
-  var dauSo = /\d/.exec(ten);
+  var dauSo = qzTimRieng_(/\d/g, ten);
   if (dauSo && dauSo.index > 1) ten = ten.slice(0, dauSo.index);
-  ten = ten.replace(/[^\p{L}\p{M}\s'.\-_]/gu, ' ').replace(/\s+/g, ' ').replace(/^[\s.\-_']+|[\s.\-_']+$/g, '').trim();
-  if ((ten.match(/\p{L}/gu) || []).length < 2 || QZ_BO.test(ten)) return null;
-  return { ten: ten.slice(0, 80), diem: diem, toiDa: toiDa };
+  ten = ten.replace(/[^\p{L}\p{M}\d\s'.\-_()]/gu, ' ').replace(/\s+/g, ' ').replace(/^[\s.\-_']+|[\s.\-_']+$/g, '').trim();
+  var mot = /^\p{L}$/u.test(ten) && s.indexOf(ten) === 0;
+  if (!mot && !/\p{L}\p{M}*\p{L}/u.test(ten)) return null;
+  if (QZ_BO.test(ten) || QZ_BO_MOI_CHO.test(ten) || ten.length > 40 || ten.split(' ').length > 6) return null;
+  return { ten: ten, diem: diem, toiDa: toiDa };
 }
+
+/* tỉ lệ để so hai dòng trùng tên (bảng in nhiều trang hay lặp lại người chơi) */
+function qzTiLe_(x) { return x.toiDa > 0 ? x.diem / x.toiDa : x.diem; }
 
 function qzGhepSo_(chu) {
   var ra = [];
@@ -6278,45 +6292,58 @@ function qzDocChu_(chu) {
     var x = qzDocDong_(l);
     if (!x) return;
     var k = x.ten.toLowerCase();
-    if (da[k]) return;
-    da[k] = 1; ra.push(x);
+    if (da[k]) { if (qzTiLe_(x) > qzTiLe_(da[k])) { da[k].diem = x.diem; da[k].toiDa = x.toiDa; } return; }
+    da[k] = x; ra.push(x);
   });
   return ra;
 }
 
-/** Bảng (Excel/CSV): tìm cột tên và cột điểm theo tiêu đề; không thấy thì đọc như chữ. */
+/** Bảng (Excel/CSV): tìm cột tên và cột điểm theo tiêu đề (quiz.com, Wayground/Quizizz, Kahoot, Blooket…); không thấy thì đọc như chữ. */
 function qzDocBang_(hang) {
   hang = (hang || []).filter(function (r) { return r && r.some(function (c) { return String(c == null ? '' : c).trim(); }); });
   if (!hang.length) return [];
-  var cotTen = -1, cotDiem = -1, cotDung = -1, cotTong = -1, dau = -1;
-  for (var i = 0; i < Math.min(hang.length, 10) && dau < 0; i++) {
-    hang[i].forEach(function (c, j) {
-      var t = boDauVi_(String(c == null ? '' : c));
-      if (cotTen < 0 && /(^| )(ten|ho ten|ho va ten|name|player|nickname|nguoi choi|hoc sinh)( |$)/.test(t)) cotTen = j;
-      else if (cotDung < 0 && /(dung|correct|accuracy|ti le|ty le|%)/.test(t)) cotDung = j;
-      else if (cotTong < 0 && /(so cau|tong cau|questions|total)/.test(t)) cotTong = j;
-      else if (cotDiem < 0 && /(diem|score|points|point)/.test(t)) cotDiem = j;
+  var dau = -1, c = {};
+  for (var i = 0; i < Math.min(hang.length, 12) && dau < 0; i++) {
+    var t = hang[i].map(function (x) { return boDauVi_(String(x == null ? '' : x)); });
+    if (t.some(function (x) { return /^(question text|cau hoi|noi dung cau hoi)$/.test(x); }) && t.some(function (x) { return /correct answer|dap an/.test(x); }))
+      throw new Error('File này là bộ câu hỏi (đề), chưa phải kết quả. Cô vào phần Báo cáo / Reports của buổi chơi rồi tải file kết quả (Excel) hoặc chụp bảng xếp hạng.');
+    c = {};
+    t.forEach(function (x, j) {
+      if (c.ho == null && /^(first name|ten rieng)$/.test(x)) c.ho = j;
+      else if (c.ten2 == null && /^(last name|ho)$/.test(x)) c.ten2 = j;
+      else if (c.ten == null && /(^| )(ten|ho ten|ho va ten|name|player|player name|nickname|nguoi choi|hoc sinh|student|participant)( |$)/.test(x)) c.ten = j;
+      else if (c.pt == null && /(accuracy|do chinh xac|ti le|ty le|% ?dung|% ?correct|percent)/.test(x)) c.pt = j;
+      else if (c.dung == null && /^(correct|so cau dung|dung|correct answers|# ?correct)$/.test(x)) c.dung = j;
+      else if (c.sai == null && /^(incorrect|sai|so cau sai|wrong|# ?incorrect)$/.test(x)) c.sai = j;
+      else if (c.bo == null && /^(unattempted|bo trong|chua lam|skipped)$/.test(x)) c.bo = j;
+      else if (c.tong == null && /(so cau|tong cau|^questions$|^total questions$)/.test(x)) c.tong = j;
+      else if (c.diem == null && /^(diem|score|points|point|total score|tong diem)$/.test(x)) c.diem = j;
     });
-    if (cotTen >= 0 && (cotDiem >= 0 || cotDung >= 0)) dau = i;
-    else { cotTen = cotDiem = cotDung = cotTong = -1; }
+    if (c.ten == null && c.ho != null) c.ten = c.ho, c.ho = null, c.ghep = true;
+    if (c.ten != null && (c.diem != null || c.pt != null || c.dung != null)) dau = i;
   }
   if (dau < 0) return qzDocChu_(hang.map(function (r) { return r.join(' \t '); }).join('\n'));
-  var ra = [];
+  var o = function (r, j) { return j == null ? '' : String(r[j] == null ? '' : r[j]).trim(); };
+  var ra = [], da = {};
   hang.slice(dau + 1).forEach(function (r) {
-    var ten = String(r[cotTen] == null ? '' : r[cotTen]).replace(/\s+/g, ' ').trim();
+    var ten = (c.ghep ? [o(r, c.ten), o(r, c.ten2)].join(' ') : o(r, c.ten)).replace(/\s+/g, ' ').trim();
     if (!ten) return;
-    var x = null;
-    if (cotDung >= 0) {
-      var v = String(r[cotDung] == null ? '' : r[cotDung]), m;
+    var x = null, v = o(r, c.pt), m;
+    if (v) {
       if ((m = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(v))) x = { diem: qzSo_(m[1]), toiDa: qzSo_(m[2]) };
-      else if (/%/.test(v)) x = { diem: qzSo_(v.replace('%', '')), toiDa: 100 };
-      else if (v.trim() !== '' && isFinite(qzSo_(v))) {
-        var n = qzSo_(v), tong = cotTong >= 0 ? qzSo_(r[cotTong]) : 0;
-        x = tong > 0 ? { diem: n, toiDa: tong } : (n <= 1 && n > 0 && String(v).indexOf('.') >= 0 ? { diem: n * 100, toiDa: 100 } : { diem: n, toiDa: 0 });
-      }
+      else { var n = qzSo_(v.replace('%', '')); if (isFinite(n)) x = { diem: !/%/.test(v) && n > 0 && n <= 1 ? Math.round(n * 1000) / 10 : n, toiDa: 100 }; }
     }
-    if (!x && cotDiem >= 0 && String(r[cotDiem] == null ? '' : r[cotDiem]).trim() !== '') x = { diem: qzSo_(r[cotDiem]), toiDa: 0 };
-    if (x && isFinite(x.diem)) ra.push({ ten: ten.slice(0, 80), diem: x.diem, toiDa: isFinite(x.toiDa) ? x.toiDa : 0 });
+    if (!x && o(r, c.dung) !== '') {
+      var d = qzSo_(o(r, c.dung)), tong = c.tong != null ? qzSo_(o(r, c.tong)) : (c.sai != null ? d + (qzSo_(o(r, c.sai)) || 0) + (c.bo != null ? qzSo_(o(r, c.bo)) || 0 : 0) : 0);
+      if ((m = /(\d+)\s*\/\s*(\d+)/.exec(o(r, c.dung)))) x = { diem: qzSo_(m[1]), toiDa: qzSo_(m[2]) };
+      else if (isFinite(d)) x = { diem: d, toiDa: tong > 0 ? tong : 0 };
+    }
+    if (!x && o(r, c.diem) !== '') x = { diem: qzSo_(o(r, c.diem).replace(/[ .,\u00a0](?=\d{3}\b)/g, '')), toiDa: 0 };
+    if (!x || !isFinite(x.diem)) return;
+    x.ten = ten.slice(0, 80); x.toiDa = isFinite(x.toiDa) ? x.toiDa : 0;
+    var k = x.ten.toLowerCase();
+    if (da[k]) { if (qzTiLe_(x) > qzTiLe_(da[k])) { da[k].diem = x.diem; da[k].toiDa = x.toiDa; } return; }
+    da[k] = x; ra.push(x);
   });
   return ra;
 }
@@ -6388,10 +6415,16 @@ function qzDocPdf_(file) {
             var dong = {};
             tc.items.forEach(function (it) {
               var y = Math.round(it.transform[5] / 3);
-              (dong[y] = dong[y] || []).push({ x: it.transform[4], s: it.str });
+              (dong[y] = dong[y] || []).push({ x: it.transform[4], w: it.width || 0, c: Math.abs(it.transform[0]) || 10, s: it.str });
             });
+            /* PDF tiếng Việt hay tách dấu thành mẩu riêng: chỉ chèn dấu cách khi hai mẩu cách nhau thật */
             var t = Object.keys(dong).map(Number).sort(function (a, b) { return b - a; }).map(function (y) {
-              return dong[y].sort(function (a, b) { return a.x - b.x; }).map(function (o) { return o.s; }).join(' ');
+              var ds = dong[y].sort(function (a, b) { return a.x - b.x; }), ra = '', sau = null;
+              ds.forEach(function (o) {
+                if (sau && o.x - sau > o.c * 0.18 && !/\s$/.test(ra)) ra += ' ';
+                ra += o.s; sau = Math.max(sau || 0, o.x + o.w);
+              });
+              return ra.normalize('NFC');
             }).join('\n');
             if (t.replace(/\s/g, '').length > 20) { chu.push(t); return; }
             var vp = tr.getViewport({ scale: 2.5 }), c = document.createElement('canvas');
@@ -6451,7 +6484,7 @@ function gvVeQuiz_() {
     p.then(function () {
       b.disabled = false; qzBao_('');
       if (!tat.length) { toast('Chưa đọc được tên và điểm nào. Thử ảnh rõ hơn hoặc dán chữ.'); return; }
-      $('qzTxt').value = tat.map(function (x) { return x.ten + '  ' + x.diem + (x.toiDa ? '/' + x.toiDa : ''); }).join('\n');
+      $('qzTxt').value = tat.map(function (x) { return x.ten + '  ' + (x.toiDa === 100 ? x.diem + '%' : x.diem + (x.toiDa ? '/' + x.toiDa : '')); }).join('\n');
       $('qzTxt').dataset.tuFile = '1';
       toast('Đã đọc ' + tat.length + ' dòng, cô soát lại ô chữ rồi bấm Đọc kết quả');
       qzGuiDoc_();
