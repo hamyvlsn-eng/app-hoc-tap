@@ -901,6 +901,7 @@ button,input,select,textarea{font-family:inherit}
 .kd-nnluu .inp{flex:1 1 220px}
 .kd-nnluu .btn{width:auto}
 .de-gbtach{margin:16px 2px 6px;font-weight:800;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.kd-nnhang{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -4312,7 +4313,7 @@ function mdVeTim(el, KD) {
   mdNoiCT('kdS', KD, function () { st.trang = 0; tim(); });
   $('kdSLoai').onchange = function () { st.trang = 0; tim(); };
   $('kdSNut').onclick = function () { st.trang = 0; tim(); };
-  $('kdNN').onclick = function () { mdNgauNhien(mdGiaTriCT('kdS'), $('kdSLoai').value); };
+  $('kdNN').onclick = function () { mdNgauNhien(mdGiaTriCT('kdS'), $('kdSLoai').value, KD); };
   $('kdSTu').onkeydown = function (e) { if (e.key === 'Enter') { st.trang = 0; tim(); } };
   function khay() {
     $('kdKhay').hidden = !st.chon.length;
@@ -4962,33 +4963,44 @@ var MD_MUC = [
   ['tangtoc', '🔥 Tăng tốc', '30% Dễ + Vừa · 50% Khá · 20% Khó'],
   ['chinhphuc', '🏆 Chinh phục', '20% Vừa · 40% Khá · 40% Khó']];
 var MD_TEN_DK = { 1: 'Dễ', 2: 'Vừa', 3: 'Khá', 4: 'Khó', 5: 'Rất khó' };
-function mdNgauNhien(v, loai) {
-  var st = { mon: v.mon || '', so: 10, muc: 'khoidong', ds: [], lan: null };
+function mdNgauNhien(v, loai, KD) {
+  var st = { mon: v.mon || '', so: 10, muc: 'khoidong', ds: [], lan: null, den: 0 };
+  try { st.den = Number(localStorage.getItem('kd_den_' + v.lop)) || 0; } catch (e) { }
   var ov = document.createElement('div');
   ov.className = 'kd-sua-ov';
   ov.innerHTML = '<div class="kd-sua kd-nn"><div class="row"><h3 class="sp" style="margin:0">🎲 Tạo đề ngẫu nhiên</h3><button type="button" class="btn ghost de-nho" data-dong>✕</button></div><div id="kdNNTrong"></div></div>';
   document.body.appendChild(ov);
   ov.addEventListener('click', function (e) { if (e.target === ov || (e.target.hasAttribute && e.target.hasAttribute('data-dong'))) ov.remove(); });
   var o = ov.querySelector('#kdNNTrong');
-  var tenMon = function (m) { return m === 'HOA_SINH' ? 'Hoá + Sinh' : m === 'BA_MON' ? 'Lý + Hoá + Sinh' : m; };
+  var tenMon = function (m) { return m === 'HOA_SINH' ? 'Hoá + Sinh' : m; };
   var phamVi = function () {
-    var gop = st.mon === 'HOA_SINH' || st.mon === 'BA_MON';
-    return ['Lớp ' + v.lop, tenMon(st.mon) || 'mọi môn', gop ? '' : (v.bai || v.chuong || ''), loai ? KD_LOAI[loai] || loai : ''].filter(String).join(' · ');
+    var gop = st.mon === 'HOA_SINH' || st.mon !== v.mon;
+    return ['Lớp ' + v.lop, tenMon(st.mon) || 'mọi môn', gop ? '' : (v.bai || v.chuong || ''), loai ? KD_LOAI[loai] || loai : '', st.den ? 'đến Bài ' + st.den : ''].filter(String).join(' · ');
   };
   function chon() {
     if (!v.lop) { o.innerHTML = '<p class="de-loi">Chọn <b>Lớp</b> ở bộ lọc trước nhé.</p>'; return; }
-    var mons = [['', '— Mọi môn —'], ['Vật lý', 'Vật lý'], ['Hoá học', 'Hoá học'], ['Sinh học', 'Sinh học'], ['HOA_SINH', 'Hoá + Sinh (hỗn hợp)'], ['BA_MON', 'Lý + Hoá + Sinh (cả 3 môn)']];
-    o.innerHTML = '<div class="muted small" style="margin:4px 0 10px">Lấy câu trong: <b id="kdNNPv"></b>. Môn gộp thì lấy cả lớp, không theo chương/bài.</div>' +
-      '<label class="de-lb">Môn<select id="kdNNMon" class="inp">' + mons.map(function (m) { return '<option value="' + esc(m[0]) + '"' + (m[0] === st.mon ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select></label>' +
+    var mons = [['', '— Mọi môn —'], ['Vật lý', 'Vật lý'], ['Hoá học', 'Hoá học'], ['Sinh học', 'Sinh học'], ['HOA_SINH', 'Hoá + Sinh (hỗn hợp)']];
+    o.innerHTML = '<div class="muted small" style="margin:4px 0 10px">Lấy câu trong: <b id="kdNNPv"></b>. Chọn Hoá + Sinh hoặc mọi môn thì lấy cả lớp, không theo chương/bài.</div>' +
+      '<div class="kd-nnhang"><label class="de-lb">Môn<select id="kdNNMon" class="inp">' + mons.map(function (m) { return '<option value="' + esc(m[0]) + '"' + (m[0] === st.mon ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="de-lb">Lớp đã học đến<select id="kdNNDen" class="inp"></select></label></div>' +
+      '<div class="muted small" style="margin-top:4px">Câu thuộc bài sau bài này sẽ không bị lấy (theo thứ tự bài trong SGK KHTN).</div>' +
       '<div class="de-lb" style="margin-top:10px">Số câu</div><div class="kd-nnso">' + [10, 15, 20, 30].map(function (n) { return '<button type="button" data-so="' + n + '" class="' + (st.so === n ? 'on' : '') + '">' + n + '</button>'; }).join('') +
       '<input id="kdNNSo" class="inp" type="number" min="1" max="100" placeholder="Số khác" value="' + ([10, 15, 20, 30].indexOf(st.so) < 0 ? st.so : '') + '"></div>' +
       '<div class="de-lb" style="margin-top:10px">Độ khó</div><div class="kd-nnmuc">' + MD_MUC.map(function (m) {
         return '<button type="button" data-muc="' + m[0] + '" class="' + (st.muc === m[0] ? 'on' : '') + '"><b>' + m[1] + '</b><span>' + m[2] + '</span></button>';
       }).join('') + '</div>' +
-      '<div class="kd-sua-nut"><button type="button" class="btn ghost" data-dong>Huỷ</button><button type="button" class="btn" id="kdNNLay">🎲 Lấy ngẫu nhiên</button></div>';
+      '<div class="kd-sua-nut"><button type="button" class="btn" id="kdNNLay">🎲 Lấy ngẫu nhiên</button></div>';
     var pv = function () { o.querySelector('#kdNNPv').textContent = phamVi(); };
-    pv();
-    o.querySelector('#kdNNMon').onchange = function () { st.mon = this.value; pv(); };
+    var veDen = function () {
+      var cay = (KD && KD.cay && KD.cay[v.lop]) || {}, mons2 = st.mon === 'HOA_SINH' ? ['Hoá học', 'Sinh học'] : st.mon ? [st.mon] : Object.keys(cay), ds = [], co = {};
+      mons2.forEach(function (m) { (cay[m] || []).forEach(function (ch) { ch.bai.forEach(function (b) { var k = /^\s*Bài\s*(\d+)/i.exec(b); if (k && !co[b]) { co[b] = 1; ds.push([Number(k[1]), b]); } }); }); });
+      ds.sort(function (a, b) { return a[0] - b[0]; });
+      if (st.den && !ds.some(function (x) { return x[0] === st.den; })) st.den = 0;
+      o.querySelector('#kdNNDen').innerHTML = '<option value="0">— Tất cả các bài —</option>' + ds.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === st.den ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+    };
+    pv(); veDen();
+    o.querySelector('#kdNNMon').onchange = function () { st.mon = this.value; pv(); veDen(); };
+    o.querySelector('#kdNNDen').onchange = function () { st.den = Number(this.value) || 0; pv(); try { localStorage.setItem('kd_den_' + v.lop, String(st.den)); } catch (e) { } };
     Array.prototype.forEach.call(o.querySelectorAll('[data-so]'), function (b) {
       b.onclick = function () { st.so = Number(b.dataset.so); o.querySelector('#kdNNSo').value = ''; Array.prototype.forEach.call(o.querySelectorAll('[data-so]'), function (x) { x.classList.toggle('on', x === b); }); };
     });
@@ -4998,7 +5010,7 @@ function mdNgauNhien(v, loai) {
     });
     o.querySelector('#kdNNLay').onclick = lay;
   }
-  function locGui() { var gop = st.mon === 'HOA_SINH' || st.mon === 'BA_MON'; return { lop: v.lop, mon: st.mon, chuong: gop ? '' : v.chuong, bai: gop ? '' : v.bai, loai: loai || '' }; }
+  function locGui() { var gop = st.mon === 'HOA_SINH' || st.mon !== v.mon; return { lop: v.lop, mon: st.mon, chuong: gop ? '' : v.chuong, bai: gop ? '' : v.bai, loai: loai || '', denBai: st.den || 0 }; }
   function lay() {
     o.innerHTML = '<div class="spin">Đang bốc câu…</div>';
     call('gvDeNgauNhien', [mdToken(), locGui(), st.so, st.muc]).then(function (r) { st.lan = r; st.ds = r.ds; xem(); })
@@ -5032,7 +5044,7 @@ function mdNgauNhien(v, loai) {
       var ten = o.querySelector('#kdNNTen').value.trim(), b = this;
       if (!ten) { toast('Hãy đặt tên bộ đề.'); return; }
       b.disabled = true;
-      var mon = st.mon === 'HOA_SINH' ? 'Hoá học + Sinh học' : st.mon === 'BA_MON' ? 'KHTN' : st.mon;
+      var mon = st.mon === 'HOA_SINH' ? 'Hoá học + Sinh học' : st.mon;
       call('gvBoDeLuu', [mdToken(), ten, v.lop, mon, st.ds.map(function (c) { return c.maCau; })]).then(function (r) {
         toast('✅ Đã tạo bộ đề ' + r.ma + ' (' + r.so + ' câu). Xem ở mục Bộ đề.'); ov.remove();
       }, function (e) { b.disabled = false; toast('⚠️ ' + mdLoi(e)); });

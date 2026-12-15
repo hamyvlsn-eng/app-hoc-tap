@@ -5284,7 +5284,20 @@ var KD_MUC = {
   tangtoc: { ten: '🔥 Tăng tốc', phan: [[[1, 2], 0.3, 'Dễ + Vừa'], [[3], 0.5, 'Khá'], [[4, 5], 0.2, 'Khó + Rất khó']] },
   chinhphuc: { ten: '🏆 Chinh phục', phan: [[[2], 0.2, 'Vừa'], [[3], 0.4, 'Khá'], [[4, 5], 0.4, 'Khó + Rất khó']] }
 };
-var KD_MON_GOP = { HOA_SINH: ['Hoá học', 'Sinh học'], BA_MON: ['Vật lý', 'Hoá học', 'Sinh học'] };
+var KD_MON_GOP = { HOA_SINH: ['Hoá học', 'Sinh học'] };
+
+/** Số thứ tự bài trong SGK KHTN của câu (bài ghi "Bài 13. …" → 13; chỉ có chương → bài cuối của chương). 0 nếu không rõ. Hàm thuần. */
+function kdSoBai_(lop, c) {
+  var m = /^\s*bài\s*(\d+)/i.exec(String(c.Bai || ''));
+  if (m) return Number(m[1]);
+  var ch = boDau_(String(c.Chuong || '')), ct = CT_KHTN[String(lop)] || [], so = 0;
+  if (!ch) return 0;
+  ct.forEach(function (x) {
+    if (boDau_(x[1]) !== ch) return;
+    x[2].forEach(function (b) { var k = /^\s*bài\s*(\d+)/i.exec(b); if (k) so = Math.max(so, Number(k[1])); });
+  });
+  return so;
+}
 
 /** Chia n câu theo tỉ lệ (phần dư lớn nhất). Hàm thuần. */
 function kdChiaSo_(n, tiLe) {
@@ -5327,7 +5340,7 @@ function kdLayNgauNhien_(pool, soCau, muc, rnd) {
 }
 var KD_TEN_DK = { 1: 'Dễ', 2: 'Vừa', 3: 'Khá', 4: 'Khó', 5: 'Rất khó' };
 
-/** gvDeNgauNhien(token, loc {lop, mon | 'HOA_SINH' | 'BA_MON', chuong, bai, loai}, soCau, muc, doi?) 
+/** gvDeNgauNhien(token, loc {lop, mon | 'HOA_SINH', chuong, bai, loai, denBai: số bài đã học tới}, soCau, muc, doi?) 
     doi = { tru: [mã đang có], doKho }: lấy 1 câu thay (cùng độ khó nếu còn). */
 function gvDeNgauNhien(token, loc, soCau, muc, doi) {
   gvAuth_(token);
@@ -5335,9 +5348,12 @@ function gvDeNgauNhien(token, loc, soCau, muc, doi) {
   var gop = KD_MON_GOP[loc.mon], l2 = { lop: loc.lop, loai: loc.loai };
   if (!gop) { l2.mon = loc.mon; l2.chuong = loc.chuong; l2.bai = loc.bai; }
   if (!l2.lop) throw new Error('Chọn lớp trước nhé.');
+  var denBai = Math.floor(Number(loc.denBai) || 0);
   var pool = kdLocCau_(nganHang_(), l2).filter(function (c) {
     if (/^(false|0|không)$/i.test(String(c.Bat))) return false;
-    return !gop || gop.indexOf(String(c.Mon)) >= 0;
+    if (gop && gop.indexOf(String(c.Mon)) < 0) return false;
+    if (denBai) { var sb = kdSoBai_(l2.lop, c); if (sb && sb > denBai) return false; }   /* bài chưa học thì bỏ; câu không rõ bài vẫn giữ */
+    return true;
   });
   if (doi) {
     var tru = {}; (doi.tru || []).forEach(function (m) { tru[String(m)] = 1; });
