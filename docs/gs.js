@@ -5286,6 +5286,15 @@ var KD_MUC = {
 };
 var KD_MON_GOP = { HOA_SINH: ['Hoá học', 'Sinh học'] };
 
+/** Câu thuộc phần lớp đã học? daHoc = { bai: {tên không dấu:1}, chuong: {chương học trọn:1} }.
+    Câu có bài: bài phải được tích. Câu chỉ có chương: chương phải được tích trọn. Hàm thuần. */
+function kdDaHoc_(c, daHoc) {
+  var b = boDau_(String(c.Bai || ''));
+  if (b) return !!daHoc.bai[b];
+  var ch = boDau_(String(c.Chuong || ''));
+  return !!(ch && daHoc.chuong[ch]);
+}
+
 /** Số thứ tự bài trong SGK KHTN của câu (bài ghi "Bài 13. …" → 13; chỉ có chương → bài cuối của chương). 0 nếu không rõ. Hàm thuần. */
 function kdSoBai_(lop, c) {
   var m = /^\s*bài\s*(\d+)/i.exec(String(c.Bai || ''));
@@ -5340,7 +5349,7 @@ function kdLayNgauNhien_(pool, soCau, muc, rnd) {
 }
 var KD_TEN_DK = { 1: 'Dễ', 2: 'Vừa', 3: 'Khá', 4: 'Khó', 5: 'Rất khó' };
 
-/** gvDeNgauNhien(token, loc {lop, mon | 'HOA_SINH', chuong, bai, loai, denBai: số bài đã học tới}, soCau, muc, doi?) 
+/** gvDeNgauNhien(token, loc {lop, mon | 'HOA_SINH', chuong, bai, loai, denBai, daHoc: {bai:[], chuong:[]} các bài/chương lớp đã học}, soCau, muc, doi?) 
     doi = { tru: [mã đang có], doKho }: lấy 1 câu thay (cùng độ khó nếu còn). */
 function gvDeNgauNhien(token, loc, soCau, muc, doi) {
   gvAuth_(token);
@@ -5349,10 +5358,17 @@ function gvDeNgauNhien(token, loc, soCau, muc, doi) {
   if (!gop) { l2.mon = loc.mon; l2.chuong = loc.chuong; l2.bai = loc.bai; }
   if (!l2.lop) throw new Error('Chọn lớp trước nhé.');
   var denBai = Math.floor(Number(loc.denBai) || 0);
+  var daHoc = null;
+  if (loc.daHoc && (loc.daHoc.bai || []).length + (loc.daHoc.chuong || []).length) {
+    daHoc = { bai: {}, chuong: {} };
+    (loc.daHoc.bai || []).forEach(function (x) { daHoc.bai[boDau_(String(x))] = 1; });
+    (loc.daHoc.chuong || []).forEach(function (x) { daHoc.chuong[boDau_(String(x))] = 1; });
+  }
   var pool = kdLocCau_(nganHang_(), l2).filter(function (c) {
     if (/^(false|0|không)$/i.test(String(c.Bat))) return false;
     if (gop && gop.indexOf(String(c.Mon)) < 0) return false;
-    if (denBai) { var sb = kdSoBai_(l2.lop, c); if (sb && sb > denBai) return false; }   /* bài chưa học thì bỏ; câu không rõ bài vẫn giữ */
+    if (denBai) { var sb = kdSoBai_(l2.lop, c); if (sb && sb > denBai) return false; }
+    if (daHoc && !kdDaHoc_(c, daHoc)) return false;
     return true;
   });
   if (doi) {

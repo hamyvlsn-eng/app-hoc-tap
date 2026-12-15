@@ -902,6 +902,19 @@ button,input,select,textarea{font-family:inherit}
 .kd-nnluu .btn{width:auto}
 .de-gbtach{margin:16px 2px 6px;font-weight:800;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
 .kd-nnhang{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+
+.kd-nnhoc{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;max-height:34vh;overflow:auto}
+.kd-nnmon{font-weight:800;font-size:13px;color:var(--muted);margin:8px 0 2px}
+.kd-nnch summary{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;list-style:none}
+.kd-nnch summary::-webkit-details-marker{display:none}
+.kd-nnch summary::before{content:'▸';color:var(--muted);width:12px}
+.kd-nnch[open] summary::before{content:'▾'}
+.kd-nnch summary label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.kd-nnch input{width:18px;height:18px;flex:none}
+.kd-nnn{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:12px}
+.kd-nnbai{display:flex;flex-direction:column;gap:4px;padding:0 0 8px 46px}
+.kd-nnbai label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.kd-nnxoa{margin:6px 0 2px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -4964,8 +4977,18 @@ var MD_MUC = [
   ['chinhphuc', '🏆 Chinh phục', '20% Vừa · 40% Khá · 40% Khó']];
 var MD_TEN_DK = { 1: 'Dễ', 2: 'Vừa', 3: 'Khá', 4: 'Khó', 5: 'Rất khó' };
 function mdNgauNhien(v, loai, KD) {
-  var st = { mon: v.mon || '', so: 10, muc: 'khoidong', ds: [], lan: null, den: 0 };
-  try { st.den = Number(localStorage.getItem('kd_den_' + v.lop)) || 0; } catch (e) { }
+  var st = { mon: v.mon || '', so: 10, muc: 'khoidong', ds: [], lan: null, hoc: {} };
+  try { (JSON.parse(localStorage.getItem('kd_dahoc_' + v.lop) || '[]') || []).forEach(function (b) { st.hoc[b] = 1; }); } catch (e) { }
+  var cayLop = (KD && KD.cay && KD.cay[v.lop]) || {};
+  var nhoHoc = function () { try { localStorage.setItem('kd_dahoc_' + v.lop, JSON.stringify(Object.keys(st.hoc))); } catch (e) { } };
+  var soHoc = function () { return Object.keys(st.hoc).length; };
+  /* chương được tích trọn (mọi bài đều tích) – để giữ cả câu chỉ ghi chương */
+  var daHocGui = function () {
+    if (!soHoc()) return null;
+    var ch = [];
+    Object.keys(cayLop).forEach(function (m) { (cayLop[m] || []).forEach(function (c) { if (c.bai.length && c.bai.every(function (b) { return st.hoc[b]; }) && ch.indexOf(c.chuong) < 0) ch.push(c.chuong); }); });
+    return { bai: Object.keys(st.hoc), chuong: ch };
+  };
   var ov = document.createElement('div');
   ov.className = 'kd-sua-ov';
   ov.innerHTML = '<div class="kd-sua kd-nn"><div class="row"><h3 class="sp" style="margin:0">🎲 Tạo đề ngẫu nhiên</h3><button type="button" class="btn ghost de-nho" data-dong>✕</button></div><div id="kdNNTrong"></div></div>';
@@ -4975,15 +4998,15 @@ function mdNgauNhien(v, loai, KD) {
   var tenMon = function (m) { return m === 'HOA_SINH' ? 'Hoá + Sinh' : m; };
   var phamVi = function () {
     var gop = st.mon === 'HOA_SINH' || st.mon !== v.mon;
-    return ['Lớp ' + v.lop, tenMon(st.mon) || 'mọi môn', gop ? '' : (v.bai || v.chuong || ''), loai ? KD_LOAI[loai] || loai : '', st.den ? 'đến Bài ' + st.den : ''].filter(String).join(' · ');
+    return ['Lớp ' + v.lop, tenMon(st.mon) || 'mọi môn', gop ? '' : (v.bai || v.chuong || ''), loai ? KD_LOAI[loai] || loai : '', soHoc() ? soHoc() + ' bài đã học' : ''].filter(String).join(' · ');
   };
   function chon() {
     if (!v.lop) { o.innerHTML = '<p class="de-loi">Chọn <b>Lớp</b> ở bộ lọc trước nhé.</p>'; return; }
     var mons = [['', '— Mọi môn —'], ['Vật lý', 'Vật lý'], ['Hoá học', 'Hoá học'], ['Sinh học', 'Sinh học'], ['HOA_SINH', 'Hoá + Sinh (hỗn hợp)']];
     o.innerHTML = '<div class="muted small" style="margin:4px 0 10px">Lấy câu trong: <b id="kdNNPv"></b>. Chọn Hoá + Sinh hoặc mọi môn thì lấy cả lớp, không theo chương/bài.</div>' +
       '<div class="kd-nnhang"><label class="de-lb">Môn<select id="kdNNMon" class="inp">' + mons.map(function (m) { return '<option value="' + esc(m[0]) + '"' + (m[0] === st.mon ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select></label>' +
-      '<label class="de-lb">Lớp đã học đến<select id="kdNNDen" class="inp"></select></label></div>' +
-      '<div class="muted small" style="margin-top:4px">Câu thuộc bài sau bài này sẽ không bị lấy (theo thứ tự bài trong SGK KHTN).</div>' +
+      '</div><div class="de-lb" style="margin-top:10px">Lớp đã học <span class="muted small" style="font-weight:400">(tích chương; chưa học hết chương thì bấm ▸ để tích từng bài. Không tích gì = lấy mọi bài)</span></div>' +
+      '<div class="kd-nnhoc" id="kdNNHoc"></div>' +
       '<div class="de-lb" style="margin-top:10px">Số câu</div><div class="kd-nnso">' + [10, 15, 20, 30].map(function (n) { return '<button type="button" data-so="' + n + '" class="' + (st.so === n ? 'on' : '') + '">' + n + '</button>'; }).join('') +
       '<input id="kdNNSo" class="inp" type="number" min="1" max="100" placeholder="Số khác" value="' + ([10, 15, 20, 30].indexOf(st.so) < 0 ? st.so : '') + '"></div>' +
       '<div class="de-lb" style="margin-top:10px">Độ khó</div><div class="kd-nnmuc">' + MD_MUC.map(function (m) {
@@ -4991,16 +5014,35 @@ function mdNgauNhien(v, loai, KD) {
       }).join('') + '</div>' +
       '<div class="kd-sua-nut"><button type="button" class="btn" id="kdNNLay">🎲 Lấy ngẫu nhiên</button></div>';
     var pv = function () { o.querySelector('#kdNNPv').textContent = phamVi(); };
-    var veDen = function () {
-      var cay = (KD && KD.cay && KD.cay[v.lop]) || {}, mons2 = st.mon === 'HOA_SINH' ? ['Hoá học', 'Sinh học'] : st.mon ? [st.mon] : Object.keys(cay), ds = [], co = {};
-      mons2.forEach(function (m) { (cay[m] || []).forEach(function (ch) { ch.bai.forEach(function (b) { var k = /^\s*Bài\s*(\d+)/i.exec(b); if (k && !co[b]) { co[b] = 1; ds.push([Number(k[1]), b]); } }); }); });
-      ds.sort(function (a, b) { return a[0] - b[0]; });
-      if (st.den && !ds.some(function (x) { return x[0] === st.den; })) st.den = 0;
-      o.querySelector('#kdNNDen').innerHTML = '<option value="0">— Tất cả các bài —</option>' + ds.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === st.den ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+    var veHoc = function () {
+      var moSan = {}, cu = o.querySelector('#kdNNHoc');
+      if (cu) Array.prototype.forEach.call(cu.querySelectorAll('details[open] [data-ch]'), function (x) { moSan[x.dataset.ch] = 1; });
+      var mons2 = st.mon === 'HOA_SINH' ? ['Hoá học', 'Sinh học'] : st.mon ? [st.mon] : Object.keys(cayLop), co = {}, h = '';
+      mons2.forEach(function (m) {
+        var chs = (cayLop[m] || []).filter(function (c) { if (co[c.chuong] || !c.bai.length) return false; co[c.chuong] = 1; return true; });
+        if (!chs.length) return;
+        if (mons2.length > 1) h += '<div class="kd-nnmon">' + esc(m) + '</div>';
+        chs.forEach(function (c) {
+          var n = c.bai.filter(function (b) { return st.hoc[b]; }).length;
+          h += '<details class="kd-nnch"' + ((n && n < c.bai.length) || moSan[c.chuong] ? ' open' : '') + '><summary><label onclick="event.stopPropagation()"><input type="checkbox" data-ch="' + esc(c.chuong) + '"' + (n === c.bai.length ? ' checked' : '') + '> ' + esc(c.chuong) + '</label>' +
+            '<span class="kd-nnn">' + (n ? n + '/' + c.bai.length + ' bài · ' : '') + 'chọn bài</span></summary><div class="kd-nnbai">' +
+            c.bai.map(function (b) { return '<label><input type="checkbox" data-b="' + esc(b) + '"' + (st.hoc[b] ? ' checked' : '') + '> ' + esc(b) + '</label>'; }).join('') + '</div></details>';
+        });
+      });
+      var o2 = o.querySelector('#kdNNHoc');
+      o2.innerHTML = (h || '<div class="muted small">Chưa có chương trình cho lớp này.</div>') + (soHoc() ? '<button type="button" class="kd-nnxoa" id="kdNNXoa">Bỏ tích hết</button>' : '');
+      Array.prototype.forEach.call(o2.querySelectorAll('[data-ch]'), function (x) {
+        var d = x.closest('details'), bs = d.querySelectorAll('[data-b]'), n = d.querySelectorAll('[data-b]:checked').length;
+        x.indeterminate = n > 0 && n < bs.length;
+        x.onchange = function () { Array.prototype.forEach.call(bs, function (b) { if (x.checked) st.hoc[b.dataset.b] = 1; else delete st.hoc[b.dataset.b]; }); nhoHoc(); pv(); veHoc(); };
+      });
+      Array.prototype.forEach.call(o2.querySelectorAll('[data-b]'), function (x) {
+        x.onchange = function () { if (x.checked) st.hoc[x.dataset.b] = 1; else delete st.hoc[x.dataset.b]; nhoHoc(); pv(); veHoc(); };
+      });
+      var xoa = o2.querySelector('#kdNNXoa'); if (xoa) xoa.onclick = function () { st.hoc = {}; nhoHoc(); pv(); veHoc(); };
     };
-    pv(); veDen();
-    o.querySelector('#kdNNMon').onchange = function () { st.mon = this.value; pv(); veDen(); };
-    o.querySelector('#kdNNDen').onchange = function () { st.den = Number(this.value) || 0; pv(); try { localStorage.setItem('kd_den_' + v.lop, String(st.den)); } catch (e) { } };
+    pv(); veHoc();
+    o.querySelector('#kdNNMon').onchange = function () { st.mon = this.value; pv(); veHoc(); };
     Array.prototype.forEach.call(o.querySelectorAll('[data-so]'), function (b) {
       b.onclick = function () { st.so = Number(b.dataset.so); o.querySelector('#kdNNSo').value = ''; Array.prototype.forEach.call(o.querySelectorAll('[data-so]'), function (x) { x.classList.toggle('on', x === b); }); };
     });
@@ -5010,7 +5052,7 @@ function mdNgauNhien(v, loai, KD) {
     });
     o.querySelector('#kdNNLay').onclick = lay;
   }
-  function locGui() { var gop = st.mon === 'HOA_SINH' || st.mon !== v.mon; return { lop: v.lop, mon: st.mon, chuong: gop ? '' : v.chuong, bai: gop ? '' : v.bai, loai: loai || '', denBai: st.den || 0 }; }
+  function locGui() { var gop = st.mon === 'HOA_SINH' || st.mon !== v.mon; return { lop: v.lop, mon: st.mon, chuong: gop ? '' : v.chuong, bai: gop ? '' : v.bai, loai: loai || '', daHoc: daHocGui() }; }
   function lay() {
     o.innerHTML = '<div class="spin">Đang bốc câu…</div>';
     call('gvDeNgauNhien', [mdToken(), locGui(), st.so, st.muc]).then(function (r) { st.lan = r; st.ds = r.ds; xem(); })
