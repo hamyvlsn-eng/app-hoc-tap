@@ -2333,6 +2333,8 @@ function gvDeSuaCau(token, maCau, chu, tt) {
   var lop = /^[6-9]$/.test(String(tt.lop || '')) ? String(tt.lop) : '';
   var mon = (typeof KD_MON !== 'undefined' && KD_MON.indexOf(tt.mon) >= 0) ? tt.mon : '';
   var bai = deChuanChu_(tt.bai || '').slice(0, 150);
+  var chB = bai && typeof kdChuongCuaBai_ === 'function' ? kdChuongCuaBai_(lop, bai) : '';
+  if (chB) chuong = chB;
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -4390,6 +4392,16 @@ function kdCay_() {
   return out;
 }
 
+/** Chương SGK chứa bài (theo lớp; không rõ lớp thì tìm ở mọi lớp, chỉ nhận khi duy nhất). '' nếu không thấy. Hàm thuần. */
+function kdChuongCuaBai_(lop, bai) {
+  var k = boDau_(bai), ra = [];
+  if (!k) return '';
+  (/^[6-9]$/.test(String(lop || '')) ? [String(lop)] : Object.keys(CT_KHTN)).forEach(function (l) {
+    (CT_KHTN[l] || []).forEach(function (c) { c[2].forEach(function (b) { if (boDau_(b) === k && ra.indexOf(c[1]) < 0) ra.push(c[1]); }); });
+  });
+  return ra.length === 1 ? ra[0] : '';
+}
+
 /* ---------- Bảng ---------- */
 
 var KD_BODE_HEAD = ['MaBoDe', 'Ten', 'Lop', 'Mon', 'DsMaCau', 'GiaoVien', 'TaoLuc', 'Nguon', 'Bat'];
@@ -5634,7 +5646,10 @@ function gvDeGanBai(token, lop, ds) {
       var x = can[String(r[0])]; if (!x) return;
       if (!tatCa && String(r[10]) !== gv.ten) { boQua++; return; }
       sh.getRange(i + 2, cB, 1, 1).setValue(x.bai);
-      if (x.chuong && !cmKhopCh_(r[cC - 1], x.chuong)) sh.getRange(i + 2, cC, 1, 1).setValue(x.chuong);
+      /* chương luôn khớp theo bài (câu nằm nhầm chương thì tự chuyển) */
+      var chB = typeof kdChuongCuaBai_ === 'function' ? kdChuongCuaBai_(/^[6-9]$/.test(String(lop || '')) ? lop : r[cL - 1], x.bai) : '';
+      if (chB && String(r[cC - 1]) !== chB) sh.getRange(i + 2, cC, 1, 1).setValue(chB);
+      else if (!chB && x.chuong && !cmKhopCh_(r[cC - 1], x.chuong)) sh.getRange(i + 2, cC, 1, 1).setValue(x.chuong);
       if (/^[6-9]$/.test(String(lop || '')) && !String(r[cL - 1] || '').trim()) sh.getRange(i + 2, cL, 1, 1).setValue(String(lop));
       so++;
     });

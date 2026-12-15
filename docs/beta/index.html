@@ -850,6 +850,15 @@ button,input,select,textarea{font-family:inherit}
 
 .de-roi{font-size:12px;font-weight:700;color:#b35c00;white-space:nowrap}
 .de-roi.nop{color:#c92a2a}
+
+/* nút Sửa / Bỏ ở mỗi câu */
+.kd-cnut{display:inline-flex;gap:6px;margin-left:auto;float:right}
+.kd-cnut .kd-suanut{min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}
+.kd-cnut .kd-bonut{color:#b4471f;border-color:#f0c9b8}
+.kd-cau.tat .kd-cnut .kd-bonut,.de-gbh.tat .kd-cnut .kd-bonut{color:var(--primary);border-color:var(--line)}
+.de-gbh.tat{opacity:.6}
+.de-gbh .de-gbc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.de-gbh .de-gbc .kd-cnut{float:none}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -4217,7 +4226,7 @@ function mdTheCau(c, chon) {
     '<div class="sp"><div class="kd-meta"><span class="tag">' + esc(KD_LOAI[c.loai] || c.loai) + '</span> <b>' + esc(c.maCau) + '</b> · ' +
     esc([c.lop ? 'Lớp ' + c.lop : '', c.mon, c.bai || c.chuong, c.doKho ? 'Độ khó ' + c.doKho : ''].filter(String).join(' · ')) +
     (c.lam ? ' <span class="kd-tile" title="Tỉ lệ học sinh làm đúng">📊 ' + c.tiLe + '% đúng · ' + c.lam + ' lượt</span>' : '') +
-    ' <button type="button" class="kd-suanut" data-suacau="' + esc(c.maCau) + '">✏️ Sửa</button></div>' +
+    '<span class="kd-cnut"><button type="button" class="kd-suanut" data-suacau="' + esc(c.maCau) + '">✏️ Sửa</button>' + mdNutBo(c) + '</span></div>' +
     '<div class="qde">' + deHtml(c.de) + '</div>' +
     (c.anh ? '<div class="md-anhxem">' + String(c.anh).split(';').filter(String).map(function (u) { return '<span class="md-anh1"><img src="' + esc(u) + '" alt="" loading="lazy"></span>'; }).join('') + '</div>' : '') + lc +
     (c.loiGiai ? '<div class="muted small">💡 ' + deHtml(c.loiGiai) + '</div>' : '') + '</div></label>';
@@ -4506,8 +4515,9 @@ function mdVeGanBai(el, KD) {
     var h = '<div class="card"><b>' + r.cau.length + ' câu</b> · ' + (r.cau.length - chua) + ' đã gắn bài · ' + chua + ' chưa gắn' + (goiY ? ' (' + goiY + ' câu có gợi ý)' : '') + '</div>';
     if (!r.cau.length) h += '<div class="card muted">Chương này chưa có câu nào.</div>';
     h += r.cau.map(function (c, i) {
-      return '<div class="card de-gbh"><div class="de-gbd"><span class="chip">' + esc(c.maCau) + '</span> ' + esc(String(c.de).slice(0, 160)) + (String(c.de).length > 160 ? '…' : '') + '</div>' +
-        '<div class="de-gbc">' + chon(c, i) + (c.baiGoiY ? '<span class="de-gbg">🔮 gợi ý</span>' : '') + '</div></div>';
+      return '<div class="card de-gbh' + (c.bat ? '' : ' tat') + '"><div class="de-gbd"><span class="chip">' + esc(c.maCau) + '</span> ' + esc(String(c.de).slice(0, 160)) + (String(c.de).length > 160 ? '…' : '') + '</div>' +
+        '<div class="de-gbc">' + chon(c, i) + (c.baiGoiY ? '<span class="de-gbg">🔮 gợi ý</span>' : '') +
+        '<span class="kd-cnut"><button type="button" class="kd-suanut" data-suacau="' + esc(c.maCau) + '">✏️ Sửa</button>' + mdNutBo(c) + '</span></div></div>';
     }).join('');
     if (r.cau.length) h += '<div class="de-gbf"><span class="muted small" id="kdGDem"></span><button class="btn" id="kdGLuu">💾 Lưu</button></div>';
     $('kdGKq').innerHTML = h;
@@ -4656,6 +4666,26 @@ function mdSuaCau(maCau) {
     };
   }
 }
+/* Nút Bỏ / Bật lại ở mỗi câu: bỏ = tắt câu khỏi kho (học sinh không gặp nữa, vẫn giữ trong kho để bật lại) */
+function mdNutBo(c) {
+  return '<button type="button" class="kd-suanut kd-bonut" data-tatcau="' + esc(c.maCau) + '" data-bat="' + (c.bat === false ? '1' : '0') + '">' + (c.bat === false ? '↩ Bật lại' : '🚫 Bỏ') + '</button>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('[data-tatcau]') : null;
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var ma = b.getAttribute('data-tatcau'), bat = b.getAttribute('data-bat') === '1';
+  if (!bat && !confirm('Bỏ câu ' + ma + '? Học sinh sẽ không gặp câu này khi luyện nữa (vẫn giữ trong kho, bật lại được).')) return;
+  b.disabled = true;
+  call('gvDeTat', [mdToken(), ma, bat]).then(function (r) {
+    b.disabled = false;
+    var the = b.closest('.kd-cau, .de-gbh, .card');
+    if (the) the.classList.toggle('tat', !r.bat);
+    b.setAttribute('data-bat', r.bat ? '0' : '1');
+    b.textContent = r.bat ? '🚫 Bỏ' : '↩ Bật lại';
+    toast(r.bat ? '✅ Đã bật lại câu ' + ma : '🚫 Đã bỏ câu ' + ma);
+  }).catch(function (er) { b.disabled = false; toast('⚠️ ' + mdLoi(er)); });
+}, true);
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest ? e.target.closest('[data-suacau]') : null;
   if (!b) return;
