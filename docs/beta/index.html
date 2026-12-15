@@ -1189,6 +1189,7 @@ button,input,select,textarea{font-family:inherit}
 .gv-lsem{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .gv-lsem span{background:var(--primary-soft);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
 .gv-lsem span b{color:#1e7a46;margin-left:2px}.gv-lsem span b.am{color:#c92a2a}
+.gv-bd.gv-bd-kh{width:auto;min-width:44px;padding:0 10px;border-radius:999px;font-size:15px}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -6113,7 +6114,12 @@ function gvVeLichSu_() {
       var dg = Number(x.diem), ai = x.soEm > 1 ? x.soEm + ' em' : (x.tenEm || '1 em');
       h += '<div class="gv-ls"><span class="gv-lsi">' + esc(x.icon || '⭐') + '</span><div class="gv-lsn"><b>' + esc(x.ten || 'Điểm') + '</b> · ' + esc(ai) +
         '<small>' + esc(x.thoiGian) + ' · ' + esc(x.giaoVien) + (x.nguon === 'zoom' ? ' · 💬 Zoom' : x.nguon === 'quiz' ? ' · 🎯 Quiz' : (x.nguon === 'tudong' ? ' · 🤖 tự động' : '')) + '</small></div>' +
-        '<span class="gv-bd gv-bd-l' + (dg < 0 ? ' neg' : '') + '">' + (dg > 0 ? '+' : (dg < 0 ? '−' : '')) + Math.abs(dg) + '</span>' +
+        (function () {
+          var ds2 = (x.dsDiem || []).map(Number), mn = ds2.length ? Math.min.apply(null, ds2) : dg, mx = ds2.length ? Math.max.apply(null, ds2) : dg;
+          var f = function (v) { return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v); };
+          return mn === mx ? '<span class="gv-bd gv-bd-l' + (dg < 0 ? ' neg' : '') + '">' + f(dg) + '</span>'
+            : '<span class="gv-bd gv-bd-l gv-bd-kh' + (mx < 0 ? ' neg' : '') + '" title="Mỗi em một số điểm khác nhau">' + f(mn) + '…' + f(mx).replace('+', '') + '</span>';
+        })() +
         '<button class="gv-nut gv-xl" data-xl="' + esc(x.maLan) + '">Xem lại</button><button class="gv-nut gv-do" data-ml="' + esc(x.maLan) + '">Xoá</button></div>' +
         '<div class="gv-lsct" id="gvCt' + esc(x.maLan) + '" hidden>' + (x.ghiChu ? '<div class="muted small">📝 ' + esc(x.ghiChu) + '</div>' : '') +
         '<div class="gv-lsem">' + (x.dsEm || []).map(function (t, k) {
