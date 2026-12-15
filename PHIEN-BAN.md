@@ -1,0 +1,62 @@
+# App Học Tập – các phiên bản
+
+Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một phiên bản.
+Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
+Số phiên bản hiện ở cuối màn Tôi của học sinh.
+
+## 1.6.0 – 15/12/2026 12:37
+**Cộng điểm**
+- Tab Zoom đổi tên thành ➕ Cộng điểm, gồm 💬 Chat Zoom và 🎯 Quiz.
+- Quiz: đọc ảnh, PDF (quiz.com), Excel (Wayground/Quizizz). Cộng cho em đạt ngưỡng 60% / 75% / số tự gõ, mặc định +1.
+- Quiz: em bị văng ra rồi vào làm tiếp thì cộng dồn các lượt.
+- Nhớ tên Zoom/quiz ngay khi gán, dùng chung giữa các lớp em đó học.
+- Em bỏ quá 40% câu quiz nhận lời nhắn riêng ở màn Tôi.
+
+**Học sinh**
+- Bấm Nộp bài hiện hộp "Em chắc chắn muốn nộp bài?".
+- Nút "Khiếu nại câu này" dưới nút Nộp bài và ở màn kết quả, chọn lí do (đáp án sai, không đúng lớp/chương, đề thiếu dữ kiện, hình lỗi, lỗi khác).
+- Mở app lần đầu không còn bật chúc mừng huy hiệu đã có từ trước; bảng chúc mừng đợi hướng dẫn xong mới hiện.
+
+**Kho đề (giáo viên)**
+- Tab ⚑ Khiếu nại: xem câu bị khiếu nại, sửa/bỏ/chuyển lớp ngay tại đó, bấm "Đã sửa xong" hoặc "Câu đúng" để nhắn lại cho các em.
+- Mỗi câu có nút ✏️ Sửa, 🚫 Bỏ / ↩ Bật lại, 🔀 Không thuộc lớp/môn này?.
+- Sửa câu: đổi lớp/môn thì danh sách chương, bài đổi theo; chương luôn khớp theo bài.
+- 🎲 Tạo đề ngẫu nhiên: chọn môn (có Hoá + Sinh), số câu, 4 mức độ khó (Khởi động, Vững vàng, Tăng tốc, Chinh phục), tích chương/bài lớp đã học; xem trước, đổi từng câu rồi tạo bộ đề.
+- Gắn bài: câu đã gắn bài xuống cuối danh sách.
+
+**Sửa lỗi**
+- Giáo viên đăng nhập bằng mã (GV005…) không vào được do mật khẩu nằm ở dòng phụ.
+- Sửa 93 câu có bài nhưng lệch chương trong ngân hàng câu.
+
+## 1.5.1 – 15/12/2026 07:26 (patch)
+- Rời bài trên iPad chỉ tính 1 lần (trước bị tính 2 lần rồi tự nộp).
+
+## 1.5.0 – 15/12/2026 07:18
+- Thông báo đẩy, thách đấu.
+- Bạn chưa đăng nhập vẫn hiện trong lớp và bảng xếp hạng (tên + quả trứng, điểm khoá).
+- iPad nằm ngang chia 2 cột; sửa lỗi lặp nút "Hướng dẫn".
+- Ô điểm chữ trắng trên nền xanh.
+
+## 1.4.0 – 14/12/2026 18:09
+- Zoom: nhận tin rác và em nói chuyện nhiều.
+- Kho đề: giao đề, ảnh trong câu, báo câu trùng, độ khó, hẹn giờ, theo dõi rời bài.
+- Hướng dẫn từng bước cho học sinh và giáo viên.
+- Nút Thoát trên đầu; thử thách theo lớp 60 câu/bạn; màn EXP cho giáo viên.
+- Huy hiệu chuỗi; lịch sử điểm lớp cho học sinh.
+
+## 1.3.0 – 13/12/2026 15:02
+- Chọn buổi khi cộng điểm chat Zoom.
+- Nhắc việc sau buổi học; nút chấm bài với Claude.
+
+## 1.2.1 – 09/12/2026 23:51 (patch)
+- Sửa lỗi nộp bài (vé đề).
+- Thẻ Nhiệm vụ chuyển sang Luyện đề; nút chọn/bỏ chọn ở Zoom.
+
+## 1.2.0 – 08/12/2026 15:54
+- Nút Sửa câu ở Kho đề; phông chữ Nunito; lưới học sinh màn giáo viên đều ô.
+
+## 1.1.0 – 08/12/2026 09:11
+- Bỏ nhãn BETA; độ khó / chương riêng từng câu; xếp hạng "Lớp em" tính theo từng lớp.
+
+## 1.0.0 – 05/12/2026
+- Bản đầu tiên chạy trên Supabase.

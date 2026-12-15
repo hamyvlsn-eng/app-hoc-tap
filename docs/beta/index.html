@@ -1571,7 +1571,7 @@ button,input,select,textarea{font-family:inherit}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '0.9.0';
+var APP_VER_WEB = '1.6.0';
 var EXEC_ID = 'SUPABASE';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
 
@@ -2118,7 +2118,7 @@ function veToi() {
     return '<div class="badge ' + (b.dat ? '' : 'off') + '" title="' + esc(b.moTa) + '" style="background:var(--' + mauHH[i % mauHH.length] + '-soft)"><span class="ic">' + (ic[b.ma] || '🏅') + '</span><b>' + esc(b.ten) + '</b><div class="muted" style="font-size:11px">' + esc(b.moTa) + '</div></div>';
   }).join('') + '</div><div id="slot-toi-cuoi"></div>';
   h += '<div class="card"><div class="row"><div class="who" style="margin:0;flex:1"><div class="av">' + esc(String(d.hs.hoTen || '?').trim().split(/\s+/).pop().charAt(0).toUpperCase()) + '</div><div class="nm"><b>' + esc(d.hs.hoTen) + '</b><small>' + esc(d.hs.ma) + ' · ' + esc(d.hs.lop) + '</small></div></div></div></div>';
-  h += '<button class="btn ghost" id="bOut">Đăng xuất</button><p class="foot">Phiên bản ' + esc(d.ver) + ' / ' + APP_VER_WEB + '</p>';
+  h += '<button class="btn ghost" id="bOut">Đăng xuất</button><p class="foot">Phiên bản ' + APP_VER_WEB + '</p>';
   $('app').innerHTML = h;
   HOOK('sau_ve', $('app').dataset.v);
   $('bOut').onclick = function () { if (confirm('Đăng xuất?')) dangXuat(); };
