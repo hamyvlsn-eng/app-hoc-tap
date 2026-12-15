@@ -930,6 +930,25 @@ button,input,select,textarea{font-family:inherit}
 .kd-nnch input:hover,.kd-nnbai input:hover{outline:2px solid var(--ink);outline-offset:1px;border-radius:3px}
 .kd-nnbai label{border-radius:6px;padding:3px 6px}
 .kd-nnbai label:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);font-weight:600}
+
+.kd-thieu summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.kd-thieu summary::-webkit-details-marker{display:none}
+.kd-thieu summary::before{content:'▸';color:var(--muted)}
+.kd-thieu details[open] summary::before{content:'▾'}
+.kd-thieu summary:hover b{text-decoration:underline}
+.kd-thieuso{margin-left:auto;background:#fff1e6;color:#a6420d;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.kd-thieuso.du{background:#e6f4ea;color:#1e6b34}
+.kd-thieuds{margin-top:10px;display:flex;flex-direction:column;gap:12px;max-height:60vh;overflow:auto}
+.kd-thieuh{font-weight:800;margin-bottom:4px}
+.kd-thieuc{display:grid;grid-template-columns:auto 1fr 120px auto;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 8px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.kd-thieuc:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.kd-thieuc:hover .kd-thieuten{font-weight:700}
+.kd-thieumon{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.kd-thieumon.ml{background:#e3effd;color:#1d4f91}.kd-thieumon.mh{background:#fdeee3;color:#9a4a12}.kd-thieumon.ms{background:#e6f4ea;color:#1e6b34}.kd-thieumon.mc{background:#efe9fb;color:#5a3d99}
+.kd-thieubar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.kd-thieubar i{display:block;height:100%;background:#e8590c;border-radius:99px}
+.kd-thieun{font-size:12px;color:var(--muted);white-space:nowrap}
+@media (max-width:600px){.kd-thieuc{grid-template-columns:auto 1fr}.kd-thieubar,.kd-thieun{grid-column:2}}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -4074,6 +4093,7 @@ function mdVeThem(el, KD) {
     '<button type="button" class="btn" id="deDoc" style="margin-top:12px">🔍 Đọc</button></div>' +
     '<div id="deKq"></div>' +
     '<div class="card"><div class="row"><b class="sp">Câu đã up gần đây</b><button type="button" class="btn ghost de-nho" id="deTai">↻</button></div><div id="deGan" class="muted small" style="margin-top:8px">Đang tải…</div></div></div>';
+  mdVeThieu(el, KD);
   var ta = $('deChu');
   var dsChCo = [];
   function lapDsAll() {   /* gợi ý chương cho từng câu: đủ mục lục SGK, lớp/môn đang chọn lên trước, rồi chương đã có trong kho */
@@ -5163,6 +5183,59 @@ function mdInBoDe(bd) {
   if (!con) inNgay();
   imgs.forEach(function (im) { if (im.complete) { if (!--con) inNgay(); } else im.onload = im.onerror = function () { if (!--con) inNgay(); }; });
   setTimeout(inNgay, 3000);
+}
+
+/* ---------- Chương còn thiếu câu (mục tiêu 40 câu / chương / môn / lớp) ---------- */
+var MD_MUC_TIEU = 40;
+function mdVeThieu(el, KD) {
+  var cay = (KD && KD.cay) || {}, dem = (KD && KD.dem) || {}, ds = [], tong = 0, du = 0;
+  ['6', '7', '8', '9'].forEach(function (l) {
+    var mons = Object.keys(cay[l] || {}), chung = {};
+    /* chương chung cả 3 môn (Mở đầu): đếm gộp, hiện 1 lần */
+    mons.forEach(function (m) { (cay[l][m] || []).forEach(function (c) { chung[c.chuong] = (chung[c.chuong] || 0) + 1; }); });
+    var daCo = {};
+    mons.forEach(function (m) {
+      (cay[l][m] || []).forEach(function (c) {
+        var gop = chung[c.chuong] > 1;
+        if (gop && daCo[c.chuong]) return;
+        daCo[c.chuong] = 1;
+        var n = gop ? mons.reduce(function (t, m2) { return t + (Number(dem[[l, m2, c.chuong].join('|')]) || 0); }, 0) : Number(dem[[l, m, c.chuong].join('|')]) || 0;
+        tong++;
+        if (n >= MD_MUC_TIEU) { du++; return; }
+        ds.push({ lop: l, mon: m, monHien: gop ? 'KHTN' : m, chuong: c.chuong, n: n });
+      });
+    });
+  });
+  var hop = document.createElement('div');
+  hop.className = 'card kd-thieu';
+  if (!tong) return;
+  var theoLop = {};
+  ds.forEach(function (x) { (theoLop[x.lop] = theoLop[x.lop] || []).push(x); });
+  hop.innerHTML = '<details' + (ds.length ? '' : '') + '><summary><b>📊 Chương còn thiếu câu</b> <span class="muted small">mục tiêu ' + MD_MUC_TIEU + ' câu / chương · ' + du + '/' + tong + ' chương đã đủ</span>' +
+    (ds.length ? '<span class="kd-thieuso">' + ds.length + ' chương thiếu</span>' : '<span class="kd-thieuso du">Đủ hết 🎉</span>') + '</summary>' +
+    '<div class="kd-thieuds">' + Object.keys(theoLop).map(function (l) {
+      var cs = theoLop[l], thieu = cs.reduce(function (t, x) { return t + MD_MUC_TIEU - x.n; }, 0);
+      return '<div class="kd-thieulop"><div class="kd-thieuh">Lớp ' + l + ' <span class="muted small">· ' + cs.length + ' chương thiếu, cần thêm ' + thieu + ' câu</span></div>' + cs.map(function (x) {
+        var pt = Math.round(x.n * 100 / MD_MUC_TIEU);
+        return '<button type="button" class="kd-thieuc" data-lop="' + esc(x.lop) + '" data-mon="' + esc(x.mon) + '" data-ch="' + esc(x.chuong) + '" title="Bấm để chọn chương này ở ô thêm câu">' +
+          '<span class="kd-thieumon m' + (x.monHien === 'Vật lý' ? 'l' : x.monHien === 'Hoá học' ? 'h' : x.monHien === 'Sinh học' ? 's' : 'c') + '">' + esc(x.monHien) + '</span>' +
+          '<span class="kd-thieuten">' + esc(x.chuong) + '</span>' +
+          '<span class="kd-thieubar"><i style="width:' + pt + '%"></i></span><span class="kd-thieun"><b>' + x.n + '</b>/' + MD_MUC_TIEU + ' · thiếu ' + (MD_MUC_TIEU - x.n) + '</span></button>';
+      }).join('') + '</div>';
+    }).join('') + '</div></details>';
+  var dau = el.querySelector('.de-kho') || el;
+  dau.insertBefore(hop, dau.firstChild);
+  Array.prototype.forEach.call(hop.querySelectorAll('[data-ch]'), function (b) {
+    b.onclick = function () {
+      var lop = $('kdTLop'), mon = $('kdTMon'), ch = $('kdTChuong');
+      if (!lop) return;
+      lop.value = b.dataset.lop; lop.onchange();
+      mon.value = b.dataset.mon; mon.onchange();
+      ch.value = b.dataset.ch; ch.onchange();
+      lop.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast('Đã chọn ' + 'Lớp ' + b.dataset.lop + ' · ' + b.dataset.ch + ' ở ô thêm câu');
+    };
+  });
 }
 /* Màn giáo viên: EXP học sinh (gvExp). Đăng ký vào GV.man như mod_de. */
 var MX = { lop: '', sap: 'tong', tim: '', du: null };
