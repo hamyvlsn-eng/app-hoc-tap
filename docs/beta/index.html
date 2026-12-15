@@ -682,6 +682,13 @@ button,input,select,textarea{font-family:inherit}
   #app[data-v=toi] > .sec-hh{break-before:column;-webkit-column-break-before:always;margin-top:0}
   #app[data-v=toi] .badges.fx-an{grid-template-columns:repeat(4,1fr)}
 }
+/* iPad ngang / máy tính (2 cột): khu Thách đấu và thẻ thử thách trải hết ngang; tiêu đề mục không tách khỏi thẻ của nó */
+@media (min-width:900px){
+  #app[data-v=luyen] > #tdKhung,#app[data-v=luyen] > #slot-luyen-top{column-span:all;-webkit-column-span:all}
+  #app[data-v=luyen] > #tdKhung{margin-bottom:6px}
+  #app[data-v] .sec{break-after:avoid;-webkit-column-break-after:avoid;break-inside:avoid}
+  #app[data-v] .ch-card,#app[data-v] .nv-the,#app[data-v] .tt-card,#app[data-v] .td-card{break-inside:avoid;-webkit-column-break-inside:avoid}
+}
 /* mod_de.css */
 /* Mô-đun D v0.7: kiểu câu mới + kho đề (tiền tố de-) */
 .de-c0{--dc:var(--primary);--dcs:var(--primary-soft);--dci:var(--primary-ink)}
@@ -1063,6 +1070,13 @@ button,input,select,textarea{font-family:inherit}
 .who .nm b.ten-chuoi #tieuDe{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ten-chuoi .gv-chuoi{flex:none;margin:-6px 0 -2px}
 .ten-chuoi .gv-chuoi svg{width:26px;height:31px;transform:translateY(-3px)}
+
+/* điểm trên nền xanh: chữ trắng */
+.gv-bd{background:#1f8a5b;color:#fff}
+.gv-bd.neg{background:var(--bad);color:#fff}
+/* em chưa đăng nhập app */
+.gv-o.gv-chua{border-style:dashed}
+.gv-chua-n{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px;text-align:center;line-height:1.2}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -1153,9 +1167,17 @@ button,input,select,textarea{font-family:inherit}
 .dl-gd-them{display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;font-size:14px}
 
 /* bạn chưa từng vào app: không tên, không điểm, xếp cuối */
-.dl-o.dl-an{opacity:.55;cursor:default;border-style:dashed;box-shadow:none;background:transparent}
+.dl-o.dl-an{opacity:.85;cursor:default;border-style:dashed;box-shadow:none;background:transparent}
 .dl-an-ic{font-size:26px;line-height:1;margin:14px 0 6px;filter:grayscale(1)}
 .dl-o.dl-an .dl-ten{color:var(--muted);font-weight:600}
+
+/* bạn chưa đăng nhập: vẫn hiện tên, điểm khoá */
+.dl-o.dl-an .dl-ten{color:var(--ink);font-weight:700}
+.dl-hy.khoa{background:var(--line);color:var(--muted);font-size:12px}
+.dl-chua{display:block;font-size:11px;color:var(--muted);margin-top:2px;text-align:center;line-height:1.2}
+.dl-an-ic{filter:grayscale(1);opacity:.6}
+/* điểm trên nền xanh: chữ trắng */
+.dl-hy.duong{background:#1f8a5b;color:#fff}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -5000,9 +5022,10 @@ function gvVeLuoi_() {
   var h = '<button class="gv-o gv-lop" data-ma="*LOP*"><span class="gv-lv">🏫</span><b>Cả lớp</b><span class="gv-bd' + (d.tongLop < 0 ? ' neg' : '') + '">' + (d.tongLop == null ? ds.length : d.tongLop) + '</span></button>';
   ds.forEach(function (x) {
     var d0 = Number(x.diem) || 0, sz = 54 + Math.min(Number(x.cap) || 0, 8) * 5;
-    h += '<button class="gv-o' + (GVS.chon[x.ma] ? ' chon' : '') + '" data-ma="' + esc(x.ma) + '">' +
+    h += '<button class="gv-o' + (GVS.chon[x.ma] ? ' chon' : '') + (x.chuaVao ? ' gv-chua' : '') + '" data-ma="' + esc(x.ma) + '"' + (x.chuaVao ? ' title="Em chưa đăng nhập app lần nào"' : '') + '>' +
       '<span class="gv-lv" style="width:' + sz + '%">' + gvLvSvg_(x) + '</span>' +
       '<b>' + esc(x.ten) + '</b>' + gvChuoiSvg_(x.chuoi) + '<span class="gv-bd' + (d0 < 0 ? ' neg' : '') + '">' + (d0 > 0 ? '+' : (d0 < 0 ? '−' : '')) + Math.abs(d0) + '</span>' +
+      (x.chuaVao ? '<span class="gv-chua-n">Chưa đăng nhập</span>' : '') +
       (GVS.chon[x.ma] ? '<i class="gv-tick">✓</i>' : '') + '</button>';
   });
   if (!ds.length) h += '<div class="warn" style="grid-column:1/-1">Lớp chưa có học sinh.</div>';
@@ -5758,12 +5781,22 @@ function hdBuoc(i) {
     };
   }
   HD.el = el;
-  if (el && el.id !== 'nav') {
-    var r = el.getBoundingClientRect();
-    if (r.top < 70 || r.bottom > window.innerHeight - 200) el.scrollIntoView({ block: r.height > window.innerHeight * 0.5 ? 'start' : 'center' });
-  }
+  if (el && el.id !== 'nav') hdCuon_(el);
   setTimeout(hdDat0, 30);
   hop.querySelector('[data-hd=tiep]').focus({ preventScroll: true });
+}
+/* cuộn cho phần đang chỉ nằm trọn trong vùng nhìn thấy, tránh thanh mục dính ở đầu (iPad ngang / máy tính) hoặc ở đáy (điện thoại) */
+function hdCuon_(el) {
+  var nav = document.getElementById('nav'), H = window.innerHeight, tren = 12, duoi = 12;
+  if (nav && getComputedStyle(nav).display !== 'none') {
+    var n = nav.getBoundingClientRect();
+    if (n.height && n.top < H / 2) tren = Math.max(tren, n.bottom + 10); else if (n.height) duoi = Math.max(duoi, H - n.top + 10);
+  }
+  if (el.id === 'tbBtn' || (el.closest && el.closest('.brand'))) { window.scrollTo(0, 0); return; }
+  var r = el.getBoundingClientRect(), cho = H - tren - duoi - 190, dich = 0;
+  if (r.top < tren) dich = r.top - tren;
+  else if (r.bottom > tren + Math.max(cho, 120)) dich = r.height > cho ? r.top - tren : r.bottom - (tren + cho);
+  if (dich) window.scrollBy(0, dich);
 }
 /* đặt khung sáng + ô giải thích cạnh phần đang chỉ */
 function hdDat0() {
@@ -5943,7 +5976,7 @@ function dlLuoi_() {
   h += '<div class="dl-o dl-lop"><span class="dl-lop-ic">🏫</span><b>Lớp</b><span class="dl-lop-so ' + (DL.tongLop < 0 ? 'am' : '') + '">' + dlSo_(DL.tongLop).replace('+', '') + '</span></div>';
   for (i = 0; i < ds.length; i++) {
     e = ds[i];
-    if (e.an) { h += '<div class="dl-o dl-an" aria-label="Bạn chưa đăng nhập"><span class="dl-an-ic">🔒</span><span class="dl-ten">Chưa đăng nhập</span></div>'; continue; }
+    if (e.an) { h += '<div class="dl-o dl-an" aria-label="' + esc(e.ten) + ', chưa đăng nhập"><span class="dl-hy khoa">🔒</span><span class="dl-an-ic">👤</span><span class="dl-ten">' + esc(e.ten) + '</span><span class="dl-chua">Chưa đăng nhập</span></div>'; continue; }
     px = 44 + Math.min(Math.max(+e.cap || 0, 0), 9) * 3;
     am = (+e.diem || 0) < 0;
     h += '<button type="button" class="dl-o' + (e.ma === ma ? ' toi' : '') + '" data-ma="' + esc(e.ma) + '" aria-label="' + esc(e.ten) + ', ' + (+e.diem || 0) + ' điểm">' +

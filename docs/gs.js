@@ -2620,12 +2620,12 @@ function modDiemLop(token, ky, lop) {
   return ddAnChuaVao_(ddBangLop_(l, ky), hsDaVao_(), hs.ma);
 }
 
-/** Bảng lớp cho học sinh: em chưa từng vào app → ẩn tên, điểm, linh vật; ghi "Chưa đăng nhập", xếp cuối; không tính vào tổng lớp. Hàm thuần. */
+/** Bảng lớp cho học sinh: em chưa từng vào app → vẫn hiện tên, khoá điểm / linh vật, nhãn "Chưa đăng nhập", xếp cuối; không tính vào tổng lớp. Hàm thuần. */
 function ddAnChuaVao_(bang, vao, toi) {
   var co = [], an = [], tong = 0;
   (bang.ds || []).forEach(function (x) {
     if (vao[x.ma] || x.ma === toi) { co.push(x); tong += Number(x.diem) || 0; }
-    else an.push({ an: true, ma: '', ten: 'Chưa đăng nhập', diem: 0, cap: 0, linhVat: '', chuoi: 0 });
+    else an.push({ an: true, ma: '', ten: x.ten, diem: 0, cap: 0, linhVat: '', chuoi: 0, nhan: 'Chưa đăng nhập' });
   });
   return { ky: bang.ky, lop: bang.lop, tongLop: tong, ds: co.concat(an), chuaVao: an.length };
 }
@@ -2700,7 +2700,8 @@ function gvLop(token, lop, ky) {
   ddDamBaoTab_(['LoaiDiem']);
   var out = JSON.parse(JSON.stringify(ddBangLop_(lop, ky))), hoTen = {}, goi = ddTenGoi_();
   ddHsLop_(lop).forEach(function (h) { hoTen[h.ma] = h.hoTen; });
-  out.ds.forEach(function (x) { x.hoTen = hoTen[x.ma] || x.ten; x.tenGoi = goi[x.ma] || ''; });
+  var vao = typeof hsDaVao_ === 'function' ? hsDaVao_() : null;
+  out.ds.forEach(function (x) { x.hoTen = hoTen[x.ma] || x.ten; x.tenGoi = goi[x.ma] || ''; if (vao && !vao[x.ma]) x.chuaVao = true; });
   out.tuDong = typeof diemTuDongBat_ !== 'function' || diemTuDongBat_();
   out.loai = ddLoai_().filter(function (l) { return l.bat; }).map(function (l) { return { ma: l.ma, ten: l.ten, icon: l.icon, diem: l.diem }; });
   return out;
