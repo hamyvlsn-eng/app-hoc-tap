@@ -1112,7 +1112,7 @@ function goi(fn, args) {
 }
 
 /** Mô-đun phụ: mỗi mô-đun có thể khai báo modDuLieu<Ten>_(hs, d) để gắn thêm dữ liệu vào d.mod.<Ten>. */
-var MOD_DS = ['LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan'];
+var MOD_DS = ['LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan', 'KhieuNai'];
 /** Những em ĐÃ TỪNG vào app (đăng nhập / mở app / đã xem điểm / có lượt luyện / chọn linh vật / cổ vũ).
     Bảng lớp và bảng toàn trung tâm phía học sinh chỉ hiện tên + điểm các em này; em chưa vào ghi "Chưa đăng nhập", xếp cuối. */
 function hsDaVao_() {
@@ -2348,6 +2348,37 @@ function gvDeSuaCau(token, maCau, chu, tt) {
     Object.keys(dat).forEach(function (k) { var j = H.indexOf(k); if (j >= 0) moi[j] = dat[k]; });
     var sh = SpreadsheetApp.getActive().getSheetByName(TAB.CAU);
     sh.getRange(idx + 2, 1, 1, H.length).setNumberFormat('@').setValues([moi]);
+    PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
+    var o = {}; H.forEach(function (h, i) { o[h] = moi[i]; });
+    return { ok: true, cau: typeof kdTomCau_ === 'function' ? kdTomCau_(o) : null };
+  } finally { lock.releaseLock(); }
+}
+
+/** gvDeDoiPhanLoai(token, maCau, tt) → { ok, cau }: câu "không thuộc lớp/môn này" → chọn lại lớp, môn, chương, bài (giữ nội dung).
+ *  tt: { lop '6'..'9', mon, chuong, bai }. Có bài thì chương lấy theo bài. Quyền như sửa câu. */
+function gvDeDoiPhanLoai(token, maCau, tt) {
+  var gv = gvAuth_(token), tatCa = deQuyenTatCa_(gv);
+  maCau = String(maCau || ''); tt = tt && typeof tt === 'object' ? tt : {};
+  var lop = /^[6-9]$/.test(String(tt.lop || '')) ? String(tt.lop) : '';
+  if (!lop) throw new Error('Hãy chọn lớp.');
+  var mon = (typeof KD_MON !== 'undefined' && KD_MON.indexOf(tt.mon) >= 0) ? tt.mon : '';
+  if (!mon) throw new Error('Hãy chọn môn.');
+  var bai = deChuanChu_(tt.bai || '').slice(0, 150), chuong = deChuanChu_(tt.chuong || '').slice(0, 150);
+  var chB = bai && typeof kdChuongCuaBai_ === 'function' ? kdChuongCuaBai_(lop, bai) : '';
+  if (chB) chuong = chB;
+  if (!chuong) throw new Error('Hãy chọn chương.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var rows = docBang_(TAB.CAU), idx = -1, H = HEADERS.NganHangCau;
+    rows.forEach(function (x, i) { if (String(x[0]) === maCau) idx = i; });
+    if (idx < 0) throw new Error('Không thấy câu ' + maCau + '.');
+    if (!tatCa && String(rows[idx][10]) !== gv.ten) throw new Error('Câu này do giáo viên khác up, thầy cô không sửa được.');
+    var moi = rows[idx].slice(0, H.length);
+    while (moi.length < H.length) moi.push('');
+    var dat = { Lop: lop, Mon: mon, Chuong: chuong, Bai: bai };
+    Object.keys(dat).forEach(function (k) { var j = H.indexOf(k); if (j >= 0) moi[j] = dat[k]; });
+    SpreadsheetApp.getActive().getSheetByName(TAB.CAU).getRange(idx + 2, 1, 1, H.length).setNumberFormat('@').setValues([moi]);
     PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
     var o = {}; H.forEach(function (h, i) { o[h] = moi[i]; });
     return { ok: true, cau: typeof kdTomCau_ === 'function' ? kdTomCau_(o) : null };
@@ -6105,6 +6136,134 @@ function nvChonBuoiZoom_(buoi, ngayNhac, ngayFile) {
   var chua = buoi.filter(function (b) { return !b.coZoom; })[0];
   if (chua) return { ngay: chua.ngay, theo: 'chua' };
   return buoi.length ? { ngay: buoi[0].ngay, theo: 'moi' } : { ngay: hop(ngayFile) ? ngayFile : '', theo: hop(ngayFile) ? 'file' : '' };
+}
+
+/* ===== ModKhieuNai.gs ===== */
+/* ================= Khiếu nại câu hỏi (học sinh báo câu sai) =================
+   Tab KhieuNai: Ma, MaCau, MaHS, Lop, LyDo, GhiChu, ThoiGian, TrangThai, GiaoVien, XuLyLuc, KetQua
+   - modKhieuNai: em bấm "⚑ Khiếu nại" ở màn kết quả, chọn lí do (đáp án sai, không đúng lớp…).
+   - gvKhieuNaiDs: thầy cô xem các câu bị khiếu nại (gộp theo câu), sửa / bỏ / chuyển lớp ngay tại đó.
+   - gvKhieuNaiXuLy: đánh dấu đã xử lí → gửi lời nhắn cho các em đã khiếu nại. */
+
+var KN_HEAD = ['Ma', 'MaCau', 'MaHS', 'Lop', 'LyDo', 'GhiChu', 'ThoiGian', 'TrangThai', 'GiaoVien', 'XuLyLuc', 'KetQua'];
+var KN_LY_DO = { dapan: 'Đáp án sai', lop: 'Không đúng lớp / chương em học', de: 'Đề bài sai hoặc thiếu dữ kiện', anh: 'Hình ảnh lỗi / không hiện', khac: 'Lỗi khác' };
+var KN_TOI_DA_NGAY = 20;
+if (typeof HEADERS !== 'undefined') HEADERS.KhieuNai = KN_HEAD;
+
+function knDamBao_() {
+  var ss = SpreadsheetApp.getActive();
+  if (ss.getSheetByName('KhieuNai')) return;
+  var sh = ss.insertSheet('KhieuNai');
+  sh.getRange(1, 1, 1, KN_HEAD.length).setValues([KN_HEAD]);
+  try { sh.setFrozenRows(1); } catch (e) { }
+}
+function knDoc_() { return SpreadsheetApp.getActive().getSheetByName('KhieuNai') ? docBang_('KhieuNai') : []; }
+
+/** Chuẩn lí do: mảng khoá trong KN_LY_DO. Hàm thuần. */
+function knChuanLyDo_(ds) {
+  var ra = [];
+  (Array.isArray(ds) ? ds : [ds]).forEach(function (k) { k = String(k || ''); if (KN_LY_DO[k] && ra.indexOf(k) < 0) ra.push(k); });
+  return ra;
+}
+
+function modKhieuNai(token, maCau, lyDo, ghiChu) {
+  var hs = auth_(token);
+  maCau = String(maCau || '').slice(0, 60);
+  lyDo = knChuanLyDo_(lyDo);
+  ghiChu = String(ghiChu || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (!maCau) throw new Error('Thiếu mã câu.');
+  if (!lyDo.length) throw new Error('Em chọn ít nhất một lí do nhé.');
+  if (lyDo.indexOf('khac') >= 0 && !ghiChu) throw new Error('Chọn "Lỗi khác" thì em ghi rõ lỗi giúp thầy cô nhé.');
+  if (!nganHang_().some(function (c) { return String(c.MaCau) === maCau; })) throw new Error('Không thấy câu này.');
+  knDamBao_();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ds = knDoc_(), nay = homNay_(), soNay = 0, cu = -1;
+    ds.forEach(function (r, i) {
+      if (String(r[2]) !== hs.ma) return;
+      if (String(r[6]).slice(0, 10) === nay) soNay++;
+      if (String(r[1]) === maCau && String(r[7]) === 'cho') cu = i;
+    });
+    var sh = SpreadsheetApp.getActive().getSheetByName('KhieuNai'), gio = gioNay_();
+    if (cu >= 0) {
+      sh.getRange(cu + 2, 5, 1, 3).setValues([[lyDo.join(','), ghiChu, gio]]);
+      return { ok: true, capNhat: true };
+    }
+    if (soNay >= KN_TOI_DA_NGAY) throw new Error('Hôm nay em đã gửi nhiều khiếu nại rồi, mai gửi tiếp nhé.');
+    sh.getRange(sh.getLastRow() + 1, 1, 1, KN_HEAD.length).setValues([['K' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), maCau, hs.ma, String(hs.lop || ''), lyDo.join(','), ghiChu, gio, 'cho', '', '', '']]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
+/** Các câu em đã khiếu nại (đang chờ) – để màn kết quả hiện "Đã gửi". */
+function modDuLieuKhieuNai_(hs) {
+  var ds = {};
+  knDoc_().forEach(function (r) { if (String(r[2]) === hs.ma && String(r[7]) === 'cho') ds[String(r[1])] = 1; });
+  return { cho: Object.keys(ds) };
+}
+
+/** gvKhieuNaiDs(token, xem: 'cho'|'xong') → { ds: [{ cau, khieuNai: [{ ma, ten, lop, lyDo:[nhãn], ghiChu, luc }], lyDo: {nhãn: số} }], soCho } */
+function gvKhieuNaiDs(token, xem) {
+  var gv = gvAuth_(token), tatCa = typeof deQuyenTatCa_ === 'function' ? deQuyenTatCa_(gv) : gv.tatCa;
+  xem = xem === 'xong' ? 'xong' : 'cho';
+  var bank = {}, ten = {}, lopCua = {};
+  nganHang_().forEach(function (c) { bank[String(c.MaCau)] = c; });
+  hsConHoc_().forEach(function (h) { ten[h.ma] = h.hoTen; lopCua[h.ma] = h.lops || [h.lop]; });
+  var cuaGv = function (r) {
+    if (tatCa) return true;
+    var c = bank[String(r[1])];
+    if (c && String(c.Nguon) === gv.ten) return true;
+    return (lopCua[String(r[2])] || []).some(function (l) { return gv.lop.indexOf(l) >= 0; });
+  };
+  var nhom = {}, thuTu = [], soCho = 0;
+  knDoc_().forEach(function (r) {
+    if (!cuaGv(r)) return;
+    var tt = String(r[7]) === 'cho' ? 'cho' : 'xong';
+    if (tt === 'cho') soCho++;
+    if (tt !== xem) return;
+    var ma = String(r[1]);
+    if (!nhom[ma]) { nhom[ma] = { cau: bank[ma] ? kdTomCau_(bank[ma]) : { maCau: ma, de: '(câu đã bị xoá khỏi kho)', luaChon: [], loai: '' }, khieuNai: [], lyDo: {} }; thuTu.push(ma); }
+    var ld = String(r[4] || '').split(',').filter(String).map(function (k) { return KN_LY_DO[k] || k; });
+    ld.forEach(function (l) { nhom[ma].lyDo[l] = (nhom[ma].lyDo[l] || 0) + 1; });
+    nhom[ma].khieuNai.push({ ma: String(r[0]), ten: ten[String(r[2])] || String(r[2]), lop: String(r[3] || ''), lyDo: ld, ghiChu: String(r[5] || ''),
+      luc: String(r[6]).slice(0, 16), ketQua: String(r[10] || ''), giaoVien: String(r[8] || '') });
+  });
+  var ds = thuTu.map(function (k) { return nhom[k]; }).sort(function (a, b) { return b.khieuNai.length - a.khieuNai.length; });
+  return { ds: ds.slice(0, 100), soCho: soCho, nhan: KN_LY_DO };
+}
+
+/** gvKhieuNaiXuLy(token, maCau, ketQua 'sua'|'dung', loiThem) → { so }: đóng mọi khiếu nại đang chờ của câu, nhắn lại cho các em. */
+function gvKhieuNaiXuLy(token, maCau, ketQua, loiThem) {
+  var gv = gvAuth_(token);
+  maCau = String(maCau || ''); ketQua = ketQua === 'dung' ? 'dung' : 'sua';
+  loiThem = String(loiThem || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var nhan = [];
+  try {
+    var sh = SpreadsheetApp.getActive().getSheetByName('KhieuNai');
+    if (!sh) throw new Error('Chưa có khiếu nại nào.');
+    var ds = knDoc_(), gio = gioNay_(), so = 0, xem = gvKhieuNaiDs(token, 'cho').ds.filter(function (n) { return n.cau.maCau === maCau; })[0];
+    if (!xem) throw new Error('Câu này không còn khiếu nại đang chờ.');
+    var duoc = {}; xem.khieuNai.forEach(function (k) { duoc[k.ma] = 1; });
+    ds.forEach(function (r, i) {
+      if (!duoc[String(r[0])]) return;
+      sh.getRange(i + 2, 8, 1, 4).setValues([['xong', gv.ten, gio, ketQua]]);
+      so++;
+      if (nhan.every(function (x) { return x.ma !== String(r[2]); }))
+        nhan.push({ ma: String(r[2]), noiDung: (ketQua === 'sua'
+          ? 'Cảm ơn con đã báo lỗi câu hỏi "' + String(xem.cau.de || '').slice(0, 60) + (String(xem.cau.de || '').length > 60 ? '…' : '') + '". Cô đã xem và sửa lại câu này rồi nhé.'
+          : 'Cô đã xem lại câu hỏi "' + String(xem.cau.de || '').slice(0, 60) + (String(xem.cau.de || '').length > 60 ? '…' : '') + '" con khiếu nại: câu này đúng rồi nhé.')
+          + (loiThem ? ' ' + loiThem : '') });
+    });
+  } finally { lock.releaseLock(); }
+  if (nhan.length && typeof lnDamBao_ === 'function') {
+    lnDamBao_();
+    var l2 = LockService.getScriptLock(); l2.waitLock(20000);
+    try { lnThem_(nhan, '', gv.ten, 'khieunai'); } finally { l2.releaseLock(); }
+  }
+  return { so: so, nhan: nhan.length };
 }
 
 /* ===== ModLoiNhan.gs ===== */
