@@ -2913,7 +2913,8 @@ function gvLichSu(token, lop) {
   return thuTu.slice(-30).reverse().map(function (m) {
     var g = nhom[m], l = ddThongTinLoai_(g.r.maLoai, loai);
     return { maLan: m, thoiGian: g.r.thoiGian, giaoVien: g.r.giaoVien, nguon: g.r.nguon, ten: l.ten, icon: l.icon, diem: g.r.diem,
-      soEm: g.ds.length, tenEm: g.ds.length === 1 ? (ten[g.ds[0]] || g.ds[0]) : '' };
+      soEm: g.ds.length, tenEm: g.ds.length === 1 ? (ten[g.ds[0]] || g.ds[0]) : '',
+      dsEm: g.ds.map(function (x) { return ten[x] || x; }), ghiChu: String(g.r.ghiChu || '') };
   });
 }
 
@@ -7193,7 +7194,7 @@ function gvVaoMoi(token) {
     var lops = String(r[3] || '').split(',').map(function (s) { return s.trim(); }).filter(String);
     var lopGv = lops.filter(function (x) { return gv.lop.some(function (y) { return ddLopBang_(x, y); }); });
     if (!lopGv.length) return;
-    ds.push({ id: String(r[0]), ma: String(r[1]), hoTen: String(r[2]), ten: vmTenGoi_(r[2]), lop: lopGv[0], luc: String(r[4]).slice(0, 16), daChao: chao.filter(String) });
+    ds.push({ id: String(r[0]), ma: String(r[1]), hoTen: String(r[2]), ten: vmTenGoi_(r[2]), lop: lopGv[0], luc: String(r[4]).slice(0, 16) });
   });
   return { ds: ds.reverse() };
 }

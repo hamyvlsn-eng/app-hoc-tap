@@ -1183,6 +1183,11 @@ button,input,select,textarea{font-family:inherit}
 .gv-o.gv-chua{border-style:dashed}
 .gv-chua-n{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px;text-align:center;line-height:1.2}
 .gv-o.gv-lop{justify-content:center;gap:8px}.gv-o.gv-lop .gv-lv{width:auto}
+.gv-nut.gv-xl{margin-right:6px}
+.gv-nut.gv-xl.on{background:var(--primary-soft)}
+.gv-lsct{margin:-4px 0 10px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--card)}
+.gv-lsem{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.gv-lsem span{background:var(--primary-soft);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -1570,10 +1575,13 @@ button,input,select,textarea{font-family:inherit}
 .vm-an{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 6px;border-radius:8px}
 .vm-an:hover{background:rgba(0,0,0,.06);color:var(--ink)}
 .vm-gui{display:flex;gap:8px;margin-top:8px}
-.vm-gui .inp{flex:1;min-width:0;font-size:14px}
+.vm-loi{flex:1;min-width:0;font-size:14px;font-style:italic;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;align-self:center}
 .vm-gui .btn{width:auto;white-space:nowrap;padding:8px 14px}
 .vm-them{align-self:flex-start;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
 @media (max-width:560px){.vm-gui{flex-direction:column}.vm-gui .btn{width:100%}}
+.vm-xung{display:flex;gap:6px;align-items:center}
+.vm-xung button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 12px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.vm-xung button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 /* mod_zhaicot.css */
 /* chia 2 cột bằng lưới (xem mod_zhaicot.js) */
 @media (min-width:900px){
@@ -6105,9 +6113,14 @@ function gvVeLichSu_() {
       h += '<div class="gv-ls"><span class="gv-lsi">' + esc(x.icon || '⭐') + '</span><div class="gv-lsn"><b>' + esc(x.ten || 'Điểm') + '</b> · ' + esc(ai) +
         '<small>' + esc(x.thoiGian) + ' · ' + esc(x.giaoVien) + (x.nguon === 'zoom' ? ' · 💬 Zoom' : x.nguon === 'quiz' ? ' · 🎯 Quiz' : (x.nguon === 'tudong' ? ' · 🤖 tự động' : '')) + '</small></div>' +
         '<span class="gv-bd gv-bd-l' + (dg < 0 ? ' neg' : '') + '">' + (dg > 0 ? '+' : (dg < 0 ? '−' : '')) + Math.abs(dg) + '</span>' +
-        '<button class="gv-nut gv-do" data-ml="' + esc(x.maLan) + '">Xoá</button></div>';
+        '<button class="gv-nut gv-xl" data-xl="' + esc(x.maLan) + '">Xem lại</button><button class="gv-nut gv-do" data-ml="' + esc(x.maLan) + '">Xoá</button></div>' +
+        '<div class="gv-lsct" id="gvCt' + esc(x.maLan) + '" hidden>' + (x.ghiChu ? '<div class="muted small">📝 ' + esc(x.ghiChu) + '</div>' : '') +
+        '<div class="gv-lsem">' + (x.dsEm || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div></div>';
     });
     $('gvLs').innerHTML = h;
+    Array.prototype.forEach.call($('gvLs').querySelectorAll('[data-xl]'), function (b) {
+      b.onclick = function () { var c = $('gvCt' + b.dataset.xl); if (!c) return; c.hidden = !c.hidden; b.textContent = c.hidden ? 'Xem lại' : 'Thu gọn'; b.classList.toggle('on', !c.hidden); };
+    });
     Array.prototype.forEach.call($('gvLs').querySelectorAll('[data-ml]'), function (b) {
       b.onclick = function () {
         if (!confirm('Xoá lần cộng/trừ này? Điểm của các em sẽ trả về như trước.')) return;
@@ -8274,7 +8287,9 @@ setTimeout(tbVeNut_, 0);
 setInterval(function () { if (!document.hidden) tbVeNut_(); }, 60000);
 /* ===== Giáo viên: học sinh vừa vào app lần đầu → ô "Gửi lời chào" đầu màn Lớp =====
    Máy chủ: ModVaoMoi.gs (gvVaoMoi, gvVaoMoiChao, gvVaoMoiAn). */
-var VM_MAU = 'Chào mừng con đến với App Học Tập của Vật Lý Siêu Nhẩm! Thầy cô rất vui khi thấy con vào app. Con chăm luyện đề để tích EXP, nuôi linh vật nhé 💛';
+var VM_MAU = 'Chào [tên]! [Cô] rất vui khi thấy con vào App Học Tập của Vật Lý Siêu Nhẩm. Con chăm luyện đề để tích EXP, nuôi linh vật lớn nhanh nhé 💛';
+function vmXung_() { var v = ''; try { v = localStorage.getItem('vm_xung') || ''; } catch (e) { } return v === 'Thầy' ? 'Thầy' : 'Cô'; }
+function vmLoi_(x) { return VM_MAU.replace('[tên]', x.ten).replace('[Cô]', vmXung_()); }
 var VM_CACHE = null;
 function gvNapChao_() {
   var o = $('gvChao'); if (!o) return;
@@ -8287,23 +8302,22 @@ function gvVeChao_(ds) {
   var mo = o.dataset.mo === '1', hien = mo ? ds : ds.slice(0, 3);
   o.innerHTML = '<div class="vm-hop">' + hien.map(function (x) {
     return '<div class="vm-the" data-id="' + esc(x.id) + '"><div class="vm-dong"><span class="vm-ic">🎉</span><div class="sp"><b>' + esc(x.lop) + ': ' + esc(x.ten) + '</b> vừa đăng nhập lần đầu, thầy cô hãy chào em ấy 1 câu nhé!' +
-      '<div class="muted small">' + esc(x.hoTen) + ' · ' + esc(x.luc.slice(11, 16) + ' ' + x.luc.slice(8, 10) + '/' + x.luc.slice(5, 7)) + (x.daChao.length ? ' · ' + esc(x.daChao.join(', ')) + ' đã chào' : '') + '</div></div>' +
+      '<div class="muted small">' + esc(x.hoTen) + ' · ' + esc(x.luc.slice(11, 16) + ' ' + x.luc.slice(8, 10) + '/' + x.luc.slice(5, 7)) + '</div></div>' +
       '<button type="button" class="vm-an" data-an title="Ẩn">✕</button></div>' +
-      '<div class="vm-gui"><input class="inp" maxlength="300" value="' + esc(VM_MAU) + '"><button type="button" class="btn" data-chao>👋 Gửi lời chào</button></div></div>';
-  }).join('') + (ds.length > 3 ? '<button type="button" class="vm-them" id="vmThem">' + (mo ? 'Thu gọn ▴' : 'Xem thêm ' + (ds.length - 3) + ' em ▾') + '</button>' : '') + '</div>';
+      '<div class="vm-gui"><div class="vm-loi">“' + esc(vmLoi_(x)) + '”</div><button type="button" class="btn" data-chao>👋 Gửi lời chào</button></div></div>';
+  }).join('') + '<div class="vm-xung muted small">Xưng là: <button type="button" data-xung="Cô" class="' + (vmXung_() === 'Cô' ? 'on' : '') + '">Cô</button><button type="button" data-xung="Thầy" class="' + (vmXung_() === 'Thầy' ? 'on' : '') + '">Thầy</button></div>' + (ds.length > 3 ? '<button type="button" class="vm-them" id="vmThem">' + (mo ? 'Thu gọn ▴' : 'Xem thêm ' + (ds.length - 3) + ' em ▾') + '</button>' : '') + '</div>';
   var bo = function (id) { VM_CACHE.ds = VM_CACHE.ds.filter(function (x) { return x.id !== id; }); gvVeChao_(VM_CACHE.ds); };
   Array.prototype.forEach.call(o.querySelectorAll('.vm-the'), function (t) {
-    var id = t.dataset.id, nut = t.querySelector('[data-chao]'), o2 = t.querySelector('input');
+    var id = t.dataset.id, nut = t.querySelector('[data-chao]'), x = ds.filter(function (y) { return y.id === id; })[0];
     var gui = function () {
-      if (!o2.value.trim()) { toast('Thầy cô gõ lời chào trước nhé.'); return; }
       nut.disabled = true; nut.textContent = 'Đang gửi…';
-      call('gvVaoMoiChao', [doc('gvToken'), id, o2.value.trim()]).then(function () { toast('👋 Đã gửi lời chào, em sẽ thấy ở mục Tôi.'); bo(id); },
+      call('gvVaoMoiChao', [doc('gvToken'), id, vmLoi_(x)]).then(function () { toast('👋 Đã gửi lời chào, em sẽ thấy ở mục Tôi.'); bo(id); },
         function (e) { nut.disabled = false; nut.textContent = '👋 Gửi lời chào'; toast('⚠️ ' + (e.message || e)); });
     };
     nut.onclick = gui;
-    o2.onkeydown = function (e) { if (e.key === 'Enter') gui(); };
     t.querySelector('[data-an]').onclick = function () { call('gvVaoMoiAn', [doc('gvToken'), id]).catch(function () { }); bo(id); };
   });
+  Array.prototype.forEach.call(o.querySelectorAll('[data-xung]'), function (b) { b.onclick = function () { try { localStorage.setItem('vm_xung', b.dataset.xung); } catch (e) { } gvVeChao_(ds); }; });
   if ($('vmThem')) $('vmThem').onclick = function () { o.dataset.mo = mo ? '' : '1'; gvVeChao_(ds); };
 }
 /* Màn rộng (iPad ngang, máy tính): chia 2 cột bằng lưới thay cho column-count.
