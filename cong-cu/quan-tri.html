@@ -366,7 +366,23 @@ var LV_TEN = { dragon: ['🐉 Thần long', ['Trứng rồng', 'Tiểu xà', 'Gi
   sage: ['☯️ Tu tiên', ['Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp', 'Chân Tiên']],
   tree: ['🌳 Thần mộc', ['Hạt giống', 'Mầm non', 'Chồi biếc', 'Cây non', 'Cây xanh', 'Cây hoa', 'Cây trái', 'Đại thụ', 'Cổ thụ', 'Thần mộc']],
   star: ['✨ Tinh tú', ['Bụi vũ trụ', 'Tinh vân', 'Tiền sao', 'Sao sơ sinh', 'Ngôi sao', 'Sao đôi', 'Chòm sao', 'Cụm sao', 'Thiên hà', 'Tinh tú']] };
-/* thu nhỏ ảnh về tối đa 600px, giữ nền trong suốt (PNG) */
+/* ảnh động (GIF, WebP động, PNG động/APNG) gửi nguyên tệp để giữ chuyển động; ảnh tĩnh thu nhỏ về tối đa 600px, giữ nền trong suốt (PNG) */
+function lvDocTep(file) {
+  return new Promise(function (ok, loi) {
+    var r = new FileReader();
+    r.onload = function () {
+      var u8 = new Uint8Array(r.result), s = '';
+      for (var i = 0; i < Math.min(u8.length, 4096); i++) s += String.fromCharCode(u8[i]);
+      var dong = file.type === 'image/gif' || (file.type === 'image/webp' && s.indexOf('ANIM') >= 0) || (file.type === 'image/png' && s.indexOf('acTL') >= 0);
+      if (!dong) { lvThuNho(file).then(function (b) { ok({ b64: b, loai: 'image/png', dong: false }); }, loi); return; }
+      if (file.size > 3 * 1024 * 1024) { loi(new Error('Ảnh động nặng ' + (file.size / 1048576).toFixed(1) + ' MB, tối đa 3 MB. Cô xuất lại nhỏ hơn (khoảng 400–600 px, ít khung hình hơn).')); return; }
+      var b = ''; for (var j = 0; j < u8.length; j += 32768) b += String.fromCharCode.apply(null, u8.subarray(j, j + 32768));
+      ok({ b64: btoa(b), loai: file.type, dong: true });
+    };
+    r.onerror = function () { loi(new Error('Không đọc được tệp.')); };
+    r.readAsArrayBuffer(file);
+  });
+}
 function lvThuNho(file) {
   return new Promise(function (ok, loi) {
     var r = new FileReader();
@@ -391,7 +407,8 @@ function veLvAnh(el, anh) {
     '<li>Mỗi linh vật có <b>10 mức tiến hoá</b> (theo cấp của học sinh). Bấm <b>📤 Tải ảnh</b> ở ô mức muốn thay, chọn ảnh cô vẽ (PNG nền trong suốt là đẹp nhất, hoặc JPG).</li>' +
     '<li>Ảnh ở một mức được dùng cho <b>mức đó và các mức sau</b>, tới mức có ảnh khác. Ví dụ chỉ tải ảnh ở Mức 1 → cả 10 mức dùng ảnh đó; tải thêm ở Mức 5 → mức 1–4 ảnh cũ, mức 5–10 ảnh mới.</li>' +
     '<li>Linh vật chưa có ảnh nào thì vẫn dùng hình vẽ sẵn của app. Bấm ✕ để bỏ ảnh, quay về như cũ.</li>' +
-    '<li>Học sinh và thầy cô thấy ảnh mới sau khi tải lại app (tối đa vài phút).</li></ol></div>';
+    '<li>Học sinh và thầy cô thấy ảnh mới sau khi tải lại app (tối đa vài phút).</li>' +
+    '<li><b>Ảnh động:</b> tải tệp <b>GIF</b>, <b>WebP động</b> hoặc <b>PNG động (APNG)</b> là app giữ nguyên chuyển động (tối đa 3 MB). Ảnh tĩnh thì app tự cho linh vật nhún nhẹ, kèm hiệu ứng lấp lánh theo cấp như hình vẽ sẵn.</li></ol></div>';
   Object.keys(LV_TEN).forEach(function (line) {
     var m = anh[line] || {}, dung = null;
     h += '<div class="card lva"><h3 style="margin:0 0 8px">' + esc(LV_TEN[line][0]) + '</h3><div class="lva-luoi">' + LV_TEN[line][1].map(function (ten, k) {
@@ -399,7 +416,7 @@ function veLvAnh(el, anh) {
       var rieng = !!m[k];
       return '<div class="lva-o' + (rieng ? ' rieng' : '') + '"><div class="lva-anh">' + (dung ? '<img src="' + esc(dung) + '" alt="">' : '<span class="muted small">Hình sẵn của app</span>') + '</div>' +
         '<b class="small">Mức ' + (k + 1) + '</b><span class="muted small">' + esc(ten) + (dung && !rieng ? ' · dùng ảnh mức trước' : '') + '</span>' +
-        '<div class="lva-nut"><label class="btn ghost lva-tai">📤 Tải ảnh<input type="file" accept="image/png,image/jpeg,image/webp" data-line="' + line + '" data-k="' + k + '" hidden></label>' +
+        '<div class="lva-nut"><label class="btn ghost lva-tai">📤 Tải ảnh<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-line="' + line + '" data-k="' + k + '" hidden></label>' +
         (rieng ? '<button class="btn ghost" data-xline="' + line + '" data-xk="' + k + '" title="Bỏ ảnh mức này">✕</button>' : '') + '</div></div>';
     }).join('') + '</div></div>';
   });
@@ -408,7 +425,7 @@ function veLvAnh(el, anh) {
     inp.onchange = function () {
       var f = inp.files && inp.files[0]; if (!f) return;
       var o = inp.closest('.lva-o'); o.classList.add('dang'); o.querySelector('.lva-anh').innerHTML = '<span class="muted small">Đang tải lên…</span>';
-      lvThuNho(f).then(function (b64) { return api('lv-anh', { line: inp.dataset.line, k: Number(inp.dataset.k), b64: b64, loai: 'image/png' }); })
+      lvDocTep(f).then(function (t) { return api('lv-anh', { line: inp.dataset.line, k: Number(inp.dataset.k), b64: t.b64, loai: t.loai }); })
         .then(function (r) { if (!r.ok) throw new Error(r.loi); veLvAnh(el, r.anh || {}); })
         .catch(function (e) { alert(e.message); veLvAnh(el); });
     };
