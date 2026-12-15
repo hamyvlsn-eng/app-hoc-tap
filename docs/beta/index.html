@@ -6325,7 +6325,14 @@ function hdVai() {
   if (n.querySelector('[data-tab]')) return 'hs';
   return '';
 }
-function hdKhoa(vai, tab, loai) { return 'hd:' + vai + ':' + tab + ':' + loai; }
+/* nhớ "đã xem hướng dẫn" theo TỪNG TÀI KHOẢN (trước đây theo máy: em khác đăng nhập cùng máy không thấy hướng dẫn) */
+function hdTk_(vai) {
+  var t = '';
+  try { t = vai === 'gv' ? String((window.GVS && GVS.ten) || '') : String((window.S && S.token) || '').split('.')[0]; } catch (e) { }
+  return t ? boDauHd_(t) : '';
+}
+function boDauHd_(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').toLowerCase().slice(0, 40); }
+function hdKhoa(vai, tab, loai) { var tk = hdTk_(vai); return 'hd:' + vai + ':' + (tk ? tk + ':' : '') + tab + ':' + loai; }
 /* Lần đầu mở một tab sẽ có hướng dẫn: bảng chúc mừng (huy hiệu, lên cấp…) đợi hướng dẫn xong mới hiện, không hiện trước rồi hiện lại. */
 var HD_MO_LUC = Date.now();
 function hdSapChay_() {
@@ -6616,6 +6623,8 @@ function lnDs_() { var m = S.data && S.data.mod && S.data.mod.LoiNhan; return m 
 function lnVe_() {
   var cu = $('ln-the'); if (cu) cu.remove();
   if (S.tab !== 'toi') return;
+  /* hướng dẫn lần đầu chạy trước, lời nhắn hiện sau */
+  if (typeof hdSapChay_ === 'function' && hdSapChay_()) { clearTimeout(lnVe_.hen); lnVe_.hen = setTimeout(lnVe_, 800); return; }
   var ds = lnDs_(), el = $('slot-toi-dau');
   if (!el || !ds.length) return;
   var d = document.createElement('div');
