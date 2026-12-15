@@ -5277,6 +5277,81 @@ function kdGanTiLe_(ds) {
   return ds;
 }
 
+/* ---------- Tạo đề ngẫu nhiên theo mức (1 Dễ · 2 Vừa · 3 Khá · 4 Khó · 5 Rất khó) ---------- */
+var KD_MUC = {
+  khoidong: { ten: '🌱 Khởi động', phan: [[[1], 0.8, 'Dễ'], [[3, 4, 5], 0.2, 'Thử thách']] },
+  vungvang: { ten: '🚶 Vững vàng', phan: [[[1, 2], 0.6, 'Dễ + Vừa'], [[3], 0.4, 'Khá']] },
+  tangtoc: { ten: '🔥 Tăng tốc', phan: [[[1, 2], 0.3, 'Dễ + Vừa'], [[3], 0.5, 'Khá'], [[4, 5], 0.2, 'Khó + Rất khó']] },
+  chinhphuc: { ten: '🏆 Chinh phục', phan: [[[2], 0.2, 'Vừa'], [[3], 0.4, 'Khá'], [[4, 5], 0.4, 'Khó + Rất khó']] }
+};
+var KD_MON_GOP = { HOA_SINH: ['Hoá học', 'Sinh học'], BA_MON: ['Vật lý', 'Hoá học', 'Sinh học'] };
+
+/** Chia n câu theo tỉ lệ (phần dư lớn nhất). Hàm thuần. */
+function kdChiaSo_(n, tiLe) {
+  var g = tiLe.map(function (t) { return n * t; }), ra = g.map(Math.floor), con = n - ra.reduce(function (a, b) { return a + b; }, 0);
+  g.map(function (x, i) { return [x - Math.floor(x), i]; }).sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; })
+    .slice(0, con).forEach(function (x) { ra[x[1]]++; });
+  return ra;
+}
+function kdTron_(a, rnd) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor((rnd || Math.random)() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function kdDk_(c) { var d = Math.round(Number(c.DoKho) || 1); return d < 1 ? 1 : d > 5 ? 5 : d; }
+
+/** Lấy ngẫu nhiên theo mức. Hàm thuần (rnd tuỳ chọn để test). → { ds: [câu gốc], bao: [chuỗi], chia: [{nhan, can, co}] } */
+function kdLayNgauNhien_(pool, soCau, muc, rnd) {
+  var cfg = KD_MUC[muc] || KD_MUC.khoidong, dung = {}, ds = [], bao = [], chia = [];
+  var theoDk = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  kdTron_(pool, rnd).forEach(function (c) { theoDk[kdDk_(c)].push(c); });
+  var so = kdChiaSo_(soCau, cfg.phan.map(function (p) { return p[1]; }));
+  cfg.phan.forEach(function (p, i) {
+    var gop = [];
+    p[0].forEach(function (d) { gop = gop.concat(theoDk[d]); });
+    theoDk['g' + i] = kdTron_(gop, rnd);
+    var ra = [];
+    theoDk['g' + i].forEach(function (c) { if (ra.length < so[i] && !dung[c.MaCau]) { ra.push(c); dung[c.MaCau] = 1; } });
+    var thieu = so[i] - ra.length, bu = 0, nguon = [];
+    if (thieu > 0) {
+      var min = Math.min.apply(null, p[0]), max = Math.max.apply(null, p[0]), thu = [];
+      for (var d = min - 1; d >= 1; d--) thu.push(d);
+      for (d = max + 1; d <= 5; d++) thu.push(d);
+      thu.forEach(function (d) {
+        theoDk[d].forEach(function (c) { if (bu < thieu && !dung[c.MaCau]) { ds.push(c); dung[c.MaCau] = 1; bu++; if (nguon.indexOf(KD_TEN_DK[d]) < 0) nguon.push(KD_TEN_DK[d]); } });
+      });
+      bao.push('Cần ' + so[i] + ' câu ' + p[2] + ', kho chỉ có ' + ra.length + (bu ? ' → đã bù ' + bu + ' câu ' + nguon.join(', ') : '') + '.');
+    }
+    chia.push({ nhan: p[2], can: so[i], co: ra.length });
+    ds = ds.concat(ra);
+  });
+  if (ds.length < soCau) bao.push('Kho chỉ đủ ' + ds.length + '/' + soCau + ' câu theo bộ lọc này.');
+  ds.sort(function (a, b) { return kdDk_(a) - kdDk_(b); });
+  return { ds: ds, bao: bao, chia: chia };
+}
+var KD_TEN_DK = { 1: 'Dễ', 2: 'Vừa', 3: 'Khá', 4: 'Khó', 5: 'Rất khó' };
+
+/** gvDeNgauNhien(token, loc {lop, mon | 'HOA_SINH' | 'BA_MON', chuong, bai, loai}, soCau, muc, doi?) 
+    doi = { tru: [mã đang có], doKho }: lấy 1 câu thay (cùng độ khó nếu còn). */
+function gvDeNgauNhien(token, loc, soCau, muc, doi) {
+  gvAuth_(token);
+  loc = loc || {};
+  var gop = KD_MON_GOP[loc.mon], l2 = { lop: loc.lop, loai: loc.loai };
+  if (!gop) { l2.mon = loc.mon; l2.chuong = loc.chuong; l2.bai = loc.bai; }
+  if (!l2.lop) throw new Error('Chọn lớp trước nhé.');
+  var pool = kdLocCau_(nganHang_(), l2).filter(function (c) {
+    if (/^(false|0|không)$/i.test(String(c.Bat))) return false;
+    return !gop || gop.indexOf(String(c.Mon)) >= 0;
+  });
+  if (doi) {
+    var tru = {}; (doi.tru || []).forEach(function (m) { tru[String(m)] = 1; });
+    var con = kdTron_(pool.filter(function (c) { return !tru[String(c.MaCau)]; }));
+    var dk = Number(doi.doKho) || 1, c1 = con.filter(function (c) { return kdDk_(c) === dk; })[0] || con.sort(function (a, b) { return Math.abs(kdDk_(a) - dk) - Math.abs(kdDk_(b) - dk); })[0];
+    if (!c1) throw new Error('Hết câu khác để đổi.');
+    return { cau: kdGanTiLe_([kdTomCau_(c1)])[0] };
+  }
+  soCau = Math.max(1, Math.min(100, Math.floor(Number(soCau) || 10)));
+  if (!pool.length) throw new Error('Không có câu nào khớp bộ lọc.');
+  var r = kdLayNgauNhien_(pool, soCau, muc);
+  return { ds: kdGanTiLe_(r.ds.map(kdTomCau_)), bao: r.bao, chia: r.chia, tong: pool.length, muc: (KD_MUC[muc] || KD_MUC.khoidong).ten };
+}
+
 /* ===== ModTaTu.gs ===== */
 /* ================= Tà tu – Nhập ma (v0.10, chuyển từ app 90 Days Rich Habits, luật viết lại cho học sinh) =================
  * Tab TaTu: MaHS | JSON {a: {br, S} | null, h: [{br, S, E, ly, exp}]} | CapNhat
