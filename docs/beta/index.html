@@ -900,6 +900,7 @@ button,input,select,textarea{font-family:inherit}
 .kd-nnluu{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .kd-nnluu .inp{flex:1 1 220px}
 .kd-nnluu .btn{width:auto}
+.de-gbtach{margin:16px 2px 6px;font-weight:800;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -4632,11 +4633,13 @@ function mdVeGanBai(el, KD) {
           return '<option value="' + esc(b) + '" data-ch="' + esc(ch.chuong) + '"' + (b === gt ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</optgroup>';
       }).join('') + (gt && !chs.some(function (ch) { return ch.bai.indexOf(gt) >= 0; }) ? '<option value="' + esc(gt) + '" selected>' + esc(gt) + '</option>' : '') + '</select>';
     };
+    /* câu đã gắn bài (tay) xuống cuối, câu chưa gắn lên trước */
+    r.cau = r.cau.map(function (c, i) { return [c, i]; }).sort(function (x, y) { return (x[0].bai ? 1 : 0) - (y[0].bai ? 1 : 0) || x[1] - y[1]; }).map(function (x) { return x[0]; });
     var chua = r.cau.filter(function (c) { return !c.bai; }).length, goiY = r.cau.filter(function (c) { return c.baiGoiY; }).length;
     var h = '<div class="card"><b>' + r.cau.length + ' câu</b> · ' + (r.cau.length - chua) + ' đã gắn bài · ' + chua + ' chưa gắn' + (goiY ? ' (' + goiY + ' câu có gợi ý)' : '') + '</div>';
     if (!r.cau.length) h += '<div class="card muted">Chương này chưa có câu nào.</div>';
     h += r.cau.map(function (c, i) {
-      return '<div class="card de-gbh' + (c.bat ? '' : ' tat') + '"><div class="de-gbd"><span class="chip">' + esc(c.maCau) + '</span> ' + esc(String(c.de).slice(0, 160)) + (String(c.de).length > 160 ? '…' : '') + '</div>' +
+      return (c.bai && (i === 0 || !r.cau[i - 1].bai) ? '<div class="de-gbtach">✅ Đã gắn bài (' + (r.cau.length - chua) + ')</div>' : '') + '<div class="card de-gbh' + (c.bat ? '' : ' tat') + '"><div class="de-gbd"><span class="chip">' + esc(c.maCau) + '</span> ' + esc(String(c.de).slice(0, 160)) + (String(c.de).length > 160 ? '…' : '') + '</div>' +
         '<div class="de-gbc">' + chon(c, i) + (c.baiGoiY ? '<span class="de-gbg">🔮 gợi ý</span>' : '') +
         '<span class="kd-cnut"><button type="button" class="kd-suanut" data-suacau="' + esc(c.maCau) + '">✏️ Sửa</button>' + mdNutBo(c) + mdNutPL(c) + '</span></div></div>';
     }).join('');
