@@ -1562,6 +1562,18 @@ button,input,select,textarea{font-family:inherit}
 .tb-hop{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
 .tb-hopn{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 18px 14px;max-width:440px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .tb-hopn .btn{width:100%;margin-top:12px}
+/* mod_vaomoi.css */
+.vm-hop{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.vm-the{background:color-mix(in srgb,#ffd43b 18%,var(--card));border:1px solid color-mix(in srgb,#f59f00 45%,var(--line));border-radius:14px;padding:10px 12px}
+.vm-dong{display:flex;gap:10px;align-items:flex-start}
+.vm-ic{font-size:24px;line-height:1}
+.vm-an{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 6px;border-radius:8px}
+.vm-an:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+.vm-gui{display:flex;gap:8px;margin-top:8px}
+.vm-gui .inp{flex:1;min-width:0;font-size:14px}
+.vm-gui .btn{width:auto;white-space:nowrap;padding:8px 14px}
+.vm-them{align-self:flex-start;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+@media (max-width:560px){.vm-gui{flex-direction:column}.vm-gui .btn{width:100%}}
 /* mod_zhaicot.css */
 /* chia 2 cột bằng lưới (xem mod_zhaicot.js) */
 @media (min-width:900px){
@@ -5508,7 +5520,7 @@ function gvLvSvg_(it) {
 }
 
 function gvVeLop_() {
-  var h = gvTop_('Điểm lớp', 'gvSelL') + '<div id="gvNhac"></div>' +
+  var h = gvTop_('Điểm lớp', 'gvSelL') + '<div id="gvChao"></div><div id="gvNhac"></div>' +
     '<div class="seg" id="gvKy"><button data-k="tuan">Tuần</button><button data-k="thang">Tháng</button><button data-k="tong">Tổng</button></div>' +
     '<div class="gv-bar" id="gvBar"></div><div id="gvLuoi" class="gv-luoi"><div class="spin">Đang tải lớp…</div></div>';
   $('app').innerHTML = h;
@@ -5519,6 +5531,7 @@ function gvVeLop_() {
   });
   $('gvLuoi').onclick = gvBamLuoi_;
   gvNapNhac_();
+  if (typeof gvNapChao_ === 'function') gvNapChao_();
   gvTaiLop_(false);
   GVS.tm = setInterval(function () {
     if (document.hidden || GVS.tab !== 'lop' || $('gvBang')) return;
@@ -8259,6 +8272,40 @@ function tbMoHuongDan_() {
 onHook('sau_ve', function () { tbVeNut_(); });
 setTimeout(tbVeNut_, 0);
 setInterval(function () { if (!document.hidden) tbVeNut_(); }, 60000);
+/* ===== Giáo viên: học sinh vừa vào app lần đầu → ô "Gửi lời chào" đầu màn Lớp =====
+   Máy chủ: ModVaoMoi.gs (gvVaoMoi, gvVaoMoiChao, gvVaoMoiAn). */
+var VM_MAU = 'Chào mừng con đến với App Học Tập của Vật Lý Siêu Nhẩm! Thầy cô rất vui khi thấy con vào app. Con chăm luyện đề để tích EXP, nuôi linh vật nhé 💛';
+var VM_CACHE = null;
+function gvNapChao_() {
+  var o = $('gvChao'); if (!o) return;
+  if (VM_CACHE && Date.now() - VM_CACHE.luc < 60000) { gvVeChao_(VM_CACHE.ds); return; }
+  call('gvVaoMoi', [doc('gvToken')]).then(function (r) { VM_CACHE = { ds: r.ds || [], luc: Date.now() }; if ($('gvChao')) gvVeChao_(VM_CACHE.ds); }).catch(function () { });
+}
+function gvVeChao_(ds) {
+  var o = $('gvChao'); if (!o) return;
+  if (!ds.length) { o.innerHTML = ''; return; }
+  var mo = o.dataset.mo === '1', hien = mo ? ds : ds.slice(0, 3);
+  o.innerHTML = '<div class="vm-hop">' + hien.map(function (x) {
+    return '<div class="vm-the" data-id="' + esc(x.id) + '"><div class="vm-dong"><span class="vm-ic">🎉</span><div class="sp"><b>' + esc(x.lop) + ': ' + esc(x.ten) + '</b> vừa đăng nhập lần đầu, thầy cô hãy chào em ấy 1 câu nhé!' +
+      '<div class="muted small">' + esc(x.hoTen) + ' · ' + esc(x.luc.slice(11, 16) + ' ' + x.luc.slice(8, 10) + '/' + x.luc.slice(5, 7)) + (x.daChao.length ? ' · ' + esc(x.daChao.join(', ')) + ' đã chào' : '') + '</div></div>' +
+      '<button type="button" class="vm-an" data-an title="Ẩn">✕</button></div>' +
+      '<div class="vm-gui"><input class="inp" maxlength="300" value="' + esc(VM_MAU) + '"><button type="button" class="btn" data-chao>👋 Gửi lời chào</button></div></div>';
+  }).join('') + (ds.length > 3 ? '<button type="button" class="vm-them" id="vmThem">' + (mo ? 'Thu gọn ▴' : 'Xem thêm ' + (ds.length - 3) + ' em ▾') + '</button>' : '') + '</div>';
+  var bo = function (id) { VM_CACHE.ds = VM_CACHE.ds.filter(function (x) { return x.id !== id; }); gvVeChao_(VM_CACHE.ds); };
+  Array.prototype.forEach.call(o.querySelectorAll('.vm-the'), function (t) {
+    var id = t.dataset.id, nut = t.querySelector('[data-chao]'), o2 = t.querySelector('input');
+    var gui = function () {
+      if (!o2.value.trim()) { toast('Thầy cô gõ lời chào trước nhé.'); return; }
+      nut.disabled = true; nut.textContent = 'Đang gửi…';
+      call('gvVaoMoiChao', [doc('gvToken'), id, o2.value.trim()]).then(function () { toast('👋 Đã gửi lời chào, em sẽ thấy ở mục Tôi.'); bo(id); },
+        function (e) { nut.disabled = false; nut.textContent = '👋 Gửi lời chào'; toast('⚠️ ' + (e.message || e)); });
+    };
+    nut.onclick = gui;
+    o2.onkeydown = function (e) { if (e.key === 'Enter') gui(); };
+    t.querySelector('[data-an]').onclick = function () { call('gvVaoMoiAn', [doc('gvToken'), id]).catch(function () { }); bo(id); };
+  });
+  if ($('vmThem')) $('vmThem').onclick = function () { o.dataset.mo = mo ? '' : '1'; gvVeChao_(ds); };
+}
 /* Màn rộng (iPad ngang, máy tính): chia 2 cột bằng lưới thay cho column-count.
    column-count trên Safari iPad hay cắt một thẻ sang đầu cột bên kia (lộ một mẩu ở góc trên bên phải).
    Ở đây các phần tử giữ nguyên thứ tự; phần trải ngang (column-span:all) ngắt đoạn; mỗi đoạn được chia
