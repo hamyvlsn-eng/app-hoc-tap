@@ -903,7 +903,7 @@ button,input,select,textarea{font-family:inherit}
 .de-gbtach{margin:16px 2px 6px;font-weight:800;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
 .kd-nnhang{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 
-.kd-nnhoc{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;max-height:34vh;overflow:auto}
+.kd-nnhoc{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;max-height:52vh;overflow:auto}
 .kd-nnmon{font-weight:800;font-size:13px;color:var(--muted);margin:8px 0 2px}
 .kd-nnch summary{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;list-style:none}
 .kd-nnch summary::-webkit-details-marker{display:none}
@@ -915,6 +915,21 @@ button,input,select,textarea{font-family:inherit}
 .kd-nnbai{display:flex;flex-direction:column;gap:4px;padding:0 0 8px 46px}
 .kd-nnbai label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 .kd-nnxoa{margin:6px 0 2px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+
+.kd-nnthu{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.kd-nnthu:hover{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.kd-nnthu #kdNNTom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kd-nnmui{transition:transform .15s;color:var(--muted)}
+.kd-nnthu.mo .kd-nnmui{transform:rotate(180deg)}
+.kd-nnhop{margin-top:6px}
+.kd-nnch summary{border-radius:8px;padding:6px 6px}
+.kd-nnch summary:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.kd-nnch summary:hover::before{color:var(--ink);font-weight:900}
+.kd-nnch summary:hover .kd-nnn{color:var(--ink);text-decoration:underline}
+.kd-nnch summary label:hover{font-weight:700}
+.kd-nnch input:hover,.kd-nnbai input:hover{outline:2px solid var(--ink);outline-offset:1px;border-radius:3px}
+.kd-nnbai label{border-radius:6px;padding:3px 6px}
+.kd-nnbai label:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);font-weight:600}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -5005,8 +5020,9 @@ function mdNgauNhien(v, loai, KD) {
     var mons = [['', '— Mọi môn —'], ['Vật lý', 'Vật lý'], ['Hoá học', 'Hoá học'], ['Sinh học', 'Sinh học'], ['HOA_SINH', 'Hoá + Sinh (hỗn hợp)']];
     o.innerHTML = '<div class="muted small" style="margin:4px 0 10px">Lấy câu trong: <b id="kdNNPv"></b>. Chọn Hoá + Sinh hoặc mọi môn thì lấy cả lớp, không theo chương/bài.</div>' +
       '<div class="kd-nnhang"><label class="de-lb">Môn<select id="kdNNMon" class="inp">' + mons.map(function (m) { return '<option value="' + esc(m[0]) + '"' + (m[0] === st.mon ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select></label>' +
-      '</div><div class="de-lb" style="margin-top:10px">Lớp đã học <span class="muted small" style="font-weight:400">(tích chương; chưa học hết chương thì bấm ▸ để tích từng bài. Không tích gì = lấy mọi bài)</span></div>' +
-      '<div class="kd-nnhoc" id="kdNNHoc"></div>' +
+      '</div><div class="de-lb" style="margin-top:10px">Lớp đã học</div>' +
+      '<button type="button" class="kd-nnthu" id="kdNNThu"><span id="kdNNTom"></span><span class="kd-nnmui">▾</span></button>' +
+      '<div class="kd-nnhop" id="kdNNHop" hidden><div class="muted small" style="margin:2px 0 6px">Tích chương đã học hết; chưa học hết chương thì bấm ▸ để tích từng bài. Không tích gì = lấy mọi bài.</div><div class="kd-nnhoc" id="kdNNHoc"></div></div>' +
       '<div class="de-lb" style="margin-top:10px">Số câu</div><div class="kd-nnso">' + [10, 15, 20, 30].map(function (n) { return '<button type="button" data-so="' + n + '" class="' + (st.so === n ? 'on' : '') + '">' + n + '</button>'; }).join('') +
       '<input id="kdNNSo" class="inp" type="number" min="1" max="100" placeholder="Số khác" value="' + ([10, 15, 20, 30].indexOf(st.so) < 0 ? st.so : '') + '"></div>' +
       '<div class="de-lb" style="margin-top:10px">Độ khó</div><div class="kd-nnmuc">' + MD_MUC.map(function (m) {
@@ -5040,8 +5056,15 @@ function mdNgauNhien(v, loai, KD) {
         x.onchange = function () { if (x.checked) st.hoc[x.dataset.b] = 1; else delete st.hoc[x.dataset.b]; nhoHoc(); pv(); veHoc(); };
       });
       var xoa = o2.querySelector('#kdNNXoa'); if (xoa) xoa.onclick = function () { st.hoc = {}; nhoHoc(); pv(); veHoc(); };
+      var dsCh = [];
+      Object.keys(cayLop).forEach(function (m) { (cayLop[m] || []).forEach(function (c) {
+        var n = c.bai.filter(function (b) { return st.hoc[b]; }).length;
+        if (n && dsCh.indexOf(c.chuong) < 0) dsCh.push(c.chuong.replace(/^Chương\s+([IVXLC]+)\..*$/, 'Chương $1') + (n < c.bai.length ? ' (' + n + '/' + c.bai.length + ' bài)' : ''));
+      }); });
+      o.querySelector('#kdNNTom').innerHTML = soHoc() ? '📚 <b>' + soHoc() + ' bài</b> · ' + esc(dsCh.slice(0, 4).join(', ') + (dsCh.length > 4 ? '…' : '')) : '📚 Mọi bài <span class="muted">(bấm để chọn chương / bài đã học)</span>';
     };
     pv(); veHoc();
+    o.querySelector('#kdNNThu').onclick = function () { var h = o.querySelector('#kdNNHop'); h.hidden = !h.hidden; this.classList.toggle('mo', !h.hidden); };
     o.querySelector('#kdNNMon').onchange = function () { st.mon = this.value; pv(); veHoc(); };
     Array.prototype.forEach.call(o.querySelectorAll('[data-so]'), function (b) {
       b.onclick = function () { st.so = Number(b.dataset.so); o.querySelector('#kdNNSo').value = ''; Array.prototype.forEach.call(o.querySelectorAll('[data-so]'), function (x) { x.classList.toggle('on', x === b); }); };
