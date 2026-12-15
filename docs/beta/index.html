@@ -5172,13 +5172,14 @@ function mdInBoDe(bd) {
     }
     return h + '</div>';
   };
+  var dem = '<table class="trang"><thead><tr><td><div class="dem-tren"></div></td></tr></thead><tfoot><tr><td><div class="dem-duoi"></div></td></tr></tfoot><tbody><tr><td>';
   var mon = bd.mon ? esc(bd.mon) : 'KHTN', lop = bd.lop ? 'Lớp ' + esc(bd.lop) : '';
   var dau = '<header><img class="logo" src="' + url('anh/vlsn-logo-ngang.png') + '" alt="Vật Lý Siêu Nhẩm"><div class="ttin"><div class="ten">' + esc(bd.ten) + '</div><div class="phu">' +
     [mon, lop, bd.cau.length + ' câu'].filter(String).join(' · ') + '</div></div></header>' +
     '<div class="dien"><div class="o1">Họ và tên: <span class="cham"></span></div><div class="o2">Lớp: <span class="cham"></span></div>' +
     '<div class="o3">Thời gian làm bài: <span class="cham ngan"></span> phút</div></div>';
   w.document.write('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(bd.ten) + '</title><style>' +
-    '@page{size:A4;margin:14mm 14mm 16mm}*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '@page{size:A4;margin:0}table.trang{width:100%;border-collapse:collapse}table.trang>thead td,table.trang>tfoot td{padding:0}.dem-tren{height:13mm}.dem-duoi{height:14mm}@media print{body{margin:0 auto!important;padding:0 14mm!important;max-width:none!important}}*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     'body{font:13.5pt/1.45 "Times New Roman",serif;color:#111;max-width:780px;margin:18px auto;padding:0 10px}' +
     '.chim{position:fixed;left:50%;top:52%;width:62%;max-width:480px;transform:translate(-50%,-50%);opacity:.07;z-index:-1;pointer-events:none}' +
     'header{display:flex;align-items:center;gap:18px;border-bottom:2.5px solid #2a8540;padding-bottom:8px}header .logo{height:58px;width:auto}' +
@@ -5192,10 +5193,10 @@ function mdInBoDe(bd) {
     '.ds1{padding-left:22px;display:flex;gap:28px}.ds1 span{display:inline-flex;align-items:center;gap:7px}.tl{padding-left:22px;display:flex;align-items:flex-end}.hop{display:inline-block;width:14px;height:14px;border:1.5px solid #333;flex:none}' +
     '.tl .cham{max-width:260px}h2{color:#1d5e2d;text-align:center;margin:0 0 10px}.dapan{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 12px;font-size:12.5pt}' +
     'footer{margin-top:18px;text-align:center;font-size:10pt;color:#777}' +
-    '</style></head><body><img class="chim" src="' + url('anh/vlsn-logo-tron.png') + '" alt="">' + dau +
+    '</style></head><body><img class="chim" src="' + url('anh/vlsn-logo-tron.png') + '" alt="">' + dem + dau +
     bd.cau.map(cauHtml).join('') + '<footer>— Hết —</footer>' +
-    '<div style="page-break-before:always"></div><header><img class="logo" src="' + url('anh/vlsn-logo-ngang.png') + '" alt=""><div class="ttin"><div class="ten">Đáp án – ' + esc(bd.ten) + '</div></div></header><div style="height:12px"></div>' +
-    '<div class="dapan">' + bd.cau.map(function (c, i) { return '<div><b>' + (i + 1) + '.</b> ' + esc(dap(c)) + '</div>'; }).join('') + '</div><div style="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:1.5px;padding:5px 9px;border-radius:8px;box-shadow:0 2px 8px rgba(112,72,232,.45);opacity:.92;pointer-events:none">BETA</div></body></html>');
+    '</td></tr></tbody></table><div style="page-break-before:always"></div>' + dem + '<header><img class="logo" src="' + url('anh/vlsn-logo-ngang.png') + '" alt=""><div class="ttin"><div class="ten">Đáp án – ' + esc(bd.ten) + '</div></div></header><div style="height:12px"></div>' +
+    '<div class="dapan">' + bd.cau.map(function (c, i) { return '<div><b>' + (i + 1) + '.</b> ' + esc(dap(c)) + '</div>'; }).join('') + '</div></td></tr></tbody></table></bo' + 'dy></ht' + 'ml>');
   w.document.close();
   /* đợi ảnh (logo) tải xong rồi mới in */
   var imgs = Array.prototype.slice.call(w.document.images), con = imgs.length, daIn = false;
@@ -8390,5 +8391,5 @@ function khoiDong() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoiDong); else khoiDong();
 </script>
-</body>
+<div style="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:1.5px;padding:5px 9px;border-radius:8px;box-shadow:0 2px 8px rgba(112,72,232,.45);opacity:.92;pointer-events:none">BETA</div></body>
 </html>

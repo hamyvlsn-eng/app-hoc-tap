@@ -23,7 +23,7 @@ idx = idx.replace(cu, 'function exec_() { return ' + JSON.stringify(api) + '; } 
 /* Bản beta (docs/beta/) luôn được dựng để xem trước; bản chính thức (docs/index.html) chỉ thay khi "up": UP=1 node cong-cu/dung.mjs */
 const nhanBeta = '<div style="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:1.5px;padding:5px 9px;border-radius:8px;box-shadow:0 2px 8px rgba(112,72,232,.45);opacity:.92;pointer-events:none">BETA</div></body>';
 fs.mkdirSync(path.join(DOCS, 'beta'), { recursive: true });
-fs.writeFileSync(path.join(DOCS, 'beta', 'index.html'), idx.replace(/<head>/i, '<head><base href="../">').replace(/<\/body>/i, nhanBeta));
+fs.writeFileSync(path.join(DOCS, 'beta', 'index.html'), (function (h) { h = h.replace(/<head>/i, '<head><base href="../">'); const k = h.toLowerCase().lastIndexOf('</body>'); return k < 0 ? h + nhanBeta : h.slice(0, k) + nhanBeta + h.slice(k + 7); })(idx));
 if (process.env.UP === '1' || !fs.existsSync(path.join(DOCS, 'index.html'))) fs.writeFileSync(path.join(DOCS, 'index.html'), idx);
 for (const f of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(BG, 'phat-hanh', f), path.join(DOCS, f));
 fs.cpSync(path.join(BG, 'phat-hanh', 'anh'), path.join(DOCS, 'anh'), { recursive: true });
