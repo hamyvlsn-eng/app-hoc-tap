@@ -1027,11 +1027,11 @@ function chamCau_(cau, tl) {
 }
 
 /** EXP 1 lượt: điểm × EXP_CAU_DUNG, không vượt phần còn lại trong ngày; làm quá nhanh thì 0. */
-/** EXP bị trừ vì rời bài n lần: lần 1 chỉ nhắc (không trừ), lần 2 trừ 2P, lần 3 trừ 3P… (P = CauHinh PHAT_ROI_BAI, mặc định 5). Hàm thuần. */
+/** EXP bị trừ vì rời bài n lần: lần 1 chỉ nhắc (không trừ), lần 2 trừ P, lần 3 trừ 2P, lần 4 trừ 3P… (P = CauHinh PHAT_ROI_BAI, mặc định 5). Hàm thuần. */
 function phatRoiBai_(lan, cfg) {
   var p = Number(cfg && cfg.PHAT_ROI_BAI); if (!(p >= 0) || (cfg && cfg.PHAT_ROI_BAI === undefined)) p = 5;
   lan = Math.max(0, Math.floor(Number(lan) || 0));
-  return lan < 2 ? 0 : p * (lan * (lan + 1) / 2 - 1);
+  return p * lan * (lan - 1) / 2;
 }
 
 function tinhExpLuot_(diem, soCau, giay, daCoHomNay, cfg) {

@@ -1622,7 +1622,7 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.8.0';
+var APP_VER_WEB = '1.8.1';
 var EXEC_ID = 'SUPABASE';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
 
@@ -2055,7 +2055,7 @@ function moThongBaoRoi(lan, giay, con) {
   if (o) o.remove();
   o = document.createElement('div'); o.id = 'roiBai'; o.className = 'roibai';
   o.innerHTML = '<div class="roibai-h"><b>🚪 Em đã rời bài ' + lan + ' lần</b> (tổng ' + giay + ' giây)</div>' +
-    '<div class="roibai-phat">Lần này bị trừ <b>' + (5 * lan) + ' EXP</b>, cả bài đã trừ <b>' + (5 * lan * (lan + 1) / 2) + ' EXP</b>. Rời bài lần sau trừ ' + (5 * (lan + 1)) + ' EXP.</div>' +
+    '<div class="roibai-phat">' + (lan < 2 ? 'Lần đầu cô chỉ nhắc, <b>chưa trừ EXP</b>. Rời bài lần nữa sẽ bị trừ 5 EXP.' : 'Lần này bị trừ <b>' + (5 * (lan - 1)) + ' EXP</b>, cả bài đã trừ <b>' + (5 * lan * (lan - 1) / 2) + ' EXP</b>. Rời bài lần sau trừ ' + (5 * lan) + ' EXP.') + '</div>' +
     '<div>' + (con > 0 ? 'Rời thêm ' + con + ' lần nữa là app <b>tự nộp bài</b>.' : con === 0 ? 'Lần rời bài tiếp theo app sẽ <b>tự nộp bài</b>.' : 'Cô sẽ thấy số lần này trong kết quả.') + '</div>' +
     '<button class="btn" type="button">Em làm tiếp</button>';
   document.body.appendChild(o);
