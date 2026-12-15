@@ -1329,10 +1329,11 @@ button,input,select,textarea{font-family:inherit}
 .card.podium .pav .dl-lv{margin:auto}
 .xh-an summary{cursor:pointer;font-weight:700;color:var(--muted);padding:2px 0 6px}
 /* mod_lvanh.css */
-img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;-webkit-user-drag:none;user-select:none}
-img.ev-anh{animation:lvaNhun 3.4s ease-in-out infinite;transform-origin:50% 90%}
-@keyframes lvaNhun{0%,100%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-4%) scale(.985,1.02)}55%{transform:translateY(-4%) scale(.985,1.02)}}
-@media (prefers-reduced-motion:reduce){img.ev-anh{animation:none}}
+img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;-webkit-user-drag:none;user-select:none;image-rendering:auto}
+/* ảnh tự vẽ: chỉ nhún lên xuống (không co giãn, không đổ bóng động) để trình duyệt không vẽ lại ảnh ở độ phân giải thấp → giữ nét */
+.evfx img.ev-anh,img.ev-anh{animation:lvaNhun 3.4s ease-in-out infinite!important;filter:none!important;backface-visibility:hidden}
+@keyframes lvaNhun{0%,100%{translate:0 0}50%{translate:0 -4%}}
+@media (prefers-reduced-motion:reduce){.evfx img.ev-anh,img.ev-anh{animation:none!important}}
 .ev.ev-emo{display:grid;place-items:center;width:100%;aspect-ratio:1;font-size:clamp(28px,8vw,64px)}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}

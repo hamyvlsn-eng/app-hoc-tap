@@ -3749,6 +3749,15 @@ function qtLvMoi_(viec, o) {
 }
 function qtLvTatCa_() { return { anh: lvAnhDoc_(), moi: lvMoiDoc_() }; }
 
+/** Quản trị: bỏ hết ảnh tự vẽ của 1 linh vật → về hình vẽ sẵn của app. */
+function qtLvVeMacDinh_(line) {
+  line = String(line || '');
+  if (!lvHopLe_(line, true)) throw new Error('Linh vật không hợp lệ.');
+  var m = lvAnhDoc_(); delete m[line];
+  PropertiesService.getScriptProperties().setProperty('LV_ANH', JSON.stringify(m));
+  return qtLvTatCa_();
+}
+
 /* ===== ModThuThach.gs ===== */
 /**
  * Mô-đun D – Thử thách tháng của lớp + Hồ sơ bạn + Cổ vũ.

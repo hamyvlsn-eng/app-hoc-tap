@@ -139,6 +139,11 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
     }
     if (viec === 'lv-anh') {   /* ảnh linh vật tự vẽ: xem / tải lên / xoá */
       await may.dongBo();
+      if (b.macDinh) {
+        const kq = await may.chay(G => G.qtLvVeMacDinh_(String(b.line)));
+        await kho.ghiNhatKy('Linh vật về mặc định', String(b.line));
+        return Object.assign({ ok: true }, kq.kq);
+      }
       if (b.xoa) {
         const kq = await may.chay(G => G.qtLvAnhDat_(String(b.line), Number(b.k), ''));
         await kho.ghiNhatKy('Xoá ảnh linh vật', b.line + ' mức ' + (Number(b.k) + 1));
