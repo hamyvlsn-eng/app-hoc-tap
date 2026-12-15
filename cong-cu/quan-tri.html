@@ -431,7 +431,7 @@ function veLvAnh(el, dl) {
     var m = anh[line] || {}, dung = null, x = TEN[line][2];
     h += '<div class="card lva' + (x && x.an ? ' lva-an' : '') + '"><div class="lva-dau"><h3 style="margin:0">' + esc(TEN[line][0]) + (x ? ' <span class="chip">' + (x.an ? 'đang ẩn' : (m[0] ? 'học sinh chọn được' : 'cần ảnh Mức 1')) + '</span>' : '') + '</h3>' +
       (x ? '<span class="sp" style="flex:1"></span><button class="btn ghost" data-lvsua="' + line + '">✏️ Sửa tên</button><button class="btn ghost" data-lvan="' + line + '" data-an="' + (x.an ? '0' : '1') + '">' + (x.an ? '👁 Hiện lại' : '🙈 Ẩn') + '</button>'
-        : (Object.keys(m).length ? '<span class="sp" style="flex:1"></span><button class="btn ghost" data-lvmd="' + line + '">↩ Về mặc định</button>' : '')) +
+        : (Object.keys(m).length ? '<span class="sp" style="flex:1"></span><label class="small" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-lvmd="' + line + '"' + ((dl.tat || []).indexOf(line) < 0 ? ' checked' : '') + '> Dùng ảnh tự vẽ (bỏ tích = hình mặc định)</label>' : '')) +
       '</div><div class="lva-luoi">' + TEN[line][1].map(function (ten, k) {
       if (m[k]) dung = m[k];
       var rieng = !!m[k];
@@ -476,9 +476,8 @@ function veLvAnh(el, dl) {
   $('lvThem').onclick = function () { form(null); };
   Array.prototype.forEach.call(el.querySelectorAll('[data-lvsua]'), function (b) { b.onclick = function () { form(TEN[b.dataset.lvsua][2]); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
   Array.prototype.forEach.call(el.querySelectorAll('[data-lvmd]'), function (b) {
-    b.onclick = function () {
-      if (!confirm('Bỏ hết ảnh tự vẽ của ' + TEN[b.dataset.lvmd][0] + ', quay về hình vẽ sẵn của app?')) return;
-      api('lv-anh', { line: b.dataset.lvmd, macDinh: true }).then(function (r) { if (!r.ok) throw new Error(r.loi); veLvAnh(el, r); }).catch(function (e) { alert(e.message); });
+    b.onchange = function () {
+      api('lv-anh', { line: b.dataset.lvmd, macDinh: !b.checked }).then(function (r) { if (!r.ok) throw new Error(r.loi); veLvAnh(el, r); }).catch(function (e) { alert(e.message); });
     };
   });
   Array.prototype.forEach.call(el.querySelectorAll('[data-lvan]'), function (b) {

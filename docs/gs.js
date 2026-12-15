@@ -3684,7 +3684,7 @@ function lvAnhDoc_() {
   try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('LV_ANH') || '{}') || {}; } catch (e) { return {}; }
 }
 /** Công khai (không cần đăng nhập): chỉ là link ảnh. */
-function modLvAnhDs() { return lvAnhDoc_(); }
+function modLvAnhDs() { var a = lvAnhDoc_(); lvTatDoc_().forEach(function (l) { delete a[l]; }); return a; }
 /** Quản trị: đặt / xoá ảnh cho (linh vật, mức 0–9). url rỗng = xoá. */
 function qtLvAnhDat_(line, k, url) {
   line = String(line || ''); k = Math.floor(Number(k));
@@ -3715,8 +3715,10 @@ function lvHopLe_(ma, coAn) {
   return lvMoiDoc_().some(function (x) { return x.id === ma && (coAn || (!x.an && anh[ma] && anh[ma]['0'])); });
 }
 /** Công khai: ảnh + danh sách linh vật mới (chỉ con đang mở, có ảnh mức 1). */
+function lvTatDoc_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('LV_TAT') || '[]') || []; } catch (e) { return []; } }
 function modLvDs() {
-  var anh = lvAnhDoc_();
+  var anh = lvAnhDoc_(), tat = lvTatDoc_();
+  tat.forEach(function (l) { delete anh[l]; });
   return { anh: anh, moi: lvMoiDoc_().filter(function (x) { return !x.an && anh[x.id] && anh[x.id]['0']; }).map(function (x) { return { id: x.id, n: x.n, ic: x.ic, st: x.st }; }) };
 }
 function lvChuanMoi_(o) {
@@ -3747,7 +3749,7 @@ function qtLvMoi_(viec, o) {
   lvMoiGhi_(ds);
   return { anh: lvAnhDoc_(), moi: ds };
 }
-function qtLvTatCa_() { return { anh: lvAnhDoc_(), moi: lvMoiDoc_() }; }
+function qtLvTatCa_() { return { anh: lvAnhDoc_(), moi: lvMoiDoc_(), tat: lvTatDoc_() }; }
 
 /** Quản trị: bỏ hết ảnh tự vẽ của 1 linh vật → về hình vẽ sẵn của app. */
 function qtLvVeMacDinh_(line) {
@@ -3755,6 +3757,14 @@ function qtLvVeMacDinh_(line) {
   if (!lvHopLe_(line, true)) throw new Error('Linh vật không hợp lệ.');
   var m = lvAnhDoc_(); delete m[line];
   PropertiesService.getScriptProperties().setProperty('LV_ANH', JSON.stringify(m));
+  return qtLvTatCa_();
+}
+
+/** Quản trị: bật/tắt ảnh tự vẽ của 1 linh vật (tắt = dùng hình mặc định, ảnh vẫn giữ). */
+function qtLvBatTat_(line, tat) {
+  var ds = lvTatDoc_().filter(function (l) { return l !== String(line); });
+  if (tat) ds.push(String(line));
+  PropertiesService.getScriptProperties().setProperty('LV_TAT', JSON.stringify(ds));
   return qtLvTatCa_();
 }
 
