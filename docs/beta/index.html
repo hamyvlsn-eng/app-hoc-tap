@@ -6301,16 +6301,50 @@ function qzGhepSo_(chu) {
   return ra.map(function (x) { return x.t; }).join('\n');
 }
 
-function qzDocChu_(chu) {
-  var ra = [], da = {};
-  qzGhepSo_(chu).split(/\r?\n/).forEach(function (l) {
-    var x = qzDocDong_(l);
-    if (!x) return;
-    var k = x.ten.toLowerCase();
-    if (da[k]) { if (qzTiLe_(x) > qzTiLe_(da[k])) { da[k].diem = x.diem; da[k].toiDa = x.toiDa; } return; }
-    da[k] = x; ra.push(x);
+/* Em bị văng ra giữa chừng rồi vào lại → mỗi lần là một lượt mới: cộng dồn các lượt làm dở;
+   lượt làm hết bài thì lấy lượt tốt nhất; cuối cùng lấy cái cao hơn. da: { khoá: [lượt…] } theo thứ tự gặp. */
+function qzGopLuot_(da, ra) {
+  ra = ra || [];
+  Object.keys(da).forEach(function (k) {
+    var ds = da[k], xong = ds.filter(function (x) { return !x.doDang; }), dang = ds.filter(function (x) { return x.doDang; });
+    var tot = null;
+    xong.forEach(function (x) { if (!tot || qzTiLe_(x) > qzTiLe_(tot)) tot = x; });
+    var gop = null;
+    if (dang.length) {
+      var cung = dang.every(function (x) { return x.toiDa === dang[0].toiDa; }) && dang[0].toiDa > 0;
+      if (cung) {
+        var tong = 0; dang.forEach(function (x) { tong += x.diem; });
+        gop = { ten: dang[0].ten, diem: Math.min(dang[0].toiDa, Math.round(tong * 10) / 10), toiDa: dang[0].toiDa, gop: dang.length };
+      } else dang.forEach(function (x) { if (!gop || qzTiLe_(x) > qzTiLe_(gop)) gop = x; });
+    }
+    var chon = tot && (!gop || qzTiLe_(tot) >= qzTiLe_(gop)) ? tot : gop;
+    ra.push({ ten: chon.ten, diem: chon.diem, toiDa: chon.toiDa, gop: chon === gop && gop.gop > 1 ? gop.gop : 0, soLuot: ds.length });
   });
   return ra;
+}
+
+/* Bảng in của quiz.com: dòng tiêu đề có "N questions", dưới mỗi người chơi là dòng thời gian từng câu (1.22s 9.13s…).
+   Đếm số mẩu thời gian = số câu đã làm → biết lượt nào làm dở (bị văng ra rồi vào lại thành người chơi mới). */
+function qzDocChu_(chu) {
+  var dong = qzGhepSo_(chu).split(/\r?\n/), soCau = 0, m;
+  dong.forEach(function (l) { if (!soCau && (m = /(\d+)\s+(questions|câu hỏi)\b/i.exec(l))) soCau = Number(m[1]); });
+  var laGio = function (l) { return /^\s*(\d+(?:[.,]\d+)?\s*s\s*)+$/i.test(l || ''); };
+  var da = {}, thuTu = [];
+  dong.forEach(function (l, i) {
+    var x = qzDocDong_(l);
+    if (!x) return;
+    if (soCau) {
+      var sau = dong[i + 1], lam = laGio(sau) ? sau.trim().split(/\s+/).length : 0;
+      x.doDang = lam < soCau;
+    }
+    var k = x.ten.toLowerCase();
+    if (!da[k]) { da[k] = []; thuTu.push(k); }
+    da[k].push(x);
+  });
+  /* không biết số câu (ảnh chụp bảng xếp hạng): trùng tên thường là chụp chồng hai ảnh → lấy dòng tốt nhất */
+  if (!soCau) Object.keys(da).forEach(function (k) { da[k].forEach(function (x) { x.doDang = false; }); });
+  var gon = {}; thuTu.forEach(function (k) { gon[k] = da[k]; });
+  return qzGopLuot_(gon);
 }
 
 /** Bảng (Excel/CSV): tìm cột tên và cột điểm theo tiêu đề (quiz.com, Wayground/Quizizz, Kahoot, Blooket…); không thấy thì đọc như chữ. */
@@ -6362,24 +6396,7 @@ function qzDocBang_(hang, chiTieuDe) {
     var k = x.ten.toLowerCase();
     (da[k] = da[k] || []).push(x);
   });
-  /* Em bị văng ra giữa chừng rồi vào lại → mỗi lần là một lượt mới: cộng dồn các lượt làm dở;
-     lượt làm hết bài thì lấy lượt tốt nhất; cuối cùng lấy cái cao hơn. */
-  Object.keys(da).forEach(function (k) {
-    var ds = da[k], xong = ds.filter(function (x) { return !x.doDang; }), dang = ds.filter(function (x) { return x.doDang; });
-    var tot = null;
-    xong.forEach(function (x) { if (!tot || qzTiLe_(x) > qzTiLe_(tot)) tot = x; });
-    var gop = null;
-    if (dang.length) {
-      var cung = dang.every(function (x) { return x.toiDa === dang[0].toiDa; }) && dang[0].toiDa > 0;
-      if (cung) {
-        var tong = 0; dang.forEach(function (x) { tong += x.diem; });
-        gop = { ten: dang[0].ten, diem: Math.min(dang[0].toiDa, Math.round(tong * 10) / 10), toiDa: dang[0].toiDa, gop: dang.length };
-      } else dang.forEach(function (x) { if (!gop || qzTiLe_(x) > qzTiLe_(gop)) gop = x; });
-    }
-    var chon = tot && (!gop || qzTiLe_(tot) >= qzTiLe_(gop)) ? tot : gop;
-    ra.push({ ten: chon.ten, diem: chon.diem, toiDa: chon.toiDa, gop: chon === gop && gop.gop > 1 ? gop.gop : 0, soLuot: ds.length });
-  });
-  return ra;
+  return qzGopLuot_(da, ra);
 }
 
 function boDauVi_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim(); }
