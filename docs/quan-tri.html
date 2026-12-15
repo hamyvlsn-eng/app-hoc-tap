@@ -47,6 +47,9 @@ input.inp,select.inp{padding:8px 10px;border:1px solid var(--line);border-radius
 #hop iframe{border:0;width:100%;height:72vh}
 #hop .nd{padding:16px;overflow:auto}
 code{background:#eef2f5;padding:1px 5px;border-radius:5px}
+.va-so{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:6px 0 14px}.va-so div{border:1px solid #e2e8e4;border-radius:12px;padding:10px 12px;background:#f7faf8}.va-so b{display:block;font-size:26px;color:#1d5e2d}.va-so span{font-size:12px;color:#667}
+.va-tuan{display:flex;align-items:flex-end;gap:10px;height:170px;padding:6px 0;border-bottom:1px solid #dde}.va-cot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.va-cot i{display:block;width:100%;max-width:46px;background:#2a8540;border-radius:6px 6px 0 0}.va-cot small{font-size:11px;color:#667}.va-n{font-size:12px;font-weight:700}
+.va-bar{height:8px;background:#e5ebe7;border-radius:99px;overflow:hidden;display:inline-block;width:80px;vertical-align:middle;margin-right:6px}.va-bar i{display:block;height:100%;background:#2a8540}
 </style>
 </head>
 <body>
@@ -134,10 +137,10 @@ function tai() {
 }
 
 function ve() {
-  var tabs = [['chuc-nang', '🧰 Chức năng'], ['sheet-lop', '📗 Sheet lớp'], ['du-lieu', '🗂 Dữ liệu'], ['chuyen', '🔁 Chuyển / sao lưu'], ['nhat-ky', '📜 Nhật ký']];
+  var tabs = [['chuc-nang', '🧰 Chức năng'], ['sheet-lop', '📗 Sheet lớp'], ['du-lieu', '🗂 Dữ liệu'], ['chuyen', '🔁 Chuyển / sao lưu'], ['vao-app', '📈 Học sinh vào app'], ['nhat-ky', '📜 Nhật ký']];
   $('m').innerHTML = '<nav class="tabs">' + tabs.map(function (x) { return '<button data-t="' + x[0] + '"' + (x[0] === TAB ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</nav><div id="trang"></div>';
   Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.onclick = function () { TAB = b.dataset.t; ve(); }; });
-  ({ 'chuc-nang': veChucNang, 'sheet-lop': veSheetLop, 'du-lieu': veDuLieu, 'chuyen': veChuyen, 'nhat-ky': veNhatKy })[TAB]($('trang'));
+  ({ 'chuc-nang': veChucNang, 'sheet-lop': veSheetLop, 'du-lieu': veDuLieu, 'chuyen': veChuyen, 'vao-app': veVaoApp, 'nhat-ky': veNhatKy })[TAB]($('trang'));
 }
 
 /* ---------- Chức năng (thay menu "App Học Tập" của Google Sheet) ---------- */
@@ -330,6 +333,28 @@ function veChuyen(el) {
   };
   $('xoaDem').onclick = function () { api('xoa-bo-dem').then(function () { alert('Đã xoá bộ đệm.'); }); };
 }
+function veVaoApp(el) {
+  el.innerHTML = '<div class="card"><h2>📈 Học sinh vào app</h2><div id="vaKq" class="muted">Đang tính…</div></div>';
+  api('vao-app').then(function (r) {
+    if (!r.ok) throw new Error(r.loi || 'Lỗi');
+    var t = r.tk, ng = function (s) { return s.slice(8, 10) + '/' + s.slice(5, 7); }, max = Math.max.apply(null, t.tuan.map(function (x) { return x.so; }).concat([1]));
+    var pt = t.tong ? Math.round(t.daVao * 100 / t.tong) : 0;
+    $('vaKq').className = '';
+    $('vaKq').innerHTML =
+      '<div class="va-so"><div><b>' + t.daVao + '</b><span>đã vào app</span></div><div><b>' + t.chuaVao + '</b><span>chưa vào</span></div><div><b>' + pt + '%</b><span>trên ' + t.tong + ' em đang học</span></div>' +
+      '<div><b>' + t.tuan[t.tuan.length - 1].so + '</b><span>em mới tuần này</span></div></div>' +
+      '<h3>Số em đăng nhập lần đầu theo tuần</h3><div class="va-tuan">' + t.tuan.map(function (x) {
+        return '<div class="va-cot" title="' + ng(x.tu) + ' – ' + ng(x.den) + ': ' + x.so + ' em"><span class="va-n">' + x.so + '</span><i style="height:' + Math.max(2, Math.round(x.so * 120 / max)) + 'px"></i><small>' + ng(x.tu) + '</small></div>';
+      }).join('') + '</div><p class="muted small">Ghi nhận từ ' + ng(t.batDau) + '. Thứ Hai hằng tuần (từ 7 giờ), giáo viên quản trị (lớp *) nhận thông báo số em mới của tuần trước.</p>' +
+      (t.moi.length ? '<h3>Em mới tuần này (' + t.moi.length + ')</h3><div class="bang"><table><thead><tr><th>Học sinh</th><th>Lớp</th><th>Lúc</th></tr></thead><tbody>' +
+        t.moi.map(function (x) { return '<tr><td>' + esc(x.ten) + '</td><td>' + esc(x.lop) + '</td><td class="small">' + esc(x.luc.slice(11) + ' ' + ng(x.luc)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      '<h3>Theo lớp</h3><div class="bang"><table><thead><tr><th>Lớp</th><th>Sĩ số</th><th>Đã vào</th><th>Chưa vào</th><th>Mới tuần này</th><th></th></tr></thead><tbody>' +
+      t.lop.map(function (x) { var p = x.si ? Math.round(x.daVao * 100 / x.si) : 0; return '<tr><td>' + esc(x.lop) + '</td><td>' + x.si + '</td><td>' + x.daVao + '</td><td>' + (x.si - x.daVao) + '</td><td>' + (x.moiTuan || '') + '</td><td style="min-width:120px"><div class="va-bar"><i style="width:' + p + '%"></i></div><small>' + p + '%</small></td></tr>'; }).join('') +
+      '</tbody></table></div><button class="btn ghost" style="margin-top:10px" id="vaTai">↻ Tải lại</button>';
+    $('vaTai').onclick = function () { veVaoApp(el); };
+  }).catch(function (e) { $('vaKq').innerHTML = '<div class="tin loi">' + esc(e.message) + '</div>'; });
+}
+
 function veNhatKy(el) {
   el.innerHTML = '<div class="card"><h2>Nhật ký (30 việc gần nhất)</h2><div class="bang"><table><thead><tr><th>Lúc</th><th>Việc</th><th>Kết quả</th></tr></thead><tbody>' +
     (TT.nhatKy.length ? TT.nhatKy.map(function (x) { return '<tr><td class="small" style="white-space:nowrap">' + new Date(x.luc).toLocaleString('vi-VN') + '</td><td>' + esc(x.viec) + '</td><td class="small" style="white-space:pre-wrap">' + esc(x.ket_qua) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="muted">Chưa có.</td></tr>') +

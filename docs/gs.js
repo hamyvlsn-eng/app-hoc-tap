@@ -4291,6 +4291,7 @@ function capNhatMoiGio_() {
   var ch = docCauHinh_(), gio = Number(Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH'));
   var tu = soCH_(ch, 'TUDONG_GIO_TU'), den = soCH_(ch, 'TUDONG_GIO_DEN'), dem = Number(ch.GIO_DONG_BO) || 22;
   if (typeof tbTheoGio_ === 'function') try { tbTheoGio_(gio); } catch (e) { }
+  if (typeof vmBaoTuan_ === 'function') try { vmBaoTuan_(gio); } catch (e) { }
   /* lúc GIO_DONG_BO đọc lại toàn bộ; các giờ khác chỉ đọc tháng trước + tháng này cho nhanh */
   if (gio === dem) dongBo_();
   else if (gio >= tu && gio <= den) dongBo_('', { nhanh: true });
@@ -7233,4 +7234,57 @@ function gvVaoMoiAn(token, id) {
   var gv = gvAuth_(token);
   vmDanh_(id, 6, gv.ten);
   return { ok: true };
+}
+
+/* ---------- Quản trị: thống kê học sinh vào app, báo mỗi tuần ---------- */
+/** Thứ Hai của tuần chứa ngày 'yyyy-MM-dd'. Hàm thuần. */
+function vmThuHai_(ngay) {
+  var d = new Date(String(ngay).slice(0, 10) + 'T00:00:00Z'), t = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - t);
+  return d.toISOString().slice(0, 10);
+}
+function vmCongNgay_(ngay, n) { var d = new Date(ngay + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+/** → { tong, daVao, chuaVao, lop:[{lop, si, daVao, moiTuan}], tuan:[{tu, den, so}], moi:[{ten, lop, luc}] (tuần này), batDau } */
+function qtThongKeVaoApp_() {
+  var hs = hsConHoc_(), vao = hsDaVao_(), p = PropertiesService.getScriptProperties().getProperties() || {};
+  Object.keys(p).forEach(function (k) { var m = /^MOI_(.+)$/.exec(k); if (m && p[k] === 'moi') vao[m[1]] = 1; });
+  var nay = homNay_(), dauTuan = vmThuHai_(nay), rows = vmDoc_(), lop = {}, tuan = {}, moi = [];
+  rows.forEach(function (r) {
+    var ng = String(r[4]).slice(0, 10), th = vmThuHai_(ng);
+    tuan[th] = (tuan[th] || 0) + 1;
+    if (th === dauTuan) moi.push({ ten: String(r[2]), lop: String(r[3]), luc: String(r[4]).slice(0, 16) });
+  });
+  var moiTuan = {};
+  rows.forEach(function (r) { if (vmThuHai_(String(r[4]).slice(0, 10)) === dauTuan) moiTuan[String(r[1])] = 1; });
+  hs.forEach(function (h) {
+    (h.lops && h.lops.length ? h.lops : [h.lop]).forEach(function (l) {
+      if (!l) return;
+      var o = lop[l] || (lop[l] = { lop: l, si: 0, daVao: 0, moiTuan: 0 });
+      o.si++; if (vao[h.ma]) o.daVao++; if (moiTuan[h.ma]) o.moiTuan++;
+    });
+  });
+  var dsTuan = [];
+  for (var i = 7; i >= 0; i--) { var tu = vmCongNgay_(dauTuan, -7 * i); dsTuan.push({ tu: tu, den: vmCongNgay_(tu, 6), so: tuan[tu] || 0 }); }
+  var daVao = hs.filter(function (h) { return vao[h.ma]; }).length;
+  return { tong: hs.length, daVao: daVao, chuaVao: hs.length - daVao, lop: Object.keys(lop).sort().map(function (k) { return lop[k]; }),
+    tuan: dsTuan, moi: moi.reverse(), batDau: rows.length ? String(rows[0][4]).slice(0, 10) : nay };
+}
+
+/** Chạy mỗi giờ: thứ Hai từ 7 giờ, gửi 1 lần/tuần cho giáo viên quản trị (lớp '*') số em vào app lần đầu tuần trước. */
+function vmBaoTuan_(gio) {
+  var nay = homNay_(), d = new Date(nay + 'T00:00:00Z');
+  if (d.getUTCDay() !== 1 || gio < 7) return;
+  var p = PropertiesService.getScriptProperties(), k = 'VM_BAO_' + nay;
+  if (p.getProperty(k)) return;
+  p.setProperty(k, '1');
+  var truoc = vmCongNgay_(nay, -7), so = 0, theoLop = {};
+  vmDoc_().forEach(function (r) {
+    if (vmThuHai_(String(r[4]).slice(0, 10)) !== truoc) return;
+    so++; var l = String(r[3]).split(',')[0].trim(); theoLop[l] = (theoLop[l] || 0) + 1;
+  });
+  var tk = qtThongKeVaoApp_(), gvs = ddDoc_('GiaoVien').filter(function (r) { return r[0] && ddGvHoatDong_(r) && /\*/.test(String(r[1])); }).map(function (r) { return 'GV:' + String(r[0]); });
+  if (!gvs.length || typeof tbThem_ !== 'function') return;
+  var top = Object.keys(theoLop).sort(function (a, b) { return theoLop[b] - theoLop[a]; }).slice(0, 3).map(function (l) { return l + ' ' + theoLop[l]; }).join(', ');
+  tbThem_(gvs, { tieuDe: '📈 Tuần qua: ' + so + ' học sinh vào app lần đầu', noiDung: (top ? top + '. ' : '') + 'Tổng đã vào ' + tk.daVao + '/' + tk.tong + ' em.', loai: 'vaomoi-tuan', tag: 'vaomoi-tuan' });
 }

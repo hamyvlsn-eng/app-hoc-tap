@@ -728,6 +728,11 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
       await kho.ghiNhatKy('Đồng bộ ' + lop, truoc.concat(kq.tin).join(' | ') + (tom ? ' ' + tom : ''));
       return { ok: true, tin: truoc.concat(kq.tin), kq: kq.kq };
     }
+    if (viec === 'vao-app') {   /* thống kê học sinh vào app (tuần, lớp) */
+      await may.dongBo();
+      const kq = await may.chay(G => G.qtThongKeVaoApp_());
+      return { ok: true, tk: kq.kq };
+    }
     if (viec === 'chay') {
       const ham = String(b.ham || ''), nhap = Array.isArray(b.nhap) ? b.nhap : [];
       if (!HAM_MENU.some(m => m[0] === ham)) throw new Error('Không có chức năng ' + ham);
