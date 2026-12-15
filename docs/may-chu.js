@@ -730,8 +730,8 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
     }
     if (viec === 'lv-anh') {   /* ảnh linh vật tự vẽ: xem / tải lên / xoá */
       await may.dongBo();
-      if (b.macDinh !== undefined) {
-        const kq = await may.chay(G => G.qtLvBatTat_(String(b.line), !!b.macDinh));
+      if (b.batTat !== undefined || b.macDinh !== undefined) {
+        const kq = await may.chay(G => G.qtLvBatTat_(String(b.line), b.batTat !== undefined ? b.batTat === 'tat' : !!b.macDinh));
         await kho.ghiNhatKy('Linh vật về mặc định', String(b.line));
         return Object.assign({ ok: true }, kq.kq);
       }
