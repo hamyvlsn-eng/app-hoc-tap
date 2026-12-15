@@ -47,6 +47,9 @@ input.inp,select.inp{padding:8px 10px;border:1px solid var(--line);border-radius
 #hop iframe{border:0;width:100%;height:72vh}
 #hop .nd{padding:16px;overflow:auto}
 code{background:#eef2f5;padding:1px 5px;border-radius:5px}
+.lva-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.lva-o{display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;border:1px solid #e2e8e4;border-radius:12px;padding:8px;background:#fafcfb}.lva-o.rieng{border-color:#2a8540;box-shadow:0 0 0 1px #2a8540}.lva-o.dang{opacity:.6}
+.lva-anh{width:100%;aspect-ratio:1;display:grid;place-items:center;background:repeating-conic-gradient(#f1f3f2 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:10px;overflow:hidden}.lva-anh img{max-width:100%;max-height:100%;object-fit:contain}
+.lva-nut{display:flex;gap:4px;margin-top:4px}.lva-nut .btn{padding:4px 10px;font-size:12px;cursor:pointer}
 .va-so{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:6px 0 14px}.va-so div{border:1px solid #e2e8e4;border-radius:12px;padding:10px 12px;background:#f7faf8}.va-so b{display:block;font-size:26px;color:#1d5e2d}.va-so span{font-size:12px;color:#667}
 .va-tuan{display:flex;align-items:flex-end;gap:10px;height:170px;padding:6px 0;border-bottom:1px solid #dde}.va-cot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.va-cot i{display:block;width:100%;max-width:46px;background:#2a8540;border-radius:6px 6px 0 0}.va-cot small{font-size:11px;color:#667}.va-n{font-size:12px;font-weight:700}
 .va-bar{height:8px;background:#e5ebe7;border-radius:99px;overflow:hidden;display:inline-block;width:80px;vertical-align:middle;margin-right:6px}.va-bar i{display:block;height:100%;background:#2a8540}
@@ -137,10 +140,10 @@ function tai() {
 }
 
 function ve() {
-  var tabs = [['chuc-nang', '🧰 Chức năng'], ['sheet-lop', '📗 Sheet lớp'], ['du-lieu', '🗂 Dữ liệu'], ['chuyen', '🔁 Chuyển / sao lưu'], ['vao-app', '📈 Học sinh vào app'], ['nhat-ky', '📜 Nhật ký']];
+  var tabs = [['chuc-nang', '🧰 Chức năng'], ['sheet-lop', '📗 Sheet lớp'], ['du-lieu', '🗂 Dữ liệu'], ['chuyen', '🔁 Chuyển / sao lưu'], ['vao-app', '📈 Học sinh vào app'], ['lv-anh', '🐉 Ảnh linh vật'], ['nhat-ky', '📜 Nhật ký']];
   $('m').innerHTML = '<nav class="tabs">' + tabs.map(function (x) { return '<button data-t="' + x[0] + '"' + (x[0] === TAB ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</nav><div id="trang"></div>';
   Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.onclick = function () { TAB = b.dataset.t; ve(); }; });
-  ({ 'chuc-nang': veChucNang, 'sheet-lop': veSheetLop, 'du-lieu': veDuLieu, 'chuyen': veChuyen, 'vao-app': veVaoApp, 'nhat-ky': veNhatKy })[TAB]($('trang'));
+  ({ 'chuc-nang': veChucNang, 'sheet-lop': veSheetLop, 'du-lieu': veDuLieu, 'chuyen': veChuyen, 'vao-app': veVaoApp, 'lv-anh': veLvAnh, 'nhat-ky': veNhatKy })[TAB]($('trang'));
 }
 
 /* ---------- Chức năng (thay menu "App Học Tập" của Google Sheet) ---------- */
@@ -353,6 +356,69 @@ function veVaoApp(el) {
       '</tbody></table></div><button class="btn ghost" style="margin-top:10px" id="vaTai">↻ Tải lại</button>';
     $('vaTai').onclick = function () { veVaoApp(el); };
   }).catch(function (e) { $('vaKq').innerHTML = '<div class="tin loi">' + esc(e.message) + '</div>'; });
+}
+
+var LV_TEN = { dragon: ['🐉 Thần long', ['Trứng rồng', 'Tiểu xà', 'Giao long', 'Ly long', 'Cù long', 'Giác long', 'Ứng long', 'Thanh long', 'Hoàng long', 'Thần Long']],
+  phoenix: ['🔥 Thần điểu', ['Tàn tro', 'Trứng lửa', 'Chim non', 'Hỏa tước', 'Hỏa điểu', 'Thanh loan', 'Xích phượng', 'Hỏa phượng', 'Kim phượng', 'Bất tử điểu']],
+  cat: ['🐱 Thần miêu', ['Mèo con', 'Mèo mướp', 'Mèo đêm', 'Linh miêu', 'Song vĩ miêu', 'Lôi miêu', 'Vân miêu', 'Kim miêu', 'Miêu vương', 'Thần miêu']],
+  wolf: ['🐺 Thần lang', ['Sói con', 'Sói non', 'Sói săn', 'Sói đầu đàn', 'Sói trăng', 'Băng lang', 'Lôi lang', 'Thiên lang', 'Lang vương', 'Thần lang']],
+  hero: ['⚔️ Chiến thần', ['Mã Siêu', 'Triệu Vân', 'Lữ Bố', 'Quan Vũ', 'Nhạc Phi', 'Hàn Tín', 'Hạng Vũ', 'Na Tra', 'Nhị Lang Thần', 'Tề Thiên Đại Thánh']],
+  sage: ['☯️ Tu tiên', ['Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp', 'Chân Tiên']],
+  tree: ['🌳 Thần mộc', ['Hạt giống', 'Mầm non', 'Chồi biếc', 'Cây non', 'Cây xanh', 'Cây hoa', 'Cây trái', 'Đại thụ', 'Cổ thụ', 'Thần mộc']],
+  star: ['✨ Tinh tú', ['Bụi vũ trụ', 'Tinh vân', 'Tiền sao', 'Sao sơ sinh', 'Ngôi sao', 'Sao đôi', 'Chòm sao', 'Cụm sao', 'Thiên hà', 'Tinh tú']] };
+/* thu nhỏ ảnh về tối đa 600px, giữ nền trong suốt (PNG) */
+function lvThuNho(file) {
+  return new Promise(function (ok, loi) {
+    var r = new FileReader();
+    r.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, 600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        ok(c.toDataURL('image/png').split(',')[1]);
+      };
+      im.onerror = function () { loi(new Error('Không đọc được ảnh.')); };
+      im.src = r.result;
+    };
+    r.onerror = function () { loi(new Error('Không đọc được tệp.')); };
+    r.readAsDataURL(file);
+  });
+}
+function veLvAnh(el, anh) {
+  if (!anh) { el.innerHTML = '<div class="card muted">Đang tải…</div>'; api('lv-anh').then(function (r) { if (!r.ok) throw new Error(r.loi); veLvAnh(el, r.anh || {}); }).catch(function (e) { el.innerHTML = '<div class="card tin loi">' + esc(e.message) + '</div>'; }); return; }
+  var h = '<div class="card"><h2>🐉 Ảnh linh vật tự vẽ</h2><ol class="small" style="margin:0 0 6px;padding-left:20px">' +
+    '<li>Mỗi linh vật có <b>10 mức tiến hoá</b> (theo cấp của học sinh). Bấm <b>📤 Tải ảnh</b> ở ô mức muốn thay, chọn ảnh cô vẽ (PNG nền trong suốt là đẹp nhất, hoặc JPG).</li>' +
+    '<li>Ảnh ở một mức được dùng cho <b>mức đó và các mức sau</b>, tới mức có ảnh khác. Ví dụ chỉ tải ảnh ở Mức 1 → cả 10 mức dùng ảnh đó; tải thêm ở Mức 5 → mức 1–4 ảnh cũ, mức 5–10 ảnh mới.</li>' +
+    '<li>Linh vật chưa có ảnh nào thì vẫn dùng hình vẽ sẵn của app. Bấm ✕ để bỏ ảnh, quay về như cũ.</li>' +
+    '<li>Học sinh và thầy cô thấy ảnh mới sau khi tải lại app (tối đa vài phút).</li></ol></div>';
+  Object.keys(LV_TEN).forEach(function (line) {
+    var m = anh[line] || {}, dung = null;
+    h += '<div class="card lva"><h3 style="margin:0 0 8px">' + esc(LV_TEN[line][0]) + '</h3><div class="lva-luoi">' + LV_TEN[line][1].map(function (ten, k) {
+      if (m[k]) dung = m[k];
+      var rieng = !!m[k];
+      return '<div class="lva-o' + (rieng ? ' rieng' : '') + '"><div class="lva-anh">' + (dung ? '<img src="' + esc(dung) + '" alt="">' : '<span class="muted small">Hình sẵn của app</span>') + '</div>' +
+        '<b class="small">Mức ' + (k + 1) + '</b><span class="muted small">' + esc(ten) + (dung && !rieng ? ' · dùng ảnh mức trước' : '') + '</span>' +
+        '<div class="lva-nut"><label class="btn ghost lva-tai">📤 Tải ảnh<input type="file" accept="image/png,image/jpeg,image/webp" data-line="' + line + '" data-k="' + k + '" hidden></label>' +
+        (rieng ? '<button class="btn ghost" data-xline="' + line + '" data-xk="' + k + '" title="Bỏ ảnh mức này">✕</button>' : '') + '</div></div>';
+    }).join('') + '</div></div>';
+  });
+  el.innerHTML = h;
+  Array.prototype.forEach.call(el.querySelectorAll('input[type=file][data-line]'), function (inp) {
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var o = inp.closest('.lva-o'); o.classList.add('dang'); o.querySelector('.lva-anh').innerHTML = '<span class="muted small">Đang tải lên…</span>';
+      lvThuNho(f).then(function (b64) { return api('lv-anh', { line: inp.dataset.line, k: Number(inp.dataset.k), b64: b64, loai: 'image/png' }); })
+        .then(function (r) { if (!r.ok) throw new Error(r.loi); veLvAnh(el, r.anh || {}); })
+        .catch(function (e) { alert(e.message); veLvAnh(el); });
+    };
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-xline]'), function (b) {
+    b.onclick = function () {
+      if (!confirm('Bỏ ảnh ' + LV_TEN[b.dataset.xline][0] + ' mức ' + (Number(b.dataset.xk) + 1) + '?')) return;
+      api('lv-anh', { line: b.dataset.xline, k: Number(b.dataset.xk), xoa: true }).then(function (r) { if (!r.ok) throw new Error(r.loi); veLvAnh(el, r.anh || {}); }).catch(function (e) { alert(e.message); });
+    };
+  });
 }
 
 function veNhatKy(el) {

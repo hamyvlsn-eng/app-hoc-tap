@@ -1328,6 +1328,8 @@ button,input,select,textarea{font-family:inherit}
 .xh-an .rank{opacity:.7}
 .card.podium .pav .dl-lv{margin:auto}
 .xh-an summary{cursor:pointer;font-weight:700;color:var(--muted);padding:2px 0 6px}
+/* mod_lvanh.css */
+img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;-webkit-user-drag:none;user-select:none}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -6879,6 +6881,36 @@ onHook('sau_ve', function (man) {
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden && S.tab === 'lop' && S.data) dlTai_(true);
 });
+/* ===== Ảnh linh vật tự vẽ (cô tải lên ở trang quản trị → tab 🐉 Ảnh linh vật) =====
+   Máy chủ: modLvAnhDs() = { dragon: { "0": url, "4": url } }. Ảnh mức k dùng cho mức k trở lên.
+   Linh vật / mức chưa có ảnh: giữ hình vẽ sẵn (LVH.evo). Nhớ bản gần nhất trên máy để mở app là có ảnh ngay. */
+var LVA = {};
+try { LVA = JSON.parse(localStorage.getItem('lv_anh') || '{}') || {}; } catch (e) { LVA = {}; }
+function lvaUrl_(line, k) {
+  var m = LVA && LVA[line]; if (!m) return '';
+  var tot = -1;
+  Object.keys(m).forEach(function (x) { var n = Number(x); if (n <= k && n > tot && m[x]) tot = n; });
+  return tot >= 0 ? m[String(tot)] : '';
+}
+(function () {
+  if (!window.LVH || !LVH.evo) return;
+  var cu = LVH.evo;
+  LVH.evo = function (line, skin, k, cls) {
+    var u = lvaUrl_(line, Math.max(0, Math.min(9, Number(k) || 0)));
+    if (u) return '<img class="ev ev-anh l-' + esc(line) + ' k' + (Number(k) || 0) + ' ' + esc(cls || '') + '" src="' + esc(u) + '" alt="" draggable="false" loading="lazy">';
+    return cu.apply(this, arguments);
+  };
+  setTimeout(function () {
+    if (typeof call !== 'function') return;
+    call('modLvAnhDs', []).then(function (m) {
+      m = m || {};
+      var cuS = JSON.stringify(LVA), moiS = JSON.stringify(m);
+      if (cuS === moiS) return;
+      LVA = m;
+      try { localStorage.setItem('lv_anh', moiS); } catch (e) { }
+    }).catch(function () { });
+  }, 800);
+})();
 /* ---------- Mô-đun PWA: cài app ra màn hình chính (theo mẫu APP HABIT v19.11.128) ---------- */
 var PWA = { bip: null };
 function pwaLaApp_() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }

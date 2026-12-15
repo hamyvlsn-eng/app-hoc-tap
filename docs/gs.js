@@ -3677,6 +3677,29 @@ function modLinhVatChon(token, ma) {
   return { linhVat: ma };
 }
 
+/* ---------- Ảnh linh vật tự vẽ (trang quản trị tải lên) ----------
+   ScriptProperties LV_ANH = { dragon: { "0": url, "4": url }, … }: ảnh ở mức k dùng cho mức k trở lên,
+   tới mức có ảnh khác. Linh vật / mức không có ảnh thì vẽ như cũ. */
+function lvAnhDoc_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('LV_ANH') || '{}') || {}; } catch (e) { return {}; }
+}
+/** Công khai (không cần đăng nhập): chỉ là link ảnh. */
+function modLvAnhDs() { return lvAnhDoc_(); }
+/** Quản trị: đặt / xoá ảnh cho (linh vật, mức 0–9). url rỗng = xoá. */
+function qtLvAnhDat_(line, k, url) {
+  line = String(line || ''); k = Math.floor(Number(k));
+  if (LV_HOP_LE.indexOf(line) < 0) throw new Error('Linh vật không hợp lệ.');
+  if (!(k >= 0 && k <= 9)) throw new Error('Mức phải từ 1 đến 10.');
+  url = String(url || '');
+  if (url && !/^https:\/\/[^\s"'<>]+$/.test(url)) throw new Error('Link ảnh không hợp lệ.');
+  var m = lvAnhDoc_();
+  m[line] = m[line] || {};
+  if (url) m[line][String(k)] = url; else delete m[line][String(k)];
+  if (!Object.keys(m[line]).length) delete m[line];
+  PropertiesService.getScriptProperties().setProperty('LV_ANH', JSON.stringify(m));
+  return m;
+}
+
 /* ===== ModThuThach.gs ===== */
 /**
  * Mô-đun D – Thử thách tháng của lớp + Hồ sơ bạn + Cổ vũ.

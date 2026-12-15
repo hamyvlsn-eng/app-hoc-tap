@@ -137,6 +137,26 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
       await kho.ghiNhatKy('Đồng bộ ' + lop, truoc.concat(kq.tin).join(' | ') + (tom ? ' ' + tom : ''));
       return { ok: true, tin: truoc.concat(kq.tin), kq: kq.kq };
     }
+    if (viec === 'lv-anh') {   /* ảnh linh vật tự vẽ: xem / tải lên / xoá */
+      await may.dongBo();
+      if (b.xoa) {
+        const kq = await may.chay(G => G.qtLvAnhDat_(String(b.line), Number(b.k), ''));
+        await kho.ghiNhatKy('Xoá ảnh linh vật', b.line + ' mức ' + (Number(b.k) + 1));
+        return { ok: true, anh: kq.kq };
+      }
+      if (b.b64) {
+        const loai = /^image\/(png|jpeg|webp|gif)$/.test(String(b.loai || '')) ? String(b.loai) : 'image/png';
+        const bytes = tuB64(b.b64);
+        if (!bytes.length) throw new Error('Ảnh trống.');
+        if (bytes.length > 3 * 1024 * 1024) throw new Error('Ảnh quá lớn (tối đa 3 MB).');
+        const line = String(b.line || '').replace(/[^a-z]/g, ''), k = Math.floor(Number(b.k));
+        const url = await kho.taiAnh('linhvat/' + line + '-' + k + '-' + Date.now().toString(36) + '.' + loai.split('/')[1].replace('jpeg', 'jpg'), bytes, loai);
+        const kq = await may.chay(G => G.qtLvAnhDat_(line, k, url));
+        await kho.ghiNhatKy('Ảnh linh vật', line + ' mức ' + (k + 1));
+        return { ok: true, anh: kq.kq };
+      }
+      return { ok: true, anh: (await may.chay(G => G.modLvAnhDs())).kq };
+    }
     if (viec === 'vao-app') {   /* thống kê học sinh vào app (tuần, lớp) */
       await may.dongBo();
       const kq = await may.chay(G => G.qtThongKeVaoApp_());
