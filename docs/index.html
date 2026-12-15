@@ -1831,17 +1831,23 @@ function theoDoiRoiBai() {
   if (S.roiGan) return;
   S.roiGan = true;
   var dangDe = function () { var st = S.de; return st && st.de && st.de.giao && !st.kq && !st.daNop && S.tab === 'luyen'; };
+  /* iPad/Safari: một lần rời app phát ra cả blur, visibilitychange và đôi khi blur/focus thêm lúc quay lại
+     → chỉ tính một lần; trong 2 giây sau khi em quay lại, mọi tín hiệu rời bài đều bỏ qua. */
+  var sauVe = 0;
   var roi = function () {
     if (!dangDe()) return;
+    if (Date.now() - sauVe < 2000) return;
     var st = S.de; st.roi = st.roi || { lan: 0, ms: 0, tu: 0 };
     if (!st.roi.tu) st.roi.tu = Date.now();
   };
   var ve = function () {
     if (!dangDe()) return;
+    if (document.hidden) return;
     var st = S.de, r = st.roi;
     if (!r || !r.tu) return;
     var ms = Date.now() - r.tu; r.tu = 0;
     if (ms < 400) return;   /* chớp nhanh (bàn phím ảo, hộp thoại của chính trang) không tính */
+    sauVe = Date.now();
     r.lan++; r.ms += ms;
     var max = Number(st.de.roiToiDa) || 0;
     if (max && r.lan > max) { st.dangThongBao = true; alert('Em đã rời bài ' + r.lan + ' lần, quá ' + max + ' lần cô cho phép. App tự nộp bài.'); st.dangThongBao = false; if (st.nopRoi) st.nopRoi(); return; }
