@@ -4593,6 +4593,23 @@ function gvBoDeXoa(token, ma) {
   } finally { lock.releaseLock(); }
 }
 
+function gvBoDeDoiTen(token, ma, ten) {
+  var gv = gvAuth_(token), tatCa = deQuyenTatCa_(gv);
+  ten = deChuanChu_(ten);
+  if (!ten) throw new Error('Hãy đặt tên bộ đề.');
+  if (ten.length > 120) throw new Error('Tên bộ đề quá dài.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var v = kdDocBoDe_(), i = -1;
+    v.forEach(function (r, j) { if (String(r[0]) === String(ma)) i = j; });
+    if (i < 0) throw new Error('Không thấy bộ đề ' + ma + '.');
+    if (!tatCa && String(v[i][5]) !== gv.ten) throw new Error('Bộ đề này do giáo viên khác tạo.');
+    SpreadsheetApp.getActive().getSheetByName('BoDe').getRange(i + 2, 2).setValues([[ten]]);
+    return { ok: true, ten: ten };
+  } finally { lock.releaseLock(); }
+}
+
 /* ---------- File Word (.docx) ---------- */
 
 /** gvDeDocx(token, base64, tenFile) → { chu, baoCao } : chữ theo mẫu để đưa vào ô "Dán câu hỏi". */

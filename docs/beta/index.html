@@ -949,6 +949,7 @@ button,input,select,textarea{font-family:inherit}
 .kd-thieubar i{display:block;height:100%;background:#e8590c;border-radius:99px}
 .kd-thieun{font-size:12px;color:var(--muted);white-space:nowrap}
 @media (max-width:600px){.kd-thieuc{grid-template-columns:auto 1fr}.kd-thieubar,.kd-thieun{grid-column:2}}
+.kd-bten{gap:8px;align-items:center}.kd-bten .inp{min-width:0}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -4508,7 +4509,7 @@ function mdVeBoDe(el) {
     mdSauSua = function () { xem(ma); };
     $('kdBXem').innerHTML = '<div class="spin">Đang mở…</div>';
     call('gvBoDeXem', [mdToken(), ma]).then(function (bd) {
-      $('kdBXem').innerHTML = '<div class="card"><div class="row"><b class="sp">' + esc(bd.ma + ' · ' + bd.ten) + ' (' + bd.cau.length + ' câu)</b></div>' +
+      $('kdBXem').innerHTML = '<div class="card"><div class="row kd-bten" id="kdBTen"><b class="sp">' + esc(bd.ma + ' · ' + bd.ten) + ' (' + bd.cau.length + ' câu)</b><button type="button" class="btn ghost de-nho" id="kdBDoiTen">✏️ Đổi tên</button></div>' +
         '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdBChep">📋 Chép đề</button><button type="button" class="btn ghost de-nho" id="kdBChepDa">📋 Chép đề + đáp án</button>' +
         '<button type="button" class="btn ghost de-nho" id="kdBIn">🖨 In</button><button type="button" class="btn ghost de-nho" id="kdBXoa">🗑 Xoá bộ đề</button></div>' +
         '<button type="button" class="btn" id="kdBGiaoNut" style="margin-top:10px">📤 Giao cho lớp</button><div id="kdBGiao"></div></div>' +
@@ -4552,6 +4553,20 @@ function mdVeBoDe(el) {
       $('kdBChep').onclick = function () { mdChepChu(chu(false), function (ok) { toast(ok ? '📋 Đã chép đề.' : 'Không chép được.'); }); };
       $('kdBChepDa').onclick = function () { mdChepChu(chu(true), function (ok) { toast(ok ? '📋 Đã chép đề + đáp án.' : 'Không chép được.'); }); };
       $('kdBIn').onclick = function () { mdInBoDe(bd); };
+      $('kdBDoiTen').onclick = function () {
+        var hang = $('kdBTen');
+        hang.innerHTML = '<input class="inp sp" id="kdBTenO" maxlength="120" value="' + esc(bd.ten) + '"><button type="button" class="btn de-nho" id="kdBTenLuu">💾 Lưu</button><button type="button" class="btn ghost de-nho" id="kdBTenHuy">Huỷ</button>';
+        var o = $('kdBTenO'); o.focus(); o.select();
+        var luu = function () {
+          var t = o.value.trim(); if (!t) { toast('Hãy đặt tên bộ đề.'); return; }
+          if (t === bd.ten) { xem(ma); return; }
+          $('kdBTenLuu').disabled = true;
+          call('gvBoDeDoiTen', [mdToken(), ma, t]).then(function (r) { toast('✅ Đã đổi tên bộ đề.'); xem(ma); tai(); }, function (e) { $('kdBTenLuu').disabled = false; toast('⚠️ ' + mdLoi(e)); });
+        };
+        $('kdBTenLuu').onclick = luu;
+        $('kdBTenHuy').onclick = function () { xem(ma); };
+        o.onkeydown = function (e) { if (e.key === 'Enter') luu(); else if (e.key === 'Escape') xem(ma); };
+      };
       $('kdBXoa').onclick = function () {
         var b = this;
         if (b.dataset.chac !== '1') { b.dataset.chac = '1'; b.textContent = 'Bấm lần nữa để xoá'; return; }
@@ -5146,7 +5161,7 @@ function mdInBoDe(bd) {
     } else if (c.loai === 'DS' && c.luaChon) {
       h += '<table class="ds"><tr><th></th><th>Đúng</th><th>Sai</th></tr>' + c.luaChon.map(function (o, k) { return '<tr><td><b>' + 'abcd'[k] + ')</b> ' + deHtml(o) + '</td><td class="o"></td><td class="o"></td></tr>'; }).join('') + '</table>';
     } else if (c.loai === 'DS1') {
-      h += '<div class="ds1"><span class="hop"></span> Đúng &nbsp;&nbsp;&nbsp; <span class="hop"></span> Sai</div>';
+      h += '<div class="ds1"><span><i class="hop"></i>Đúng</span><span><i class="hop"></i>Sai</span></div>';
     } else if (c.loai === 'TLN') {
       h += '<div class="tl">Trả lời: <span class="cham"></span></div>';
     }
@@ -5169,7 +5184,7 @@ function mdInBoDe(bd) {
     '.lc{display:grid;gap:2px 16px;padding-left:22px}.lc.c4{grid-template-columns:repeat(4,1fr)}.lc.c2{grid-template-columns:repeat(2,1fr)}.lc.c1{grid-template-columns:1fr}' +
     '.anh{padding-left:22px;margin:4px 0}.anh img{max-width:300px;max-height:200px;margin-right:10px}' +
     'table.ds{border-collapse:collapse;margin-left:22px;width:calc(100% - 22px)}table.ds th,table.ds td{border:1px solid #999;padding:2px 8px}table.ds th{font-size:11pt;font-weight:600;background:#f1f6f2}table.ds td.o{width:52px}' +
-    '.ds1,.tl{padding-left:22px;display:flex;align-items:flex-end}.hop{display:inline-block;width:14px;height:14px;border:1.5px solid #333;margin:0 6px 0 0;vertical-align:-2px}' +
+    '.ds1{padding-left:22px;display:flex;gap:28px}.ds1 span{display:inline-flex;align-items:center;gap:7px}.tl{padding-left:22px;display:flex;align-items:flex-end}.hop{display:inline-block;width:14px;height:14px;border:1.5px solid #333;flex:none}' +
     '.tl .cham{max-width:260px}h2{color:#1d5e2d;text-align:center;margin:0 0 10px}.dapan{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 12px;font-size:12.5pt}' +
     'footer{margin-top:18px;text-align:center;font-size:10pt;color:#777}' +
     '</style></head><body><img class="chim" src="' + url('anh/vlsn-logo-tron.png') + '" alt="">' + dau +
