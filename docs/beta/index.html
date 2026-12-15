@@ -5307,6 +5307,20 @@ function gvToastHoan_(msg, hoan) {
   GVS.toastTm = setTimeout(go, 10000);
 }
 
+/* thầy cô gán tên Zoom / tên quiz cho một em → nhớ ngay trên máy chủ, lần sau tự ghép (cả lớp khác em đó học) */
+function gvNhoTen_(inp) {
+  var hang = inp.closest('.gv-zr'); if (!hang || hang.classList.contains('gv-lenh')) return;
+  var tenEl = hang.querySelector('.gv-zt b'), ten = tenEl ? tenEl.textContent.trim() : '';
+  var ma = inp.dataset.ma || '';
+  if (!ten || inp.dataset.daNho === ma) return;
+  if (!ma && inp.value.trim()) return;
+  inp.dataset.daNho = ma;
+  gvGoi_('gvBiDanhNho', [GVS.lop, ten, ma]).then(function () {
+    var cg = hang.querySelector('.gv-cg');
+    if (cg && ma) { cg.textContent = 'đã nhớ'; cg.className = 'gv-cg'; }
+  }, function () { inp.dataset.daNho = ''; });
+}
+
 /* ---------- Màn Cộng điểm: chọn nguồn (chat Zoom / kết quả quiz) ---------- */
 function gvCdChon_(loai) {
   return '<div class="seg gv-cd" role="tablist">' +
@@ -5363,7 +5377,7 @@ function gvVeBangZoom_() {
   var tenCua = function (ma) { for (var i = 0; i < hs.length; i++) if (hs[i].ma === ma) return hs[i].ten; return ''; };
   var nhanLoai = { tl: '✅ trả lời', nc: '💬 nói chuyện', bo: '🚫 spam', cx: '👍 cảm xúc' };
   var oTen = function (ma) {
-    return '<div class="gv-zten"><input class="inp gv-zs" list="gvZDs" placeholder="Gõ tên học sinh…" autocomplete="off" value="' + esc(tenCua(ma)) + '" data-ma="' + esc(ma || '') + '"><em class="gv-zk"></em></div>';
+    return '<div class="gv-zten"><input class="inp gv-zs" list="gvZDs" placeholder="Gõ tên học sinh…" autocomplete="off" value="' + esc(tenCua(ma)) + '" data-ma="' + esc(ma || '') + '" data-da-nho="' + esc(ma || '') + '"><em class="gv-zk"></em></div>';
   };
   var h = gvDsGoiY_('gvZDs', hs.map(function (x) { return { ten: x.ten, hoTen: x.goi && x.goi !== x.ten ? x.goi : '' }; }));
   if (z.xong) h += '<div class="warn">⚠️ File chat này đã được cộng điểm rồi, không cộng lại được.</div>';
@@ -5410,7 +5424,7 @@ function gvVeBangZoom_() {
       else { inp.dataset.ma = ''; k.textContent = e && e.trung ? '⚠️ trùng ' + e.trung.length + ' em' : '⚠️ không thấy'; k.className = 'gv-zk loi'; }
     };
     inp.oninput = function () { khop(); dem(); };
-    inp.onchange = function () { var e = gvTimEm_(inp.value, hs); if (e && e.ma) inp.value = e.ten; khop(); dem(); };
+    inp.onchange = function () { var e = gvTimEm_(inp.value, hs); if (e && e.ma) inp.value = e.ten; khop(); gvNhoTen_(inp); dem(); };
     if (z.xong) inp.disabled = true;
     khop();
   });
@@ -6542,7 +6556,7 @@ function qzVeBang_() {
   r.dong.forEach(function (x, i) {
     var cg = x.cachGhep === 'nho' ? '<em class="gv-cg">đã nhớ</em>' : (x.cachGhep === 'ten' ? '<em class="gv-cg">khớp tên</em>' : '<em class="gv-cg chua">chưa ghép</em>');
     h += '<div class="gv-zr qz-r" data-i="' + i + '"><div class="gv-zt"><b>' + esc(x.ten) + '</b>' + cg + '</div>' +
-      '<div class="qz-o"><div class="gv-zten"><input class="inp gv-zs" list="qzDs" placeholder="Gõ tên học sinh…" autocomplete="off" value="' + esc(tenCua(x.ma)) + '" data-ma="' + esc(x.ma || '') + '"><em class="gv-zk"></em></div>' +
+      '<div class="qz-o"><div class="gv-zten"><input class="inp gv-zs" list="qzDs" placeholder="Gõ tên học sinh…" autocomplete="off" value="' + esc(tenCua(x.ma)) + '" data-ma="' + esc(x.ma || '') + '" data-da-nho="' + esc(x.ma || '') + '"><em class="gv-zk"></em></div>' +
       '<label class="qz-diem"><input class="inp qz-d" type="number" min="0" step="any" value="' + x.diem + '">' + (x.toiDa ? '<span>/ ' + x.toiDa + '</span>' : '') + '</label>' +
       '<span class="qz-pt"></span><span class="qz-kq"></span></div></div>';
   });
@@ -6559,7 +6573,7 @@ function qzVeBang_() {
       else { inp.dataset.ma = ''; k.textContent = e && e.trung ? '⚠️ trùng ' + e.trung.length + ' em' : '⚠️ không thấy'; k.className = 'gv-zk loi'; }
     };
     inp.oninput = function () { khop(); tinh(); };
-    inp.onchange = function () { var e = gvTimEm_(inp.value, hs); if (e && e.ma) inp.value = e.ten; khop(); tinh(); };
+    inp.onchange = function () { var e = gvTimEm_(inp.value, hs); if (e && e.ma) inp.value = e.ten; khop(); gvNhoTen_(inp); tinh(); };
     if (QZ.xong) inp.disabled = true;
     khop();
   });

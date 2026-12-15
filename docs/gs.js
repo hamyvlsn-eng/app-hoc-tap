@@ -3128,8 +3128,13 @@ function ddSoZoom_(lop, ten) {
 
 /** Ghép tên Zoom với 1 em: { ma, cachGhep } ('nho' theo bí danh, 'ten' theo tên, '' chưa ghép). */
 function ddGhepZoom_(lop, tenZoom, dsHs, biDanh) {
-  var k = boDau_(tenZoom), nho = biDanh.filter(function (r) { return ddLopBang_(r[0], lop) && boDau_(r[1]) === k; })[0];
-  if (nho && dsHs.some(function (h) { return h.ma === String(nho[2]); })) return { ma: String(nho[2]), cachGhep: 'nho' };
+  /* tên đã nhớ: ưu tiên của chính lớp này; không có thì lấy tên cô đã gán ở lớp khác mà em đó cũng học (Lý ↔ Hoá Sinh) */
+  var k = boDau_(tenZoom), coEm = function (r) { return r[2] && dsHs.some(function (h) { return h.ma === String(r[2]); }); };
+  var cung = biDanh.filter(function (r) { return boDau_(r[1]) === k; });
+  var nho = cung.filter(function (r) { return ddLopBang_(r[0], lop); })[0];
+  if (nho && !String(nho[2])) return { ma: '', cachGhep: '' };
+  if (!nho || !coEm(nho)) nho = cung.filter(coEm).slice(-1)[0];
+  if (nho && coEm(nho)) return { ma: String(nho[2]), cachGhep: 'nho' };
   var kz = ' ' + k + ' ';
   var bac = [
     function (h) { return boDau_(h.hoTen) === k; },
@@ -3244,6 +3249,36 @@ function gvZoomGhi(token, lop, maBam, dong, ngayBuoi, hoc) {
     try { ddGhiHocZoom_(lop, a.ten, hoc); } catch (e) { }
     ddTangPhienBan_(lop);
     return { maLan: maLan, so: hang.length };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Nhớ ngay tên Zoom / tên trong quiz mà thầy cô vừa gán cho một em (không cần chờ bấm Cộng điểm).
+    ma = '' : thầy cô xoá ghép → lần sau không tự ghép tên này nữa ở lớp này. */
+function gvBiDanhNho(token, lop, ten, ma) {
+  var a = gvAuth_(token);
+  lop = ddLopCuaGv_(a, lop);
+  ten = String(ten || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  ma = String(ma || '');
+  if (!ten) throw new Error('Thiếu tên.');
+  var dsHs = ddHsLop_(lop);
+  if (ma && !dsHs.some(function (h) { return h.ma === ma; })) throw new Error('Mã ' + ma + ' không thuộc lớp ' + lop + '.');
+  ddDamBaoTab_(['ZoomBiDanh']);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = SpreadsheetApp.getActive().getSheetByName('ZoomBiDanh'), bd = ddDoc_('ZoomBiDanh'), cu = -1;
+    bd.forEach(function (r, i) { if (ddLopBang_(r[0], lop) && boDau_(r[1]) === boDau_(ten)) cu = i; });
+    if (cu >= 0) { if (String(bd[cu][2]) !== ma) sh.getRange(cu + 2, 3).setValue(ma); }
+    else if (ma) {
+      var tuDong = ddGhepZoom_(lop, ten, dsHs, bd);
+      if (tuDong.ma !== ma || tuDong.cachGhep !== 'nho') ddThem_('ZoomBiDanh', [[lop, ten, ma]]);
+    } else {
+      var tu = ddGhepZoom_(lop, ten, dsHs, bd);
+      if (tu.ma) ddThem_('ZoomBiDanh', [[lop, ten, '']]);
+    }
+    return { ok: true };
   } finally {
     lock.releaseLock();
   }
