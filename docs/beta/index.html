@@ -5854,7 +5854,8 @@ function hdVeNut() {
   var tab = hdTabHienTai(vai), nd = HD_ND[vai][tab];
   if (!nd || app.dataset.v === 'de' || (vai === 'hs' && window.S && S.de)) return;
   if (!hdCo(hdKhoa(vai, tab, 'mo'))) { hdDat(hdKhoa(vai, tab, 'mo')); setTimeout(hdVeDau, 0); }
-  var cu = app.querySelector(':scope > .hd-mo');
+  var cac = app.querySelectorAll('.hd-mo'), cu = cac[0];
+  for (var q = 1; q < cac.length; q++) cac[q].remove();
   if (!cu || cu.dataset.tab !== tab) {
     if (cu) cu.remove();
     var n = document.createElement('button');
@@ -6884,7 +6885,7 @@ function tdVe_() {
     '<div class="card td-card">' + (co ? ds.map(dong).join('') : '') +
     '<div class="muted small td-goiy">' + (co ? '' : 'Chưa có trận nào. ') + 'Vào tab <b>Lớp</b>, bấm vào một bạn → <b>⚔️ Thách đấu</b>. Ai đúng nhiều hơn được +' + m.expThang + ' EXP.</div></div>';
   var neo = $('slot-luyen-top');
-  if (neo && neo.parentNode === app) app.insertBefore(k, neo.nextSibling); else app.insertBefore(k, app.firstChild);
+  if (neo && neo.parentNode) neo.parentNode.insertBefore(k, neo.nextSibling); else app.insertBefore(k, app.firstChild);
   Array.prototype.forEach.call(k.querySelectorAll('[data-td]'), function (b) {
     b.onclick = function () {
       var ma = b.dataset.ma, l = b.dataset.td;
@@ -7087,8 +7088,9 @@ function hcBat_() {
 
 function hcRong_(el) {
   if (el.nodeType !== 1) return false;
-  if (el.classList.contains('hc-rong')) return true;
+  if (el.classList.contains('hc-rong') || el.classList.contains('hd-mo') || el.id === 'tdKhung') return true;
   var cs = getComputedStyle(el);
+  if (/^inline/.test(cs.display) || el.tagName === 'BUTTON') return true;
   if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') return true;
   if (cs.columnSpan === 'all' || cs.webkitColumnSpan === 'all') return true;
   if (el.children.length === 1 && !el.textContent.replace(el.children[0].textContent, '').trim()) {
@@ -7145,6 +7147,10 @@ function hcDoan_(app, doan) {
 function hcXep() {
   var app = document.getElementById('app');
   if (!app || HC.dang) return;
+  var bay = Date.now();
+  HC.lan = (HC.lan || []).filter(function (t) { return bay - t < 2000; });
+  if (HC.lan.length >= 8) return;
+  HC.lan.push(bay);
   HC.dang = true;
   if (HC.mo) HC.mo.disconnect();
   try {
