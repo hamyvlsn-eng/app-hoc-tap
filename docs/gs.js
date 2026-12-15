@@ -3633,7 +3633,7 @@ function modLinhVatCongKhai_(ma) {
   ma = String(ma || '');
   var r = lvDocTab_().filter(function (x) { return String(x[0]) === ma; })[0];
   var l = r ? String(r[1]) : '';
-  return LV_HOP_LE.indexOf(l) >= 0 ? l : '';
+  return lvHopLe_(l, true) ? l : '';
 }
 
 function lvNgayThi_() {
@@ -3656,7 +3656,7 @@ function modDuLieuLinhVat_(hs, d) {
 function modLinhVatChon(token, ma) {
   var hs = auth_(token);
   ma = String(ma || '').trim();
-  if (LV_HOP_LE.indexOf(ma) < 0) throw new Error('Linh vật không hợp lệ.');
+  if (!lvHopLe_(ma)) throw new Error('Linh vật không hợp lệ.');
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -3688,7 +3688,7 @@ function modLvAnhDs() { return lvAnhDoc_(); }
 /** Quản trị: đặt / xoá ảnh cho (linh vật, mức 0–9). url rỗng = xoá. */
 function qtLvAnhDat_(line, k, url) {
   line = String(line || ''); k = Math.floor(Number(k));
-  if (LV_HOP_LE.indexOf(line) < 0) throw new Error('Linh vật không hợp lệ.');
+  if (!lvHopLe_(line, true)) throw new Error('Linh vật không hợp lệ.');
   if (!(k >= 0 && k <= 9)) throw new Error('Mức phải từ 1 đến 10.');
   url = String(url || '');
   if (url && !/^https:\/\/[^\s"'<>]+$/.test(url)) throw new Error('Link ảnh không hợp lệ.');
@@ -3699,6 +3699,55 @@ function qtLvAnhDat_(line, k, url) {
   PropertiesService.getScriptProperties().setProperty('LV_ANH', JSON.stringify(m));
   return m;
 }
+
+/* ---------- Linh vật cô tự thêm ----------
+   ScriptProperties LV_MOI = [{ id: 'm…', n: 'Tên', ic: '🦊', st: [10 tên mức], an: false }].
+   Em chỉ chọn được linh vật mới khi đã có ảnh ở Mức 1 và không bị ẩn. Em đang dùng linh vật bị ẩn vẫn giữ được. */
+function lvMoiDoc_() {
+  try { var v = JSON.parse(PropertiesService.getScriptProperties().getProperty('LV_MOI') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+function lvMoiGhi_(ds) { PropertiesService.getScriptProperties().setProperty('LV_MOI', JSON.stringify(ds)); }
+/** ma có phải linh vật hợp lệ? coAn = tính cả linh vật đã ẩn (để em đang dùng vẫn giữ). */
+function lvHopLe_(ma, coAn) {
+  ma = String(ma || '');
+  if (LV_HOP_LE.indexOf(ma) >= 0) return true;
+  var anh = lvAnhDoc_();
+  return lvMoiDoc_().some(function (x) { return x.id === ma && (coAn || (!x.an && anh[ma] && anh[ma]['0'])); });
+}
+/** Công khai: ảnh + danh sách linh vật mới (chỉ con đang mở, có ảnh mức 1). */
+function modLvDs() {
+  var anh = lvAnhDoc_();
+  return { anh: anh, moi: lvMoiDoc_().filter(function (x) { return !x.an && anh[x.id] && anh[x.id]['0']; }).map(function (x) { return { id: x.id, n: x.n, ic: x.ic, st: x.st }; }) };
+}
+function lvChuanMoi_(o) {
+  var n = String(o.n || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!n) throw new Error('Đặt tên linh vật trước nhé.');
+  var ic = String(o.ic || '').trim().slice(0, 8) || '⭐';
+  var st = (Array.isArray(o.st) ? o.st : String(o.st || '').split(/\n|,/)).map(function (x) { return String(x || '').trim().slice(0, 40); });
+  var ra = [];
+  for (var i = 0; i < 10; i++) ra.push(st[i] || (n + ' ' + (i + 1)));
+  return { n: n, ic: ic, st: ra };
+}
+/** Quản trị: thêm / sửa / ẩn / hiện linh vật mới. → { anh, moi (tất cả) } */
+function qtLvMoi_(viec, o) {
+  o = o || {};
+  var ds = lvMoiDoc_();
+  if (viec === 'them') {
+    var c = lvChuanMoi_(o);
+    if (ds.length >= 30) throw new Error('Tối đa 30 linh vật thêm.');
+    c.id = 'm' + Date.now().toString(36); c.an = false;
+    ds.push(c);
+  } else {
+    var x = ds.filter(function (y) { return y.id === String(o.id || ''); })[0];
+    if (!x) throw new Error('Không thấy linh vật này.');
+    if (viec === 'sua') { var c2 = lvChuanMoi_(o); x.n = c2.n; x.ic = c2.ic; x.st = c2.st; }
+    else if (viec === 'an') x.an = !!o.an;
+    else throw new Error('Việc không hợp lệ.');
+  }
+  lvMoiGhi_(ds);
+  return { anh: lvAnhDoc_(), moi: ds };
+}
+function qtLvTatCa_() { return { anh: lvAnhDoc_(), moi: lvMoiDoc_() }; }
 
 /* ===== ModThuThach.gs ===== */
 /**

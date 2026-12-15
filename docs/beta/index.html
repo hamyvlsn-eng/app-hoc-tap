@@ -1333,6 +1333,7 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 img.ev-anh{animation:lvaNhun 3.4s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes lvaNhun{0%,100%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-4%) scale(.985,1.02)}55%{transform:translateY(-4%) scale(.985,1.02)}}
 @media (prefers-reduced-motion:reduce){img.ev-anh{animation:none}}
+.ev.ev-emo{display:grid;place-items:center;width:100%;aspect-ratio:1;font-size:clamp(28px,8vw,64px)}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -6893,33 +6894,51 @@ onHook('sau_ve', function (man) {
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden && S.tab === 'lop' && S.data) dlTai_(true);
 });
-/* ===== Ảnh linh vật tự vẽ (cô tải lên ở trang quản trị → tab 🐉 Ảnh linh vật) =====
-   Máy chủ: modLvAnhDs() = { dragon: { "0": url, "4": url } }. Ảnh mức k dùng cho mức k trở lên.
-   Linh vật / mức chưa có ảnh: giữ hình vẽ sẵn (LVH.evo). Nhớ bản gần nhất trên máy để mở app là có ảnh ngay. */
-var LVA = {};
-try { LVA = JSON.parse(localStorage.getItem('lv_anh') || '{}') || {}; } catch (e) { LVA = {}; }
+/* ===== Ảnh linh vật tự vẽ + linh vật cô tự thêm (trang quản trị → tab 🐉 Ảnh linh vật) =====
+   Máy chủ: modLvDs() = { anh: { dragon: { "0": url, "4": url }, mxxx: {…} }, moi: [{ id, n, ic, st[10] }] }.
+   Ảnh mức k dùng cho mức k trở lên. Linh vật / mức chưa có ảnh: giữ hình vẽ sẵn (LVH.evo).
+   Nhớ bản gần nhất trên máy để mở app là có ảnh ngay. */
+var LVA = {}, LVM = [];
+try { var lvc0 = JSON.parse(localStorage.getItem('lv_ds') || 'null'); if (lvc0) { LVA = lvc0.anh || {}; LVM = lvc0.moi || []; } else LVA = JSON.parse(localStorage.getItem('lv_anh') || '{}') || {}; } catch (e) { LVA = {}; LVM = []; }
+var LVA_GOC = {};
 function lvaUrl_(line, k) {
   var m = LVA && LVA[line]; if (!m) return '';
   var tot = -1;
   Object.keys(m).forEach(function (x) { var n = Number(x); if (n <= k && n > tot && m[x]) tot = n; });
+  if (tot < 0 && !LVA_GOC[line]) Object.keys(m).forEach(function (x) { var n = Number(x); if (m[x] && (tot < 0 || n < tot)) tot = n; });
   return tot >= 0 ? m[String(tot)] : '';
+}
+/* đưa linh vật mới vào danh sách chọn / bảng tên */
+function lvaDangKy_() {
+  if (!window.LVH || !LVH.LINES) return;
+  LVM.forEach(function (x) {
+    if (!x || !x.id || LVA_GOC[x.id]) return;
+    LVH.LINES[x.id] = { g: 'moi', n: x.n, ic: x.ic || '⭐', st: (x.st || []).slice(0, 10) };
+    if (typeof LV_DS !== 'undefined' && LV_DS.indexOf(x.id) < 0) LV_DS.push(x.id);
+    if (typeof LV_XUNG !== 'undefined') LV_XUNG[x.id] = x.n;
+  });
 }
 (function () {
   if (!window.LVH || !LVH.evo) return;
+  Object.keys(LVH.LINES).forEach(function (k) { LVA_GOC[k] = 1; });
+  lvaDangKy_();
   var cu = LVH.evo;
   LVH.evo = function (line, skin, k, cls) {
     var u = lvaUrl_(line, Math.max(0, Math.min(9, Number(k) || 0)));
     if (u) return '<img class="ev ev-anh l-' + esc(line) + ' k' + (Number(k) || 0) + ' ' + esc(cls || '') + '" src="' + esc(u) + '" alt="" draggable="false" loading="lazy">';
+    if (!LVA_GOC[line]) { var L = LVH.LINES[line]; return '<span class="ev ev-emo ' + esc(cls || '') + '">' + esc((L && L.ic) || '🥚') + '</span>'; }
     return cu.apply(this, arguments);
   };
   setTimeout(function () {
     if (typeof call !== 'function') return;
-    call('modLvAnhDs', []).then(function (m) {
-      m = m || {};
-      var cuS = JSON.stringify(LVA), moiS = JSON.stringify(m);
-      if (cuS === moiS) return;
-      LVA = m;
-      try { localStorage.setItem('lv_anh', moiS); } catch (e) { }
+    call('modLvDs', []).then(function (r) {
+      r = r || {};
+      var moiS = JSON.stringify({ anh: r.anh || {}, moi: r.moi || [] });
+      if (moiS === JSON.stringify({ anh: LVA, moi: LVM })) return;
+      LVA = r.anh || {}; LVM = r.moi || [];
+      try { localStorage.setItem('lv_ds', moiS); } catch (e) { }
+      lvaDangKy_();
+      try { if (window.S && S.token && S.tab === 'toi' && typeof ve === 'function' && !S.de) ve(); } catch (e) { }
     }).catch(function () { });
   }, 800);
 })();
