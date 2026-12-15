@@ -1175,9 +1175,20 @@ button,input,select,textarea{font-family:inherit}
 .dl-o.dl-an .dl-ten{color:var(--ink);font-weight:700}
 .dl-hy.khoa{background:var(--line);color:var(--muted);font-size:12px}
 .dl-chua{display:block;font-size:11px;color:var(--muted);margin-top:2px;text-align:center;line-height:1.2}
-.dl-an-ic{filter:grayscale(1);opacity:.6}
+
 /* điểm trên nền xanh: chữ trắng */
 .dl-hy.duong{background:#1f8a5b;color:#fff}
+
+.dl-o.dl-an .dl-lv{margin:10px auto 4px}
+/* bảng xếp hạng: linh vật thay chữ cái đầu */
+.card.podium .pav{overflow:hidden;display:grid;place-items:center;width:54px;height:54px}
+.card.podium .pav .dl-lv{display:grid;place-items:center}
+.rank .xh-lv{flex:0 0 36px;display:grid;place-items:center;margin-right:8px}
+
+/* bảng xếp hạng: bạn chưa đăng nhập */
+.xh-an .rank{opacity:.7}
+.card.podium .pav .dl-lv{margin:auto}
+.xh-an summary{cursor:pointer;font-weight:700;color:var(--muted);padding:2px 0 6px}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -1394,6 +1405,14 @@ button,input,select,textarea{font-family:inherit}
 .tb-hop{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
 .tb-hopn{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 18px 14px;max-width:440px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .tb-hopn .btn{width:100%;margin-top:12px}
+/* mod_zhaicot.css */
+/* chia 2 cột bằng lưới (xem mod_zhaicot.js) */
+@media (min-width:900px){
+  #app.hc[data-v]{column-count:auto;-webkit-column-count:auto;columns:auto}
+  .hc-luoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
+  .hc-cot{min-width:0;display:flow-root}
+  .hc-phai > .sec:first-child{margin-top:0}
+}
 /* mod_zmau.css */
 /* Bảng màu Biển lặng (giống APP HABIT v14.11.104+). Tệp tên mod_zmau để ghép cuối cùng, đè các màu trước. */
 :root:not([data-theme=light]){--bg:#111A1F;--card:#1A252C;--card2:#22303A;--line:#2A3841;--ink:#E4ECEF;--muted:#9FB0B8;--primary:#5CC8B8;--primary-ink:#0B1A18;--primary-soft:color-mix(in srgb,#5CC8B8 14%,transparent);--gold:#F2A27C;--gold-soft:color-mix(in srgb,#F2A27C 16%,transparent);--peach:#EF6F6F;--peach-soft:color-mix(in srgb,#EF6F6F 14%,transparent);--edge:color-mix(in srgb,#5CC8B8 13%,transparent);--glow:color-mix(in srgb,#5CC8B8 7%,transparent)}
@@ -1906,16 +1925,22 @@ function veXepHang() {
       var bu = [top[1], top[0], top[2]], cao = [74, 100, 56], hc = ['🥈', '🥇', '🥉'], mau = ['sky', 'gold', 'peach'];
       g += '<div class="card podium">' + bu.map(function (t, i) {
         if (!t) return '<div class="pd"></div>';
-        return '<div class="pd' + (t.laToi ? ' me' : '') + '" data-hs="' + esc(t.ma || '') + '"><div class="pav" style="background:var(--' + mau[i] + '-soft)">' + esc(chuDau(t.hoTen)) + '</div>' +
+        return '<div class="pd' + (t.laToi ? ' me' : '') + '" data-hs="' + esc(t.ma || '') + '"><div class="pav" style="background:var(--' + mau[i] + '-soft)">' + (typeof dlLinhVat_ === 'function' ? dlLinhVat_(t.linhVat, t.cap, 46) : esc(chuDau(t.hoTen))) + '</div>' +
           '<b class="pn">' + esc(String(t.hoTen).trim().split(/\s+/).slice(-2).join(' ')) + '</b><div class="muted" style="font-size:11px">' + t.diem + ' điểm</div>' +
           '<div class="pcol" style="height:' + cao[i] + 'px;background:linear-gradient(180deg,var(--' + mau[i] + '),var(--' + mau[i] + '-soft))">' + hc[i] + '</div></div>';
       }).join('') + '</div>';
       if (top.length > 3) g += '<div class="card">' + top.slice(3).map(function (t) {
-        return '<div class="rank ' + (t.laToi ? 'me' : '') + '" data-hs="' + esc(t.ma || '') + '"><span class="n">' + t.hang + '</span><div class="sp"><b>' + esc(t.hoTen) + '</b><div class="muted small">' + esc(t.lop) + ' · Cấp ' + t.cap + '</div></div><b>' + t.diem + '</b></div>';
+        return '<div class="rank ' + (t.laToi ? 'me' : '') + '" data-hs="' + esc(t.ma || '') + '"><span class="n">' + t.hang + '</span>' + (typeof dlLinhVat_ === 'function' ? '<span class="xh-lv">' + dlLinhVat_(t.linhVat, t.cap, 36) + '</span>' : '') + '<div class="sp"><b>' + esc(t.hoTen) + '</b><div class="muted small">' + esc(t.lop) + ' · Cấp ' + t.cap + '</div></div><b>' + t.diem + '</b></div>';
       }).join('') + '</div>';
     }
     if (b.hangToi > 3) g += '<div class="card rank me"><span class="n">' + b.hangToi + '</span><div class="sp"><b>Em</b><div class="muted small">Vị trí của em</div></div><b>' + b.diemToi + '</b></div>';
     else if (!b.hangToi) g += '<p class="foot">Em chưa có điểm ở bảng này.</p>';
+    /* bạn chưa đăng nhập app: vẫn có tên, linh vật là quả trứng, không xếp hạng, không hiện điểm */
+    if (b.an && b.an.length) {
+      var dongAn = function (t) { return '<div class="rank"><span class="n">🔒</span>' + (typeof dlLinhVat_ === 'function' ? '<span class="xh-lv">' + dlLinhVat_('', 0, 36) + '</span>' : '') + '<div class="sp"><b>' + esc(t.hoTen) + '</b><div class="muted small">' + esc(t.lop) + ' · Chưa đăng nhập</div></div><b class="muted">–</b></div>'; };
+      g += x.pham === 'lop' ? '<div class="card xh-an">' + b.an.map(dongAn).join('') + '</div>'
+        : '<details class="card xh-an"><summary>🔒 Chưa đăng nhập app (' + b.an.length + ' bạn)</summary>' + b.an.map(dongAn).join('') + '</details>';
+    }
     g += '<p class="foot">' + (x.loai === 'tuan' ? 'Bảng tuần tính EXP luyện đề từ thứ Hai.' : 'Tính cả EXP học tập và luyện đề.') + '</p>';
     $('xhBody').innerHTML = g;
     HOOK('xep_hang', { r: r, loai: x.loai, pham: x.pham });
@@ -5976,7 +6001,7 @@ function dlLuoi_() {
   h += '<div class="dl-o dl-lop"><span class="dl-lop-ic">🏫</span><b>Lớp</b><span class="dl-lop-so ' + (DL.tongLop < 0 ? 'am' : '') + '">' + dlSo_(DL.tongLop).replace('+', '') + '</span></div>';
   for (i = 0; i < ds.length; i++) {
     e = ds[i];
-    if (e.an) { h += '<div class="dl-o dl-an" aria-label="' + esc(e.ten) + ', chưa đăng nhập"><span class="dl-hy khoa">🔒</span><span class="dl-an-ic">👤</span><span class="dl-ten">' + esc(e.ten) + '</span><span class="dl-chua">Chưa đăng nhập</span></div>'; continue; }
+    if (e.an) { h += '<div class="dl-o dl-an" aria-label="' + esc(e.ten) + ', chưa đăng nhập"><span class="dl-hy khoa">🔒</span>' + dlLinhVat_('', 0, 44) + '<span class="dl-ten">' + esc(e.ten) + '</span><span class="dl-chua">Chưa đăng nhập</span></div>'; continue; }
     px = 44 + Math.min(Math.max(+e.cap || 0, 0), 9) * 3;
     am = (+e.diem || 0) < 0;
     h += '<button type="button" class="dl-o' + (e.ma === ma ? ' toi' : '') + '" data-ma="' + esc(e.ma) + '" aria-label="' + esc(e.ten) + ', ' + (+e.diem || 0) + ' điểm">' +
@@ -7049,6 +7074,122 @@ function tbMoHuongDan_() {
 onHook('sau_ve', function () { tbVeNut_(); });
 setTimeout(tbVeNut_, 0);
 setInterval(function () { if (!document.hidden) tbVeNut_(); }, 60000);
+/* Màn rộng (iPad ngang, máy tính): chia 2 cột bằng lưới thay cho column-count.
+   column-count trên Safari iPad hay cắt một thẻ sang đầu cột bên kia (lộ một mẩu ở góc trên bên phải).
+   Ở đây các phần tử giữ nguyên thứ tự; phần trải ngang (column-span:all) ngắt đoạn; mỗi đoạn được chia
+   cột trái = phần đầu, cột phải = phần sau, sao cho hai cột cao gần bằng nhau. Màn Tôi: Huy hiệu luôn mở cột phải. */
+var HC = { dang: false, hen: 0, mo: null, ro: null, co: null };
+
+function hcBat_() {
+  var app = document.getElementById('app');
+  return !!app && window.innerWidth >= 900 && /^(toi|hoc|luyen)$/.test(app.getAttribute('data-v') || '');
+}
+
+function hcRong_(el) {
+  if (el.nodeType !== 1) return false;
+  if (el.classList.contains('hc-rong')) return true;
+  var cs = getComputedStyle(el);
+  if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') return true;
+  if (cs.columnSpan === 'all' || cs.webkitColumnSpan === 'all') return true;
+  if (el.children.length === 1 && !el.textContent.replace(el.children[0].textContent, '').trim()) {
+    var c = getComputedStyle(el.children[0]);
+    if (c.columnSpan === 'all' || c.webkitColumnSpan === 'all') return true;
+  }
+  return false;
+}
+
+/* đưa mọi thứ về lại #app theo đúng thứ tự cũ */
+function hcGo_(app) {
+  Array.prototype.slice.call(app.children).forEach(function (n) {
+    if (!n.classList.contains('hc-luoi')) return;
+    Array.prototype.slice.call(n.children).forEach(function (cot) {
+      while (cot.firstChild) app.insertBefore(cot.firstChild, n);
+    });
+    app.removeChild(n);
+  });
+}
+
+function hcDoan_(app, doan) {
+  var don = [], i, u = null;
+  doan.forEach(function (el) {
+    if (!u || !(u.ds[u.ds.length - 1].classList && u.ds[u.ds.length - 1].classList.contains('sec'))) { u = { ds: [], h: 0, phai: false }; don.push(u); }
+    u.ds.push(el);
+  });
+  if (don.length < 2) return;
+  var luoi = document.createElement('div'), trai = document.createElement('div'), phai = document.createElement('div');
+  luoi.className = 'hc-luoi'; trai.className = 'hc-cot hc-trai'; phai.className = 'hc-cot hc-phai';
+  luoi.appendChild(trai); luoi.appendChild(phai);
+  app.insertBefore(luoi, don[0].ds[0]);
+  /* đặt tạm hết vào cột trái để đo chiều cao đúng bề rộng cột */
+  don.forEach(function (x) { x.ds.forEach(function (el) { trai.appendChild(el); }); });
+  var tong = 0;
+  don.forEach(function (x) {
+    x.ds.forEach(function (el) { var r = el.getBoundingClientRect(), cs = getComputedStyle(el); x.h += r.height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0); });
+    x.phai = x.ds[0].classList.contains('sec-hh');
+    tong += x.h;
+  });
+  var cat = -1;
+  for (i = 0; i < don.length; i++) if (don[i].phai) { cat = i; break; }
+  if (cat < 1) {
+    var tich = 0, tot = 1, lech = Infinity;
+    for (i = 1; i < don.length; i++) {
+      tich += don[i - 1].h;
+      var l = Math.max(tich, tong - tich);
+      if (l < lech) { lech = l; tot = i; }
+    }
+    cat = tot;
+  }
+  don.forEach(function (x, k) { if (k >= cat) x.ds.forEach(function (el) { phai.appendChild(el); }); });
+}
+
+function hcXep() {
+  var app = document.getElementById('app');
+  if (!app || HC.dang) return;
+  HC.dang = true;
+  if (HC.mo) HC.mo.disconnect();
+  try {
+    var y = window.scrollY;
+    hcGo_(app);
+    var bat = hcBat_();
+    app.classList.toggle('hc', bat);
+    if (bat) {
+      var doan = [], cac = [];
+      Array.prototype.slice.call(app.children).forEach(function (el) {
+        if (hcRong_(el)) { if (doan.length) cac.push(doan); doan = []; }
+        else doan.push(el);
+      });
+      if (doan.length) cac.push(doan);
+      cac.forEach(function (d) { hcDoan_(app, d); });
+      /* thẻ đổi chiều cao sau khi tải xong dữ liệu (bản đồ nhiệt, danh sách…) thì chia lại; bỏ qua lần đo đầu */
+      if (window.ResizeObserver) {
+        if (!HC.ro) HC.ro = new ResizeObserver(function (ds) {
+          var doi = false;
+          ds.forEach(function (e) {
+            var cu = HC.co.get(e.target), h = Math.round(e.contentRect.height), w = Math.round(e.contentRect.width);
+            if (cu && cu.w === w && Math.abs(cu.h - h) > 24) doi = true;
+            HC.co.set(e.target, { w: w, h: h });
+          });
+          if (doi && !HC.dang) hcHen_();
+        });
+        HC.ro.disconnect(); HC.co = new WeakMap();
+        Array.prototype.forEach.call(app.querySelectorAll('.hc-cot > *'), function (el) { HC.ro.observe(el); });
+      }
+    }
+    if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+  } catch (e) { if (window.console) console.error('hcXep', e); }
+  if (HC.mo) HC.mo.observe(app, { childList: true });
+  HC.dang = false;
+}
+
+function hcHen_() { clearTimeout(HC.hen); HC.hen = setTimeout(hcXep, 60); }
+
+onHook('sau_ve', function () {
+  var app = document.getElementById('app');
+  if (app && !HC.mo && window.MutationObserver) HC.mo = new MutationObserver(function () { if (!HC.dang) hcHen_(); });
+  hcXep();
+});
+window.addEventListener('resize', hcHen_);
+window.addEventListener('orientationchange', function () { setTimeout(hcXep, 300); });
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {

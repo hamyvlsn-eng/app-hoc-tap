@@ -1174,6 +1174,9 @@ function hsDangHoc_() {
 }
 
 /** Mọi em còn học (kể cả chưa có PIN) – cho lưới lớp, giáo viên, Zoom: [{ma, hoTen, lop, lops}] (đệm 5 phút). */
+/* khoá sắp tên kiểu Việt: tên trước, rồi họ đệm */
+function tenSapXep_(t) { var p = String(t || '').trim().split(/\s+/); return (p.pop() || '') + ' ' + p.join(' '); }
+
 function hsConHoc_() {
   var cache = CacheService.getScriptCache(), key = 'hsch' + phienBanDuLieu_(), c = cache.get(key);
   if (c) return JSON.parse(c);
@@ -1486,7 +1489,11 @@ var API = {
       var toi = -1;
       list.forEach(function (r, i) { if (r[0] === hs.ma) toi = i; });
       return {
-        top: list.slice(0, 20).map(function (r, i) { return { hang: i + 1, ma: r[0], hoTen: r[1], lop: r[2], diem: r[3], cap: r[4], laToi: r[0] === hs.ma }; }),
+        top: list.slice(0, 20).map(function (r, i) {
+          var lv = '';
+          try { if (typeof modLinhVatCongKhai_ === 'function') lv = modLinhVatCongKhai_(r[0]) || ''; } catch (e) { }
+          return { hang: i + 1, ma: r[0], hoTen: r[1], lop: r[2], diem: r[3], cap: r[4], linhVat: lv, laToi: r[0] === hs.ma };
+        }),
         hangToi: toi + 1, diemToi: toi >= 0 ? list[toi][3] : 0, tong: list.length
       };
     }
@@ -1502,7 +1509,12 @@ var API = {
     var bl = bang(ds.filter(function (r) { return cung[r[0]]; }));
     bl.siSo = Object.keys(cung).filter(function (m) { return vao[m]; }).length;
     bl.chuaVao = Object.keys(cung).length - bl.siSo;
-    return { loai: loai, lopChon: chon, cacLop: cacLop, lop: bl, tatCa: bang(ds) };
+    /* bạn trong lớp chưa từng vào app: vẫn hiện tên + quả trứng ở cuối bảng, không xếp hạng, không hiện điểm */
+    var hsCH = hsConHoc_(), xep = function (a, b) { return a.lop === b.lop ? tenSapXep_(a.hoTen).localeCompare(tenSapXep_(b.hoTen), 'vi') : a.lop.localeCompare(b.lop, 'vi'); };
+    bl.an = hsCH.filter(function (h) { return cung[h.ma] && !vao[h.ma]; }).map(function (h) { return { hoTen: h.hoTen, lop: chon }; }).sort(xep);
+    var tc = bang(ds);
+    tc.an = hsCH.filter(function (h) { return !vao[h.ma]; }).map(function (h) { return { hoTen: h.hoTen, lop: h.lop }; }).sort(xep);
+    return { loai: loai, lopChon: chon, cacLop: cacLop, lop: bl, tatCa: tc };
   }
 };
 
