@@ -4,6 +4,10 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.7.1 – 15/12/2026 13:38 (patch)
+- Lịch sử cộng/trừ: Xem lại hiện đúng điểm từng em (trước đó lấy điểm em đầu cho cả lớp); lần mỗi em một số điểm thì hiện vòng +, có em bị trừ thì thêm vòng −.
+- Trang quản trị: tab 📈 Học sinh vào app (đã vào / chưa vào, em mới theo tuần, theo lớp); thứ Hai 7 giờ báo số em mới tuần trước cho giáo viên quản trị.
+
 ## 1.7.0 – 15/12/2026 13:32
 **Giáo viên**
 - Học sinh vào app lần đầu: màn Lớp hiện "Lớp …: [tên] vừa đăng nhập lần đầu, thầy cô hãy chào em ấy 1 câu nhé!" kèm nút 👋 Gửi lời chào (mẫu cố định, xưng Cô/Thầy); giáo viên chỉ thấy em ở lớp mình; có thông báo đẩy.
