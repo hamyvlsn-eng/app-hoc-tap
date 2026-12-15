@@ -2678,11 +2678,37 @@ function ddLopGv_(chuoi) {
   return { lop: ds, tatCa: tatCa };
 }
 
+/* Dòng lẻ: trước đây đặt mật khẩu bằng mã (GV005) tạo ra dòng mới tên "GV005", không lớp, không mã, còn dòng thật (Ma = GV005) không đổi mật khẩu.
+   Khi đăng nhập bằng mã mà mật khẩu khớp dòng lẻ: chép mật khẩu sang dòng thật (băm lại theo tên thật), xoá mật khẩu ở dòng lẻ. → dòng thật hoặc null. */
+function ddGvGopDongLe_(ten, matKhau) {
+  var k = boDau_(ten), v = ddDoc_('GiaoVien'), le = -1, that = -1;
+  v.forEach(function (r, i) {
+    if (!r[0]) return;
+    var laLe = !String(r[1] || '').trim() && !String(r[4] || '').trim();
+    if (laLe && boDau_(r[0]) === k && r[2]) le = i;
+    else if (!laLe && r[4] && boDau_(r[4]) === k) that = i;
+  });
+  if (le < 0 || that < 0 || !ddGvHoatDong_(v[that])) return null;
+  if (bam_(String(v[le][0]) + ':' + String(matKhau || '')) !== String(v[le][2])) return null;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = SpreadsheetApp.getActive().getSheetByName('GiaoVien'), moi = bam_(String(v[that][0]) + ':' + String(matKhau || ''));
+    sh.getRange(that + 2, 3).setNumberFormat('@').setValue(moi);
+    sh.getRange(le + 2, 3, 1, 2).setNumberFormat('@').setValues([['', 'Đã gộp vào ' + String(v[that][4])]]);
+    v[that][2] = moi;
+  } finally {
+    lock.releaseLock();
+  }
+  return v[that];
+}
+
 function gvDangNhap(ten, matKhau) {
   ten = String(ten || '').trim();
   var cache = CacheService.getScriptCache(), kSai = 'gvsai:' + boDau_(ten), sai = Number(cache.get(kSai) || 0);
   if (sai >= 5) throw new Error('Nhập sai quá nhiều lần, thử lại sau 30 phút.');
   var r = ten ? ddDongGv_(ten) : null;
+  if (r && ddGvHoatDong_(r) && (!r[2] || bam_(String(r[0]) + ':' + String(matKhau || '')) !== String(r[2]))) r = ddGvGopDongLe_(ten, matKhau) || r;
   if (!r || !r[2] || !ddGvHoatDong_(r) || bam_(String(r[0]) + ':' + String(matKhau || '')) !== String(r[2])) {
     cache.put(kSai, String(sai + 1), 1800);
     throw new Error('Sai tên hoặc mật khẩu.');
@@ -3308,6 +3334,8 @@ function datMatKhauGV() {
   try {
     var sh = SpreadsheetApp.getActive().getSheetByName('GiaoVien'), v = ddDoc_('GiaoVien'), k = boDau_(ten), i = -1;
     v.forEach(function (r, j) { if (r[0] && boDau_(r[0]) === k) i = j; });
+    /* gõ mã (GV005) thì đặt cho đúng dòng có mã đó, không tạo dòng mới tên "GV005" */
+    if (i < 0) v.forEach(function (r, j) { if (i < 0 && r[0] && r[4] && boDau_(r[4]) === k) i = j; });
     if (i >= 0) {
       ten = String(v[i][0]);
       sh.getRange(i + 2, 3, 1, 2).setNumberFormat('@').setValues([[bam_(String(v[i][0]) + ':' + mk), '']]);
