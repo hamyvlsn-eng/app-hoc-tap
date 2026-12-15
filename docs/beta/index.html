@@ -1188,6 +1188,7 @@ button,input,select,textarea{font-family:inherit}
 .gv-lsct{margin:-4px 0 10px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--card)}
 .gv-lsem{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .gv-lsem span{background:var(--primary-soft);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.gv-lsem span b{color:#1e7a46;margin-left:2px}.gv-lsem span b.am{color:#c92a2a}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -1617,7 +1618,7 @@ button,input,select,textarea{font-family:inherit}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.6.0';
+var APP_VER_WEB = '1.7.0';
 var EXEC_ID = 'SUPABASE';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
 
@@ -6115,7 +6116,10 @@ function gvVeLichSu_() {
         '<span class="gv-bd gv-bd-l' + (dg < 0 ? ' neg' : '') + '">' + (dg > 0 ? '+' : (dg < 0 ? '−' : '')) + Math.abs(dg) + '</span>' +
         '<button class="gv-nut gv-xl" data-xl="' + esc(x.maLan) + '">Xem lại</button><button class="gv-nut gv-do" data-ml="' + esc(x.maLan) + '">Xoá</button></div>' +
         '<div class="gv-lsct" id="gvCt' + esc(x.maLan) + '" hidden>' + (x.ghiChu ? '<div class="muted small">📝 ' + esc(x.ghiChu) + '</div>' : '') +
-        '<div class="gv-lsem">' + (x.dsEm || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div></div>';
+        '<div class="gv-lsem">' + (x.dsEm || []).map(function (t, k) {
+          var d = x.dsDiem ? Number(x.dsDiem[k]) : dg;
+          return '<span>' + esc(t) + ' <b class="' + (d < 0 ? 'am' : '') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '</b></span>';
+        }).join('') + '</div></div>';
     });
     $('gvLs').innerHTML = h;
     Array.prototype.forEach.call($('gvLs').querySelectorAll('[data-xl]'), function (b) {

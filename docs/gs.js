@@ -2909,12 +2909,13 @@ function gvLichSu(token, lop) {
     var g = nhom[r.maLan];
     if (!g) { g = nhom[r.maLan] = { r: r, ds: [] }; thuTu.push(r.maLan); }
     g.ds.push(r.ma);
+    (g.dg = g.dg || []).push(r.diem);
   });
   return thuTu.slice(-30).reverse().map(function (m) {
     var g = nhom[m], l = ddThongTinLoai_(g.r.maLoai, loai);
     return { maLan: m, thoiGian: g.r.thoiGian, giaoVien: g.r.giaoVien, nguon: g.r.nguon, ten: l.ten, icon: l.icon, diem: g.r.diem,
       soEm: g.ds.length, tenEm: g.ds.length === 1 ? (ten[g.ds[0]] || g.ds[0]) : '',
-      dsEm: g.ds.map(function (x) { return ten[x] || x; }), ghiChu: String(g.r.ghiChu || '') };
+      dsEm: g.ds.map(function (x) { return ten[x] || x; }), dsDiem: g.dg, ghiChu: String(g.r.ghiChu || '') };
   });
 }
 
