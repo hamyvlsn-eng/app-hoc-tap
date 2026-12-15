@@ -6788,7 +6788,7 @@ function modTdTao(token, denMa) {
     var dang = ds.filter(function (o) { return (o.TrangThai === 'nhap' || o.TrangThai === 'cho') && ((o.TuMa === hs.ma && o.DenMa === denMa) || (o.TuMa === denMa && o.DenMa === hs.ma)); })[0];
     if (dang) {
       if (dang.TrangThai === 'nhap' && dang.TuMa === hs.ma) return { ma: dang.Ma, cu: true };
-      throw new Error(dang.TuMa === hs.ma ? 'Em đang chờ bạn này nhận lời rồi.' : 'Bạn này đang thách đấu em: vào Luyện đề để nhận lời nhé!');
+      throw new Error(dang.TuMa === hs.ma ? 'Em đang chờ bạn này nhận lời rồi.' : dang.TrangThai === 'nhap' ? 'Bạn này đang làm đề thách đấu em, đợi bạn làm xong rồi nhận lời nhé!' : 'Bạn này đang thách đấu em: vào Luyện đề để nhận lời nhé!');
     }
     var homNay = ds.filter(function (o) { return o.TuMa === hs.ma && String(o.TaoLuc).slice(0, 10) === hn && o.TrangThai !== 'huy'; }).length;
     if (homNay >= ch.toiDa) throw new Error('Hôm nay em đã thách đấu đủ ' + ch.toiDa + ' lần, mai tiếp nhé!');
@@ -6927,7 +6927,7 @@ function thdHoSoThem_(hs, ban) {
   var o = thdDoc_().filter(function (x) { return (x.TrangThai === 'nhap' || x.TrangThai === 'cho') && ((x.TuMa === hs.ma && x.DenMa === ban.ma) || (x.TuMa === ban.ma && x.DenMa === hs.ma)); })[0];
   return {
     canhBaoTd: thdCanhBao_(lv, homNay_()), cungLop: !!thdCungLop_(hs, ban),
-    tdDang: o ? (o.TuMa === hs.ma ? (o.TrangThai === 'nhap' ? 'nhap' : 'cho') : 'nhan') : '', tdMa: o ? o.Ma : '', tdExp: thdCH_().thang
+    tdDang: o ? (o.TuMa === hs.ma ? (o.TrangThai === 'nhap' ? 'nhap' : 'cho') : (o.TrangThai === 'cho' ? 'nhan' : 'banlam')) : '', tdMa: o ? o.Ma : '', tdExp: thdCH_().thang
   };
 }
 

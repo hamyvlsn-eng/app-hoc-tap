@@ -8128,6 +8128,7 @@ if (typeof ttMoHoSo === 'function') {
         var nut = h.tdDang === 'cho' ? '<button class="btn ghost td-nut" disabled>⏳ Đang chờ bạn nhận lời</button>'
           : h.tdDang === 'nhan' ? '<button class="btn td-nut" data-dong="nhanloi">⚔️ Bạn ấy đang thách em: nhận lời</button>'
           : h.tdDang === 'nhap' ? '<button class="btn td-nut" data-dong="thach">⚔️ Làm tiếp đề thách đấu</button>'
+          : h.tdDang === 'banlam' ? '<button class="btn ghost td-nut" disabled>⏳ Bạn ấy đang làm đề thách đấu em, làm xong em sẽ được báo</button>'
           : '<button class="btn td-nut" data-dong="thach">⚔️ Thách đấu làm đề (+' + (h.tdExp || 25) + ' EXP)</button>';
         td = nut + (h.canhBaoTd && h.tdDang !== 'nhan' ? '<div class="td-canh">⚠️ ' + esc(h.canhBaoTd) + '</div>' : '');
       }
