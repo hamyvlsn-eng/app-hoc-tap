@@ -366,7 +366,7 @@ var LV_TEN = { dragon: ['🐉 Thần long', ['Trứng rồng', 'Tiểu xà', 'Gi
   sage: ['☯️ Tu tiên', ['Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp', 'Chân Tiên']],
   tree: ['🌳 Thần mộc', ['Hạt giống', 'Mầm non', 'Chồi biếc', 'Cây non', 'Cây xanh', 'Cây hoa', 'Cây trái', 'Đại thụ', 'Cổ thụ', 'Thần mộc']],
   star: ['✨ Tinh tú', ['Bụi vũ trụ', 'Tinh vân', 'Tiền sao', 'Sao sơ sinh', 'Ngôi sao', 'Sao đôi', 'Chòm sao', 'Cụm sao', 'Thiên hà', 'Tinh tú']] };
-/* ảnh động (GIF, WebP động, PNG động/APNG) gửi nguyên tệp để giữ chuyển động; ảnh tĩnh thu nhỏ về tối đa 600px, giữ nền trong suốt (PNG) */
+/* ảnh động (GIF, WebP động, PNG động/APNG) gửi nguyên tệp để giữ chuyển động; ảnh tĩnh giữ nguyên nếu ≤ 1024 px, lớn hơn thì thu về 1024 px (PNG, giữ nền trong suốt) */
 function lvDocTep(file) {
   return new Promise(function (ok, loi) {
     var r = new FileReader();
@@ -374,7 +374,20 @@ function lvDocTep(file) {
       var u8 = new Uint8Array(r.result), s = '';
       for (var i = 0; i < Math.min(u8.length, 4096); i++) s += String.fromCharCode(u8[i]);
       var dong = file.type === 'image/gif' || (file.type === 'image/webp' && s.indexOf('ANIM') >= 0) || (file.type === 'image/png' && s.indexOf('acTL') >= 0);
-      if (!dong) { lvThuNho(file).then(function (b) { ok({ b64: b, loai: 'image/png', dong: false }); }, loi); return; }
+      if (!dong) {
+        /* ảnh tĩnh: ≤ 1024 px và ≤ 3 MB thì gửi nguyên tệp (giữ nét); lớn hơn thì thu về 1024 px */
+        var im0 = new Image(), url0 = URL.createObjectURL(file);
+        im0.onload = function () {
+          URL.revokeObjectURL(url0);
+          if (Math.max(im0.width, im0.height) <= 1024 && file.size <= 3 * 1024 * 1024 && /^image\/(png|jpeg|webp)$/.test(file.type)) {
+            var b0 = ''; for (var q = 0; q < u8.length; q += 32768) b0 += String.fromCharCode.apply(null, u8.subarray(q, q + 32768));
+            ok({ b64: btoa(b0), loai: file.type, dong: false });
+          } else lvThuNho(file).then(function (b) { ok({ b64: b, loai: 'image/png', dong: false }); }, loi);
+        };
+        im0.onerror = function () { URL.revokeObjectURL(url0); loi(new Error('Không đọc được ảnh.')); };
+        im0.src = url0;
+        return;
+      }
       if (file.size > 3 * 1024 * 1024) { loi(new Error('Ảnh động nặng ' + (file.size / 1048576).toFixed(1) + ' MB, tối đa 3 MB. Cô xuất lại nhỏ hơn (khoảng 400–600 px, ít khung hình hơn).')); return; }
       var b = ''; for (var j = 0; j < u8.length; j += 32768) b += String.fromCharCode.apply(null, u8.subarray(j, j + 32768));
       ok({ b64: btoa(b), loai: file.type, dong: true });
@@ -389,7 +402,7 @@ function lvThuNho(file) {
     r.onload = function () {
       var im = new Image();
       im.onload = function () {
-        var s = Math.min(1, 600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        var s = Math.min(1, 1024 / Math.max(im.width, im.height)), c = document.createElement('canvas');
         c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
         ok(c.toDataURL('image/png').split(',')[1]);
