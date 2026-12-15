@@ -251,6 +251,7 @@ svg text{fill:var(--muted);font-size:10px}
 .monds .chcard{margin:0;box-shadow:none;border:1px solid var(--line)}
 .degiao{border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
 .degiao.xong{cursor:default;opacity:.8;border-color:var(--line)}
+.roibai-phat{background:#fff0f0;color:#a61e1e;border-radius:10px;padding:8px 10px;font-size:14px}.kq-phat{margin-top:6px;background:#fff0f0;color:#a61e1e;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
 .roibai{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;width:min(340px,90vw);padding:16px;border-radius:16px;background:var(--card);border:2px solid var(--pink);box-shadow:0 12px 40px rgba(0,0,0,.25);display:grid;gap:10px;text-align:center}
 .roibai-h{font-size:16px}
 .dongho{font-weight:800;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:999px;background:var(--sky-soft);color:var(--sky);margin-right:6px}
@@ -1327,6 +1328,8 @@ button,input,select,textarea{font-family:inherit}
 .xh-an .rank{opacity:.7}
 .card.podium .pav .dl-lv{margin:auto}
 .xh-an summary{cursor:pointer;font-weight:700;color:var(--muted);padding:2px 0 6px}
+/* mod_lvanh.css */
+img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;-webkit-user-drag:none;user-select:none}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -1619,7 +1622,7 @@ button,input,select,textarea{font-family:inherit}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.7.1';
+var APP_VER_WEB = '1.8.0';
 var EXEC_ID = 'SUPABASE';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
 
@@ -1998,7 +2001,7 @@ function veDe() {
     if (!hetGio && con && typeof xacNhanNop_ !== 'function') { st.dangThongBao = true; var dongY = confirm('Còn ' + con + ' câu chưa làm. Nộp bài?'); st.dangThongBao = false; if (!dongY) return; }
     st.daNop = true;
     $('app').innerHTML = '<div class="spin">Đang chấm…</div>';
-    var roi = de.giao && st.roi ? { lan: st.roi.lan, giay: Math.round(st.roi.ms / 1000), tuNop: hetGio === 'roi' } : null;
+    var roi = st.roi && st.roi.lan ? { lan: st.roi.lan, giay: Math.round(st.roi.ms / 1000), tuNop: hetGio === 'roi' } : null;
     call('nopBai', [S.token, de.maLuot, st.tl, de.ve || ''].concat(roi ? [roi] : [])).then(function (kq) {
       st.kq = kq; veKetQua();
       HOOK('nop_bai', kq);
@@ -2011,7 +2014,7 @@ function veDe() {
   if ($('bKN')) $('bKN').onclick = function () { knMo_(c.maCau, $('bKN')); };
   st.nopHetGio = function () { toast('⏱ Hết giờ! App tự nộp bài.'); nop(true); };
   st.nopRoi = function () { nop('roi'); };
-  if (de.giao) theoDoiRoiBai();
+  theoDoiRoiBai();
   if (de.phut) dongHoDe();
   $('bBo').onclick = function () { st.dangThongBao = true; var bo = confirm('Bỏ đề này? Đề sẽ không được tính.'); st.dangThongBao = false; if (bo) { S.de = null; veLuyen(); } };
 }
@@ -2020,7 +2023,7 @@ function veDe() {
 function theoDoiRoiBai() {
   if (S.roiGan) return;
   S.roiGan = true;
-  var dangDe = function () { var st = S.de; return st && st.de && st.de.giao && !st.kq && !st.daNop && S.tab === 'luyen'; };
+  var dangDe = function () { var st = S.de; return st && st.de && !st.kq && !st.daNop && S.tab === 'luyen'; };
   /* iPad/Safari: một lần rời app phát ra cả blur, visibilitychange và đôi khi blur/focus thêm lúc quay lại
      → chỉ tính một lần; trong 2 giây sau khi em quay lại, mọi tín hiệu rời bài đều bỏ qua. */
   var sauVe = 0;
@@ -2052,6 +2055,7 @@ function moThongBaoRoi(lan, giay, con) {
   if (o) o.remove();
   o = document.createElement('div'); o.id = 'roiBai'; o.className = 'roibai';
   o.innerHTML = '<div class="roibai-h"><b>🚪 Em đã rời bài ' + lan + ' lần</b> (tổng ' + giay + ' giây)</div>' +
+    '<div class="roibai-phat">Lần này bị trừ <b>' + (5 * lan) + ' EXP</b>, cả bài đã trừ <b>' + (5 * lan * (lan + 1) / 2) + ' EXP</b>. Rời bài lần sau trừ ' + (5 * (lan + 1)) + ' EXP.</div>' +
     '<div>' + (con > 0 ? 'Rời thêm ' + con + ' lần nữa là app <b>tự nộp bài</b>.' : con === 0 ? 'Lần rời bài tiếp theo app sẽ <b>tự nộp bài</b>.' : 'Cô sẽ thấy số lần này trong kết quả.') + '</div>' +
     '<button class="btn" type="button">Em làm tiếp</button>';
   document.body.appendChild(o);
@@ -6321,7 +6325,14 @@ function hdVai() {
   if (n.querySelector('[data-tab]')) return 'hs';
   return '';
 }
-function hdKhoa(vai, tab, loai) { return 'hd:' + vai + ':' + tab + ':' + loai; }
+/* nhớ "đã xem hướng dẫn" theo TỪNG TÀI KHOẢN (trước đây theo máy: em khác đăng nhập cùng máy không thấy hướng dẫn) */
+function hdTk_(vai) {
+  var t = '';
+  try { t = vai === 'gv' ? String((window.GVS && GVS.ten) || '') : String((window.S && S.token) || '').split('.')[0]; } catch (e) { }
+  return t ? boDauHd_(t) : '';
+}
+function boDauHd_(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').toLowerCase().slice(0, 40); }
+function hdKhoa(vai, tab, loai) { var tk = hdTk_(vai); return 'hd:' + vai + ':' + (tk ? tk + ':' : '') + tab + ':' + loai; }
 /* Lần đầu mở một tab sẽ có hướng dẫn: bảng chúc mừng (huy hiệu, lên cấp…) đợi hướng dẫn xong mới hiện, không hiện trước rồi hiện lại. */
 var HD_MO_LUC = Date.now();
 function hdSapChay_() {
@@ -6584,6 +6595,14 @@ function knMo_(maCau, nut) {
   veKetQua = function () {
     cu.apply(this, arguments);
     try {
+      var kq0 = S.de && S.de.kq, hero = document.querySelector('#app .kqhero .sp');
+      if (kq0 && kq0.phatRoi && hero) {
+        var p = document.createElement('div'); p.className = 'kq-phat';
+        p.textContent = '🚪 Rời bài ' + kq0.roiLan + ' lần: bị trừ ' + kq0.phatRoi + ' EXP' + (kq0.phatRoi >= kq0.expGoc ? ' (bài được ' + kq0.expGoc + ' EXP nên còn 0 EXP)' : ' (bài được ' + kq0.expGoc + ' EXP, còn ' + kq0.exp + ' EXP)');
+        hero.appendChild(p);
+      }
+    } catch (e) { }
+    try {
       var de = S.de && S.de.de, the = document.querySelectorAll('#app .kqc'), da = knDaGui_();
       if (!de || !de.cau) return;
       Array.prototype.forEach.call(the, function (el, i) {
@@ -6604,6 +6623,8 @@ function lnDs_() { var m = S.data && S.data.mod && S.data.mod.LoiNhan; return m 
 function lnVe_() {
   var cu = $('ln-the'); if (cu) cu.remove();
   if (S.tab !== 'toi') return;
+  /* hướng dẫn lần đầu chạy trước, lời nhắn hiện sau */
+  if (typeof hdSapChay_ === 'function' && hdSapChay_()) { clearTimeout(lnVe_.hen); lnVe_.hen = setTimeout(lnVe_, 800); return; }
   var ds = lnDs_(), el = $('slot-toi-dau');
   if (!el || !ds.length) return;
   var d = document.createElement('div');
@@ -6869,6 +6890,36 @@ onHook('sau_ve', function (man) {
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden && S.tab === 'lop' && S.data) dlTai_(true);
 });
+/* ===== Ảnh linh vật tự vẽ (cô tải lên ở trang quản trị → tab 🐉 Ảnh linh vật) =====
+   Máy chủ: modLvAnhDs() = { dragon: { "0": url, "4": url } }. Ảnh mức k dùng cho mức k trở lên.
+   Linh vật / mức chưa có ảnh: giữ hình vẽ sẵn (LVH.evo). Nhớ bản gần nhất trên máy để mở app là có ảnh ngay. */
+var LVA = {};
+try { LVA = JSON.parse(localStorage.getItem('lv_anh') || '{}') || {}; } catch (e) { LVA = {}; }
+function lvaUrl_(line, k) {
+  var m = LVA && LVA[line]; if (!m) return '';
+  var tot = -1;
+  Object.keys(m).forEach(function (x) { var n = Number(x); if (n <= k && n > tot && m[x]) tot = n; });
+  return tot >= 0 ? m[String(tot)] : '';
+}
+(function () {
+  if (!window.LVH || !LVH.evo) return;
+  var cu = LVH.evo;
+  LVH.evo = function (line, skin, k, cls) {
+    var u = lvaUrl_(line, Math.max(0, Math.min(9, Number(k) || 0)));
+    if (u) return '<img class="ev ev-anh l-' + esc(line) + ' k' + (Number(k) || 0) + ' ' + esc(cls || '') + '" src="' + esc(u) + '" alt="" draggable="false" loading="lazy">';
+    return cu.apply(this, arguments);
+  };
+  setTimeout(function () {
+    if (typeof call !== 'function') return;
+    call('modLvAnhDs', []).then(function (m) {
+      m = m || {};
+      var cuS = JSON.stringify(LVA), moiS = JSON.stringify(m);
+      if (cuS === moiS) return;
+      LVA = m;
+      try { localStorage.setItem('lv_anh', moiS); } catch (e) { }
+    }).catch(function () { });
+  }, 800);
+})();
 /* ---------- Mô-đun PWA: cài app ra màn hình chính (theo mẫu APP HABIT v19.11.128) ---------- */
 var PWA = { bip: null };
 function pwaLaApp_() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }

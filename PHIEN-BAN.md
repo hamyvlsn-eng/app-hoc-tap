@@ -4,6 +4,11 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.8.0 – 15/12/2026 13:59
+- Rời bài: theo dõi ở mọi đề (tự luyện, thách đấu, đề cô giao); trừ EXP luỹ tiến lần 1 −5, lần 2 −10, lần 3 −15…; trừ quá EXP của bài thì bài còn 0, không âm. Màn kết quả ghi rõ số bị trừ.
+- Ảnh linh vật tự vẽ: trang quản trị tab 🐉 Ảnh linh vật, tải ảnh theo từng mức tiến hoá (ảnh mức k dùng cho mức k trở lên); app tự dùng ảnh mới ở mọi chỗ có linh vật.
+- Hướng dẫn lần đầu nhớ theo từng tài khoản (không theo máy); bảng thách đấu, chúc mừng, lời nhắn thầy cô đợi hướng dẫn xong mới hiện.
+
 ## 1.7.1 – 15/12/2026 13:38 (patch)
 - Lịch sử cộng/trừ: Xem lại hiện đúng điểm từng em (trước đó lấy điểm em đầu cho cả lớp); lần mỗi em một số điểm thì hiện vòng +, có em bị trừ thì thêm vòng −.
 - Trang quản trị: tab 📈 Học sinh vào app (đã vào / chưa vào, em mới theo tuần, theo lớp); thứ Hai 7 giờ báo số em mới tuần trước cho giáo viên quản trị.
