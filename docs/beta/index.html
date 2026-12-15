@@ -1103,6 +1103,15 @@ button,input,select,textarea{font-family:inherit}
 @media (min-width:900px){.hd-dau{position:static;display:inline-block;margin-left:6px;vertical-align:1px}}
 
 .hd-tb{display:block;width:100%;margin:10px 0 2px}
+/* mod_loinhan.css */
+.ln-the{border:2px solid #f2b66d;background:color-mix(in srgb,#f2b66d 12%,var(--card))}
+.ln-dau{font-weight:800;margin-bottom:8px}
+.ln-dong{padding:10px 0;border-top:1px dashed var(--line);transition:opacity .25s}
+.ln-dong:first-of-type{border-top:0;padding-top:0}
+.ln-dong.ln-xong{opacity:0}
+.ln-nd{font-size:15px;line-height:1.45}
+.ln-cuoi{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.ln-ok{padding:6px 12px;font-size:13px}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -1219,6 +1228,8 @@ button,input,select,textarea{font-family:inherit}
 .qz-r.qz-dat{border-left:4px solid #1f8a5b}
 @media (max-width:560px){.qz-o{grid-template-columns:1fr auto;}.qz-o .gv-zten{grid-column:1/-1}}
 .qz-gop{background:var(--sky-soft,#e3f1fb);color:#1d5d8a}
+.qz-nhan{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#8a4b12;background:#fff4e5;border-radius:10px;padding:6px 10px;cursor:pointer}
+.qz-nhan input{width:18px;height:18px}
 /* mod_tatu.css */
 /* Tà tu – thẻ, khế ước, Ma giới (hình nhân vật ở mod_tatu_hinh.css) */
 .ttu-ev{display:block;width:100%;height:100%;overflow:visible}
@@ -5941,6 +5952,36 @@ function hdKhoiDong() {
   chay();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hdKhoiDong); else hdKhoiDong();
+/* ===== Lời nhắn riêng của thầy cô (vd sau quiz: em bỏ nhiều câu vì mạng yếu) — hiện đầu màn Tôi =====
+   Máy chủ: ModLoiNhan.gs (d.mod.LoiNhan.ds, modLoiNhanDaXem). */
+function lnDs_() { var m = S.data && S.data.mod && S.data.mod.LoiNhan; return m && !m.loi && m.ds ? m.ds : []; }
+
+function lnVe_() {
+  var cu = $('ln-the'); if (cu) cu.remove();
+  if (S.tab !== 'toi') return;
+  var ds = lnDs_(), el = $('slot-toi-dau');
+  if (!el || !ds.length) return;
+  var d = document.createElement('div');
+  d.className = 'card ln-the'; d.id = 'ln-the';
+  d.innerHTML = '<div class="ln-dau">💬 Lời nhắn của thầy cô</div>' + ds.map(function (x) {
+    var ng = x.ngay ? Number(x.ngay.slice(8, 10)) + '/' + Number(x.ngay.slice(5, 7)) : '';
+    return '<div class="ln-dong" data-ln="' + esc(x.ma) + '"><div class="ln-nd">' + esc(x.noiDung) + '</div>' +
+      '<div class="ln-cuoi"><span class="muted small">' + (x.gv ? 'Cô ' + esc(x.gv) : 'Thầy cô') + (ng ? ' · ' + ng : '') + '</span>' +
+      '<button type="button" class="gv-nut ln-ok">Con hiểu rồi</button></div></div>';
+  }).join('');
+  el.insertBefore(d, el.firstChild);
+  Array.prototype.forEach.call(d.querySelectorAll('.ln-dong'), function (r) {
+    r.querySelector('.ln-ok').onclick = function () {
+      var ma = r.dataset.ln;
+      r.classList.add('ln-xong');
+      call('modLoiNhanDaXem', [S.token, ma]).then(function () { }, function () { });
+      var m = S.data.mod.LoiNhan; m.ds = m.ds.filter(function (x) { return x.ma !== ma; });
+      setTimeout(function () { r.remove(); if (!d.querySelector('.ln-dong')) d.remove(); }, 260);
+    };
+  });
+}
+onHook('sau_ve', function (man) { if (man === 'toi') setTimeout(lnVe_, 0); });
+onHook('du_lieu', function () { if (S.tab === 'toi') setTimeout(lnVe_, 0); });
 /* ===== Mô-đun B: Điểm lớp + màn Lớp (tiền tố dl-) ===== */
 var DL = { ky: 'tuan', lop: '', ds: null, tongLop: 0, timer: 0, tai: 0, daBao: {}, dangBao: false, diemToiCu: null, loi: '' };
 
@@ -6313,12 +6354,14 @@ function qzGopLuot_(da, ra) {
     if (dang.length) {
       var cung = dang.every(function (x) { return x.toiDa === dang[0].toiDa; }) && dang[0].toiDa > 0;
       if (cung) {
-        var tong = 0; dang.forEach(function (x) { tong += x.diem; });
-        gop = { ten: dang[0].ten, diem: Math.min(dang[0].toiDa, Math.round(tong * 10) / 10), toiDa: dang[0].toiDa, gop: dang.length };
+        var tong = 0, lam = 0, coLam = dang.every(function (x) { return x.soCau > 0; });
+        dang.forEach(function (x) { tong += x.diem; lam += x.lam || 0; });
+        gop = { ten: dang[0].ten, diem: Math.min(dang[0].toiDa, Math.round(tong * 10) / 10), toiDa: dang[0].toiDa, gop: dang.length,
+          soCau: coLam ? dang[0].soCau : 0, lam: coLam ? Math.min(dang[0].soCau, lam) : 0 };
       } else dang.forEach(function (x) { if (!gop || qzTiLe_(x) > qzTiLe_(gop)) gop = x; });
     }
     var chon = tot && (!gop || qzTiLe_(tot) >= qzTiLe_(gop)) ? tot : gop;
-    ra.push({ ten: chon.ten, diem: chon.diem, toiDa: chon.toiDa, gop: chon === gop && gop.gop > 1 ? gop.gop : 0, soLuot: ds.length });
+    ra.push({ ten: chon.ten, diem: chon.diem, toiDa: chon.toiDa, gop: chon === gop && gop.gop > 1 ? gop.gop : 0, soLuot: ds.length, soCau: chon.soCau || 0, lam: chon.soCau ? chon.lam || 0 : 0 });
   });
   return ra;
 }
@@ -6335,7 +6378,7 @@ function qzDocChu_(chu) {
     if (!x) return;
     if (soCau) {
       var sau = dong[i + 1], lam = laGio(sau) ? sau.trim().split(/\s+/).length : 0;
-      x.doDang = lam < soCau;
+      x.doDang = lam < soCau; x.lam = Math.min(lam, soCau); x.soCau = soCau;
     }
     var k = x.ten.toLowerCase();
     if (!da[k]) { da[k] = []; thuTu.push(k); }
@@ -6365,6 +6408,7 @@ function qzDocBang_(hang, chiTieuDe) {
       else if (c.dung == null && /^(correct|so cau dung|dung|correct answers|# ?correct)$/.test(x)) c.dung = j;
       else if (c.sai == null && /^(incorrect|sai|so cau sai|wrong|# ?incorrect)$/.test(x)) c.sai = j;
       else if (c.bo == null && /^(unattempted|bo trong|chua lam|skipped)$/.test(x)) c.bo = j;
+      else if (c.lam == null && /(questions attempted|^attempted$|so cau da lam|da lam)/.test(x)) c.lam = j;
       else if (c.tong == null && /(so cau|tong cau|^questions$|^total questions$)/.test(x)) c.tong = j;
       else if (c.diem == null && /^(diem|score|points|point|total score|tong diem)$/.test(x)) c.diem = j;
     });
@@ -6393,6 +6437,10 @@ function qzDocBang_(hang, chiTieuDe) {
     /* Wayground/Quizizz đánh dấu * cho lượt chơi lại của cùng một tên */
     x.ten = ten.replace(/\s*\*+\s*$/, '').trim().slice(0, 80) || ten.slice(0, 80);
     x.doDang = c.bo != null && (qzSo_(o(r, c.bo)) || 0) > 0;
+    if (c.bo != null) {
+      var boQ = qzSo_(o(r, c.bo)) || 0, lamQ = c.lam != null ? qzSo_(o(r, c.lam)) || 0 : (c.dung != null ? (qzSo_(o(r, c.dung)) || 0) + (c.sai != null ? qzSo_(o(r, c.sai)) || 0 : 0) : NaN);
+      if (isFinite(lamQ) && lamQ + boQ > 0) { x.lam = lamQ; x.soCau = lamQ + boQ; }
+    }
     var k = x.ten.toLowerCase();
     (da[k] = da[k] || []).push(x);
   });
@@ -6539,7 +6587,7 @@ function gvVeQuiz_() {
     p.then(function () {
       b.disabled = false; qzBao_('');
       if (!tat.length) { toast('Chưa đọc được tên và điểm nào. Thử ảnh rõ hơn hoặc dán chữ.'); return; }
-      QZ.gop = {}; tat.forEach(function (x) { if (x.gop || x.soLuot > 1) QZ.gop[x.ten.toLowerCase()] = { gop: x.gop || 0, soLuot: x.soLuot || 1 }; });
+      QZ.gop = {}; tat.forEach(function (x) { if (x.gop || x.soLuot > 1 || x.soCau) QZ.gop[x.ten.toLowerCase()] = { gop: x.gop || 0, soLuot: x.soLuot || 1, soCau: x.soCau || 0, lam: x.lam || 0 }; });
       $('qzTxt').value = tat.map(function (x) { return x.ten + '  ' + (x.toiDa === 100 ? x.diem + '%' : x.diem + (x.toiDa ? '/' + x.toiDa : '')); }).join('\n');
       $('qzTxt').dataset.tuFile = '1';
       toast('Đã đọc ' + tat.length + ' dòng, cô soát lại ô chữ rồi bấm Đọc kết quả');
@@ -6597,11 +6645,14 @@ function qzVeBang_() {
   h += '<p class="muted small">Ghép tên trong quiz với học sinh (app tự nhớ cho lần sau, dùng chung với chat Zoom). Sửa được cả điểm nếu app đọc nhầm. Bỏ trống ô học sinh = không cộng.</p><div class="gv-zl qz-ds">';
   r.dong.forEach(function (x, i) {
     var cg = x.cachGhep === 'nho' ? '<em class="gv-cg">đã nhớ</em>' : (x.cachGhep === 'ten' ? '<em class="gv-cg">khớp tên</em>' : '<em class="gv-cg chua">chưa ghép</em>');
-    var gl = (QZ.gop || {})[String(x.ten).toLowerCase()], ghiGop = gl ? '<em class="gv-cg qz-gop">' + (gl.gop ? 'cộng ' + gl.gop + ' lượt làm dở' : gl.soLuot + ' lượt, lấy lượt tốt nhất') + '</em>' : '';
+    var gl = (QZ.gop || {})[String(x.ten).toLowerCase()], ghiGop = gl && (gl.gop || gl.soLuot > 1) ? '<em class="gv-cg qz-gop">' + (gl.gop ? 'cộng ' + gl.gop + ' lượt làm dở' : gl.soLuot + ' lượt, lấy lượt tốt nhất') + '</em>' : '';
+    /* em bỏ quá 40% số câu (thường do mạng yếu, bị văng) → gợi ý gửi lời nhắn riêng hiện ở màn Tôi của em */
+    var chua = gl && gl.soCau ? gl.soCau - gl.lam : 0, canNhan = chua > 0 && chua > gl.soCau * 0.4;
+    var oNhan = canNhan ? '<label class="qz-nhan"><input type="checkbox" class="qz-nhan-c"' + (QZ.xong ? ' disabled' : ' checked') + ' data-chua="' + chua + '" data-so="' + gl.soCau + '"> 📩 Nhắn em: ' + chua + '/' + gl.soCau + ' câu chưa làm, tìm chỗ mạng khỏe hơn</label>' : '';
     h += '<div class="gv-zr qz-r" data-i="' + i + '"><div class="gv-zt"><b>' + esc(x.ten) + '</b>' + cg + ghiGop + '</div>' +
       '<div class="qz-o"><div class="gv-zten"><input class="inp gv-zs" list="qzDs" placeholder="Gõ tên học sinh…" autocomplete="off" value="' + esc(tenCua(x.ma)) + '" data-ma="' + esc(x.ma || '') + '" data-da-nho="' + esc(x.ma || '') + '"><em class="gv-zk"></em></div>' +
       '<label class="qz-diem"><input class="inp qz-d" type="number" min="0" step="any" value="' + x.diem + '">' + (x.toiDa === 100 ? '<span>%</span>' : x.toiDa ? '<span>/ ' + x.toiDa + '</span>' : '') + '</label>' +
-      '<span class="qz-pt"></span><span class="qz-kq"></span></div></div>';
+      '<span class="qz-pt"></span><span class="qz-kq"></span></div>' + oNhan + '</div>';
   });
   h += '</div><div class="gv-zf"><span id="qzN" class="muted"></span><button class="btn" id="qzG"' + (QZ.xong ? ' disabled' : '') + '>➕ Cộng điểm</button></div>';
   kq.innerHTML = h;
@@ -6657,22 +6708,35 @@ function qzVeBang_() {
     });
     return o;
   }
+  function layNhan() {
+    var o = [], tenQ = ($('qzTen') && $('qzTen').value.trim()) || QZ.ten || '';
+    Array.prototype.forEach.call(hang, function (e) {
+      var c = e.querySelector('.qz-nhan-c'), ma = e.querySelector('.gv-zs').dataset.ma;
+      if (!c || !c.checked || !ma) return;
+      var pt = e.querySelector('.qz-pt').textContent.replace('%', '') || '0';
+      o.push({ ma: ma, noiDung: 'Bài quiz' + (tenQ ? ' "' + tenQ + '"' : '') + ' vừa rồi con làm đạt ' + pt + '%, ' + c.dataset.chua + '/' + c.dataset.so +
+        ' câu còn lại chưa làm, con để ý tìm vị trí mạng khỏe hơn để tham gia quiz cùng với lớp nhé.' });
+    });
+    return o;
+  }
+  Array.prototype.forEach.call(kq.querySelectorAll('.qz-nhan-c'), function (c) { c.onchange = function () { tinh(); }; });
   function tinh() {
-    var l = lay(), trung = {}, coTrung = false;
+    var l = lay(), trung = {}, coTrung = false, sn = layNhan().length;
     l.forEach(function (x) { if (trung[x.ma]) coTrung = true; trung[x.ma] = 1; });
     $('qzN').textContent = (QZ.theo === 'so' && !QZ.toiDaChung && !r.dong.every(function (x) { return x.toiDa > 0; })) ? 'Nhập điểm tối đa của đề' :
-      (coTrung ? '⚠️ Có em bị ghép hai lần' : 'Sẽ cộng +' + QZ.cong + ' cho ' + l.length + ' em đạt từ ' + QZ.nguong + '%');
+      (coTrung ? '⚠️ Có em bị ghép hai lần' : 'Sẽ cộng +' + QZ.cong + ' cho ' + l.length + ' em đạt từ ' + QZ.nguong + '%' + (sn ? ' · nhắn ' + sn + ' em bỏ nhiều câu' : ''));
     return l;
   }
   tinh();
   $('qzG').onclick = function () {
-    var l = tinh(); if (!l.length) { toast('Chưa có em nào đạt ngưỡng (hoặc chưa ghép tên).'); return; }
+    var l = tinh(), nh = layNhan(); if (!l.length && !nh.length) { toast('Chưa có em nào đạt ngưỡng (hoặc chưa ghép tên).'); return; }
     var nb = gvLayBuoiZoom_(r);
     if (nb.loi) { toast(nb.loi); return; }
-    if (!confirm('Cộng +' + QZ.cong + ' điểm lớp cho ' + l.length + ' em đạt từ ' + QZ.nguong + '% (buổi ' + gvNgayNgan_(nb.ngay) + ')?')) return;
+    if (!confirm((l.length ? 'Cộng +' + QZ.cong + ' điểm lớp cho ' + l.length + ' em đạt từ ' + QZ.nguong + '%' : 'Không em nào đạt ngưỡng') +
+      (nh.length ? ', gửi lời nhắn cho ' + nh.length + ' em bỏ nhiều câu' : '') + ' (buổi ' + gvNgayNgan_(nb.ngay) + ')?')) return;
     var b = $('qzG'); b.disabled = true; b.textContent = 'Đang ghi…';
-    gvGoi_('gvQuizGhi', [GVS.lop, r.maBam, l, nb.ngay, { ten: ($('qzTen') && $('qzTen').value) || QZ.ten || '', nguong: QZ.nguong }]).then(function () {
-      QZ.xong = true; QZ.ten = ''; toast('✅ Đã cộng điểm quiz cho ' + l.length + ' em'); GVS.du = null; GVS.ls = null; qzVeBang_();
+    gvGoi_('gvQuizGhi', [GVS.lop, r.maBam, l, nb.ngay, { ten: ($('qzTen') && $('qzTen').value) || QZ.ten || '', nguong: QZ.nguong, nhan: nh }]).then(function (kqG) {
+      QZ.xong = true; QZ.ten = ''; toast('✅ Đã cộng điểm quiz cho ' + l.length + ' em' + (kqG && kqG.soNhan ? ', nhắn ' + kqG.soNhan + ' em' : '')); GVS.du = null; GVS.ls = null; qzVeBang_();
     }, function (e) { b.disabled = false; b.textContent = '➕ Cộng điểm'; gvLoi_(e); });
   };
 }

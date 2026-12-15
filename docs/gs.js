@@ -1112,7 +1112,7 @@ function goi(fn, args) {
 }
 
 /** Mô-đun phụ: mỗi mô-đun có thể khai báo modDuLieu<Ten>_(hs, d) để gắn thêm dữ liệu vào d.mod.<Ten>. */
-var MOD_DS = ['LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau'];
+var MOD_DS = ['LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan'];
 /** Những em ĐÃ TỪNG vào app (đăng nhập / mở app / đã xem điểm / có lượt luyện / chọn linh vật / cổ vũ).
     Bảng lớp và bảng toàn trung tâm phía học sinh chỉ hiện tên + điểm các em này; em chưa vào ghi "Chưa đăng nhập", xếp cuối. */
 function hsDaVao_() {
@@ -6064,6 +6064,69 @@ function nvChonBuoiZoom_(buoi, ngayNhac, ngayFile) {
   return buoi.length ? { ngay: buoi[0].ngay, theo: 'moi' } : { ngay: hop(ngayFile) ? ngayFile : '', theo: hop(ngayFile) ? 'file' : '' };
 }
 
+/* ===== ModLoiNhan.gs ===== */
+/* ================= Lời nhắn của thầy cô gửi riêng từng em =================
+   Tab LoiNhan: Ma, MaHS, Lop, NoiDung, GiaoVien, ThoiGian, Nguon, DaXem
+   - lnThem_: ghi lời nhắn (vd sau khi cộng điểm quiz: em bỏ nhiều câu vì mạng yếu) + báo về máy em nếu em bật thông báo.
+   - modDuLieuLoiNhan_: em thấy lời nhắn chưa đọc ở màn Tôi. modLoiNhanDaXem: em bấm "Con hiểu rồi". */
+
+var LN_HEAD = ['Ma', 'MaHS', 'Lop', 'NoiDung', 'GiaoVien', 'ThoiGian', 'Nguon', 'DaXem'];
+if (typeof HEADERS !== 'undefined') HEADERS.LoiNhan = LN_HEAD;
+
+function lnDamBao_() {
+  var ss = SpreadsheetApp.getActive();
+  if (ss.getSheetByName('LoiNhan')) return;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (ss.getSheetByName('LoiNhan')) return;
+    var sh = ss.insertSheet('LoiNhan');
+    sh.getRange(1, 1, 1, LN_HEAD.length).setValues([LN_HEAD]);
+    try { sh.setFrozenRows(1); } catch (e) { }
+  } finally { lock.releaseLock(); }
+}
+
+/** ds: [{ ma, noiDung }] → số lời nhắn đã ghi. Gọi trong khoá của hàm ghi (không tự khoá lại). */
+function lnThem_(ds, lop, gv, nguon) {
+  var gio = gioNay_(), hang = [];
+  (ds || []).forEach(function (x) {
+    var nd = String(x && x.noiDung || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (x && x.ma && nd) hang.push(['N' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), String(x.ma), lop, nd, gv || '', gio, nguon || '', '']);
+  });
+  if (!hang.length) return 0;
+  var sh = SpreadsheetApp.getActive().getSheetByName('LoiNhan');
+  sh.getRange(sh.getLastRow() + 1, 1, hang.length, LN_HEAD.length).setValues(hang);
+  if (typeof tbThem_ === 'function') hang.forEach(function (r) {
+    try { tbThem_([r[1]], { tieuDe: '💬 Lời nhắn của ' + (gv ? 'cô ' + gv : 'thầy cô'), noiDung: r[3].slice(0, 140), loai: 'loinhan', tag: 'loinhan' }); } catch (e) { }
+  });
+  return hang.length;
+}
+
+function lnDoc_() {
+  if (!SpreadsheetApp.getActive().getSheetByName('LoiNhan')) return [];
+  return docBang_('LoiNhan');
+}
+
+function modDuLieuLoiNhan_(hs) {
+  var tu = (function () { var t = new Date(homNay_() + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 30); return t.toISOString().slice(0, 10); })();
+  var ds = lnDoc_().filter(function (r) { return String(r[1]) === hs.ma && !String(r[7] || '') && String(r[5]).slice(0, 10) >= tu; })
+    .sort(function (a, b) { return String(a[5]) < String(b[5]) ? 1 : -1; }).slice(0, 10)
+    .map(function (r) { return { ma: String(r[0]), noiDung: String(r[3]), gv: String(r[4]), ngay: String(r[5]).slice(0, 10), nguon: String(r[6]) }; });
+  return { ds: ds };
+}
+
+function modLoiNhanDaXem(token, ma) {
+  var hs = auth_(token);
+  ma = String(ma || '');
+  var sh = SpreadsheetApp.getActive().getSheetByName('LoiNhan');
+  if (!sh) return { ok: true };
+  var ds = docBang_('LoiNhan');
+  for (var i = 0; i < ds.length; i++) {
+    if (String(ds[i][1]) === hs.ma && (!ma || String(ds[i][0]) === ma) && !String(ds[i][7] || '')) sh.getRange(i + 2, 8).setValue(gioNay_());
+  }
+  return { ok: true };
+}
+
 /* ===== ModQuiz.gs ===== */
 /* ================= Cộng điểm từ kết quả quiz trên lớp (quiz.com, Playground…) =================
    Giao diện đọc ảnh / PDF / Excel kết quả trên máy thầy cô (mod_quiz.js), gửi lên danh sách { ten, diem, toiDa }.
@@ -6124,7 +6187,7 @@ function gvQuizDoc(token, lop, dong, goiY) {
   return { maBam: maBam, daNhap: daNhap, dong: out, dsHs: ds, buoi: buoi, ngayChon: chon.ngay, theo: chon.theo, homNay: homNay_(), diemToiDa: DD_DIEM_TOI_DA };
 }
 
-/** dong: [{ ten, ma, diem (điểm lớp cộng), pt (% đúng) }]; info: { ten (tên quiz), nguong (%) }. */
+/** dong: [{ ten, ma, diem (điểm lớp cộng), pt (% đúng) }]; info: { ten (tên quiz), nguong (%), nhan: [{ ma, noiDung }] lời nhắn riêng (vd em bỏ nhiều câu vì mạng yếu) }. */
 function gvQuizGhi(token, lop, maBam, dong, ngayBuoi, info) {
   var a = gvAuth_(token);
   lop = ddLopCuaGv_(a, lop);
@@ -6145,16 +6208,25 @@ function gvQuizGhi(token, lop, maBam, dong, ngayBuoi, info) {
     hang.push({ ten: String(x.ten || '').trim().slice(0, 80), ma: ma, diem: d,
       ghiChu: 'Quiz' + (tenQuiz ? ' "' + tenQuiz + '"' : '') + ': đúng ' + (Math.round(pt * 10) / 10) + '%' + (nguong ? ' (đạt từ ' + nguong + '%)' : '') });
   });
-  if (!hang.length) throw new Error('Chưa có em nào đạt ngưỡng để cộng điểm.');
+  var nhan = [], daNhan = {};
+  (Array.isArray(info.nhan) ? info.nhan : []).slice(0, QZ_TOI_DA_DONG).forEach(function (x) {
+    var ma = String(x && x.ma || ''), nd = String(x && x.noiDung || '').trim();
+    if (!ma || !nd || daNhan[ma]) return;
+    if (!dsHs.some(function (h) { return h.ma === ma; })) throw new Error('Mã ' + ma + ' không thuộc lớp ' + lop + '.');
+    daNhan[ma] = 1; nhan.push({ ma: ma, noiDung: nd.slice(0, 300) });
+  });
+  if (!hang.length && !nhan.length) throw new Error('Chưa có em nào đạt ngưỡng để cộng điểm.');
   ddDamBaoTab_(['LoaiDiem', 'DiemLop', 'ZoomBiDanh', 'QuizDaNhap']);
+  if (nhan.length && typeof lnDamBao_ === 'function') lnDamBao_();
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     if (ddDoc_('QuizDaNhap').some(function (r) { return String(r[0]) === maBam; })) throw new Error('Bảng kết quả quiz này đã được cộng điểm rồi.');
     var maLan = ddMaLan_('Q'), gio = gioNay_();
     var gioDiem = ngayBuoi && ngayBuoi !== gio.slice(0, 10) ? ngayBuoi + gio.slice(10) : gio;
-    ddThem_('DiemLop', hang.map(function (h) { return [maLan, gioDiem, lop, h.ma, h.diem, 'QUIZ', h.ghiChu, 'quiz', a.ten, '']; }));
-    if (typeof capNhatExpDiemLop_ === 'function') try { capNhatExpDiemLop_(hang.map(function (h) { return h.ma; })); } catch (e) { }
+    var soNhan = nhan.length && typeof lnThem_ === 'function' ? lnThem_(nhan, lop, a.ten, 'quiz') : 0;
+    if (hang.length) ddThem_('DiemLop', hang.map(function (h) { return [maLan, gioDiem, lop, h.ma, h.diem, 'QUIZ', h.ghiChu, 'quiz', a.ten, '']; }));
+    if (hang.length && typeof capNhatExpDiemLop_ === 'function') try { capNhatExpDiemLop_(hang.map(function (h) { return h.ma; })); } catch (e) { }
     /* nhớ tên trong quiz (biệt danh) cho lần sau, dùng chung bảng bí danh với chat Zoom */
     var sh = SpreadsheetApp.getActive().getSheetByName('ZoomBiDanh'), bd = ddDoc_('ZoomBiDanh'), moi = [];
     hang.forEach(function (h) {
@@ -6166,9 +6238,9 @@ function gvQuizGhi(token, lop, maBam, dong, ngayBuoi, info) {
     });
     ddThem_('ZoomBiDanh', moi);
     ddThem_('QuizDaNhap', [[maBam, lop, gio, a.ten, ngayBuoi, tenQuiz, nguong]]);
-    if (typeof tbDiemLop_ === 'function') try { tbDiemLop_(hang, '', gioDiem.slice(0, 10), true); } catch (e) { }
+    if (hang.length && typeof tbDiemLop_ === 'function') try { tbDiemLop_(hang, '', gioDiem.slice(0, 10), true); } catch (e) { }
     ddTangPhienBan_(lop);
-    return { maLan: maLan, so: hang.length };
+    return { maLan: maLan, so: hang.length, soNhan: soNhan };
   } finally {
     lock.releaseLock();
   }
