@@ -3767,7 +3767,8 @@ onHook('xep_hang', function () {
   veDangNhap = function () {
     var self = this, args = arguments;
     var da = false; try { da = sessionStorage.getItem('chao_da') === '1'; } catch (e) { }
-    if (da || /[?&]demo=1/.test(location.search) && !/[?&]chao=1/.test(location.search)) return cu.apply(self, args);
+    var ep = /[?&]chao=1/.test(location.search);
+    if (!ep && (da || /[?&]demo=1/.test(location.search))) return cu.apply(self, args);
     try { sessionStorage.setItem('chao_da', '1'); } catch (e) { }
     document.body.classList.add('cm-dang');
     $('app').innerHTML = '<div class="cm-man"><canvas class="cm-phao" id="cmPhao"></canvas><div class="cm-the">' +
