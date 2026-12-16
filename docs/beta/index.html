@@ -690,6 +690,15 @@ button,input,select,textarea{font-family:inherit}
   #app[data-v] .sec{break-after:avoid;-webkit-column-break-after:avoid;break-inside:avoid}
   #app[data-v] .ch-card,#app[data-v] .nv-the,#app[data-v] .tt-card,#app[data-v] .td-card{break-inside:avoid;-webkit-column-break-inside:avoid}
 }
+/* mod_chaomung.css */
+.cm-man{min-height:80vh;display:grid;place-items:center;padding:20px}
+.cm-the{max-width:440px;width:100%;text-align:center;background:var(--card);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(0,0,0,.08);animation:cmVao .5s ease-out}
+.cm-logo{max-width:220px;width:70%;height:auto;margin:0 auto 10px;display:block}
+.cm-ic{font-size:40px;margin:6px 0}
+.cm-the h1{font-size:22px;line-height:1.3;margin:6px 0 10px}.cm-the h1 span{color:#2a8540;font-size:28px}
+.cm-the p{color:var(--muted);margin:0 0 18px}
+.cm-tiep{width:100%;min-height:50px;font-size:17px}
+@keyframes cmVao{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* mod_de.css */
 /* Mô-đun D v0.7: kiểu câu mới + kho đề (tiền tố de-) */
 .de-c0{--dc:var(--primary);--dcs:var(--primary-soft);--dci:var(--primary-ink)}
@@ -3735,6 +3744,24 @@ onHook('xep_hang', function () {
 
 
 /* ---------- Mô-đun v0.7 ---------- */
+/* ===== Màn chào mừng trước trang đăng nhập (mỗi lần mở app khi chưa đăng nhập, 1 lần / phiên) ===== */
+(function () {
+  if (typeof veDangNhap !== 'function') return;
+  var cu = veDangNhap;
+  veDangNhap = function () {
+    var self = this, args = arguments;
+    var da = false; try { da = sessionStorage.getItem('chao_da') === '1'; } catch (e) { }
+    if (da || /[?&]demo=1/.test(location.search) && !/[?&]chao=1/.test(location.search)) return cu.apply(self, args);
+    try { sessionStorage.setItem('chao_da', '1'); } catch (e) { }
+    $('app').innerHTML = '<div class="cm-man"><div class="cm-the">' +
+      '<img class="cm-logo" src="anh/vlsn-logo-ngang.png" alt="Vật Lý Siêu Nhẩm">' +
+      '<div class="cm-ic">🐣✨📚</div>' +
+      '<h1>Chào mừng các em đến với<br><span>App Học Tập</span></h1>' +
+      '<p>Không gian để <b>học tập</b> và <b>vui chơi</b> của học sinh Vật Lý Siêu Nhẩm: luyện đề tích EXP, nuôi linh vật, thách đấu cùng bạn bè và nhận lời nhắn từ thầy cô.</p>' +
+      '<button type="button" class="btn cm-tiep" id="cmTiep">Tiếp tục ›</button></div></div>';
+    $('cmTiep').onclick = function () { cu.apply(self, args); };
+  };
+})();
 /* ===== Mô-đun D v0.7: kiểu câu mới (DS1, GHEP, DIEN, SAPXEP) + Kho đề của giáo viên (tiền tố de-, hàm md*) ===== */
 var MD = { cho: [], tai: null };
 
