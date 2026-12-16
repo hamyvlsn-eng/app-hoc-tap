@@ -690,6 +690,30 @@ button,input,select,textarea{font-family:inherit}
   #app[data-v] .sec{break-after:avoid;-webkit-column-break-after:avoid;break-inside:avoid}
   #app[data-v] .ch-card,#app[data-v] .nv-the,#app[data-v] .tt-card,#app[data-v] .td-card{break-inside:avoid;-webkit-column-break-inside:avoid}
 }
+/* mod_chaomung.css */
+/* màn chào: ẩn thanh trên cho thoáng, thẻ ở giữa */
+body.cm-dang .brandbar,body.cm-dang .whow,body.cm-dang .nav{display:none!important}
+.cm-man{position:relative;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px);display:grid;place-items:center;padding:20px 16px}
+.cm-phao{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.cm-the{position:relative;z-index:2;max-width:440px;width:100%;text-align:center;background:var(--card);border-radius:28px;padding:30px 22px 24px;box-shadow:0 18px 50px rgba(20,60,35,.12);animation:cmNay .75s cubic-bezier(.2,1.4,.4,1) both}
+.cm-logo{max-width:240px;width:72%;height:auto;margin:0 auto 18px;display:block}
+.cm-the h1{font-size:21px;line-height:1.35;margin:0 0 12px}.cm-the h1 span{display:inline-block;margin-top:2px;color:#2a8540;font-size:30px;font-weight:900}
+.cm-the p{color:var(--muted);margin:0 0 22px;font-size:15.5px;line-height:1.55}
+.cm-tiep{width:100%;min-height:52px;font-size:17px;background:linear-gradient(135deg,#2a8540,#1f6e48);animation:cmNhip 2.4s ease-in-out 1.4s infinite}
+@keyframes cmNay{0%{opacity:0;transform:translateY(40px) scale(.9)}60%{opacity:1;transform:translateY(-10px) scale(1.02)}100%{transform:none}}
+@keyframes cmNhip{0%,100%{transform:none}50%{transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.cm-the,.cm-tiep{animation:none}}
+/* header: nhãn rõ hơn, 3 nút một hàng, nút tắt dịu màu */
+.brand .bp{font-size:10.5px;letter-spacing:1.5px;padding:3px 10px}
+.themebtn.nut-tat,#slot-brand .nut-tat{filter:grayscale(1);opacity:.55}
+@media (max-width:480px){
+  html body .brand:not(.co-thoat){grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:6px}
+  html body .brand:not(.co-thoat) #slot-brand{grid-row:1/3;grid-column:3;align-self:center}
+  html body .brand:not(.co-thoat) #tbBtn{grid-row:1/3;grid-column:4;align-self:center}
+  html body .brand:not(.co-thoat) #themeBtn{grid-row:1/3;grid-column:5;align-self:center;justify-self:center}
+  html body .brand:not(.co-thoat) #slot-brand > *,html body .brand:not(.co-thoat) #tbBtn,html body .brand:not(.co-thoat) #themeBtn{width:32px;height:32px;font-size:14px}
+  html body .brand:not(.co-thoat) .b1{font-size:18px}
+}
 /* mod_de.css */
 /* Mô-đun D v0.7: kiểu câu mới + kho đề (tiền tố de-) */
 .de-c0{--dc:var(--primary);--dcs:var(--primary-soft);--dci:var(--primary-ink)}
@@ -1329,7 +1353,12 @@ button,input,select,textarea{font-family:inherit}
 .card.podium .pav .dl-lv{margin:auto}
 .xh-an summary{cursor:pointer;font-weight:700;color:var(--muted);padding:2px 0 6px}
 /* mod_lvanh.css */
-img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;-webkit-user-drag:none;user-select:none}
+img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;-webkit-user-drag:none;user-select:none;image-rendering:auto}
+/* ảnh tự vẽ: chỉ nhún lên xuống (không co giãn, không đổ bóng động) để trình duyệt không vẽ lại ảnh ở độ phân giải thấp → giữ nét */
+.evfx img.ev-anh,img.ev-anh{animation:lvaNhun 3.4s ease-in-out infinite!important;filter:none!important;backface-visibility:hidden}
+@keyframes lvaNhun{0%,100%{translate:0 0}50%{translate:0 -4%}}
+@media (prefers-reduced-motion:reduce){.evfx img.ev-anh,img.ev-anh{animation:none!important}}
+.ev.ev-emo{display:grid;place-items:center;width:100%;aspect-ratio:1;font-size:clamp(28px,8vw,64px)}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -1622,7 +1651,7 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.8.1';
+var APP_VER_WEB = '1.9.0';
 var EXEC_ID = 'SUPABASE';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
 
@@ -2410,6 +2439,7 @@ function fxNutTieng() {
     s.appendChild(b);
   }
   b.innerHTML = FX.on ? '🔊' : '🔇';
+  b.classList.toggle('nut-tat', !FX.on);
   b.title = FX.on ? 'Tắt âm thanh' : 'Bật âm thanh';
   b.setAttribute('aria-label', b.title);
 }
@@ -3730,6 +3760,49 @@ onHook('xep_hang', function () {
 
 
 /* ---------- Mô-đun v0.7 ---------- */
+/* ===== Màn chào mừng trước trang đăng nhập (chưa đăng nhập, 1 lần / phiên): thẻ nảy lên rồi bắn pháo hoa ===== */
+(function () {
+  if (typeof veDangNhap !== 'function') return;
+  var cu = veDangNhap;
+  veDangNhap = function () {
+    var self = this, args = arguments;
+    var da = false; try { da = sessionStorage.getItem('chao_da') === '1'; } catch (e) { }
+    var ep = /[?&]chao=1/.test(location.search);
+    if (!ep && (da || /[?&]demo=1/.test(location.search))) return cu.apply(self, args);
+    try { sessionStorage.setItem('chao_da', '1'); } catch (e) { }
+    document.body.classList.add('cm-dang');
+    $('app').innerHTML = '<div class="cm-man"><canvas class="cm-phao" id="cmPhao"></canvas><div class="cm-the">' +
+      '<img class="cm-logo" src="anh/vlsn-logo-ngang.png" alt="Vật Lý Siêu Nhẩm">' +
+      '<h1>Chào mừng các em đến với<br><span>Góc học tập VLSN</span></h1>' +
+      '<p>Nơi học tập kết hợp giải trí dành riêng cho học sinh Vật Lý Siêu Nhẩm: cày EXP, chăm linh vật, đấu rank cùng bạn bè và cập nhật lời nhắn từ thầy cô.</p>' +
+      '<button type="button" class="btn cm-tiep" id="cmTiep">Khám phá ngay ›</button></div></div>';
+    setTimeout(function () { cmPhaoHoa_($('cmPhao')); }, 650);
+    $('cmTiep').onclick = function () { document.body.classList.remove('cm-dang'); cu.apply(self, args); };
+  };
+})();
+/* pháo hoa màu thương hiệu (xanh lá, đỏ, vàng), 2 đợt rồi tắt */
+function cmPhaoHoa_(cv) {
+  if (!cv || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W, H, hat = [], MAU = ['#2a8540', '#5fd17a', '#e03131', '#ffd43b', '#ffffff', '#20c997'];
+  var co = function () { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  co();
+  var no = function (x, y) {
+    var n = 46, m = MAU[(Math.random() * MAU.length) | 0];
+    for (var i = 0; i < n; i++) { var a = Math.PI * 2 * i / n + Math.random() * .2, v = 2.2 + Math.random() * 2.6;
+      hat.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 60 + Math.random() * 30, m: Math.random() < .25 ? '#fff' : m, r: 2 + Math.random() * 1.6 }); }
+  };
+  [[.25, .28, 0], [.75, .24, 180], [.5, .14, 380], [.2, .42, 700], [.8, .4, 820]].forEach(function (d) { setTimeout(function () { no(W * d[0], H * d[1]); }, d[2]); });
+  var t0 = performance.now();
+  (function buoc() {
+    if (!document.body.contains(cv)) return;
+    g.clearRect(0, 0, W, H);
+    hat = hat.filter(function (p) { return p.s > 0; });
+    hat.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vx *= .975; p.vy = p.vy * .975 + .06; p.s--;
+      g.globalAlpha = Math.min(1, p.s / 30); g.fillStyle = p.m; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+    if (hat.length || performance.now() - t0 < 1200) requestAnimationFrame(buoc); else g.clearRect(0, 0, W, H);
+  })();
+}
 /* ===== Mô-đun D v0.7: kiểu câu mới (DS1, GHEP, DIEN, SAPXEP) + Kho đề của giáo viên (tiền tố de-, hàm md*) ===== */
 var MD = { cho: [], tai: null };
 
@@ -6890,33 +6963,51 @@ onHook('sau_ve', function (man) {
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden && S.tab === 'lop' && S.data) dlTai_(true);
 });
-/* ===== Ảnh linh vật tự vẽ (cô tải lên ở trang quản trị → tab 🐉 Ảnh linh vật) =====
-   Máy chủ: modLvAnhDs() = { dragon: { "0": url, "4": url } }. Ảnh mức k dùng cho mức k trở lên.
-   Linh vật / mức chưa có ảnh: giữ hình vẽ sẵn (LVH.evo). Nhớ bản gần nhất trên máy để mở app là có ảnh ngay. */
-var LVA = {};
-try { LVA = JSON.parse(localStorage.getItem('lv_anh') || '{}') || {}; } catch (e) { LVA = {}; }
+/* ===== Ảnh linh vật tự vẽ + linh vật cô tự thêm (trang quản trị → tab 🐉 Ảnh linh vật) =====
+   Máy chủ: modLvDs() = { anh: { dragon: { "0": url, "4": url }, mxxx: {…} }, moi: [{ id, n, ic, st[10] }] }.
+   Ảnh mức k dùng cho mức k trở lên. Linh vật / mức chưa có ảnh: giữ hình vẽ sẵn (LVH.evo).
+   Nhớ bản gần nhất trên máy để mở app là có ảnh ngay. */
+var LVA = {}, LVM = [];
+try { var lvc0 = JSON.parse(localStorage.getItem('lv_ds') || 'null'); if (lvc0) { LVA = lvc0.anh || {}; LVM = lvc0.moi || []; } else LVA = JSON.parse(localStorage.getItem('lv_anh') || '{}') || {}; } catch (e) { LVA = {}; LVM = []; }
+var LVA_GOC = {};
 function lvaUrl_(line, k) {
   var m = LVA && LVA[line]; if (!m) return '';
   var tot = -1;
   Object.keys(m).forEach(function (x) { var n = Number(x); if (n <= k && n > tot && m[x]) tot = n; });
+  if (tot < 0 && !LVA_GOC[line]) Object.keys(m).forEach(function (x) { var n = Number(x); if (m[x] && (tot < 0 || n < tot)) tot = n; });
   return tot >= 0 ? m[String(tot)] : '';
+}
+/* đưa linh vật mới vào danh sách chọn / bảng tên */
+function lvaDangKy_() {
+  if (!window.LVH || !LVH.LINES) return;
+  LVM.forEach(function (x) {
+    if (!x || !x.id || LVA_GOC[x.id]) return;
+    LVH.LINES[x.id] = { g: 'moi', n: x.n, ic: x.ic || '⭐', st: (x.st || []).slice(0, 10) };
+    if (typeof LV_DS !== 'undefined' && LV_DS.indexOf(x.id) < 0) LV_DS.push(x.id);
+    if (typeof LV_XUNG !== 'undefined') LV_XUNG[x.id] = x.n;
+  });
 }
 (function () {
   if (!window.LVH || !LVH.evo) return;
+  Object.keys(LVH.LINES).forEach(function (k) { LVA_GOC[k] = 1; });
+  lvaDangKy_();
   var cu = LVH.evo;
   LVH.evo = function (line, skin, k, cls) {
     var u = lvaUrl_(line, Math.max(0, Math.min(9, Number(k) || 0)));
     if (u) return '<img class="ev ev-anh l-' + esc(line) + ' k' + (Number(k) || 0) + ' ' + esc(cls || '') + '" src="' + esc(u) + '" alt="" draggable="false" loading="lazy">';
+    if (!LVA_GOC[line]) { var L = LVH.LINES[line]; return '<span class="ev ev-emo ' + esc(cls || '') + '">' + esc((L && L.ic) || '🥚') + '</span>'; }
     return cu.apply(this, arguments);
   };
   setTimeout(function () {
     if (typeof call !== 'function') return;
-    call('modLvAnhDs', []).then(function (m) {
-      m = m || {};
-      var cuS = JSON.stringify(LVA), moiS = JSON.stringify(m);
-      if (cuS === moiS) return;
-      LVA = m;
-      try { localStorage.setItem('lv_anh', moiS); } catch (e) { }
+    call('modLvDs', []).then(function (r) {
+      r = r || {};
+      var moiS = JSON.stringify({ anh: r.anh || {}, moi: r.moi || [] });
+      if (moiS === JSON.stringify({ anh: LVA, moi: LVM })) return;
+      LVA = r.anh || {}; LVM = r.moi || [];
+      try { localStorage.setItem('lv_ds', moiS); } catch (e) { }
+      lvaDangKy_();
+      try { if (window.S && S.token && S.tab === 'toi' && typeof ve === 'function' && !S.de) ve(); } catch (e) { }
     }).catch(function () { });
   }, 800);
 })();
@@ -8105,6 +8196,7 @@ if (typeof ttMoHoSo === 'function') {
         var nut = h.tdDang === 'cho' ? '<button class="btn ghost td-nut" disabled>⏳ Đang chờ bạn nhận lời</button>'
           : h.tdDang === 'nhan' ? '<button class="btn td-nut" data-dong="nhanloi">⚔️ Bạn ấy đang thách em: nhận lời</button>'
           : h.tdDang === 'nhap' ? '<button class="btn td-nut" data-dong="thach">⚔️ Làm tiếp đề thách đấu</button>'
+          : h.tdDang === 'banlam' ? '<button class="btn ghost td-nut" disabled>⏳ Bạn ấy đang làm đề thách đấu em, làm xong em sẽ được báo</button>'
           : '<button class="btn td-nut" data-dong="thach">⚔️ Thách đấu làm đề (+' + (h.tdExp || 25) + ' EXP)</button>';
         td = nut + (h.canhBaoTd && h.tdDang !== 'nhan' ? '<div class="td-canh">⚠️ ' + esc(h.canhBaoTd) + '</div>' : '');
       }
@@ -8257,6 +8349,7 @@ function tbVeNut_() {
   var b = tbNut_(); if (!b) return;
   var dat = function (bat) {
     b.innerHTML = bat ? '🔔' : '🔕';
+    b.classList.toggle('nut-tat', !bat);
     b.classList.toggle('bat', !!bat);
     b.title = bat ? 'Thông báo đang bật trên máy này (bấm để tắt)' : 'Bật thông báo trên máy này';
     b.setAttribute('aria-label', b.title);

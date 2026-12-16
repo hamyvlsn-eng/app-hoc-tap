@@ -4,6 +4,13 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.9.0 – 16/12/2026 12:19
+- Màn chào mừng "Góc học tập VLSN" trước trang đăng nhập: thẻ nảy lên, pháo hoa màu thương hiệu, nút "Khám phá ngay"; ẩn thanh trên cho thoáng. Xem lại: thêm ?chao=1 vào link.
+- Thanh trên: 3 nút âm thanh / thông báo / sáng tối một hàng trên điện thoại; nút đang tắt chuyển xám nhạt; nhãn "Học tập VLSN" rõ hơn.
+- Linh vật tự vẽ: ảnh nét hơn (bỏ co giãn, đổ bóng động), linh vật cô thêm hiện cho học sinh chọn; ảnh tĩnh nhún nhẹ, ảnh động GIF/APNG/WebP giữ chuyển động.
+- Thách đấu: bạn đang làm đề thì người được thách thấy "Bạn ấy đang làm đề…", không còn lỗi "Lời thách đấu không còn".
+- Quản trị: thêm linh vật mới, công tắc dùng ảnh tự vẽ / hình mặc định. Trang riêng "Tạo linh vật cử động" để làm ảnh động.
+
 ## 1.8.1 – 15/12/2026 14:03 (patch)
 - Rời bài: lần 1 chỉ nhắc, không trừ EXP; lần 2 −5, lần 3 −10, lần 4 −15… (cộng dồn 0, 5, 15, 30…); không làm EXP của bài âm.
 
