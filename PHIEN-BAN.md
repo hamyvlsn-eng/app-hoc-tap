@@ -4,6 +4,13 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.9.1 – 16/12/2026 15:57 (patch)
+- Kết quả bài: câu em chưa làm thì ẩn đáp án và lời giải.
+- iPad / điện thoại: chạm 2 lần hoặc chạm ô nhập không tự phóng to.
+- Điện thoại: tên trung tâm trên thanh đầu 1 dòng; thẻ chào học sinh mới (giáo viên) gọn hơn.
+- Huy hiệu bí mật: 1 hàng lướt ngang, mỗi lần thấy 6 huy hiệu.
+- Chuỗi 7–29 ngày: lửa xanh dương (trước gần giống màu cam).
+
 ## 1.9.0 – 16/12/2026 12:19
 - Màn chào mừng "Góc học tập VLSN" trước trang đăng nhập: thẻ nảy lên, pháo hoa màu thương hiệu, nút "Khám phá ngay"; ẩn thanh trên cho thoáng. Xem lại: thêm ?chao=1 vào link.
 - Thanh trên: 3 nút âm thanh / thông báo / sáng tối một hàng trên điện thoại; nút đang tắt chuyển xám nhạt; nhãn "Học tập VLSN" rõ hơn.

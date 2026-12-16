@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F6F7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -714,6 +714,9 @@ body.cm-dang .brandbar,body.cm-dang .whow,body.cm-dang .nav{display:none!importa
   html body .brand:not(.co-thoat) #slot-brand > *,html body .brand:not(.co-thoat) #tbBtn,html body .brand:not(.co-thoat) #themeBtn{width:32px;height:32px;font-size:14px}
   html body .brand:not(.co-thoat) .b1{font-size:18px}
 }
+/* iPad / điện thoại: chạm nhanh 2 lần không phóng to; ô nhập ≥16px để Safari không tự zoom khi gõ */
+html,body,button,a,label,.btn,.card{touch-action:manipulation}
+input,select,textarea{font-size:max(16px,1em)}
 /* mod_de.css */
 /* Mô-đun D v0.7: kiểu câu mới + kho đề (tiền tố de-) */
 .de-c0{--dc:var(--primary);--dcs:var(--primary-soft);--dci:var(--primary-ink)}
@@ -1636,6 +1639,38 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 :root[data-theme=light] .brand :is(.bp,.b2){color:color-mix(in srgb,var(--primary) 78%,#000)}
 :root[data-theme=light] .brand .bp{border-color:color-mix(in srgb,var(--primary) 40%,transparent);background:transparent}
 .over h2{color:var(--primary)}
+/* mod_zresponsive.css */
+/* ===== Responsive: điện thoại / máy tính bảng / máy tính ===== */
+/* Điện thoại: tên trung tâm 1 dòng, nút nhỏ gọn */
+@media (max-width:480px){
+  html body .brand .b1{white-space:nowrap;font-size:17px}
+  html body .brand .bp{font-size:9.5px;letter-spacing:1.2px;padding:2px 8px}
+  html body .brand:not(.co-thoat) #slot-brand > *,html body .brand:not(.co-thoat) #tbBtn,html body .brand:not(.co-thoat) #themeBtn{width:30px;height:30px;font-size:13px}
+  html body .brand img{width:50px;height:50px}
+  .badges.fx-an .badge{padding:6px 2px!important;min-height:0!important}
+}
+@media (max-width:360px){html body .brand .b1{font-size:15px}}
+/* Huy hiệu bí mật: ô nhỏ, nhiều cột cho đỡ dài */
+.badges.fx-an .badge{min-height:0}
+/* Máy tính: nội dung không quá rộng, chữ dễ đọc */
+@media (min-width:1280px){
+  .wrap{max-width:1120px}
+}
+/* Giáo viên – thẻ chào học sinh mới: gọn trên điện thoại */
+@media (max-width:560px){
+  .vm-the{padding:8px 10px}
+  .vm-dong{font-size:14px}
+  .vm-gui{flex-direction:row!important;align-items:center}
+  .vm-loi{font-size:12.5px;line-height:1.4;max-height:calc(2.8em + 12px);padding:6px 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vm-gui .btn{width:auto!important;padding:8px 10px;font-size:13px}
+}
+
+/* Huy hiệu bí mật: 1 hàng lướt ngang, mỗi lần thấy 6 huy hiệu */
+html body .badges.fx-an{display:grid!important;grid-template-columns:none!important;grid-template-rows:auto!important;grid-auto-flow:column!important;
+  grid-auto-columns:calc((100% - 5 * 6px) / 6)!important;gap:6px!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:6px;scrollbar-width:thin}
+html body .badges.fx-an > *{scroll-snap-align:start;min-width:0}
+html body .badges.fx-an > *:nth-child(6n+1){scroll-snap-align:start}
 </style>
 </head>
 <body>
@@ -1651,7 +1686,7 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.9.0';
+var APP_VER_WEB = '1.9.1';
 var EXEC_ID = 'SUPABASE';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
 
@@ -2118,8 +2153,8 @@ function veKetQua() {
     var KK = CAU_KIEU[c.loai], dapAn = KK && KK.hien ? KK.hien(c, r.dapAn) : c.loai === 'TN' ? r.dapAn + '. ' + esc(c.luaChon['ABCD'.indexOf(r.dapAn)] || '') : esc(r.dapAn);
     return '<div class="card kqc ' + (dung ? 'ok' : 'no') + '"><div class="row"><b class="sp">Câu ' + (i + 1) + '</b><span class="' + (dung ? 'res-ok' : 'res-bad') + '">' + (dung ? '✓ Đúng' : (r.diem ? '◐ ' + (KK ? Math.round(r.diem * 100) + '%' : so(r.diem * 4) + '/4 ý') : '✗ Sai')) + '</span></div>' +
       '<div class="qde small" style="margin:6px 0">' + deHtml(c.de) + '</div>' +
-      '<div class="small">Em chọn: <b>' + (KK && KK.hien ? (r.traLoi ? KK.hien(c, r.traLoi) : '—') : esc(r.traLoi || '—')) + '</b> · Đáp án: <b>' + dapAn + '</b></div>' +
-      (r.loiGiai ? '<div class="muted small" style="margin-top:6px">' + deHtml(r.loiGiai) + '</div>' : '') + '</div>';
+      (r.traLoi ? '<div class="small">Em chọn: <b>' + (KK && KK.hien ? KK.hien(c, r.traLoi) : esc(r.traLoi)) + '</b> · Đáp án: <b>' + dapAn + '</b></div>' : '<div class="small muted">Em chưa làm câu này nên đáp án được ẩn. Lần sau làm hết các câu để xem đáp án nhé!</div>') +
+      (r.loiGiai && r.traLoi ? '<div class="muted small" style="margin-top:6px">' + deHtml(r.loiGiai) + '</div>' : '') + '</div>';
   }).join('');
   h += '<button class="btn" id="bXong" style="margin-top:8px">Làm đề khác</button>';
   $('app').innerHTML = h;
@@ -6295,9 +6330,9 @@ function gvVeNhac_(r0) {
 var GV_CHUOI_ID = 0;
 function gvChuoiSvg_(n) {
   n = Number(n) || 0; if (n < 1) return '';
-  /* màu theo độ dài chuỗi: [đỉnh, đáy, lớp giữa, lõi, viền] — 1–6 cam, 7–29 đỏ, 30–99 tím, từ 100 hồng */
+  /* màu theo độ dài chuỗi: [đỉnh, đáy, lớp giữa, lõi, viền] — 1–6 cam, 7–29 xanh dương (lửa nóng hơn), 30–99 tím, từ 100 hồng */
   var m = n >= 100 ? ['#ff5fd6', '#d21fae', '#ff9ae6', '#ffd6f5', '#4a0a3c'] : n >= 30 ? ['#a46bff', '#6a2fd6', '#c9a4ff', '#ede1ff', '#24104d'] :
-    n >= 7 ? ['#ff4d2e', '#c81e0c', '#ff8a4a', '#ffd07a', '#3d0b04'] : ['#ff7a1a', '#e8410f', '#ffad3b', '#ffdd6e', '#3b1607'];
+    n >= 7 ? ['#4dabf7', '#1c5fd6', '#8fd0ff', '#e3f6ff', '#0b2a5c'] : ['#ff7a1a', '#e8410f', '#ffad3b', '#ffdd6e', '#3b1607'];
   var id = 'gcl' + (++GV_CHUOI_ID), so = n > 999 ? '999+' : String(n), co = so.length >= 3 ? 20 : so.length === 2 ? 27 : 30;
   return '<span class="gv-chuoi" title="Chuỗi ' + n + ' ngày luyện đề liên tiếp"><svg viewBox="0 0 60 72" aria-hidden="true">' +
     '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + m[0] + '"/><stop offset="1" stop-color="' + m[1] + '"/></linearGradient></defs>' +

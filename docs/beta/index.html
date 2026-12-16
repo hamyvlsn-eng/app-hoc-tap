@@ -1647,13 +1647,11 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
   html body .brand .bp{font-size:9.5px;letter-spacing:1.2px;padding:2px 8px}
   html body .brand:not(.co-thoat) #slot-brand > *,html body .brand:not(.co-thoat) #tbBtn,html body .brand:not(.co-thoat) #themeBtn{width:30px;height:30px;font-size:13px}
   html body .brand img{width:50px;height:50px}
-  .badges.fx-an{grid-template-columns:repeat(5,1fr)!important;gap:4px!important}
   .badges.fx-an .badge{padding:6px 2px!important;min-height:0!important}
 }
-@media (max-width:360px){html body .brand .b1{font-size:15px}.badges.fx-an{grid-template-columns:repeat(4,1fr)!important}}
+@media (max-width:360px){html body .brand .b1{font-size:15px}}
 /* Huy hiệu bí mật: ô nhỏ, nhiều cột cho đỡ dài */
 .badges.fx-an .badge{min-height:0}
-@media (min-width:481px){.badges.fx-an{grid-template-columns:repeat(7,1fr)!important;gap:6px!important}}
 /* Máy tính: nội dung không quá rộng, chữ dễ đọc */
 @media (min-width:1280px){
   .wrap{max-width:1120px}
@@ -1666,6 +1664,13 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
   .vm-loi{font-size:12.5px;line-height:1.4;max-height:calc(2.8em + 12px);padding:6px 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .vm-gui .btn{width:auto!important;padding:8px 10px;font-size:13px}
 }
+
+/* Huy hiệu bí mật: 1 hàng lướt ngang, mỗi lần thấy 6 huy hiệu */
+html body .badges.fx-an{display:grid!important;grid-template-columns:none!important;grid-template-rows:auto!important;grid-auto-flow:column!important;
+  grid-auto-columns:calc((100% - 5 * 6px) / 6)!important;gap:6px!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:6px;scrollbar-width:thin}
+html body .badges.fx-an > *{scroll-snap-align:start;min-width:0}
+html body .badges.fx-an > *:nth-child(6n+1){scroll-snap-align:start}
 </style>
 </head>
 <body>
