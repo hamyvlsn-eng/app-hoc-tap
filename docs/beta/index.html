@@ -1654,15 +1654,6 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 /* Huy hiệu bí mật: ô nhỏ, nhiều cột cho đỡ dài */
 .badges.fx-an .badge{min-height:0}
 @media (min-width:481px){.badges.fx-an{grid-template-columns:repeat(7,1fr)!important;gap:6px!important}}
-/* Máy tính (và iPad ngang): thẻ Cấp/EXP và Linh vật nằm cạnh nhau */
-@media (min-width:1024px){
-  #app:has(> .lvcard){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);column-gap:16px;align-items:stretch}
-  #app:has(> .lvcard) > *{grid-column:1/-1}
-  #app:has(> .lvcard) > .lvcard{grid-column:1;margin-bottom:16px}
-  #app:has(> .lvcard) > #slot-toi-top{grid-column:2;margin-bottom:16px}
-  #app:has(> .lvcard) > #slot-toi-top > .card{height:100%;margin:0}
-  #app:has(> .lvcard) > .lvcard{display:flex;flex-direction:column;justify-content:center}
-}
 /* Máy tính: nội dung không quá rộng, chữ dễ đọc */
 @media (min-width:1280px){
   .wrap{max-width:1120px}
