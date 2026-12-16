@@ -6325,9 +6325,9 @@ function gvVeNhac_(r0) {
 var GV_CHUOI_ID = 0;
 function gvChuoiSvg_(n) {
   n = Number(n) || 0; if (n < 1) return '';
-  /* màu theo độ dài chuỗi: [đỉnh, đáy, lớp giữa, lõi, viền] — 1–6 cam, 7–29 đỏ, 30–99 tím, từ 100 hồng */
+  /* màu theo độ dài chuỗi: [đỉnh, đáy, lớp giữa, lõi, viền] — 1–6 cam, 7–29 xanh dương (lửa nóng hơn), 30–99 tím, từ 100 hồng */
   var m = n >= 100 ? ['#ff5fd6', '#d21fae', '#ff9ae6', '#ffd6f5', '#4a0a3c'] : n >= 30 ? ['#a46bff', '#6a2fd6', '#c9a4ff', '#ede1ff', '#24104d'] :
-    n >= 7 ? ['#ff4d2e', '#c81e0c', '#ff8a4a', '#ffd07a', '#3d0b04'] : ['#ff7a1a', '#e8410f', '#ffad3b', '#ffdd6e', '#3b1607'];
+    n >= 7 ? ['#4dabf7', '#1c5fd6', '#8fd0ff', '#e3f6ff', '#0b2a5c'] : ['#ff7a1a', '#e8410f', '#ffad3b', '#ffdd6e', '#3b1607'];
   var id = 'gcl' + (++GV_CHUOI_ID), so = n > 999 ? '999+' : String(n), co = so.length >= 3 ? 20 : so.length === 2 ? 27 : 30;
   return '<span class="gv-chuoi" title="Chuỗi ' + n + ' ngày luyện đề liên tiếp"><svg viewBox="0 0 60 72" aria-hidden="true">' +
     '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + m[0] + '"/><stop offset="1" stop-color="' + m[1] + '"/></linearGradient></defs>' +
