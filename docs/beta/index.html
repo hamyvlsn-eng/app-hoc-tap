@@ -1651,7 +1651,7 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.9.0';
+var APP_VER_WEB = '1.9.1';
 var EXEC_ID = 'SUPABASE';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
 
@@ -2118,8 +2118,8 @@ function veKetQua() {
     var KK = CAU_KIEU[c.loai], dapAn = KK && KK.hien ? KK.hien(c, r.dapAn) : c.loai === 'TN' ? r.dapAn + '. ' + esc(c.luaChon['ABCD'.indexOf(r.dapAn)] || '') : esc(r.dapAn);
     return '<div class="card kqc ' + (dung ? 'ok' : 'no') + '"><div class="row"><b class="sp">Câu ' + (i + 1) + '</b><span class="' + (dung ? 'res-ok' : 'res-bad') + '">' + (dung ? '✓ Đúng' : (r.diem ? '◐ ' + (KK ? Math.round(r.diem * 100) + '%' : so(r.diem * 4) + '/4 ý') : '✗ Sai')) + '</span></div>' +
       '<div class="qde small" style="margin:6px 0">' + deHtml(c.de) + '</div>' +
-      '<div class="small">Em chọn: <b>' + (KK && KK.hien ? (r.traLoi ? KK.hien(c, r.traLoi) : '—') : esc(r.traLoi || '—')) + '</b> · Đáp án: <b>' + dapAn + '</b></div>' +
-      (r.loiGiai ? '<div class="muted small" style="margin-top:6px">' + deHtml(r.loiGiai) + '</div>' : '') + '</div>';
+      (r.traLoi ? '<div class="small">Em chọn: <b>' + (KK && KK.hien ? KK.hien(c, r.traLoi) : esc(r.traLoi)) + '</b> · Đáp án: <b>' + dapAn + '</b></div>' : '<div class="small muted">Em chưa làm câu này nên đáp án được ẩn. Lần sau làm hết các câu để xem đáp án nhé!</div>') +
+      (r.loiGiai && r.traLoi ? '<div class="muted small" style="margin-top:6px">' + deHtml(r.loiGiai) + '</div>' : '') + '</div>';
   }).join('');
   h += '<button class="btn" id="bXong" style="margin-top:8px">Làm đề khác</button>';
   $('app').innerHTML = h;
