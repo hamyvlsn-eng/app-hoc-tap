@@ -2,7 +2,7 @@
 <html lang="vi">
 <head><base href="../">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F6F7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -714,6 +714,9 @@ body.cm-dang .brandbar,body.cm-dang .whow,body.cm-dang .nav{display:none!importa
   html body .brand:not(.co-thoat) #slot-brand > *,html body .brand:not(.co-thoat) #tbBtn,html body .brand:not(.co-thoat) #themeBtn{width:32px;height:32px;font-size:14px}
   html body .brand:not(.co-thoat) .b1{font-size:18px}
 }
+/* iPad / điện thoại: chạm nhanh 2 lần không phóng to; ô nhập ≥16px để Safari không tự zoom khi gõ */
+html,body,button,a,label,.btn,.card{touch-action:manipulation}
+input,select,textarea{font-size:max(16px,1em)}
 /* mod_de.css */
 /* Mô-đun D v0.7: kiểu câu mới + kho đề (tiền tố de-) */
 .de-c0{--dc:var(--primary);--dcs:var(--primary-soft);--dci:var(--primary-ink)}
