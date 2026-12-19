@@ -47,6 +47,7 @@ var CAUHINH_MAC_DINH = [
   ['EXP_CAU_DUNG', 2, 'Mỗi câu luyện đề đúng'],
   ['EXP_LUYEN_TOI_DA_NGAY', 30, 'Tối đa EXP luyện đề mỗi ngày'],
   ['GIAY_TOI_THIEU_MOI_CAU', 5, 'Nộp nhanh hơn (số câu × số giây này) thì không nhận EXP'],
+  ['GIAY_LUOT_CAU', 2, 'Câu trả lời trong ít hơn số giây này coi là lướt: không cộng EXP câu đó; quá nửa đề lướt thì 0 EXP'],
   ['CAP_HE_SO', 100, 'Lên cấp n cần tổng EXP = hệ số × n²'],
   ['NGUONG_TEN_GIONG', 0.85, 'Độ giống tên để đưa vào chờ xác nhận'],
   ['GIO_DONG_BO', 22, 'Giờ đồng bộ tự động mỗi ngày'],
@@ -1085,6 +1086,17 @@ function chonCau_(bank, chuong, n, rnd) {
   return ds.slice(0, n);
 }
 
+/** Đếm câu trả lời lướt: tgCau = { maCau: mili-giây em xem câu đó } (trình duyệt gửi). Không có thì không xét. Hàm thuần. */
+function demCauLuot_(ketQua, tgCau, nguong) {
+  var diemExp = 0, so = 0;
+  ketQua.forEach(function (k) {
+    var t = tgCau && typeof tgCau === 'object' ? Number(tgCau[k.maCau]) : NaN;
+    var luot = isFinite(t) && t >= 0 && t < nguong * 1000 && String(k.traLoi || '').replace(/-/g, '') !== '';
+    if (luot) so++; else diemExp += k.diem;
+  });
+  return { diemExp: diemExp, so: so };
+}
+
 /** Huy hiệu tính từ dữ liệu (GĐ1). */
 function tinhHuyHieu_(hocTap, exp, tongCauDung) {
   var thang = hocTap.map(function (h) { return h.tomTat || {}; });
@@ -1452,7 +1464,7 @@ var API = {
   },
 
   /** roi (mọi đề: giao, thách đấu, tự luyện): { lan, giay, tuNop } — số lần học sinh rời bài (chuyển tab, thu nhỏ, tắt màn hình) do trình duyệt báo. */
-  nopBai: function (token, maLuot, traLoi, ve, roi) {
+  nopBai: function (token, maLuot, traLoi, ve, roi, tgCau) {
     var hs = auth_(token), cache = CacheService.getScriptCache(), raw = cache.get('de:' + maLuot);
     var de = raw ? JSON.parse(raw) : deTuVe_(maLuot, ve, hs);
     if (!de) throw new Error('Đề đã nộp hoặc đã hết hạn.');
@@ -1472,7 +1484,12 @@ var API = {
       var hn = homNay_();
       var daCo = luotCuaHs_(hs.ma).filter(function (l) { return l.thoiGian.slice(0, 10) === hn; })
         .reduce(function (s, l) { return s + l.exp; }, 0);
-      var e = tinhExpLuot_(diem, de.cau.length, giay, daCo, cfg), phatRoi = 0, expGoc = e.exp;
+      /* câu trả lời lướt (dưới GIAY_LUOT_CAU giây, mặc định 2): vẫn chấm đúng/sai nhưng không cộng EXP; quá nửa đề lướt → 0 EXP */
+      var luot = typeof demCauLuot_ === 'function' ? demCauLuot_(ketQua, tgCau, soCH_(cfg, 'GIAY_LUOT_CAU') || 2) : { diemExp: diem, so: 0 };
+      var e = tinhExpLuot_(luot.diemExp, de.cau.length, giay, daCo, cfg), phatRoi = 0, expGoc = e.exp;
+      if (luot.so * 2 > de.cau.length) e = { exp: 0, lyDo: 'Em lướt quá nhanh ' + luot.so + '/' + de.cau.length + ' câu nên lượt này không tính EXP' };
+      else if (luot.so && e.exp && !e.lyDo) e.lyDo = luot.so + ' câu em trả lời quá nhanh (dưới ' + (soCH_(cfg, 'GIAY_LUOT_CAU') || 2) + ' giây) không được cộng EXP';
+      expGoc = e.exp;
       if (roi && typeof roi === 'object' && Number(roi.lan) > 0) {
         phatRoi = phatRoiBai_(Math.min(999, Number(roi.lan)), cfg);
         e = { exp: Math.max(0, e.exp - phatRoi), lyDo: e.lyDo };   /* trừ nhiều hơn EXP bài này thì về 0, không âm */
@@ -1489,7 +1506,9 @@ var API = {
       capNhatExpSauLuot_(hs, e.exp, hn, cfg);
       if (typeof tbSauNop_ === 'function') try { tbSauNop_(hs, de, soDung, roiS ? JSON.parse(roiS) : null); } catch (e2) { }
       var td = null;
-      if (typeof thdSauNop_ === 'function') try { td = thdSauNop_(hs, de, soDung, giay, maLuot); } catch (e3) { Logger.log('thdSauNop_: ' + e3.message); }
+      /* thách đấu: rời bài từ lần 2, mỗi lần trừ 1 câu đúng khi tính thắng thua (không cho ra ngoài tra đáp án) */
+      var dungTD = Math.max(0, soDung - (roi && Number(roi.lan) > 1 ? Math.min(999, Number(roi.lan)) - 1 : 0));
+      if (typeof thdSauNop_ === 'function') try { td = thdSauNop_(hs, de, dungTD, giay, maLuot); } catch (e3) { Logger.log('thdSauNop_: ' + e3.message); }
       if (typeof ttSauLuot_ === 'function') try { ttSauLuot_(hs); } catch (e) { Logger.log('ttSauLuot_: ' + e.message); }
       var moi = expCuaHs_(hs.ma);
       return { soCau: de.cau.length, soDung: soDung, exp: e.exp, lyDo: e.lyDo, giay: giay, ketQua: ketQua, phatRoi: phatRoi, expGoc: expGoc, roiLan: roi ? Number(roi.lan) || 0 : 0,
