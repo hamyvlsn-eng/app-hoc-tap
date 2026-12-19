@@ -806,6 +806,7 @@ input,select,textarea{font-size:max(16px,1em)}
 @media (min-width:700px){.kd-loc{grid-template-columns:repeat(5,1fr)}}
 
 .de-ghichu{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--card2);font-size:13px;font-weight:600}
+.de-chtext{font-size:13px;color:var(--muted,#64748b);font-weight:600;padding:4px 2px}.de-ch1t{flex-basis:100%;width:100%}
 .de-rieng{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 6px;font-size:14px}
 .de-rieng .inp{flex:1 1 180px;min-width:0;padding:6px 8px;font-size:14px}
 .de-rieng select.inp{flex:0 1 170px}
@@ -4260,9 +4261,9 @@ function mdVeThem(el, KD) {
     '<textarea id="deChu" class="inp de-ta" rows="10" placeholder="[TN] Đơn vị của lực là?&#10;A. kg&#10;*B. N&#10;C. J&#10;D. W" spellcheck="false"></textarea>' +
     '<div class="md-anh"><button type="button" class="btn ghost de-nho" data-anhcho="deChu">📷 Chèn ảnh vào câu</button><span class="muted small">Đặt con trỏ ở cuối câu cần ảnh rồi bấm, hoặc dán ảnh (Ctrl+V) thẳng vào ô. App thêm dòng "Ảnh: …" cho câu đó.</span></div>' +
     '<div class="kd-loc">' + mdChonCT('kdT') + '</div>' +
-    '<div class="de-hang"><label class="de-lb">Chương (gõ nếu không theo SGK)<input id="deChuong" class="inp" list="deDsCh" placeholder="Chọn ở trên hoặc gõ tên chương" maxlength="150"><datalist id="deDsCh"></datalist><datalist id="deDsChAll"></datalist><datalist id="deDsBaiAll"></datalist></label>' +
+    '<div class="de-hang"><input id="deChuong" type="hidden"><datalist id="deDsCh"></datalist><datalist id="deDsChAll"></datalist><datalist id="deDsBaiAll"></datalist><div class="de-chtext" id="deChText">📚 Chương: chọn lớp, môn, chương (hoặc bài) ở trên</div>' +
     '<label class="de-lb">Độ khó<select id="deKho" class="inp"><option value="1" selected>1 · Dễ (luyện thói quen)</option><option value="2">2 · Vừa</option><option value="3">3 · Khá</option><option value="4">4 · Khó</option><option value="5">5 · Rất khó</option></select></label></div>' +
-    '<div class="de-ghichu">✍️ Thầy cô nhập tay từng câu nếu là đề lẫn (bấm Đọc, rồi chọn chương / độ khó riêng ở từng câu bên dưới).</div>' +
+    '<div class="de-ghichu">✍️ Đề lẫn nhiều bài: bấm Đọc, rồi chọn bài / độ khó riêng ở từng câu bên dưới – chương tự điền theo bài.</div>' +
     '<label class="de-lb" style="margin-top:10px">Gom thành bộ đề (tuỳ chọn)<input id="kdTenBo" class="inp" placeholder="VD: Kiểm tra 15 phút – KLR & áp suất" maxlength="120"></label>' +
     '<button type="button" class="btn" id="deDoc" style="margin-top:12px">🔍 Đọc</button></div>' +
     '<div id="deKq"></div>' +
@@ -4284,7 +4285,21 @@ function mdVeThem(el, KD) {
     if (db) db.innerHTML = v.lop && v.mon ? ((cay[v.lop] || {})[v.mon] || []).map(function (c) {
       return c.bai.map(function (b) { return '<option value="' + esc(b) + '">' + esc(c.chuong) + '</option>'; }).join(''); }).join('') : '';
   }
-  mdNoiCT('kdT', KD, function (v) { if (v.chuong) $('deChuong').value = v.chuong; lapDsAll(); });
+  mdNoiCT('kdT', KD, function (v) {
+    $('deChuong').value = v.chuong || '';
+    $('deChText').textContent = v.chuong ? '📚 Chương: ' + v.chuong + (v.bai ? ' · ' + v.bai : '') : '📚 Chương: chọn lớp, môn, chương (hoặc bài) ở trên';
+    if ($('deChuong').oninput) $('deChuong').oninput();
+    lapDsAll();
+  });
+  /* chương của 1 bài: ưu tiên lớp/môn đang chọn, khớp đúng tên hoặc cùng số "Bài N" */
+  function chuongCuaBai(b) {
+    var cay = (KD && KD.cay) || {}, v = mdGiaTriCT('kdT'), so = (/^\s*bài\s*(\d+)/i.exec(b) || [])[1], ra = '';
+    var thu = function (l, m) { ((cay[l] || {})[m] || []).forEach(function (c) { if (!ra && c.bai.some(function (x) { return x === b || (so && (/^\s*bài\s*(\d+)/i.exec(x) || [])[1] === so); })) ra = c.chuong; }); };
+    if (v.lop && v.mon) thu(v.lop, v.mon);
+    if (!ra && v.lop) Object.keys(cay[v.lop] || {}).forEach(function (m) { thu(v.lop, m); });
+    if (!ra) ['6', '7', '8', '9'].forEach(function (l) { Object.keys(cay[l] || {}).forEach(function (m) { if (!ra && b && !so) thu(l, m); }); });
+    return ra;
+  }
   lapDsAll();
   $('kdTep').onchange = function () {
     var f = this.files && this.files[0];
@@ -4335,9 +4350,9 @@ function mdVeThem(el, KD) {
             '<label class="de-trung-bo"><input type="checkbox" data-boqua="' + i + '"' + (c.boQua ? ' checked' : '') + '> Không lưu câu này</label></div>');
         }
         the.insertAdjacentHTML('afterbegin', '<div class="de-rieng"><b>Câu ' + (i + 1) + '</b>' +
-          '<input class="inp de-ch1" data-i="' + i + '" list="deDsChAll" placeholder="Chương: theo ô chung (bấm để chọn chương SGK hoặc gõ)" maxlength="150" value="' + esc(c.chuongRieng || '') + '">' +
+          '<input class="inp de-bai1" data-i="' + i + '" list="deDsBaiAll" placeholder="Bài: theo ô chung (bấm để chọn bài)" maxlength="150" value="' + esc(c.baiRieng || '') + '">' +
           mdChonKho('', ' data-i="' + i + '"', 0, 'Độ khó: theo ô chung') +
-          '<input class="inp de-bai1" data-i="' + i + '" list="deDsBaiAll" placeholder="Bài: theo ô chung" maxlength="150" value="' + esc(c.baiRieng || '') + '"></div>');
+          '<div class="de-chtext de-ch1t" data-i="' + i + '">' + (c.chuongRieng ? '📚 ' + esc(c.chuongRieng) : '📚 Chương theo ô chung') + '</div></div>');
         $('deXem').appendChild(the);
       });
       var veTheoCh = function () {
@@ -4364,10 +4379,13 @@ function mdVeThem(el, KD) {
         });
       };
       Array.prototype.forEach.call($('deXem').querySelectorAll('.de-bai1'), function (x) {
-        x.onchange = function () { st.cau[Number(x.dataset.i)].baiRieng = x.value.replace(/\s+/g, ' ').trim(); };
-      });
-      Array.prototype.forEach.call($('deXem').querySelectorAll('.de-ch1'), function (x) {
-        x.onchange = function () { st.cau[Number(x.dataset.i)].chuongRieng = x.value.replace(/\s+/g, ' ').trim(); veTheoCh(); };
+        x.onchange = function () {
+          var c = st.cau[Number(x.dataset.i)], b = x.value.replace(/\s+/g, ' ').trim(), ch = b ? chuongCuaBai(b) : '';
+          c.baiRieng = b; c.chuongRieng = ch || (b ? c.chuongRieng : '');
+          var t = $('deXem').querySelector('.de-ch1t[data-i="' + x.dataset.i + '"]');
+          if (t) t.textContent = c.chuongRieng ? '📚 ' + c.chuongRieng : (b ? '⚠️ Không tìm thấy chương của bài này – dùng chương ở ô chung' : '📚 Chương theo ô chung');
+          veTheoCh();
+        };
       });
       Array.prototype.forEach.call($('deXem').querySelectorAll('select[data-i]'), function (x) {
         x.onchange = function () { st.cau[Number(x.dataset.i)].doKhoRieng = x.value ? Number(x.value) : ''; veTheoCh(); };
@@ -4383,7 +4401,7 @@ function mdVeThem(el, KD) {
         var ch = $('deChuong').value.replace(/\s+/g, ' ').trim();
         var duRieng = st.cau.every(function (c) { return c.chuongRieng; });
         if (!ch && duRieng) ch = st.cau[0].chuongRieng;
-        if (!ch) { toast('Hãy chọn hoặc gõ tên chương (ô chung, hoặc ghi chương riêng cho mọi câu).'); $('deChuong').focus(); return; }
+        if (!ch) { toast('Hãy chọn lớp, môn, chương ở trên (hoặc chọn bài cho từng câu).'); return; }
         var luu = st.cau.filter(function (c) { return !c.boQua; });
         if (!luu.length) { toast('Mọi câu đều đang chọn "Không lưu".'); return; }
         var b = $('deLuu'); b.disabled = true; b.textContent = 'Đang lưu…';
