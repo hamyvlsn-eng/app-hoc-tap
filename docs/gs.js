@@ -4757,17 +4757,19 @@ function gvDeDocx(token, b64, tenFile) {
   });
   if (!doc) throw new Error('File không phải Word .docx.');
   var kq = docxXmlSangMau_(doc, num);
+  kq.chu = kq.chu.replace(/\nẢnh: @docx:[^\n]*/g, '');
   kq.baoCao.tenFile = String(tenFile || '');
   return kq;
 }
 
 /** Trình duyệt đã tự giải nén .docx (đỡ phải gửi cả ảnh trong file): chỉ gửi document.xml + numbering.xml. */
-function gvDeDocxXml(token, docXml, numXml, tenFile) {
+function gvDeDocxXml(token, docXml, numXml, tenFile, coAnh) {
   gvAuth_(token);
   docXml = String(docXml || '');
   if (!/<w:body/.test(docXml)) throw new Error('File không phải Word .docx.');
   if (docXml.length > 20000000) throw new Error('File quá lớn.');
   var kq = docxXmlSangMau_(docXml, String(numXml || ''));
+  if (!coAnh) kq.chu = kq.chu.replace(/\nẢnh: @docx:[^\n]*/g, '');   /* giao diện cũ chưa tải được ảnh trong file */
   kq.baoCao.tenFile = String(tenFile || '');
   return kq;
 }
@@ -4896,7 +4898,11 @@ function kdDoan_(p, danhSo) {
         if (x.n === 'w:t') them((x.c || []).map(function (y) { return y.t || ''; }).join(''), f);
         else if (x.n === 'w:tab') them('\t', f);
         else if (x.n === 'w:br' || x.n === 'w:cr') them(' ', f);
-        else if (x.n === 'w:drawing' || x.n === 'w:pict' || x.n === 'w:object') { img = true; them(' [HÌNH] ', f); }
+        else if (x.n === 'w:drawing' || x.n === 'w:pict' || x.n === 'w:object') {
+          img = true;
+          var rid = x.n === 'w:drawing' ? (function tim(y) { if (y.n === 'a:blip') return kdThuocTinh_(y, 'r:embed'); var o = null; (y.c || []).forEach(function (z) { if (!o && z.n) o = tim(z); }); return o; })(x) : null;
+          them(rid ? ' [HÌNH#' + rid + '] ' : ' [HÌNH] ', f);
+        }
       });
     } else if (n.n === 'm:oMath' || n.n === 'm:oMathPara') {
       var mf = { u: false, red: false, hl: false, b: false };
@@ -5177,7 +5183,7 @@ function docxXmlSangMau_(docXml, numXml) {
       c.ys.forEach(function (y, i) {
         var ch = 'abcd'.charAt(i), v = y.ds || (kk && kk.ds[ch]) || (coDau1 ? (y.dau ? 'Đ' : 'S') : '');
         if (!v) { thieu = true; v = '?'; }
-        out.push('[DS1] ' + (de ? de + ' ' : '') + y.t + ' => ' + v + (giai ? '\nLời giải: ' + giai : ''));
+        out.push(kdTachAnh_('[DS1] ' + (de ? de + ' ' : '') + y.t + ' => ' + v + (giai ? '\nLời giải: ' + giai : '')));
         bc.DS1 = (bc.DS1 || 0) + 1; bc.tong++;
       });
       if (thieu) bc.thieuDapAn.push(nhan);
@@ -5196,11 +5202,22 @@ function docxXmlSangMau_(docXml, numXml) {
       s = '[TLN] ' + de + ' => ' + ds;
     }
     if (giai) s += '\nLời giải: ' + giai;
+    s = kdTachAnh_(s);
     if (thieu) bc.thieuDapAn.push(nhan);
     bc[loai]++; bc.tong++;
     out.push(s);
   });
   return { chu: out.join('\n\n'), baoCao: bc };
+}
+
+/** Ảnh nhúng trong Word: bỏ dấu [HÌNH#rIdX] khỏi chữ, thêm dòng "Ảnh: @docx:rIdX" (trình duyệt tải ảnh lên rồi thay bằng link). Hàm thuần. */
+function kdTachAnh_(s) {
+  var ids = [];
+  s = String(s).replace(/\s*\[HÌNH#([A-Za-z0-9_]+)\]\s*/g, function (m, id) { if (ids.indexOf(id) < 0) ids.push(id); return ' '; })
+    .replace(/ +\n/g, '\n').replace(/ {2,}/g, ' ');
+  if (!ids.length) return s;
+  s = s.replace(/\s*\[HÌNH\](?=\s*(=>|\n|$))/, '');
+  return s + '\nẢnh: ' + ids.map(function (i) { return '@docx:' + i; }).join(' ');
 }
 
 if (typeof module !== 'undefined') {

@@ -4290,7 +4290,9 @@ function mdVeThem(el, KD) {
       var b = r.baoCao || {}, h = '✅ ' + f.name + ': ' + (b.tong || 0) + ' câu (TN ' + (b.TN || 0) + ', Đúng/Sai ' + ((b.DS || 0) + (b.DS1 || 0)) + ', Trả lời ngắn ' + (b.TLN || 0) + ')';
       if (b.boQuaTuLuan) h += ' · bỏ ' + b.boQuaTuLuan + ' câu tự luận';
       $('kdTepTt').innerHTML = esc(h) + (b.thieuDapAn && b.thieuDapAn.length ? '<br>⚠️ Chưa thấy đáp án: ' + esc(b.thieuDapAn.join(', ')) + ' – sửa dấu ? trong ô.' : '') +
-        (b.coHinh && b.coHinh.length ? '<br>🖼 Câu có hình (ghi [HÌNH], thêm dòng "Ảnh: link" nếu cần): ' + esc(b.coHinh.join(', ')) : '');
+        (b.anhTai ? '<br>🖼 Đã tải ' + b.anhTai + ' ảnh trong file lên và gắn vào đúng câu.' : '') +
+        (b.anhLoi ? '<br>⚠️ ' + b.anhLoi + ' ảnh không lấy được (công thức MathType / hình vẽ bằng Shape) – câu đó vẫn ghi [HÌNH], chèn ảnh tay nếu cần.' : '') +
+        (!b.anhTai && b.coHinh && b.coHinh.length ? '<br>🖼 Câu có hình (ghi [HÌNH], thêm dòng "Ảnh: link" nếu cần): ' + esc(b.coHinh.join(', ')) : '');
       if (!$('kdTenBo').value) $('kdTenBo').value = f.name.replace(/\.docx$/i, '').replace(/[_]+/g, ' ').slice(0, 120);
       if (r.chu) $('deDoc').click();
     }).catch(function (e) { $('kdTepTt').textContent = '⚠️ ' + mdLoi(e); });
@@ -4469,10 +4471,11 @@ function mdUnzipXml(buf, can) {
     if (can.indexOf(ten) < 0) continue;
     var st = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), dl = u8.subarray(st, st + csz);
     viec.push((function (ten, cm, dl) {
-      if (cm === 0) { ra[ten] = new TextDecoder().decode(dl); return Promise.resolve(); }
+      var chu = /\.(xml|rels)$/i.test(ten);
+      if (cm === 0) { ra[ten] = chu ? new TextDecoder().decode(dl) : dl.slice(); return Promise.resolve(); }
       if (cm !== 8 || typeof DecompressionStream === 'undefined') return Promise.reject(new Error('nokhoa'));
       var ds = new Blob([dl]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      return new Response(ds).text().then(function (t) { ra[ten] = t; });
+      return chu ? new Response(ds).text().then(function (t) { ra[ten] = t; }) : new Response(ds).arrayBuffer().then(function (t) { ra[ten] = new Uint8Array(t); });
     })(ten, cm, dl));
   }
   return Promise.all(viec).then(function () { return ra; });
@@ -4480,9 +4483,9 @@ function mdUnzipXml(buf, can) {
 function mdDocDocx(f) {
   if (f.size > 25 * 1024 * 1024) return Promise.reject(new Error('File quá lớn (tối đa 25 MB).'));
   return f.arrayBuffer().then(function (buf) {
-    return mdUnzipXml(buf, ['word/document.xml', 'word/numbering.xml']).then(function (x) {
+    return mdUnzipXml(buf, ['word/document.xml', 'word/numbering.xml', 'word/_rels/document.xml.rels']).then(function (x) {
       if (!x['word/document.xml']) throw new Error('File không phải Word .docx.');
-      return call('gvDeDocxXml', [mdToken(), x['word/document.xml'], x['word/numbering.xml'] || '', f.name]);
+      return call('gvDeDocxXml', [mdToken(), x['word/document.xml'], x['word/numbering.xml'] || '', f.name, true]).then(function (r) { return mdAnhDocx_(buf, x['word/_rels/document.xml.rels'] || '', r); });
     }, function (e) {
       if (e && e.message !== 'nokhoa') throw e;
       /* trình duyệt cũ: gửi cả file (≤ 10 MB) để máy chủ giải nén */
@@ -4491,6 +4494,41 @@ function mdDocDocx(f) {
       for (var i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
       return call('gvDeDocx', [mdToken(), btoa(s), f.name]);
     });
+  });
+}
+
+/* Ảnh nhúng trong Word: máy chủ để "Ảnh: @docx:rIdX" ở từng câu → lấy ảnh trong file, thu nhỏ, tải lên kho ảnh, thay bằng link. */
+function mdAnhDocx_(buf, rels, r) {
+  var chu = String(r.chu || ''), ids = [];
+  chu.replace(/@docx:([A-Za-z0-9_]+)/g, function (m, id) { if (ids.indexOf(id) < 0) ids.push(id); return m; });
+  if (!ids.length) return r;
+  var dich = {};
+  String(rels).replace(/<Relationship\b[^>]*>/g, function (t) {
+    var i = /\bId="([^"]+)"/.exec(t), g = /\bTarget="([^"]+)"/.exec(t);
+    if (i && g) dich[i[1]] = 'word/' + g[1].replace(/^[.]?[/]/, '').replace(/^word[/]/, '');
+    return t;
+  });
+  var loai = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', webp: 'image/webp' };
+  var can = ids.map(function (id) { return dich[id]; }).filter(function (p) { return p && loai[(p.split('.').pop() || '').toLowerCase()]; });
+  var bc = r.baoCao = r.baoCao || {}, link = {}, xong = 0, loi = 0;
+  var tt = document.getElementById('kdTepTt');
+  return mdUnzipXml(buf, can).catch(function () { return {}; }).then(function (anh) {
+    var hang = ids.slice();
+    function mot() {
+      var id = hang.shift();
+      if (!id) return Promise.resolve();
+      var p = dich[id], b = p && anh[p], ext = p ? (p.split('.').pop() || '').toLowerCase() : '';
+      if (!b || !loai[ext]) { loi++; return mot(); }
+      if (tt) tt.textContent = '⏳ Đang tải ảnh trong file lên… ' + (xong + loi + 1) + '/' + ids.length;
+      var tep = new File([b], p.split('/').pop(), { type: loai[ext] });
+      return mdThuNho(tep).then(function (a) { return call('gvTaiAnhDe', [mdToken(), a.b64, a.loai]); })
+        .then(function (k) { link[id] = k.url; xong++; }, function () { loi++; }).then(mot);
+    }
+    return Promise.all([mot(), mot(), mot()]);
+  }).then(function () {
+    r.chu = chu.replace(/@docx:([A-Za-z0-9_]+)/g, function (m, id) { return link[id] || ''; }).replace(/^Ảnh:\s*$/gm, '').replace(/\n{3,}/g, '\n\n');
+    bc.anhTai = xong; bc.anhLoi = loi;
+    return r;
   });
 }
 
