@@ -1220,6 +1220,13 @@ input,select,textarea{font-size:max(16px,1em)}
 .gv-lsem span{background:var(--primary-soft);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
 .gv-lsem span b{color:#1e7a46;margin-left:2px}.gv-lsem span b.am{color:#c92a2a}
 .gv-ls .gv-bd-l+.gv-bd-l{margin-left:4px}
+/* mod_hhdeo.css */
+.hh-co{position:relative;overflow:visible!important}
+.hh-deo{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;background:var(--card,#fff);box-shadow:0 1px 4px rgba(0,0,0,.25);border:1.5px solid var(--gold,#f5b301);z-index:2;pointer-events:auto}
+.xh-lv .hh-deo{width:18px;height:18px;font-size:11px;right:-5px;bottom:-4px}
+.card.podium .pav .hh-deo{right:-4px;bottom:-4px}
+.hh-chon{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px}
+.hh-chon select{flex:0 1 220px;min-width:0;font-size:16px}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -6445,6 +6452,74 @@ function gvChuoiSvg_(n) {
     '<text x="30" y="' + (so.length >= 3 ? 58 : 60) + '" text-anchor="middle" style="font:900 ' + co + 'px Nunito,Arial,sans-serif;fill:#fff;stroke:' + m[4] + ';stroke-width:5px;stroke-linejoin:round;paint-order:stroke">' + so + '</text>' +
     '</svg></span>';
 }
+/* ===== Huy hiệu đeo ở góc avatar: em chọn 1 huy hiệu đã đạt (thường hoặc bí mật), cả lớp thấy ở bảng xếp hạng =====
+   Máy chủ: modHhDeo (ModHuyHieuAn.gs), d.mod.HuyHieuAn.deo, xepHang top[].hh. */
+var HH_IC_THUONG = { CHUYEN_CAN: ['📅', 'Chuyên cần'], VO_DEP: ['📒', 'Vở đẹp'], BTVN_DU: ['📚', 'Không nợ bài'], DIEM_10: ['💯', 'Điểm 10'], CHUOI_7: ['🔥', 'Bền bỉ'], CAU_100: ['🎯', 'Trăm câu'], CAP_5: ['⭐', 'Cấp 5'] };
+function hhIc_(ma) {
+  if (!ma) return '';
+  if (HH_IC_THUONG[ma]) return HH_IC_THUONG[ma][0];
+  return (typeof FX_AN !== 'undefined' && FX_AN[ma] && FX_AN[ma].e) || '🏅';
+}
+function hhTen_(ma) { return HH_IC_THUONG[ma] ? HH_IC_THUONG[ma][1] : (typeof FX_AN !== 'undefined' && FX_AN[ma] && FX_AN[ma].ten) || ma; }
+function hhGan_(el, ma) {
+  if (!el) return;
+  var cu = el.querySelector(':scope > .hh-deo'); if (cu) cu.remove();
+  if (!ma) return;
+  el.classList.add('hh-co');
+  el.insertAdjacentHTML('beforeend', '<span class="hh-deo" title="' + esc(hhTen_(ma)) + '">' + hhIc_(ma) + '</span>');
+}
+function hhCuaToi_() { var m = S.data && S.data.mod && S.data.mod.HuyHieuAn; return (m && m.deo) || ''; }
+function hhGanAvatar_() { hhGan_(document.getElementById('avt'), hhCuaToi_()); }
+(function () {
+  if (typeof veToi === 'function') {
+    var gocToi = veToi;
+    veToi = function () {
+      gocToi.apply(this, arguments);
+      try {
+        var d = S.data, deo = hhCuaToi_();
+        hhGanAvatar_();
+        var av = document.querySelectorAll('#app .card .who .av'); if (av.length) hhGan_(av[av.length - 1], deo);
+        var sec = document.querySelector('#app .sec-hh'); if (!sec) return;
+        var co = (d.huyHieu || []).filter(function (b) { return b.dat; }).map(function (b) { return b.ma; })
+          .concat(((d.mod && d.mod.HuyHieuAn && d.mod.HuyHieuAn.ds) || []).map(function (h) { return h.ma; }));
+        var hop = document.createElement('div');
+        hop.className = 'card hh-chon';
+        hop.innerHTML = co.length
+          ? '<div class="sp"><b>🎖 Huy hiệu đeo ở avatar</b><div class="muted small">Cả lớp thấy ở bảng xếp hạng</div></div><select class="inp" id="hhDeo"><option value="">— Không đeo —</option>' +
+            co.map(function (m) { return '<option value="' + esc(m) + '"' + (m === deo ? ' selected' : '') + '>' + hhIc_(m) + ' ' + esc(hhTen_(m)) + '</option>'; }).join('') + '</select>'
+          : '<div class="sp"><b>🎖 Huy hiệu đeo ở avatar</b><div class="muted small">Đạt huy hiệu đầu tiên để đeo ở góc avatar cho cả lớp thấy nhé!</div></div>';
+        sec.parentNode.insertBefore(hop, sec.nextSibling);
+        var s = document.getElementById('hhDeo');
+        if (s) s.onchange = function () {
+          var v = s.value; s.disabled = true;
+          call('modHhDeo', [S.token, v]).then(function (r) {
+            S.data.mod = S.data.mod || {}; S.data.mod.HuyHieuAn = S.data.mod.HuyHieuAn || {}; S.data.mod.HuyHieuAn.deo = r.deo;
+            hhGanAvatar_(); var a2 = document.querySelectorAll('#app .card .who .av'); if (a2.length) hhGan_(a2[a2.length - 1], r.deo);
+            toast(r.deo ? 'Đã đeo ' + hhIc_(r.deo) + ' ' + hhTen_(r.deo) + '!' : 'Đã tháo huy hiệu.');
+          }).catch(function (e) { toast('⚠️ ' + (e.message || e)); s.value = deo; }).then(function () { s.disabled = false; });
+        };
+      } catch (e) { }
+    };
+  }
+  if (typeof call === 'function') {
+    var gocCall = call;
+    call = function (fn) {
+      var p = gocCall.apply(this, arguments);
+      if (fn === 'xepHang') p.then(function (r) { setTimeout(function () { hhTrangTriXh_(r); }, 0); });
+      return p;
+    };
+  }
+  function hhTrangTriXh_(r) {
+    try {
+      hhGanAvatar_();
+      var b = r[S.xh && S.xh.pham] || r.lop, top = b.top || [];
+      var pd = document.querySelectorAll('#xhBody .podium .pd'), bu = [top[1], top[0], top[2]];
+      Array.prototype.forEach.call(pd, function (el, i) { if (bu[i]) hhGan_(el.querySelector('.pav'), bu[i].hh); });
+      var hang = document.querySelectorAll('#xhBody .card:not(.podium):not(.xh-an) > .rank'), sau = top.slice(3);
+      Array.prototype.forEach.call(hang, function (el, i) { if (sau[i]) hhGan_(el.querySelector('.xh-lv') || el.querySelector('.n'), sau[i].hh); });
+    } catch (e) { }
+  }
+})();
 /* Hướng dẫn lần đầu (học sinh + giáo viên), dạng từng bước.
    - Tab chưa mở lần nào có dấu "!" màu cam.
    - Mở tab lần đầu: app làm nổi từng phần trên màn, kèm ô giải thích ngay cạnh; bấm "Tiếp tục ›" để sang bước sau, "Bỏ qua" để tắt.

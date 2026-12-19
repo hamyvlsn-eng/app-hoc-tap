@@ -1519,6 +1519,7 @@ var API = {
       ds = ds.filter(function (r) { return r[3] > 0; }).sort(function (a, b) { return b[3] - a[3]; });
       try { cache.put(key, JSON.stringify(ds), 300); } catch (e) { }
     }
+    var deoHH = typeof hhDeoDoc_ === 'function' ? hhDeoDoc_() : {};
     function bang(list) {
       var toi = -1;
       list.forEach(function (r, i) { if (r[0] === hs.ma) toi = i; });
@@ -1526,7 +1527,7 @@ var API = {
         top: list.slice(0, 20).map(function (r, i) {
           var lv = '';
           try { if (typeof modLinhVatCongKhai_ === 'function') lv = modLinhVatCongKhai_(r[0]) || ''; } catch (e) { }
-          return { hang: i + 1, ma: r[0], hoTen: r[1], lop: r[2], diem: r[3], cap: r[4], linhVat: lv, laToi: r[0] === hs.ma };
+          return { hang: i + 1, ma: r[0], hoTen: r[1], lop: r[2], diem: r[3], cap: r[4], linhVat: lv, laToi: r[0] === hs.ma, hh: deoHH[r[0]] || '' };
         }),
         hangToi: toi + 1, diemToi: toi >= 0 ? list[toi][3] : 0, tong: list.length
       };
@@ -3640,7 +3641,30 @@ function modDuLieuHuyHieuAn_(hs, d) {
   var them = { hanGiao: {}, ngayCoVu: [] };
   try { kdDocGiao_().forEach(function (g) { if (g.han) them.hanGiao[g.ma] = g.han; }); } catch (e) { }
   try { modTtDoc_(CV_TAB, CV_HEAD.length).forEach(function (r) { if (String(r[0]) === hs.ma && r[2]) them.ngayCoVu.push(String(r[2])); }); } catch (e) { }
-  return { ds: modTinhHuyHieuAn_(hhaLuotHopLe_(luotCuaHs_(hs.ma)), dl, them), tong: HHA_DS.length };
+  return { ds: modTinhHuyHieuAn_(hhaLuotHopLe_(luotCuaHs_(hs.ma)), dl, them), tong: HHA_DS.length, deo: hhDeoCua_(hs.ma) };
+}
+
+/* ---------- Huy hiệu đeo ở avatar: em chọn 1 huy hiệu đã đạt (thường hoặc bí mật), cả lớp thấy ở bảng xếp hạng ----------
+   ScriptProperty HH_DEO = { maHS: maHuyHieu } */
+function hhDeoDoc_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('HH_DEO') || '{}') || {}; } catch (e) { return {}; } }
+function hhDeoCua_(ma) { return hhDeoDoc_()[String(ma)] || ''; }
+function modHhDeo(token, maHH) {
+  var hs = auth_(token);
+  maHH = String(maHH || '').trim().toUpperCase().slice(0, 30);
+  if (maHH) {
+    var exp = expCuaHs_(hs.ma), tongDung = luotCuaHs_(hs.ma).reduce(function (s, l) { return s + l.soDung; }, 0);
+    var co = tinhHuyHieu_(hocTapCuaHs_(hs.ma), { chuoi: exp.chuoi, cap: exp.cap }, tongDung).some(function (h) { return h.dat && h.ma === maHH; });
+    if (!co) try { co = modDuLieuHuyHieuAn_(hs, {}).ds.some(function (h) { return h.ma === maHH; }); } catch (e) { }
+    if (!co) throw new Error('Em chưa đạt huy hiệu này.');
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var m = hhDeoDoc_();
+    if (maHH) m[hs.ma] = maHH; else delete m[hs.ma];
+    PropertiesService.getScriptProperties().setProperty('HH_DEO', JSON.stringify(m));
+  } finally { lock.releaseLock(); }
+  return { deo: maHH };
 }
 
 /* ===== ModLinhVat.gs ===== */
@@ -3970,7 +3994,7 @@ function modThuThachHoSo(token, ma) {
   var kq = {
     ma: ban.ma, ten: modTtTenNgan_(ban.hoTen), lop: ban.lop, cap: exp.cap, exp: exp.tong, chuoi: exp.chuoi,
     soHuyHieu: hh.filter(function (h) { return h.dat; }).length, tongHuyHieu: hh.length,
-    laToi: ban.ma === hs.ma,
+    laToi: ban.ma === hs.ma, hh: typeof hhDeoCua_ === 'function' ? hhDeoCua_(ban.ma) : '',
     coVuConLai: Math.max(0, CV_TOI_DA_NGAY - homNay.length),
     daCoVuHomNay: homNay.some(function (r) { return String(r[1]) === ban.ma; })
   };
