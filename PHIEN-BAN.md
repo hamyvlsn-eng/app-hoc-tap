@@ -4,6 +4,11 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.11.0 – 20/12/2026 01:38
+- Kho đề › Khiếu nại: hiện câu trả lời của từng em (lượt gần nhất trước khi khiếu nại) kèm đúng / sai.
+- Lệnh chép cho AI: chia câu theo chương (và bài) SGK KHTN 6–9, mỗi nhóm có dòng ## Chương … / ### Bài ….
+- Đọc đề (chữ dán hoặc file Word): dòng ## Chương / ### Bài tự điền chương, bài cho từng câu.
+
 ## 1.10.0 – 20/12/2026 01:30
 - Học sinh: "🖨 In đề ra giấy tự ôn" – tự chọn phần + số câu (10–40), in theo mẫu có logo; không kèm đáp án, không chấm, không cộng điểm; tối đa 5 đề/ngày.
 - Học sinh: "🧩 Luyện nhiều phần một lúc" – chọn nhiều chương/bài cùng lúc (menu Lý ▾ Hoá ▾ Sinh ▾ + ô tích), đề 10 câu có cộng EXP.
