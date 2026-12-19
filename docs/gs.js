@@ -5506,6 +5506,30 @@ function gvDeNgauNhien(token, loc, soCau, muc, doi) {
   return { ds: kdGanTiLe_(r.ds.map(kdTomCau_)), bao: r.bao, chia: r.chia, tong: pool.length, muc: (KD_MUC[muc] || KD_MUC.khoidong).ten };
 }
 
+/* ---------- Học sinh in đề ra giấy tự ôn (không chấm, không cộng EXP, không kèm đáp án) ---------- */
+var IN_DE_TOI_DA_NGAY = 5;
+function modInDe(token, chuong, soCau) {
+  var hs = auth_(token);
+  chuong = String(chuong || '');
+  if (/^@(giao|td):/.test(chuong)) throw new Error('Đề cô giao và thách đấu không in được.');
+  var props = PropertiesService.getScriptProperties(), k = 'IN_DE_' + hs.ma, hn = homNay_();
+  var cu = String(props.getProperty(k) || '').split('|'), dem = cu[0] === hn ? Number(cu[1]) || 0 : 0;
+  if (dem >= IN_DE_TOI_DA_NGAY) throw new Error('Hôm nay em đã in ' + IN_DE_TOI_DA_NGAY + ' đề rồi, mai in tiếp nhé.');
+  var bank = typeof nganHangHs_ === 'function' ? nganHangHs_(hs) : nganHang_();
+  var n = Math.max(5, Math.min(40, Math.floor(Number(soCau) || 20)));
+  var cau = chonCau_(bank, chuong, n, Math.random);
+  if (!cau.length) throw new Error('Chưa có câu hỏi cho phần này.');
+  props.setProperty(k, hn + '|' + (dem + 1));
+  var ten = chuong.indexOf('@mon:') === 0 ? 'Tổng hợp ' + chuong.slice(5) : chuong.indexOf('@bai:') === 0 ? chuong.slice(5).split('|').slice(1).join('|') : (chuong || 'Tổng hợp mọi chương');
+  return {
+    ten: ten, lop: hs.lop, conLai: IN_DE_TOI_DA_NGAY - dem - 1,
+    cau: cau.map(function (c) {
+      var lc = []; try { lc = JSON.parse(c.LuaChon || '[]'); } catch (e) { }
+      return { loai: String(c.Loai || ''), de: String(c.De || ''), luaChon: lc instanceof Array ? lc : [], anh: String(c.Anh || '') };
+    })
+  };
+}
+
 /* ===== ModTaTu.gs ===== */
 /* ================= Tà tu – Nhập ma (v0.10, chuyển từ app 90 Days Rich Habits, luật viết lại cho học sinh) =================
  * Tab TaTu: MaHS | JSON {a: {br, S} | null, h: [{br, S, E, ly, exp}]} | CapNhat

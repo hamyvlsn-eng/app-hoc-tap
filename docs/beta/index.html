@@ -1244,6 +1244,9 @@ input,select,textarea{font-size:max(16px,1em)}
 @media (min-width:900px){.hd-dau{position:static;display:inline-block;margin-left:6px;vertical-align:1px}}
 
 .hd-tb{display:block;width:100%;margin:10px 0 2px}
+/* mod_inde.css */
+.inde-l{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;margin:10px 0}
+.inde-l select{font:16px/1.3 inherit;padding:9px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card);color:var(--ink);font-weight:500}
 /* mod_khieunai.css */
 .kn-ov{position:fixed;inset:0;z-index:200;background:rgba(10,20,18,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .kn-hop{background:var(--card);color:var(--ink);border-radius:18px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:left}
@@ -5327,11 +5330,11 @@ function mdInBoDe(bd) {
     'table.ds{border-collapse:collapse;margin-left:22px;width:calc(100% - 22px)}table.ds th,table.ds td{border:1px solid #999;padding:2px 8px}table.ds th{font-size:11pt;font-weight:600;background:#f1f6f2}table.ds td.o{width:52px}' +
     '.ds1{padding-left:22px;display:flex;gap:28px}.ds1 span{display:inline-flex;align-items:center;gap:7px}.tl{padding-left:22px;display:flex;align-items:flex-end}.hop{display:inline-block;width:14px;height:14px;border:1.5px solid #333;flex:none}' +
     '.tl .cham{max-width:260px}h2{color:#1d5e2d;text-align:center;margin:0 0 10px}.dapan{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 12px;font-size:12.5pt}' +
-    'footer{margin-top:18px;text-align:center;font-size:10pt;color:#777}' +
+    'footer{margin-top:18px;text-align:center;font-size:10pt;color:#777}.ghichu{text-align:center;font-size:10pt;color:#777;font-style:italic;margin-top:4px}' +
     '</style></head><body><img class="chim" src="' + url('anh/vlsn-logo-tron.png') + '" alt="">' + dem + dau +
     bd.cau.map(cauHtml).join('') + '<footer>— Hết —</footer>' +
-    '</td></tr></tbody></table><div style="page-break-before:always"></div>' + dem + '<header><img class="logo" src="' + url('anh/vlsn-logo-ngang.png') + '" alt=""><div class="ttin"><div class="ten">Đáp án – ' + esc(bd.ten) + '</div></div></header><div style="height:12px"></div>' +
-    '<div class="dapan">' + bd.cau.map(function (c, i) { return '<div><b>' + (i + 1) + '.</b> ' + esc(dap(c)) + '</div>'; }).join('') + '</div></td></tr></tbody></table></bo' + 'dy></ht' + 'ml>');
+    '</td></tr></tbody></table>' + (bd.khongDapAn ? '<div class="ghichu">' + esc(bd.khongDapAn) + '</div></bo' + 'dy></ht' + 'ml>' : '<div style="page-break-before:always"></div>' + dem + '<header><img class="logo" src="' + url('anh/vlsn-logo-ngang.png') + '" alt=""><div class="ttin"><div class="ten">Đáp án – ' + esc(bd.ten) + '</div></div></header><div style="height:12px"></div>' +
+    '<div class="dapan">' + bd.cau.map(function (c, i) { return '<div><b>' + (i + 1) + '.</b> ' + esc(dap(c)) + '</div>'; }).join('') + '</div></td></tr></tbody></table></bo' + 'dy></ht' + 'ml>'));
   w.document.close();
   /* đợi ảnh (logo) tải xong rồi mới in */
   var imgs = Array.prototype.slice.call(w.document.images), con = imgs.length, daIn = false;
@@ -6646,6 +6649,52 @@ function hdKhoiDong() {
   chay();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hdKhoiDong); else hdKhoiDong();
+/* ===== Học sinh in đề ra giấy tự ôn: không chấm, không cộng EXP, không kèm đáp án =====
+   Máy chủ: ModKhoDe.gs (modInDe). In bằng mdInBoDe (mod_de.js). */
+(function () {
+  var goc = veLuyen;
+  veLuyen = function () {
+    goc.apply(this, arguments);
+    var d = S.data, sec = null;
+    Array.prototype.forEach.call(document.querySelectorAll('#app .sec h3'), function (h) { if (!sec && h.textContent === 'Chọn đề') sec = h.parentNode; });
+    if (!sec || !d) return;
+    var the = document.createElement('div');
+    the.className = 'card chcard inde-the';
+    the.innerHTML = '<span class="chic" style="background:var(--gold-soft)">🖨</span><div class="sp"><b>In đề ra giấy tự ôn</b><div class="muted small">Chọn phần và số câu · đề in ra không chấm, không cộng điểm</div></div><span class="go">In ›</span>';
+    sec.parentNode.insertBefore(the, sec);
+    the.onclick = function () { inMo_(d); };
+  };
+  function inMo_(d) {
+    var op = '<option value="">Tổng hợp mọi chương</option>';
+    [['Vật lý', 'Lý'], ['Hoá học', 'Hoá'], ['Sinh học', 'Sinh']].forEach(function (m) {
+      var ds = (d.chuong || []).filter(function (c) { return (c.mon || 'Vật lý') === m[0] && c.soCau > 0; });
+      if (!ds.length) return;
+      op += '<optgroup label="' + m[0] + '"><option value="' + esc('@mon:' + m[0]) + '">Tổng hợp ' + m[1] + '</option>' + ds.map(function (c) {
+        return '<option value="' + esc(c.ten) + '">' + esc(c.ten) + '</option>' + (c.bai || []).filter(function (b) { return b.soCau > 0; }).map(function (b) {
+          return '<option value="' + esc('@bai:' + c.ten + '|' + b.ten) + '">  · ' + esc(b.ten) + '</option>';
+        }).join('');
+      }).join('') + '</optgroup>';
+    });
+    var ov = knHop_('<div class="kn-ic">🖨</div><h3>In đề tự ôn</h3>' +
+      '<label class="inde-l">Phần muốn ôn<select id="indeCh">' + op + '</select></label>' +
+      '<label class="inde-l">Số câu<select id="indeN"><option>10</option><option selected>20</option><option>30</option><option>40</option></select></label>' +
+      '<p class="kn-canh">Đề in ra để em tự làm trên giấy, <b>không chấm và không cộng điểm</b>. Muốn được cộng EXP thì em làm đề trên app nhé.</p>' +
+      '<div class="kn-nut"><button type="button" class="btn ghost" data-k="0">Đóng</button><button type="button" class="btn" data-k="1">🖨 In đề</button></div>');
+    ov.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-k]') : null;
+      if (e.target === ov || (b && b.dataset.k === '0')) { ov.remove(); return; }
+      if (!b || b.disabled) return;
+      var ch = ov.querySelector('#indeCh'), n = ov.querySelector('#indeN').value;
+      var tenPhan = ch.options[ch.selectedIndex].text.replace(/^\s*·\s*/, '');
+      b.disabled = true; b.textContent = 'Đang lấy đề…';
+      call('modInDe', [S.token, ch.value, n]).then(function (r) {
+        ov.remove();
+        mdInBoDe({ ten: 'Đề tự ôn – ' + tenPhan, lop: r.lop, mon: '', cau: r.cau, khongDapAn: 'Đề tự ôn in từ Góc học tập VLSN · không chấm, không cộng điểm' });
+        toast('Đã mở đề để in.' + (r.conLai >= 0 ? ' Hôm nay em còn in được ' + r.conLai + ' đề.' : ''));
+      }).catch(function (er) { b.disabled = false; b.textContent = '🖨 In đề'; toast('⚠️ ' + (er.message || er)); });
+    });
+  }
+})();
 /* ===== Học sinh: hỏi lại trước khi nộp bài + nút Khiếu nại ở từng câu trong màn kết quả =====
    Máy chủ: ModKhieuNai.gs (modKhieuNai, d.mod.KhieuNai.cho). */
 function knHop_(html) {
