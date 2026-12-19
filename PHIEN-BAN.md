@@ -4,6 +4,13 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.10.0 – 20/12/2026 01:30
+- Học sinh: "🖨 In đề ra giấy tự ôn" – tự chọn phần + số câu (10–40), in theo mẫu có logo; không kèm đáp án, không chấm, không cộng điểm; tối đa 5 đề/ngày.
+- Học sinh: "🧩 Luyện nhiều phần một lúc" – chọn nhiều chương/bài cùng lúc (menu Lý ▾ Hoá ▾ Sinh ▾ + ô tích), đề 10 câu có cộng EXP.
+- Bộ chọn bài tự tích sẵn: lần chọn trước của em, nếu chưa có thì bài mới học gần nhất mỗi môn (theo Kế hoạch dạy học).
+- Kho đề: gửi file Word có hình → ảnh tự tải lên và gắn đúng câu; đọc được file viết sẵn theo mẫu thẻ [TN]/[DS]/[DIEN]…
+- Dữ liệu: gắn bài cho 311 câu chưa có bài, sửa chương/môn cho 69 câu xếp nhầm.
+
 ## 1.9.1 – 16/12/2026 15:57 (patch)
 - Kết quả bài: câu em chưa làm thì ẩn đáp án và lời giải.
 - iPad / điện thoại: chạm 2 lần hoặc chạm ô nhập không tự phóng to.
