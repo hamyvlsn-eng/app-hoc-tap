@@ -904,6 +904,7 @@ input,select,textarea{font-size:max(16px,1em)}
 .kd-knai{margin:8px 0 0;padding-left:18px;font-size:14px}
 .kd-knai li{margin:4px 0}
 .kd-knghi{font-style:normal;color:var(--ink);background:var(--bg);border-radius:8px;padding:4px 8px;margin-top:2px}
+.kd-kntl{margin-top:3px;font-size:14px}.kd-kntl-d,.kd-kntl-n,.kd-kntl-s{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:4px}.kd-kntl-d{background:var(--mint-soft,#e3f7ec);color:var(--mint,#1f8a5b)}.kd-kntl-n{background:var(--gold-soft,#fff4d6);color:#a86b00}.kd-kntl-s{background:var(--pink-soft,#fde4e8);color:#c0334d}
 .kd-knnut{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .kd-knnut .btn{width:auto;flex:0 0 auto;padding:8px 16px;min-height:38px;font-size:14px}
 
@@ -4819,6 +4820,19 @@ function mdDemKN() {
     o.hidden = !(r.soCho > 0); o.textContent = r.soCho > 99 ? '99+' : String(r.soCho); o.title = r.soCho + ' khiếu nại đang chờ';
   }).catch(function () { });
 }
+/* Câu trả lời của em (lượt gần nhất trước khi khiếu nại) + đáp án đúng để thầy cô so */
+function mdKnTraLoi(c, k) {
+  if (k.traLoi === undefined || k.traLoi === null) return '<div class="kd-kntl muted small">Không tìm thấy bài làm của em có câu này.</div>';
+  var t = k.traLoi, s;
+  if (t === '' ) s = '(em bỏ trống)';
+  else if (typeof t === 'object') s = JSON.stringify(t);
+  else if (c.loai === 'DS1') s = /^đ|^d/i.test(String(t)) ? 'Đúng' : 'Sai';
+  else if (c.loai === 'DS') s = String(t).split('').map(function (x, i) { return 'abcd'.charAt(i) + ')' + x; }).join(' ');
+  else if (c.loai === 'TN' && c.luaChon && /^[A-D]$/i.test(String(t))) { var i = 'ABCD'.indexOf(String(t).toUpperCase()); s = String(t).toUpperCase() + '. ' + String(c.luaChon[i] || '').slice(0, 80); }
+  else s = String(t);
+  var d = Number(k.diem) || 0, nhan = d >= 1 ? '<span class="kd-kntl-d">✔ đúng</span>' : d > 0 ? '<span class="kd-kntl-n">◐ đúng ' + Math.round(d * 100) + '%</span>' : '<span class="kd-kntl-s">✘ sai</span>';
+  return '<div class="kd-kntl">Em trả lời: <b>' + esc(s) + '</b> ' + nhan + '</div>';
+}
 function mdVeKhieuNai(el) {
   var xem = 'cho';
   el.innerHTML = '<div class="card"><h3 style="margin:0 0 4px">⚑ Học sinh khiếu nại câu hỏi</h3>' +
@@ -4832,6 +4846,7 @@ function mdVeKhieuNai(el) {
     var ld = Object.keys(n.lyDo).map(function (k) { return '<span class="kd-knld">' + esc(k) + (n.lyDo[k] > 1 ? ' ×' + n.lyDo[k] : '') + '</span>'; }).join('');
     var ai = n.khieuNai.map(function (k) {
       return '<li><b>' + esc(k.ten) + '</b>' + (k.lop ? ' <span class="muted">(' + esc(k.lop) + ')</span>' : '') + ' · <span class="muted small">' + esc(k.luc) + '</span>' +
+        mdKnTraLoi(n.cau, k) +
         (k.ghiChu ? '<div class="kd-knghi">“' + esc(k.ghiChu) + '”</div>' : '') +
         (xem === 'xong' ? '<div class="muted small">' + (k.ketQua === 'dung' ? '👍 Câu đúng' : '✅ Đã sửa') + (k.giaoVien ? ' · ' + esc(k.giaoVien) : '') + '</div>' : '') + '</li>';
     }).join('');

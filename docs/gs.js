@@ -6544,8 +6544,22 @@ function gvKhieuNaiDs(token, xem) {
     if (c && String(c.Nguon) === gv.ten) return true;
     return (lopCua[String(r[2])] || []).some(function (l) { return gv.lop.indexOf(l) >= 0; });
   };
-  var nhom = {}, thuTu = [], soCho = 0;
-  knDoc_().forEach(function (r) {
+  var nhom = {}, thuTu = [], soCho = 0, dsKn = knDoc_(), canTl = {}, tl = {};
+  /* câu trả lời của em ở lượt gần nhất (trước lúc khiếu nại) có câu đó */
+  dsKn.forEach(function (r) { canTl[String(r[2]) + '|' + String(r[1])] = String(r[6] || ''); });
+  try {
+    docBang_(TAB.LUOT).forEach(function (l) {
+      var ma = String(l[1]), luc = String(l[2] || ''), ct = null;
+      if (String(l[8] || '').indexOf('[') !== 0) return;
+      try { ct = JSON.parse(String(l[8])); } catch (e) { return; }
+      (ct || []).forEach(function (k) {
+        var key = ma + '|' + String(k[0]), han = canTl[key];
+        if (han === undefined || (han && luc > han)) return;
+        if (!tl[key] || luc >= tl[key].luc) tl[key] = { luc: luc, traLoi: k[1], diem: Number(k[2]) || 0 };
+      });
+    });
+  } catch (e) { }
+  dsKn.forEach(function (r) {
     if (!cuaGv(r)) return;
     var tt = String(r[7]) === 'cho' ? 'cho' : 'xong';
     if (tt === 'cho') soCho++;
@@ -6555,7 +6569,8 @@ function gvKhieuNaiDs(token, xem) {
     var ld = String(r[4] || '').split(',').filter(String).map(function (k) { return KN_LY_DO[k] || k; });
     ld.forEach(function (l) { nhom[ma].lyDo[l] = (nhom[ma].lyDo[l] || 0) + 1; });
     nhom[ma].khieuNai.push({ ma: String(r[0]), ten: ten[String(r[2])] || String(r[2]), lop: String(r[3] || ''), lyDo: ld, ghiChu: String(r[5] || ''),
-      luc: String(r[6]).slice(0, 16), ketQua: String(r[10] || ''), giaoVien: String(r[8] || '') });
+      luc: String(r[6]).slice(0, 16), ketQua: String(r[10] || ''), giaoVien: String(r[8] || ''),
+      traLoi: (tl[String(r[2]) + '|' + ma] || {}).traLoi, diem: (tl[String(r[2]) + '|' + ma] || {}).diem });
   });
   var ds = thuTu.map(function (k) { return nhom[k]; }).sort(function (a, b) { return b.khieuNai.length - a.khieuNai.length; });
   return { ds: ds.slice(0, 100), soCho: soCho, nhan: KN_LY_DO };
