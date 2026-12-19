@@ -4122,6 +4122,8 @@ var MD_LENH_AI = [
   '',
   'MỤC TIÊU: câu DỄ, NGẮN, mỗi câu chỉ kiểm tra một ý, để học sinh luyện lấy thói quen. Câu khó hoặc dài thì rút gọn thành các câu dễ; câu cần hình vẽ phức tạp thì bỏ qua và liệt kê số câu đó trong lời nhắn riêng TRƯỚC phần mẫu chữ, không ghi vào phần mẫu chữ (dòng lạ ở cuối sẽ làm hỏng câu cuối).',
   '',
+  'CHIA PHẦN THEO CHƯƠNG: Hãy chia các câu ra theo từng phần, đúng theo chương (và bài nếu xác định được) của giáo trình Khoa học tự nhiên lớp 6, 7, 8, 9 (SGK Kết nối tri thức). Trước mỗi nhóm câu ghi MỘT dòng tiêu đề bắt đầu bằng ## và tên chương đúng như SGK, ví dụ: ## Chương III. Tốc độ . Nếu biết bài thì ghi thêm dòng ### và tên bài, ví dụ: ### Bài 8. Tốc độ chuyển động . Dòng tiêu đề đứng riêng, có dòng trống phía trên.',
+  '',
   'QUY TẮC CHUNG',
   '- Mỗi câu bắt đầu bằng MỘT dòng có thẻ trong ngoặc vuông ở đầu dòng: [TN], [DS1], [DS], [TLN], [GHEP], [DIEN], [SAPXEP]. Các câu cách nhau một dòng trống.',
   '- Không đánh số câu (không ghi Câu 1, Câu 2). Dùng thuật ngữ và kí hiệu theo SGK Vật lí (chu kì, kí hiệu...).',
@@ -4329,9 +4331,9 @@ function mdVeThem(el, KD) {
             '<label class="de-trung-bo"><input type="checkbox" data-boqua="' + i + '"' + (c.boQua ? ' checked' : '') + '> Không lưu câu này</label></div>');
         }
         the.insertAdjacentHTML('afterbegin', '<div class="de-rieng"><b>Câu ' + (i + 1) + '</b>' +
-          '<input class="inp de-ch1" data-i="' + i + '" list="deDsChAll" placeholder="Chương: theo ô chung (bấm để chọn chương SGK hoặc gõ)" maxlength="150">' +
+          '<input class="inp de-ch1" data-i="' + i + '" list="deDsChAll" placeholder="Chương: theo ô chung (bấm để chọn chương SGK hoặc gõ)" maxlength="150" value="' + esc(c.chuongRieng || '') + '">' +
           mdChonKho('', ' data-i="' + i + '"', 0, 'Độ khó: theo ô chung') +
-          '<input class="inp de-bai1" data-i="' + i + '" list="deDsBaiAll" placeholder="Bài: theo ô chung" maxlength="150"></div>');
+          '<input class="inp de-bai1" data-i="' + i + '" list="deDsBaiAll" placeholder="Bài: theo ô chung" maxlength="150" value="' + esc(c.baiRieng || '') + '"></div>');
         $('deXem').appendChild(the);
       });
       var veTheoCh = function () {

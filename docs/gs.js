@@ -1998,10 +1998,16 @@ function docMauDe_(chu) {
   var loi = [], cau = [];
   chu = String(chu == null ? '' : chu).replace(/\r/g, '');
   if (chu.length > DE_TOI_DA_CHU_) return { cau: [], loi: [{ dong: 1, lyDo: 'Văn bản quá dài (tối đa ' + DE_TOI_DA_CHU_ + ' kí tự). Hãy chia nhỏ.' }] };
-  var dong = chu.split('\n'), khoi = null, khois = [], i;
+  var dong = chu.split('\n'), khoi = null, khois = [], i, chHien = '', baiHien = '';
   for (i = 0; i < dong.length; i++) {
     var t = deChanDong_(dong[i]), m = DE_DAU_.exec(dong[i].replace(/^﻿/, ''));
-    if (m) { khoi = { loai: m[1].toUpperCase(), dong: i + 1, dau: deChanDong_(m[2]), ds: [] }; khois.push(khoi); }
+    /* dòng tiêu đề chia phần: "## Chương III. Tốc độ" / "### Bài 8. Tốc độ chuyển động" → gắn chương / bài cho các câu bên dưới */
+    var td = !m && /^\s*(#{1,4}\s*|PHẦN\s*[^:]*:\s*)?(chương\s+[ivxlc\d]+\s*[.:\-–]|bài\s+\d+\s*[.:\-–])/i.test(dong[i]) && (/^\s*#/.test(dong[i]) || !khoi || !khoi.ds.length && !khoi.dau || /^\s*$/.test(dong[i - 1] || '')) ? deChanDong_(dong[i].replace(/^\s*#{1,4}\s*|^\s*PHẦN\s*[^:]*:\s*/i, '').replace(/\s*#+\s*$/, '')) : '';
+    if (td) {
+      if (/^chương/i.test(td)) { chHien = td.slice(0, 150); baiHien = ''; } else baiHien = td.slice(0, 150);
+      khoi = null; continue;
+    }
+    if (m) { khoi = { loai: m[1].toUpperCase(), dong: i + 1, dau: deChanDong_(m[2]), ds: [], ch: chHien, bai: baiHien }; khois.push(khoi); }
     else if (t) {
       if (!khoi) { loi.push({ dong: i + 1, lyDo: 'Dòng nằm ngoài câu: thiếu dòng mở đầu như [TN], [DS1], [GHEP]…' }); }
       else khoi.ds.push({ dong: i + 1, t: t });
@@ -2010,6 +2016,7 @@ function docMauDe_(chu) {
   khois.forEach(function (k) {
     if (cau.length >= DE_TOI_DA_CAU_) { return; }
     var r = deDocKhoi_(k);
+    if (!r.loi) { if (k.ch) r.cau.chuongRieng = k.ch; if (k.bai) r.cau.baiRieng = k.bai; }
     if (r.loi) loi.push(r.loi); else cau.push(r.cau);
   });
   if (khois.length > DE_TOI_DA_CAU_) loi.push({ dong: khois[DE_TOI_DA_CAU_].dong, lyDo: 'Mỗi lần đọc tối đa ' + DE_TOI_DA_CAU_ + ' câu, các câu sau bị bỏ.' });
@@ -5008,7 +5015,8 @@ function docxXmlSangMau_(docXml, numXml) {
     var khoiThe = [], hien = null, bcT = { tong: 0, TN: 0, DS: 0, TLN: 0, boQuaTuLuan: 0, coHinh: [], thieuDapAn: [], mauThe: true };
     dongChu.forEach(function (t) {
       t = t.replace(/[ \t]+$/, '');
-      var m = THE_MAU.exec(t);
+      var m = THE_MAU.exec(t), tieuDe = /^\s*#{0,4}\s*(chương\s+[ivxlc\d]+|bài\s+\d+)\s*[.:\-–]/i.exec(t);
+      if (!m && tieuDe) { khoiThe.push([(/^bài/i.test(tieuDe[1]) ? '### ' : '## ') + t.replace(/^\s*#+\s*/, '').trim()]); hien = null; return; }
       if (m) { hien = []; khoiThe.push(hien); var l = m[1].toUpperCase(); bcT[l] = (bcT[l] || 0) + 1; bcT.tong++; }
       if (hien && t.replace(/\[HÌNH#[^\]]+\]/g, '').trim() || (hien && /\[HÌNH#/.test(t))) hien.push(t.trim());
     });
