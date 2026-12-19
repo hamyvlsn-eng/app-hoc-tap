@@ -5920,7 +5920,10 @@ function cmKhoiLop_(lop) { var m = /([6-9])\s*(?:onl|[a-z])/i.exec(boDau_(lop));
 function cmChuanCh_(s) {
   return boDau_(s).replace(/^chuong\s+[ivxlc0-9]+\s*[.:\-–]?\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
+function cmSoCh_(s) { var m = /^\s*chuong\s+([ivxlc]+|\d+)\b/.exec(boDau_(s)); return m ? m[1] : ''; }
 function cmKhopCh_(a, b) {
+  var sa = cmSoCh_(a), sb = cmSoCh_(b);
+  if (sa && sb && sa !== sb) return false;   /* "Chương V. Tế bào" ≠ "Chương VI. Từ tế bào đến cơ thể" */
   a = cmChuanCh_(a); b = cmChuanCh_(b);
   if (!a || !b) return false;
   return a === b || (a.length >= 4 && b.indexOf(a) >= 0) || (b.length >= 4 && a.indexOf(b) >= 0);
