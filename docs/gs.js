@@ -6092,11 +6092,14 @@ function cmDsChuong_(lop) {
 function cmMoCuaHs_(hs) {
   var ban = cmDocHet_(), out = null;
   (hs.lops || [hs.lop]).forEach(function (l) {
-    var b = ban[cmKhoaLop_(l)]; if (!b || !b.st.mo.length) return;
+    var b = ban[cmKhoaLop_(l)]; if (!b) return;
+    /* thầy cô chưa lưu tay → tự dùng gợi ý từ Kế hoạch dạy học (chương đã dạy; chương đang dạy dở thì tới bài đã dạy) */
+    var mo = b.st.mo.length ? b.st.mo : (b.st.goiY || []).map(function (x) { return { ten: x.ten, mon: x.mon, bai: x.baiSgk && x.baiSgk.length ? x.baiSgk : null }; });
+    if (!mo.length) return;
     out = out || {};
     var mons = cmMonLop_(l);
     mons.forEach(function (m) {
-      var co = b.st.mo.filter(function (x) { return (x.mon || m) === m; });
+      var co = mo.filter(function (x) { return (x.mon || m) === m; });
       if (co.length) out[m] = (out[m] || []).concat(co.map(function (x) { return { ten: x.ten, bai: x.bai || null }; }));
     });
   });
