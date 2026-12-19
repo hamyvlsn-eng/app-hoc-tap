@@ -1540,15 +1540,15 @@ var API = {
     hsConHoc_().forEach(function (h) { if (hsCoLop_(h, chon)) cung[h.ma] = 1; });
     cung[hs.ma] = 1;
     var vao = hsDaVao_(); vao[hs.ma] = 1;
-    ds = ds.filter(function (r) { return vao[r[0]]; });
+    ds = ds.filter(function (r) { return vao[r[0]] && (!/^TN\d/.test(r[0]) || r[0] === hs.ma); });   /* tài khoản thử nghiệm TNxxx không lên bảng */
     var bl = bang(ds.filter(function (r) { return cung[r[0]]; }));
     bl.siSo = Object.keys(cung).filter(function (m) { return vao[m]; }).length;
     bl.chuaVao = Object.keys(cung).length - bl.siSo;
     /* bạn trong lớp chưa từng vào app: vẫn hiện tên + quả trứng ở cuối bảng, không xếp hạng, không hiện điểm */
     var hsCH = hsConHoc_(), xep = function (a, b) { return a.lop === b.lop ? tenSapXep_(a.hoTen).localeCompare(tenSapXep_(b.hoTen), 'vi') : a.lop.localeCompare(b.lop, 'vi'); };
-    bl.an = hsCH.filter(function (h) { return cung[h.ma] && !vao[h.ma]; }).map(function (h) { return { hoTen: h.hoTen, lop: chon }; }).sort(xep);
+    bl.an = hsCH.filter(function (h) { return cung[h.ma] && !vao[h.ma] && !/^TN\d/.test(h.ma); }).map(function (h) { return { hoTen: h.hoTen, lop: chon }; }).sort(xep);
     var tc = bang(ds);
-    tc.an = hsCH.filter(function (h) { return !vao[h.ma]; }).map(function (h) { return { hoTen: h.hoTen, lop: h.lop }; }).sort(xep);
+    tc.an = [];   /* bảng Toàn trung tâm không liệt kê các bạn chưa đăng nhập */
     return { loai: loai, lopChon: chon, cacLop: cacLop, lop: bl, tatCa: tc };
   }
 };
