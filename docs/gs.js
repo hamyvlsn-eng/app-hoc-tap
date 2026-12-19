@@ -5001,6 +5001,20 @@ function docxXmlSangMau_(docXml, numXml) {
     else dong.push({ k: 'tbl', rows: k.rows.map(function (r) { return r.map(function (c) { return c.map(function (d) { return d.t; }).join(' ').replace(/\s+/g, ' ').trim(); }); }), doan: k.rows });
   });
 
+  /* File đã viết sẵn theo mẫu thẻ của app ([TN] … *A. …, [DS] …, [TLN] … => …): giữ nguyên chữ, chỉ tách ảnh theo từng câu. */
+  var THE_MAU = /^\s*\[(TN|DS1?|TLN|GHEP|DIEN|SAPXEP)\]/i;
+  var dongChu = dong.map(function (d) { return d.k === 'p' ? String(d.t || '') : d.rows.map(function (r) { return r.join(' | '); }).join('\n'); });
+  if (dongChu.filter(function (t) { return THE_MAU.test(t); }).length >= 1 && !dongChu.some(function (t) { return /^\s*câu\s*\d+\s*[.:)]/i.test(t); })) {
+    var khoiThe = [], hien = null, bcT = { tong: 0, TN: 0, DS: 0, TLN: 0, boQuaTuLuan: 0, coHinh: [], thieuDapAn: [], mauThe: true };
+    dongChu.forEach(function (t) {
+      t = t.replace(/[ \t]+$/, '');
+      var m = THE_MAU.exec(t);
+      if (m) { hien = []; khoiThe.push(hien); var l = m[1].toUpperCase(); bcT[l] = (bcT[l] || 0) + 1; bcT.tong++; }
+      if (hien && t.replace(/\[HÌNH#[^\]]+\]/g, '').trim() || (hien && /\[HÌNH#/.test(t))) hien.push(t.trim());
+    });
+    return { chu: khoiThe.map(function (k) { return kdTachAnh_(k.join('\n')); }).join('\n\n'), baoCao: bcT };
+  }
+
   var phan = null, soPhan = 0, cau = [], q = null, cheDoKhoa = false, phanKhoa = 0, khoa = {}, kq = null, boQuaTL = 0;
   function k_(p, n) { var o = khoa[p] = khoa[p] || {}; return o[n] = o[n] || { tn: '', ds: {}, tln: '', giai: [] }; }
   function laySoPhan() { return soPhan || 1; }
@@ -5213,8 +5227,8 @@ function docxXmlSangMau_(docXml, numXml) {
 /** Ảnh nhúng trong Word: bỏ dấu [HÌNH#rIdX] khỏi chữ, thêm dòng "Ảnh: @docx:rIdX" (trình duyệt tải ảnh lên rồi thay bằng link). Hàm thuần. */
 function kdTachAnh_(s) {
   var ids = [];
-  s = String(s).replace(/\s*\[HÌNH#([A-Za-z0-9_]+)\]\s*/g, function (m, id) { if (ids.indexOf(id) < 0) ids.push(id); return ' '; })
-    .replace(/ +\n/g, '\n').replace(/ {2,}/g, ' ');
+  s = String(s).replace(/[ \t]*\[HÌNH#([A-Za-z0-9_]+)\][ \t]*/g, function (m, id) { if (ids.indexOf(id) < 0) ids.push(id); return ' '; })
+    .replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]*(?=\n|$)/g, '').replace(/[ \t]{2,}/g, ' ').replace(/^[ \t]+|[ \t]+$/gm, '');
   if (!ids.length) return s;
   s = s.replace(/\s*\[HÌNH\](?=\s*(=>|\n|$))/, '');
   return s + '\nẢnh: ' + ids.map(function (i) { return '@docx:' + i; }).join(' ');
