@@ -1049,9 +1049,33 @@ function monCau_(c) {
   return typeof ttMonLuot_ === 'function' ? ttMonLuot_([], {}, c.Chuong) || 'Vật lý' : 'Vật lý';
 }
 
+/** Tên hiển thị của phần luyện: '' / '@mon:' / '@bai:' / '@nhieu:[...]' / tên chương. */
+function nhanPhan_(chuong) {
+  chuong = String(chuong || '');
+  if (chuong.indexOf('@nhieu:') === 0) {
+    var ks = []; try { ks = JSON.parse(chuong.slice(7)); } catch (e) { }
+    ks = ks instanceof Array ? ks : [];
+    if (ks.length === 1) return nhanPhan_(ks[0]);
+    var t = ks.map(function (k) { return nhanPhan_(k).replace(/^(Chương|Bài)\s+[0-9IVXLC]+\.\s*/i, ''); }).join(', ');
+    return 'Ôn ' + ks.length + ' phần: ' + (t.length > 70 ? t.slice(0, 68) + '…' : t);
+  }
+  if (chuong.indexOf('@mon:') === 0) return 'Tổng hợp ' + chuong.slice(5);
+  if (chuong.indexOf('@bai:') === 0) return chuong.slice(5).split('|').slice(1).join('|');
+  return chuong;
+}
+
 /** chuong: '' = mọi chương; '@mon:Vật lý' = tổng hợp cả môn; '@bai:<chương>|<bài>' = 1 bài; còn lại = đúng tên chương. */
 function chonCau_(bank, chuong, n, rnd) {
   chuong = String(chuong || '');
+  if (chuong.indexOf('@nhieu:') === 0) {
+    var ks = []; try { ks = JSON.parse(chuong.slice(7)); } catch (e) { }
+    ks = (ks instanceof Array ? ks : []).map(String).filter(function (k) { return k.indexOf('@nhieu:') !== 0; }).slice(0, 80);
+    if (!ks.length) return chonCau_(bank, '', n, rnd);
+    var daCo = {}, gom = [];
+    ks.forEach(function (k) { chonCau_(bank, k, 100000, rnd).forEach(function (c) { if (!daCo[c.MaCau]) { daCo[c.MaCau] = 1; gom.push(c); } }); });
+    for (var q = gom.length - 1; q > 0; q--) { var w = Math.floor(rnd() * (q + 1)), x = gom[q]; gom[q] = gom[w]; gom[w] = x; }
+    return gom.slice(0, n);
+  }
   var mon = chuong.indexOf('@mon:') === 0 ? chuong.slice(5) : '', bai = '';
   if (chuong.indexOf('@bai:') === 0) { var p = chuong.slice(5).split('|'); chuong = p[0]; bai = p.slice(1).join('|'); }
   var ds = bank.filter(function (c) {
@@ -1415,8 +1439,7 @@ var API = {
     var cau = giao ? giao.cau : chonCau_(bank, chuong || '', 10, Math.random);
     if (!cau.length) throw new Error('Chưa có câu hỏi cho chương này.');
     var maLuot = 'L' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
-    var nhanDe = giao ? giao.nhan : String(chuong || '').indexOf('@mon:') === 0 ? 'Tổng hợp ' + String(chuong).slice(5)
-      : String(chuong || '').indexOf('@bai:') === 0 ? String(chuong).slice(5).split('|').slice(1).join('|') : (chuong || '');
+    var nhanDe = giao ? giao.nhan : nhanPhan_(chuong);
     var bd = Date.now();
     CacheService.getScriptCache().put('de:' + maLuot, JSON.stringify({ ma: hs.ma, chuong: nhanDe, cau: cau, bd: bd }), 7200);
     return {
@@ -5520,7 +5543,7 @@ function modInDe(token, chuong, soCau) {
   var cau = chonCau_(bank, chuong, n, Math.random);
   if (!cau.length) throw new Error('Chưa có câu hỏi cho phần này.');
   props.setProperty(k, hn + '|' + (dem + 1));
-  var ten = chuong.indexOf('@mon:') === 0 ? 'Tổng hợp ' + chuong.slice(5) : chuong.indexOf('@bai:') === 0 ? chuong.slice(5).split('|').slice(1).join('|') : (chuong || 'Tổng hợp mọi chương');
+  var ten = nhanPhan_(chuong) || 'Tổng hợp mọi chương';
   return {
     ten: ten, lop: hs.lop, conLai: IN_DE_TOI_DA_NGAY - dem - 1,
     cau: cau.map(function (c) {
