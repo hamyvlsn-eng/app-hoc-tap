@@ -1143,7 +1143,7 @@ function goi(fn, args) {
 }
 
 /** Mô-đun phụ: mỗi mô-đun có thể khai báo modDuLieu<Ten>_(hs, d) để gắn thêm dữ liệu vào d.mod.<Ten>. */
-var MOD_DS = ['VaoMoi', 'LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan', 'KhieuNai'];
+var MOD_DS = ['VaoMoi', 'ChuongMo', 'LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan', 'KhieuNai'];
 /** Những em ĐÃ TỪNG vào app (đăng nhập / mở app / đã xem điểm / có lượt luyện / chọn linh vật / cổ vũ).
     Bảng lớp và bảng toàn trung tâm phía học sinh chỉ hiện tên + điểm các em này; em chưa vào ghi "Chưa đăng nhập", xếp cuối. */
 function hsDaVao_() {
@@ -6208,6 +6208,27 @@ function cmCapNhatGoiY_() {
 }
 
 if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { cmChuongTuBai_: cmChuongTuBai_, cmDocLoTrinh_: cmDocLoTrinh_ });
+
+/** Học sinh: bài mới học gần nhất mỗi môn (theo Kế hoạch dạy học) → khoá chọn sẵn trong bộ chọn bài: '@bai:<chương>|<bài>' hoặc tên chương. */
+function modDuLieuChuongMo_(hs, d) {
+  var ban = cmDocHet_(), moi = [], dsCh = (d && d.chuong) || [];
+  (hs.lops || [hs.lop]).forEach(function (l) {
+    var b = ban[cmKhoaLop_(l)], gy = b ? b.st.goiY || [] : [];
+    cmMonLop_(l).forEach(function (m) {
+      var cuaMon = gy.filter(function (x) { return x.mon === m; });
+      if (!cuaMon.length) return;
+      var dang = cuaMon.filter(function (x) { return x.baiSgk && x.baiSgk.length; })[0] ||
+        cuaMon.slice().sort(function (a, b2) { return String(b2.ngay || '') < String(a.ngay || '') ? -1 : 1; })[0];
+      var c = dsCh.filter(function (cc) { return (cc.mon || 'Vật lý') === m && cmKhopCh_(cc.ten, dang.ten); })[0];
+      if (!c) return;
+      var tenBai = dang.baiSgk && dang.baiSgk.length ? dang.baiSgk[dang.baiSgk.length - 1] : '';
+      var bb = tenBai ? (c.bai || []).filter(function (x) { return cmKhopBai_(x.ten, tenBai); })[0] : null;
+      var k = bb ? '@bai:' + c.ten + '|' + bb.ten : c.ten;
+      if (moi.indexOf(k) < 0) moi.push(k);
+    });
+  });
+  return { moi: moi };
+}
 
 /* ===== ModNhacViec.gs ===== */
 /* ================= Nhắc giáo viên nhập điểm sau mỗi buổi =================

@@ -6682,7 +6682,18 @@ function cpVe_(el, d) {
   var mons = CP_MON.map(function (m) {
     return { m: m, ds: (d.chuong || []).filter(function (c) { return (c.mon || 'Vật lý') === m[0] && c.soCau > 0; }) };
   }).filter(function (x) { return x.ds.length; });
-  var chon = {}, monI = -1, chI = 0;
+  var chon = {}, monI = -1, chI = 0, coKhoa = {};
+  mons.forEach(function (x) { coKhoa['@mon:' + x.m[0]] = 1; x.ds.forEach(function (c) { coKhoa[c.ten] = 1; (c.bai || []).forEach(function (b) { coKhoa['@bai:' + c.ten + '|' + b.ten] = 1; }); }); });
+  var truoc = null;
+  try { truoc = JSON.parse(localStorage.getItem('cp_chon:' + ((d.hs && d.hs.ma) || '')) || 'null'); } catch (e) { }
+  var sanTu = truoc && truoc.length ? 'truoc' : 'moi';
+  (sanTu === 'truoc' ? truoc : (((d.mod || {}).ChuongMo || {}).moi || [])).forEach(function (k) { if (coKhoa[k]) chon[k] = 1; });
+  if (!Object.keys(chon).length) sanTu = '';
+  mons.forEach(function (x, i) {
+    if (monI >= 0) return;
+    x.ds.forEach(function (c, j) { if (monI < 0 && (chon[c.ten] || (c.bai || []).some(function (b) { return chon['@bai:' + c.ten + '|' + b.ten]; }))) { monI = i; chI = j; } });
+    if (monI < 0 && chon['@mon:' + x.m[0]]) monI = i;
+  });
   var dem = function () { return Object.keys(chon).length; };
   function ve() {
     var h = '<div class="cp-tabs">' + mons.map(function (x, i) {
@@ -6704,21 +6715,21 @@ function cpVe_(el, d) {
       }).join('') : '<div class="muted small">Chương này chưa chia bài, tích ô chương bên trái để chọn cả chương.</div>') + '</div></div>';
     }
     var n = dem();
-    h += '<div class="cp-tom">' + (n ? '✅ Đã chọn <b>' + n + '</b> phần <button type="button" class="cp-xoa">Bỏ chọn</button>' : '<span class="muted">Chưa chọn gì = lấy câu ở mọi chương em đã học. Bấm Lý ▾ / Hoá ▾ / Sinh ▾ để chọn.</span>') + '</div>';
+    h += '<div class="cp-tom">' + (n ? '✅ Đã chọn <b>' + n + '</b> phần' + (sanTu === 'truoc' ? ' (như lần trước)' : sanTu === 'moi' ? ' (bài mới học gần nhất)' : '') + ' <button type="button" class="cp-xoa">Bỏ chọn</button>' : '<span class="muted">Chưa chọn gì = lấy câu ở mọi chương em đã học. Bấm Lý ▾ / Hoá ▾ / Sinh ▾ để chọn.</span>') + '</div>';
     el.innerHTML = h;
   }
   el.addEventListener('click', function (e) {
     var t = e.target;
     var tab = t.closest('.cp-tab');
     if (tab) { var i = Number(tab.dataset.mon); monI = monI === i ? -1 : i; chI = 0; ve(); return; }
-    if (t.closest('.cp-xoa')) { chon = {}; ve(); return; }
+    if (t.closest('.cp-xoa')) { chon = {}; sanTu = ''; ve(); return; }
     if (t.tagName === 'INPUT') return;
     var ch = t.closest('.cp-ch[data-ch]');
     if (ch) { chI = Number(ch.dataset.ch); ve(); }
   });
   el.addEventListener('change', function (e) {
     var t = e.target; if (t.tagName !== 'INPUT' || !t.dataset.k) return;
-    var k = t.dataset.k;
+    var k = t.dataset.k; sanTu = '';
     if (t.checked) {
       chon[k] = 1;
       var x = mons[monI];
@@ -6728,7 +6739,11 @@ function cpVe_(el, d) {
     ve();
   });
   ve();
-  return function () { return Object.keys(chon); };
+  return function () {
+    var ds = Object.keys(chon);
+    try { localStorage.setItem('cp_chon:' + ((d.hs && d.hs.ma) || ''), JSON.stringify(ds)); } catch (e) { }
+    return ds;
+  };
 }
 function cpKhoa_(ds) { return !ds.length ? '' : ds.length === 1 ? ds[0] : '@nhieu:' + JSON.stringify(ds); }
 
