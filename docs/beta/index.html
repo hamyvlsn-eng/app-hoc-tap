@@ -1389,6 +1389,10 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 @keyframes lvaNhun{0%,100%{translate:0 0}50%{translate:0 -4%}}
 @media (prefers-reduced-motion:reduce){.evfx img.ev-anh,img.ev-anh{animation:none!important}}
 .ev.ev-emo{display:grid;place-items:center;width:100%;aspect-ratio:1;font-size:clamp(28px,8vw,64px)}
+/* mod_phimtat.css */
+.pt-goiy{display:none;text-align:center;font-size:12.5px;color:var(--muted,#64748b);margin:4px 0 0}
+.pt-goiy b{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--line,#dfe7e4);border-bottom-width:2px;border-radius:5px;background:var(--card,#fff);color:var(--ink);font-size:11.5px}
+@media (hover:hover) and (pointer:fine){.pt-goiy{display:block}}
 /* mod_pwa.css */
 .pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
 .pwa-the>div:first-child{flex:1;min-width:200px}
@@ -7251,6 +7255,46 @@ function lvaDangKy_() {
       try { if (window.S && S.token && S.tab === 'toi' && typeof ve === 'function' && !S.de) ve(); } catch (e) { }
     }).catch(function () { });
   }, 800);
+})();
+/* ===== Học sinh làm đề bằng bàn phím (không cần di chuột) =====
+   A B C D hoặc 1 2 3 4: chọn đáp án trắc nghiệm · D (Đúng) / S (Sai): câu Đúng/Sai (4 ý thì điền lần lượt ý chưa làm)
+   ← →: câu trước / câu sau · Enter: câu sau · gõ số: tự nhảy vào ô đáp số. */
+(function () {
+  function bam(sel) { var b = document.querySelector(sel); if (b && !b.disabled) { b.click(); return true; } return false; }
+  document.addEventListener('keydown', function (e) {
+    var app = document.getElementById('app');
+    if (!app || app.dataset.v !== 'de' || document.querySelector('.kn-ov') || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, k = e.key || '', low = k.toLowerCase();
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) {
+      if (k === 'Enter' && t.id === 'iTln') { e.preventDefault(); t.blur(); bam('#bSau'); }
+      return;
+    }
+    if (k === 'ArrowRight' || k === 'Enter') { if (bam('#bSau')) e.preventDefault(); return; }
+    if (k === 'ArrowLeft') { if (bam('#bTruoc')) e.preventDefault(); return; }
+    var tn = app.querySelectorAll('[data-tn]');
+    if (tn.length) {
+      var i = 'abcd'.indexOf(low); if (i < 0) i = '1234'.indexOf(k);
+      if (i >= 0 && tn[i]) { e.preventDefault(); tn[i].click(); }
+      return;
+    }
+    var v = low === 'd' || low === 'đ' || k === '1' ? 'Đ' : low === 's' || k === '2' ? 'S' : '';
+    if (app.querySelector('.de-ds1')) { if (v) { e.preventDefault(); bam('#app .de-ds1 [data-v="' + v + '"]'); } return; }
+    var hang = app.querySelectorAll('.ds .tf');
+    if (hang.length) {
+      if (!v) return;
+      for (var j = 0; j < hang.length; j++) if (!hang[j].querySelector('.on')) { e.preventDefault(); bam('#app [data-ds="' + j + '"][data-v="' + v + '"]'); return; }
+      return;
+    }
+    var o = document.getElementById('iTln');
+    if (o && /^[0-9.,\-]$/.test(k)) o.focus();
+  });
+  if (typeof veDe !== 'function') return;
+  var goc = veDe;
+  veDe = function () {
+    goc.apply(this, arguments);
+    var f = document.querySelector('#app .foot');
+    if (f && document.getElementById('app').dataset.v === 'de') f.insertAdjacentHTML('afterend', '<p class="pt-goiy">⌨️ Dùng bàn phím: <b>A B C D</b> chọn đáp án · <b>D</b>/<b>S</b> Đúng/Sai · <b>← →</b> đổi câu · <b>Enter</b> câu sau</p>');
+  };
 })();
 /* ---------- Mô-đun PWA: cài app ra màn hình chính (theo mẫu APP HABIT v19.11.128) ---------- */
 var PWA = { bip: null };
