@@ -1077,7 +1077,7 @@ function chonCau_(bank, chuong, n, rnd) {
     var daCo = {}, gom = [];
     ks.forEach(function (k) { chonCau_(bank, k, 100000, rnd).forEach(function (c) { if (!daCo[c.MaCau]) { daCo[c.MaCau] = 1; gom.push(c); } }); });
     for (var q = gom.length - 1; q > 0; q--) { var w = Math.floor(rnd() * (q + 1)), x = gom[q]; gom[q] = gom[w]; gom[w] = x; }
-    return gom.slice(0, n);
+    return uuTienCau_(gom, rnd).slice(0, n);
   }
   var mon = chuong.indexOf('@mon:') === 0 ? chuong.slice(5) : '', bai = '';
   if (chuong.indexOf('@bai:') === 0) { var p = chuong.slice(5).split('|'); chuong = p[0]; bai = p.slice(1).join('|'); }
@@ -1085,7 +1085,37 @@ function chonCau_(bank, chuong, n, rnd) {
     return String(c.Bat).toUpperCase() !== 'FALSE' && (!chuong || (mon ? monCau_(c) === mon : c.Chuong === chuong)) && (!bai || String(c.Bai || '') === bai);
   });
   for (var i = ds.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = ds[i]; ds[i] = ds[j]; ds[j] = t; }
-  return ds.slice(0, n);
+  return uuTienCau_(ds, rnd).slice(0, n);
+}
+
+/* Ưu tiên câu ít người làm / em chưa làm: CAU_UU_TIEN_ = { maCau: trọng số } (đặt bởi datUuTienCau_ trước khi chọn đề).
+   Không đặt thì giữ ngẫu nhiên như cũ. Xáo có trọng số: khoá = rnd^(1/w), lớn trước. */
+var CAU_UU_TIEN_ = null;
+function uuTienCau_(ds, rnd) {
+  if (!CAU_UU_TIEN_) return ds;
+  return ds.map(function (c) { var w = CAU_UU_TIEN_[String(c.MaCau)] || 1; return { c: c, k: Math.pow(Math.max(1e-9, rnd()), 1 / w) }; })
+    .sort(function (a, b) { return b.k - a.k; }).map(function (x) { return x.c; });
+}
+/** Trọng số: em chưa làm & chưa ai làm = 6; em chưa làm & cả trung tâm < 10 lượt = 4; em chưa làm = 2; em làm rồi = 1. */
+function datUuTienCau_(maHs) {
+  CAU_UU_TIEN_ = null;
+  try {
+    var cache = CacheService.getScriptCache(), dem = null, rows = docBang_(TAB.LUOT);
+    try { dem = JSON.parse(cache.get('cau_lam') || 'null'); } catch (e) { }
+    if (!dem) {
+      dem = {};
+      var tk = kdThongKeCau_(rows); Object.keys(tk).forEach(function (m) { dem[m] = tk[m].lam; });
+      try { cache.put('cau_lam', JSON.stringify(dem), 600); } catch (e) { }
+    }
+    var emLam = {};
+    rows.forEach(function (r) { if (String(r[1]) !== String(maHs)) return; var ct; try { ct = JSON.parse(r[8] || '[]'); } catch (e) { return; } (ct || []).forEach(function (x) { if (x && x[0]) emLam[String(x[0])] = 1; }); });
+    var w = {};
+    nganHang_().forEach(function (c) {
+      var m = String(c.MaCau), lam = dem[m] || 0;
+      w[m] = emLam[m] ? 1 : lam === 0 ? 6 : lam < 10 ? 4 : 2;
+    });
+    CAU_UU_TIEN_ = w;
+  } catch (e) { CAU_UU_TIEN_ = null; }
 }
 
 /** Đếm câu trả lời lướt: tgCau = { maCau: mili-giây em xem câu đó } (trình duyệt gửi). Không có thì không xét. Hàm thuần. */
@@ -1450,7 +1480,9 @@ var API = {
     if (dkMax) { var de_ = bank.filter(function (c) { return !(Number(c.DoKho) > dkMax); }); if (de_.length >= 10) bank = de_; }
     var giao = String(chuong || '').indexOf('@giao:') === 0 && typeof kdCauDeGiao_ === 'function' ? kdCauDeGiao_(hs, String(chuong).slice(6)) : null;
     if (!giao && String(chuong || '').indexOf('@td:') === 0 && typeof thdCauDe_ === 'function') giao = thdCauDe_(hs, String(chuong).slice(4));
+    if (!giao) datUuTienCau_(hs.ma);
     var cau = giao ? giao.cau : chonCau_(bank, chuong || '', 10, Math.random);
+    CAU_UU_TIEN_ = null;
     if (!cau.length) throw new Error('Chưa có câu hỏi cho chương này.');
     var maLuot = 'L' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
     var nhanDe = giao ? giao.nhan : nhanPhan_(chuong);
@@ -6968,7 +7000,9 @@ function modTdTao(token, denMa) {
     if (homNay >= ch.toiDa) throw new Error('Hôm nay em đã thách đấu đủ ' + ch.toiDa + ' lần, mai tiếp nhé!');
     var dkMax = Number(docCauHinh_()['LUYEN_DO_KHO_TOI_DA']) || 0, bank = typeof nganHangHs_ === 'function' ? nganHangHs_(hs) : nganHang_();
     if (dkMax) { var de_ = bank.filter(function (c) { return !(Number(c.DoKho) > dkMax); }); if (de_.length >= ch.soCau) bank = de_; }
+    datUuTienCau_(hs.ma);
     var cau = chonCau_(bank, '', ch.soCau, Math.random);
+    CAU_UU_TIEN_ = null;
     if (cau.length < 3) throw new Error('Kho đề của lớp chưa đủ câu để thách đấu.');
     var ma = 'TD' + Utilities.getUuid().replace(/-/g, '').slice(0, 8).toUpperCase(), sh = SpreadsheetApp.getActive().getSheetByName(THD_TAB), gio = gioNay_();
     var dong = { Ma: ma, TuMa: hs.ma, DenMa: denMa, Lop: lop, DsCau: cau.map(function (c) { return c.MaCau; }).join(','), TaoLuc: gio, TrangThai: 'nhap', CapNhat: gio };
