@@ -1390,6 +1390,11 @@ input,select,textarea{font-size:max(16px,1em)}
 .xh-an .rank{opacity:.7}
 .card.podium .pav .dl-lv{margin:auto}
 .xh-an summary{cursor:pointer;font-weight:700;color:var(--muted);padding:2px 0 6px}
+/* mod_luatmoi.css */
+.lm-the{border:2px solid var(--gold,#f5b301);background:var(--gold-soft,#fff7e0);padding:14px 16px;margin-bottom:12px}
+.lm-dau{font-weight:800;font-size:16px;margin-bottom:6px}
+.lm-ds{margin:0 0 10px;padding-left:2px;list-style:none;display:grid;gap:6px;font-size:14px;line-height:1.45}
+.lm-nut{width:100%}
 /* mod_lvanh.css */
 img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;-webkit-user-drag:none;user-select:none;image-rendering:auto}
 /* ảnh tự vẽ: chỉ nhún lên xuống (không co giãn, không đổ bóng động) để trình duyệt không vẽ lại ảnh ở độ phân giải thấp → giữ nét */
@@ -7301,6 +7306,32 @@ onHook('sau_ve', function (man) {
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden && S.tab === 'lop' && S.data) dlTai_(true);
 });
+/* ===== Thanh thông báo luật mới cho học sinh (hiện ở đầu trang Tôi / Luyện đề tới khi em bấm "Đã hiểu") ===== */
+var LUAT_MOI_KHOA = 'luat:20261220';
+function luatMoiVe_() {
+  try {
+    if (!S.data || !S.data.hs || S.gv || document.querySelector('#app .lm-the')) return;
+    var k = LUAT_MOI_KHOA + ':' + S.data.hs.ma;
+    if (localStorage.getItem(k)) return;
+    var app = document.getElementById('app'); if (!app) return;
+    var d = document.createElement('div');
+    d.className = 'card lm-the';
+    d.innerHTML = '<div class="lm-dau">📢 Luật mới từ 20/12</div><ul class="lm-ds">' +
+      '<li>⚔️ <b>Thách đấu:</b> chỉ bạn <b>thắng</b> được +25 EXP (hoà mỗi bạn một nửa). Làm đề thách đấu không cộng EXP luyện đề nữa.</li>' +
+      '<li>🚪 <b>Rời khỏi bài khi thách đấu:</b> từ lần thứ 2, mỗi lần bị trừ 1 câu đúng.</li>' +
+      '<li>⚡ <b>Câu trả lời dưới 2 giây</b> không được cộng EXP; lướt quá nửa đề thì cả lượt 0 EXP. Đọc kỹ rồi hãy chọn nhé!</li>' +
+      '<li>✨ <b>Mới:</b> in đề ra giấy tự ôn, luyện nhiều phần một lúc, làm đề bằng bàn phím (A B C D, ← →), đeo huy hiệu ở avatar.</li>' +
+      '</ul><button type="button" class="btn lm-nut">👍 Em đã hiểu</button>';
+    app.insertBefore(d, app.firstChild);
+    d.querySelector('.lm-nut').onclick = function () { try { localStorage.setItem(k, '1'); } catch (e) { } d.remove(); };
+  } catch (e) { }
+}
+(function () {
+  ['veToi', 'veLuyen'].forEach(function (ten) {
+    var goc = window[ten]; if (typeof goc !== 'function') return;
+    window[ten] = function () { var r = goc.apply(this, arguments); luatMoiVe_(); return r; };
+  });
+})();
 /* ===== Ảnh linh vật tự vẽ + linh vật cô tự thêm (trang quản trị → tab 🐉 Ảnh linh vật) =====
    Máy chủ: modLvDs() = { anh: { dragon: { "0": url, "4": url }, mxxx: {…} }, moi: [{ id, n, ic, st[10] }] }.
    Ảnh mức k dùng cho mức k trở lên. Linh vật / mức chưa có ảnh: giữ hình vẽ sẵn (LVH.evo).
