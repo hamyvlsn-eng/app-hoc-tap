@@ -8063,6 +8063,7 @@ var TTX = { cau: 0 };
 var TTX_MON = { 'Vật lý': 'Lý', 'Hoá học': 'Hoá', 'Sinh học': 'Sinh' };
 var TTX_THU = ['dragon_d', 'satan', 'matu', 'fox', 'blackhole', 'jiang'];
 
+function ttxYeuCau_(L) { var n = L.cauMoiMon || 40; return n + ' câu Lý, ' + n + ' câu Hoá, ' + n + ' câu Sinh'; }
 function ttxDl_() { return S.data && S.data.mod && S.data.mod.TaTu; }
 function ttxNgay_(s) { s = String(s || ''); return s.slice(8, 10) + '/' + s.slice(5, 7); }
 function ttxHinh_(br, cap, cls) {
@@ -8106,8 +8107,8 @@ function ttxVeThe_() {
   if (t.dang && t.dang.choBatDau) {
     var b0 = TTU.BR[t.dang.br] || {};
     h = '<div class="ttx-card"><div class="ttx-row"><div class="ttx-pic">' + ttxHinh_(t.dang.br, 1) + '</div><div class="ttx-info">' +
-      '<b class="ttx-tt">😈 Khế ước đã ký: ' + esc(b0.n || '') + '</b><small>Có hiệu lực từ 0 giờ ngày ' + ttxNgay_(t.dang.S) + '. Từ đó mỗi tuần luyện đề xoay vòng đủ ' +
-      t.luat.soMoiMon + ' Lý, ' + t.luat.soMoiMon + ' Hoá, ' + t.luat.soMoiMon + ' Sinh và đi học đủ buổi.</small></div></div></div>';
+      '<b class="ttx-tt">😈 Khế ước đã ký: ' + esc(b0.n || '') + '</b><small>Có hiệu lực từ 0 giờ ngày ' + ttxNgay_(t.dang.S) + '. Từ đó mỗi tuần luyện đủ ' +
+      ttxYeuCau_(t.luat) + ' và đi học đủ buổi.</small></div></div></div>';
   } else if (t.dang) {
     h = ttxTheDang_(t);
   } else if (t.cho) {
@@ -8132,11 +8133,13 @@ function ttxVeThe_() {
 
 function ttxTheDang_(t) {
   var d = t.dang, B = TTU.BR[d.br] || {}, tu = d.tuan, k = d.kiep;
-  var v = { day: d.tru, left: Math.max(0, tu.can - tu.da), kiep: Math.max(0, k.con), phat: t.luat.phat, thuong: k.thuong,
+  var v = { day: d.tru, left: tu.cau ? (tu.monCo || []).filter(function (m) { return (tu.dem[m] || 0) < tu.canMon; }).length : Math.max(0, tu.can - tu.da), kiep: Math.max(0, k.con), phat: t.luat.phat, thuong: k.thuong,
     test: 'luyện đề đạt ' + k.pt + '%' + (k.can > 1 ? ' (' + k.can + ' lượt)' : '') };
   var noi = k.con === 0 ? ttxCau_(d.br, d.cap, 'ta_kiep', v) : k.bao ? ttxCau_(d.br, d.cap, 'ta_warn', v) : ttxCau_(d.br, d.cap, '', v);
   var mon = (tu.monCo.length ? tu.monCo : ['Vật lý']).map(function (m) {
-    var n = tu.dem[m] || 0; return '<span class="' + (n >= t.luat.soMoiMon ? 'ok' : '') + '">' + TTX_MON[m] + ' ' + Math.min(n, 9) + '/' + (tu.monCo.length > 1 ? t.luat.soMoiMon : tu.can) + '</span>';
+    var n = tu.dem[m] || 0;
+    if (tu.cau) return '<span class="' + (n >= tu.canMon ? 'ok' : '') + '">' + TTX_MON[m] + ' ' + Math.min(n, 999) + '/' + tu.canMon + '</span>';
+    return '<span class="' + (n >= t.luat.soMoiMon ? 'ok' : '') + '">' + TTX_MON[m] + ' ' + Math.min(n, 9) + '/' + (tu.monCo.length > 1 ? t.luat.soMoiMon : tu.can) + '</span>';
   }).join('');
   var band = '';
   if (k.con === 0) band = '<div class="ttx-kiep now">⚡ Hôm nay độ thiên kiếp lần ' + k.n + ': ' + esc(v.test) + ' · vượt +' + k.thuong + ' EXP, trượt −' + t.luat.kiepPhat + ' EXP</div>';
@@ -8145,8 +8148,8 @@ function ttxTheDang_(t) {
     '<span class="ttx-br">' + esc(B.ic || '😈') + ' ' + esc(B.n || '') + ' · <i>Tà cấp ' + d.cap + '</i></span>' +
     '<b class="ttx-st ttx-mau">' + esc((B.st || [])[d.cap] || '') + '</b>' +
     '<small>Ngày trụ thứ <b>' + d.tru + '</b> · EXP tà tu ' + (t.expTaTu >= 0 ? '+' : '') + t.expTaTu + '</small>' +
-    '<div class="ttx-chk">Tuần này ' + tu.da + '/' + tu.can + ' đề: ' + mon + '</div>' +
-    (tu.xongHomNay ? '<small class="ok">✓ Hôm nay đã luyện đạt</small>' : (tu.goiY ? '<small>Hôm nay nên luyện: <b>' + esc(tu.goiY) + '</b></small>' : '')) +
+    '<div class="ttx-chk">Tuần này ' + tu.da + '/' + tu.can + (tu.cau ? ' câu' : ' đề') + ': ' + mon + '</div>' +
+    (tu.xongHomNay ? '<small class="ok">' + (tu.cau ? '✓ Tuần này đã đủ câu' : '✓ Hôm nay đã luyện đạt') + '</small>' : (tu.goiY ? '<small>Hôm nay nên luyện: <b>' + esc(tu.goiY) + '</b></small>' : '')) +
     '</div></div>' + band +
     (noi ? '<div class="ttx-bub">' + ttxRich_(noi) + '</div>' : '') +
     '<div class="ttx-nuts">' + (tu.xongHomNay ? '' : '<button class="btn ttx-btn" data-ttx="luyen">📝 Luyện ngay</button>') + '<button class="btn ghost" data-ttx="ma">🏯 Ma giới</button></div></div>';
@@ -8179,7 +8182,7 @@ function ttxMoKheUoc_() {
   var L = t.luat, chon = '';
   var m = ttxHop_Modal('<h3 class="ttx-mau" style="margin-top:0">😈 Khế ước Tà tu</h3>' +
     '<div class="ttx-luat"><b>Luật</b><ul>' +
-    '<li>Mỗi tuần luyện đề <b>xoay vòng</b> đủ ' + L.soMoiMon + ' đề Lý, ' + L.soMoiMon + ' Hoá, ' + L.soMoiMon + ' Sinh (đạt từ ' + L.pt + '%; hôm nay Hoá thì mai Sinh, ngày kia Lý). Chốt 12 giờ trưa thứ Hai.</li>' +
+    '<li>Mỗi tuần luyện đủ <b>' + ttxYeuCau_(L) + '</b> (chỉ tính câu của lượt đạt từ ' + L.pt + '%; làm ngày nào, môn nào trước cũng được). Chốt 12 giờ trưa thứ Hai.</li>' +
     '<li>Buổi học trong tuần: có mặt, không thiếu vở, BTVN từ 50%.</li>' +
     '<li>Thưởng: <b>EXP luyện đề x2</b>. Cứ 5 ngày trụ lên 1 tà cấp, nhân vật tiến hoá.</li>' +
     '<li>Thiên kiếp mỗi 10 ngày: luyện đạt ' + L.ptKiep + '%. Vượt được thưởng, trượt −' + L.kiepPhat + ' EXP; trượt 2 kiếp liền là tẩu hoả.</li>' +

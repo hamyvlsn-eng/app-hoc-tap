@@ -5704,7 +5704,8 @@ function modInDe(token, chuong, soCau) {
  * Tab TaTu: MaHS | JSON {a: {br, S} | null, h: [{br, S, E, ly, exp}]} | CapNhat
  * Luật (số chỉnh ở CauHinh TATU_*):
  *  - Vào: cấp ≥ TATU_CAP_VAO hoặc chuỗi luyện ≥ TATU_CHUOI_VAO; chọn 1/6 nhánh; khế ước có hiệu lực từ 0 giờ hôm sau; không tự thoát.
- *  - Mỗi tuần (T2–CN): luyện đề xoay vòng đủ 2 Lý + 2 Hoá + 2 Sinh (lượt đạt ≥ TATU_PT %, mỗi ngày tính 1 đề, hôm sau khác môn hôm trước).
+ *  - Từ tuần TATU_CAU_TU (21/12/2026): mỗi tuần đủ TATU_CAU_MOI_MON câu Lý + Hoá + Sinh (cộng số câu của các lượt đạt ≥ TATU_PT %, làm lúc nào cũng được).
+ *  - Trước đó: mỗi tuần (T2–CN): luyện đề xoay vòng đủ 2 Lý + 2 Hoá + 2 Sinh (lượt đạt ≥ TATU_PT %, mỗi ngày tính 1 đề, hôm sau khác môn hôm trước).
  *    Môn khối em chưa có câu hỏi thì môn khác bù. Tuần đầu (vào giữa tuần) cần ít hơn. Chốt 12:00 trưa thứ Hai tuần sau.
  *  - Buổi học trên Sheet lớp trong tuần: có mặt, vở không thiếu, BTVN ≥ 50%. Xét khi Sheet đã có dữ liệu.
  *  - Thưởng: EXP luyện đề x2 trong những ngày tà tu. Cứ 5 ngày trụ lên 1 tà cấp (tối đa 5).
@@ -5719,7 +5720,7 @@ function ttCfg_(cfg) {
   cfg = cfg || docCauHinh_();
   var so = function (k, md) { var v = Number(cfg[k]); return cfg[k] === '' || cfg[k] == null || !isFinite(v) ? md : v; };
   return { capVao: so('TATU_CAP_VAO', 3), chuoiVao: so('TATU_CHUOI_VAO', 7), pt: so('TATU_PT', 50), ptKiep: so('TATU_PT_KIEP', 80),
-    cho: so('TATU_CHO', 7), phat: so('TATU_PHAT', 200), kiepPhat: so('TATU_KIEP_PHAT', 100), soMoiMon: so('TATU_DE_MOI_MON', 2),
+    cho: so('TATU_CHO', 7), phat: so('TATU_PHAT', 200), kiepPhat: so('TATU_KIEP_PHAT', 100), soMoiMon: so('TATU_DE_MOI_MON', 2), cauMoiMon: so('TATU_CAU_MOI_MON', 40), cauTu: String(cfg.TATU_CAU_TU || '2026-12-21'),
     bat: !/^(false|không|khong|0|tắt|tat)$/i.test(String(cfg.TATU_BAT == null ? '' : cfg.TATU_BAT).trim()) };
 }
 
@@ -5773,7 +5774,25 @@ function ttTinh_(a, luyen, buoi, monCo, homNay, gio, c) {
     var conNgay = 7 - ttCach_(tk, S > tk ? S : tk), du = 3 * c.soMoiMon;
     return conNgay >= 7 ? du : Math.max(0, Math.min(du, conNgay - 1));
   };
+  /* luật mới (tuần từ c.cauTu): đếm SỐ CÂU của các lượt đạt, mỗi môn đủ c.cauMoiMon câu, không xoay môn */
+  var cauTuan = {};
+  luyen.forEach(function (l) {
+    if (l.ngay < S || l.pt < c.pt) return;
+    var tk = ttDauTuan_(l.ngay); if (tk < c.cauTu) return;
+    var t = cauTuan[tk] = cauTuan[tk] || {}; t[l.mon || '?'] = (t[l.mon || '?'] || 0) + (Number(l.soCau) || 0);
+  });
+  var canMonCau = function (tk) {
+    var conNgay = 7 - ttCach_(tk, S > tk ? S : tk);
+    return conNgay >= 7 ? c.cauMoiMon : Math.max(0, Math.ceil(c.cauMoiMon * (conNgay - 1) / 7 / 5) * 5);
+  };
+  var datTuanCau = function (tk) {
+    var t = cauTuan[tk] || {}, cm = canMonCau(tk), can = 3 * cm, tong = 0, thieuMon = [];
+    Object.keys(t).forEach(function (m) { tong += Math.min(t[m], cm + (monCo.length ? 3 - monCo.length : 3) * cm); });
+    monCo.forEach(function (m) { if ((t[m] || 0) < cm) thieuMon.push(m); });
+    return { ok: tong >= can && !thieuMon.length, tong: tong, can: can, canMon: cm, thieuMon: thieuMon, dem: t, cau: true };
+  };
   var datTuan = function (tk) {
+    if (tk >= c.cauTu) return datTuanCau(tk);
     var t = tuanDem[tk] || { dem: {} }, can = canTuan(tk), tong = 0, thieuMon = [];
     Object.keys(t.dem).forEach(function (m) { tong += Math.min(t.dem[m], c.soMoiMon + (monCo.length ? 3 - monCo.length : 3) * c.soMoiMon); });
     if (can >= 3 * c.soMoiMon) monCo.forEach(function (m) { if ((t.dem[m] || 0) < c.soMoiMon) thieuMon.push(m); });
@@ -5796,7 +5815,7 @@ function ttTinh_(a, luyen, buoi, monCo, homNay, gio, c) {
     var e = ev[i];
     if (e.loai === 'tuan') {
       var dt = datTuan(e.tk);
-      if (!dt.ok) nga = { ngay: e.ngay, ly: 'Tuần ' + e.tk.slice(8) + '/' + e.tk.slice(5, 7) + ' chỉ có ' + dt.tong + '/' + dt.can + ' đề đạt' + (dt.thieuMon.length ? ' (thiếu ' + dt.thieuMon.join(', ') + ')' : '') };
+      if (!dt.ok) nga = { ngay: e.ngay, ly: 'Tuần ' + e.tk.slice(8) + '/' + e.tk.slice(5, 7) + ' chỉ có ' + dt.tong + '/' + dt.can + (dt.cau ? ' câu' : ' đề') + ' đạt' + (dt.thieuMon.length ? ' (thiếu ' + dt.thieuMon.join(', ') + ')' : '') };
     } else if (e.loai === 'buoi') {
       nga = { ngay: e.ngay, ly: 'Buổi học ' + e.ngay.slice(8) + '/' + e.ngay.slice(5, 7) + ': ' + e.ly };
     } else {
@@ -5820,7 +5839,9 @@ function ttTinh_(a, luyen, buoi, monCo, homNay, gio, c) {
   var nSau = Math.floor(tru / 10) + 1, ngayK = ttCong_(S, 10 * nSau - 1), conK = ttCach_(homNay, ngayK);
   var tuanNay = datTuan(ttDauTuan_(homNay < S ? S : homNay));
   var goiY = '';
-  if (xoay) {
+  if (tuanNay.cau) {
+    goiY = monCo.filter(function (m) { return (tuanNay.dem[m] || 0) < tuanNay.canMon; }).sort(function (x, y) { return (tuanNay.dem[x] || 0) - (tuanNay.dem[y] || 0); })[0] || '';
+  } else if (xoay) {
     var ln = (tuanDem[ttDauTuan_(homNay)] || { ngay: [] }).ngay, homQua = '';
     Object.keys(tuanDem).forEach(function (k) { tuanDem[k].ngay.forEach(function (x) { if (x.ngay < homNay && x.ngay >= (homQua.ngay || '')) homQua = x; }); });
     var thieu = monCo.filter(function (m) { return (tuanNay.dem[m] || 0) < c.soMoiMon && m !== (homQua.mon || ''); });
@@ -5829,8 +5850,9 @@ function ttTinh_(a, luyen, buoi, monCo, homNay, gio, c) {
   }
   var exp = su.reduce(function (s, x) { return s + x.exp; }, 0);
   return { br: a.br, S: S, tru: tru, cap: cap, nga: nga, exp: exp, su: su,
-    tuan: { dauTuan: ttDauTuan_(homNay), da: tuanNay.tong, can: tuanNay.can, dem: tuanNay.dem, monCo: monCo, xoay: xoay, goiY: goiY,
-      xongHomNay: (theoNgay[homNay] || []).some(function (l) { return l.pt >= c.pt; }) },
+    tuan: { dauTuan: ttDauTuan_(homNay), da: tuanNay.tong, can: tuanNay.can, dem: tuanNay.dem, monCo: monCo, xoay: tuanNay.cau ? false : xoay, goiY: goiY,
+      cau: !!tuanNay.cau, canMon: tuanNay.canMon || 0,
+      xongHomNay: tuanNay.cau ? tuanNay.ok : (theoNgay[homNay] || []).some(function (l) { return l.pt >= c.pt; }) },
     kiep: { n: nSau, ngay: ngayK, con: conK, can: nSau >= 3 ? 2 : 1, pt: c.ptKiep, thuong: ttKiepThuong_(nSau), bao: conK >= 0 && conK <= 3 },
     choBatDau: homNay < S };
 }
@@ -5862,7 +5884,7 @@ function ttLuyenCua_(ma, monCau) {
   return docBang_(TAB.LUOT).filter(function (r) { return String(r[1]) === ma; }).map(function (r) {
     var kq = []; try { kq = JSON.parse(r[8] || '[]'); } catch (e) { }
     var so = Number(r[4]) || 0;
-    return { ngay: String(r[2]).slice(0, 10), mon: ttMonLuot_(kq, monCau, r[3]), pt: so ? Math.round(Number(r[5]) / so * 100) : 0, exp: Number(r[7]) || 0 };
+    return { ngay: String(r[2]).slice(0, 10), mon: ttMonLuot_(kq, monCau, r[3]), pt: so ? Math.round(Number(r[5]) / so * 100) : 0, exp: Number(r[7]) || 0, soCau: so };
   });
 }
 /** Buổi học từ HocTap (ChiTiet của Sheet lớp): [{ngay, ok, ly}] – chỉ buổi có ngày. */
@@ -5959,7 +5981,7 @@ function ttTrangThai_(hs) {
   var du = e.cap >= c.capVao || e.chuoi >= c.chuoiVao || /^TN\d/.test(hs.ma);   /* tài khoản thử nghiệm TNxxx luôn đủ điều kiện để thầy cô xem thử */
   return { bat: true, dang: r.kq, cuoi: cuoi && !r.st.a ? cuoi : null, cho: cho, soLan: r.st.h.length,
     duDk: du && !cho, dk: { capVao: c.capVao, chuoiVao: c.chuoiVao, cap: e.cap, chuoi: e.chuoi },
-    luat: { pt: c.pt, ptKiep: c.ptKiep, phat: c.phat, kiepPhat: c.kiepPhat, cho: c.cho, soMoiMon: c.soMoiMon }, expTaTu: r.exp };
+    luat: { pt: c.pt, ptKiep: c.ptKiep, phat: c.phat, kiepPhat: c.kiepPhat, cho: c.cho, soMoiMon: c.soMoiMon, cauMoiMon: c.cauMoiMon, cauTu: c.cauTu }, expTaTu: r.exp };
 }
 
 /** Gắn vào layDuLieu: d.mod.TaTu. */
