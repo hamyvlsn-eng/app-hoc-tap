@@ -1253,15 +1253,15 @@ input,select,textarea{font-size:max(16px,1em)}
 
 .hh-deo.hh-vang,.hh-deo.hh-tim{--hq:255,205,40;background:transparent!important;border-color:transparent!important;box-shadow:none!important;overflow:visible;isolation:isolate}
 .hh-deo.hh-tim{--hq:170,100,255}
-.hh-deo.hh-vang::before,.hh-deo.hh-tim::before{content:"";position:absolute;inset:-70%;border-radius:50%;z-index:-1;pointer-events:none;
-background:radial-gradient(circle,rgba(var(--hq),.95) 0 18%,rgba(var(--hq),.35) 34%,transparent 60%),repeating-conic-gradient(from 0deg,rgba(var(--hq),.85) 0 7deg,transparent 7deg 20deg);
--webkit-mask:radial-gradient(circle,#000 22%,transparent 70%);mask:radial-gradient(circle,#000 22%,transparent 70%);animation:hqXoay 9s linear infinite}
-.hh-deo.hh-vang::after,.hh-deo.hh-tim::after{content:"";position:absolute;inset:-55%;z-index:1;pointer-events:none;
+.hh-deo.hh-vang::before,.hh-deo.hh-tim::before{content:"";position:absolute;inset:-42%;border-radius:50%;z-index:-1;pointer-events:none;
+background:radial-gradient(circle,rgba(var(--hq),.5) 0 18%,rgba(var(--hq),.18) 34%,transparent 60%),repeating-conic-gradient(from 0deg,rgba(var(--hq),.4) 0 7deg,transparent 7deg 20deg);
+-webkit-mask:radial-gradient(circle,#000 22%,transparent 70%);mask:radial-gradient(circle,#000 22%,transparent 70%);animation:hqXoay 22s linear infinite}
+.hh-deo.hh-vang::after,.hh-deo.hh-tim::after{content:"";position:absolute;inset:-35%;z-index:1;pointer-events:none;
 background:radial-gradient(circle,#fff 0 1.4px,rgba(var(--hq),.9) 2px,transparent 3px) 18% 22%/24% 24% no-repeat,radial-gradient(circle,#fff 0 1px,rgba(var(--hq),.9) 1.6px,transparent 2.6px) 80% 30%/20% 20% no-repeat,radial-gradient(circle,#fff 0 1.2px,rgba(var(--hq),.9) 1.8px,transparent 2.8px) 70% 82%/22% 22% no-repeat,radial-gradient(circle,#fff 0 .9px,rgba(var(--hq),.9) 1.4px,transparent 2.4px) 22% 78%/18% 18% no-repeat,radial-gradient(circle,#fff 0 .8px,transparent 1.8px) 50% 6%/14% 14% no-repeat;
-animation:hqHat 1.8s ease-in-out infinite}
-.hh-deo.hh-tim::after{animation-duration:1.4s}
+animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
+.hh-deo.hh-tim::after{animation-duration:3s}
 @keyframes hqXoay{to{transform:rotate(360deg)}}
-@keyframes hqHat{0%,100%{opacity:.25;transform:scale(.85) rotate(0)}50%{opacity:1;transform:scale(1.08) rotate(12deg)}}
+@keyframes hqHat{0%,100%{opacity:.15;transform:scale(.9) rotate(0)}50%{opacity:.7;transform:scale(1.04) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.lv-hh,.hh-vang::before,.hh-tim::before,.hh-deo.hh-vang::after,.hh-deo.hh-deo.hh-tim::after{animation:none!important}}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
@@ -7413,7 +7413,7 @@ function luatMoiVe_() {
       '<li>✨ <b>Mới:</b> in đề ra giấy tự ôn, luyện nhiều phần một lúc, làm đề bằng bàn phím (A B C D, ← →), đeo huy hiệu ở avatar.</li>' +
       '</ul><button type="button" class="btn lm-nut">👍 Em đã hiểu</button>';
     app.insertBefore(d, app.firstChild);
-    d.querySelector('.lm-nut').onclick = function () { try { localStorage.setItem(k, '1'); } catch (e) { } d.remove(); };
+    d.querySelector('.lm-nut').onclick = function () { try { localStorage.setItem(k, '1'); } catch (e) { } d.remove(); if (typeof hcHen_ === 'function') hcHen_(); };
   } catch (e) { }
 }
 (function () {
@@ -8048,7 +8048,7 @@ function sneakVe_() {
       '<button type="button" class="btn ghost snk-nut">Em đã biết 👀</button>';
     var lm = app.querySelector('.lm-the');
     if (lm && lm.nextSibling) app.insertBefore(d, lm.nextSibling); else app.insertBefore(d, app.firstChild);
-    d.querySelector('.snk-nut').onclick = function () { try { localStorage.setItem(k, '1'); } catch (e) { } d.remove(); };
+    d.querySelector('.snk-nut').onclick = function () { try { localStorage.setItem(k, '1'); } catch (e) { } d.remove(); if (typeof hcHen_ === 'function') hcHen_(); };
   } catch (e) { }
 }
 (function () {
