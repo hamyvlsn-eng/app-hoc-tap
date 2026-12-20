@@ -1487,7 +1487,8 @@ var API = {
       /* câu trả lời lướt (dưới GIAY_LUOT_CAU giây, mặc định 2): vẫn chấm đúng/sai nhưng không cộng EXP; quá nửa đề lướt → 0 EXP */
       var luot = typeof demCauLuot_ === 'function' ? demCauLuot_(ketQua, tgCau, soCH_(cfg, 'GIAY_LUOT_CAU') || 2) : { diemExp: diem, so: 0 };
       var e = tinhExpLuot_(luot.diemExp, de.cau.length, giay, daCo, cfg), phatRoi = 0, expGoc = e.exp;
-      if (luot.so * 2 > de.cau.length) e = { exp: 0, lyDo: 'Em lướt quá nhanh ' + luot.so + '/' + de.cau.length + ' câu nên lượt này không tính EXP' };
+      if (/\[TD[0-9A-F]+\]\s*$/.test(String(de.chuong || ''))) e = { exp: 0, lyDo: 'Thách đấu chỉ cộng EXP khi thắng (+' + soCH_(cfg, 'TD_EXP_THANG') + ')' };
+      else if (luot.so * 2 > de.cau.length) e = { exp: 0, lyDo: 'Em lướt quá nhanh ' + luot.so + '/' + de.cau.length + ' câu nên lượt này không tính EXP' };
       else if (luot.so && e.exp && !e.lyDo) e.lyDo = luot.so + ' câu em trả lời quá nhanh (dưới ' + (soCH_(cfg, 'GIAY_LUOT_CAU') || 2) + ' giây) không được cộng EXP';
       expGoc = e.exp;
       if (roi && typeof roi === 'object' && Number(roi.lan) > 0) {
