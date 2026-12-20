@@ -5893,7 +5893,7 @@ function ttTrangThai_(hs) {
   if ((e.expTaTu || 0) !== r.exp) { ttGhiExpEm_(hs.ma, r.exp); e = expCuaHs_(hs.ma); }
   var cuoi = r.st.h.length ? r.st.h[r.st.h.length - 1] : null, hn = homNay_();
   var cho = cuoi && !r.st.a ? Math.max(0, c.cho - ttCach_(cuoi.E, hn)) : 0;
-  var du = e.cap >= c.capVao || e.chuoi >= c.chuoiVao;
+  var du = e.cap >= c.capVao || e.chuoi >= c.chuoiVao || /^TN\d/.test(hs.ma);   /* tài khoản thử nghiệm TNxxx luôn đủ điều kiện để thầy cô xem thử */
   return { bat: true, dang: r.kq, cuoi: cuoi && !r.st.a ? cuoi : null, cho: cho, soLan: r.st.h.length,
     duDk: du && !cho, dk: { capVao: c.capVao, chuoiVao: c.chuoiVao, cap: e.cap, chuoi: e.chuoi },
     luat: { pt: c.pt, ptKiep: c.ptKiep, phat: c.phat, kiepPhat: c.kiepPhat, cho: c.cho, soMoiMon: c.soMoiMon }, expTaTu: r.exp };
