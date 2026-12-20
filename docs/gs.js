@@ -3695,7 +3695,8 @@ function modDuLieuHuyHieuAn_(hs, d) {
   var them = { hanGiao: {}, ngayCoVu: [] };
   try { kdDocGiao_().forEach(function (g) { if (g.han) them.hanGiao[g.ma] = g.han; }); } catch (e) { }
   try { modTtDoc_(CV_TAB, CV_HEAD.length).forEach(function (r) { if (String(r[0]) === hs.ma && r[2]) them.ngayCoVu.push(String(r[2])); }); } catch (e) { }
-  return { ds: modTinhHuyHieuAn_(hhaLuotHopLe_(luotCuaHs_(hs.ma)), dl, them), tong: HHA_DS.length, deo: hhDeoCua_(hs.ma) };
+  var dem = {}; try { dem = hhDemDat_(); } catch (e) { }
+  return { ds: modTinhHuyHieuAn_(hhaLuotHopLe_(luotCuaHs_(hs.ma)), dl, them), tong: HHA_DS.length, deo: hhDeoCua_(hs.ma), dem: dem };
 }
 
 /* ---------- Huy hiệu đeo ở avatar: em chọn 1 huy hiệu đã đạt (thường hoặc bí mật), cả lớp thấy ở bảng xếp hạng ----------
@@ -3719,6 +3720,32 @@ function modHhDeo(token, maHH) {
     PropertiesService.getScriptProperties().setProperty('HH_DEO', JSON.stringify(m));
   } finally { lock.releaseLock(); }
   return { deo: maHH };
+}
+
+/* ---------- Đếm số em trong trung tâm đã đạt từng huy hiệu (thường + bí mật), không tính tài khoản TN. Lưu đệm 30 phút. ---------- */
+function hhDemDat_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('hh_dem');
+  if (c) return JSON.parse(c);
+  var dem = {}, hsDs = hsConHoc_().filter(function (h) { return !/^TN\d/.test(h.ma); });
+  var ht = {}, lu = {}, ex = {}, dl = {}, han = {}, cv = {};
+  docBang_(TAB.HOCTAP).forEach(function (r) { if (r[0]) (ht[r[0]] = ht[r[0]] || []).push({ lop: r[1], thang: r[2], tomTat: JSON.parse(r[4] || '{}'), chiTiet: {} }); });
+  docBang_(TAB.LUOT).forEach(function (r) {
+    if (!r[1]) return;
+    var roi = null; try { roi = r[9] ? JSON.parse(String(r[9])) : null; } catch (e) { }
+    (lu[String(r[1])] = lu[String(r[1])] || []).push({ thoiGian: String(r[2]), de: r[3], soCau: Number(r[4]), soDung: Number(r[5]), tuNopRoi: !!(roi && roi.tuNop), roiLan: roi ? Number(roi.lan) || 0 : 0 });
+  });
+  docBang_(TAB.EXP).forEach(function (r) { ex[String(r[0])] = { chuoi: Number(r[8]) || 0, cap: Number(r[6]) || 0 }; });
+  try { ddDongDiem_().forEach(function (r) { (dl[r.ma] = dl[r.ma] || []).push(r); }); } catch (e) { }
+  try { kdDocGiao_().forEach(function (g) { if (g.han) han[g.ma] = g.han; }); } catch (e) { }
+  try { modTtDoc_(CV_TAB, CV_HEAD.length).forEach(function (r) { if (r[2]) (cv[String(r[0])] = cv[String(r[0])] || []).push(String(r[2])); }); } catch (e) { }
+  function cong(m) { dem[m] = (dem[m] || 0) + 1; }
+  hsDs.forEach(function (h) {
+    var l = lu[h.ma] || [], td = l.reduce(function (s, x) { return s + (x.soDung || 0); }, 0);
+    try { tinhHuyHieu_(ht[h.ma] || [], ex[h.ma] || { chuoi: 0, cap: 0 }, td).forEach(function (b) { if (b.dat) cong(b.ma); }); } catch (e) { }
+    try { modTinhHuyHieuAn_(hhaLuotHopLe_(l), dl[h.ma] || [], { hanGiao: han, ngayCoVu: cv[h.ma] || [] }).forEach(function (b) { cong(b.ma); }); } catch (e) { }
+  });
+  try { cache.put('hh_dem', JSON.stringify(dem), 1800); } catch (e) { }
+  return dem;
 }
 
 /* ===== ModLinhVat.gs ===== */

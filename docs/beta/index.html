@@ -1223,11 +1223,23 @@ input,select,textarea{font-size:max(16px,1em)}
 .gv-ls .gv-bd-l+.gv-bd-l{margin-left:4px}
 /* mod_hhdeo.css */
 .hh-co{position:relative;overflow:visible!important}
-.hh-deo{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;background:var(--card,#fff);box-shadow:0 1px 4px rgba(0,0,0,.25);border:1.5px solid var(--gold,#f5b301);z-index:2;pointer-events:auto}
+.hh-deo{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;background:var(--card,#fff);border:1.5px solid #f5b301;z-index:2;pointer-events:auto}
 .xh-lv .hh-deo{width:18px;height:18px;font-size:11px;right:-5px;bottom:-4px}
 .card.podium .pav .hh-deo{right:-4px;bottom:-4px}
 .hh-chon{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px}
 .hh-chon select{flex:0 1 220px;min-width:0;font-size:16px}
+.hh-vang{border-color:#f5b301!important;box-shadow:0 0 0 2px rgba(245,179,1,.25),0 0 10px 3px rgba(245,179,1,.65)!important}
+.hh-tim{border-color:#9b5cff!important;box-shadow:0 0 0 2px rgba(155,92,255,.25),0 0 12px 4px rgba(155,92,255,.75)!important;animation:hhTim 2.4s ease-in-out infinite}
+@keyframes hhTim{50%{box-shadow:0 0 0 2px rgba(155,92,255,.35),0 0 18px 7px rgba(155,92,255,.9)}}
+.lv-hh{position:absolute;right:-4px;top:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1;background:var(--card,#fff);border:2px solid #f5b301;z-index:3;pointer-events:none;animation:lvHhBay 3s ease-in-out infinite}
+.dl-the-lv{position:relative}
+.lv-nho .lv-hh{width:20px;height:20px;font-size:11px;right:-6px;top:-4px;border-width:1.5px}
+.lv-xem .lv-hh{width:40px;height:40px;font-size:22px}
+.lv-hh.hh-tim{animation:lvHhBay 3s ease-in-out infinite,hhTim 2.4s ease-in-out infinite}
+@keyframes lvHhBay{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(6deg)}}
+.fx-hh.hh-vang,.fx-hh.hh-tim{border-radius:50%;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border:3px solid;background:var(--card,#fff)}
+.fx-dem{margin-top:10px;font-weight:600;color:inherit;opacity:.85}
+@media (prefers-reduced-motion:reduce){.lv-hh,.hh-tim{animation:none!important}}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -2566,8 +2578,10 @@ function fxChay() {
   if (typeof OVQ !== 'undefined' && OVQ.length) { setTimeout(fxChay, 500); return; }
   FX.ban = true;
   var it = FX.hang.shift();
-  var h = '<div><div class="fx-hh">' + it.e + '</div><div class="muted fx-nhan">' + esc(it.nhan) + '</div><h2>' + esc(it.ten) + '</h2>' +
+  var dem = it.ma && FX.dem ? Math.max(Number(FX.dem[it.ma]) || 0, 1) : 0;
+  var h = '<div><div class="fx-hh' + (it.ma ? (it.an ? ' hh-tim' : ' hh-vang') : '') + '">' + it.e + '</div><div class="muted fx-nhan">' + esc(it.nhan) + '</div><h2>' + esc(it.ten) + '</h2>' +
     it.thoai.map(function (t) { return '<p class="fx-thoai">' + esc(t) + '</p>'; }).join('') +
+    (dem ? '<p class="fx-dem">👥 Có ' + dem + ' bạn trong trung tâm đã nhận huy hiệu này</p>' : '') +
     '<button class="btn" data-dong="ok" style="margin-top:18px;min-width:200px">Tuyệt vời</button></div>';
   hienOver(h, function () { FX.ban = false; fxChay(); });
   fxPhao(true); fxSfx(it.an ? 'twinkle' : 'bell');
@@ -2596,17 +2610,18 @@ onHook('khoi_dong', function () {
 onHook('du_lieu', function (d) {
   var ma = fxMaHs();
   if (d && d.hs && d.hs.ma) ma = d.hs.ma;
+  FX.dem = (d.mod && d.mod.HuyHieuAn && d.mod.HuyHieuAn.dem) || null;
   var thuong = (d.huyHieu || []).filter(function (b) { return b.dat; });
   var ten = {}, ma2 = thuong.map(function (b) { ten[b.ma] = b; return b.ma; });
   /* lần đầu mở app trên máy này: huy hiệu đã có từ trước (thường lẫn bí mật) ghi lặng lẽ, không bật bảng chúc mừng */
   fxSoSanh('fx_hh_' + ma, ma2, 'lang', function (m) {
     var b = ten[m];
-    fxHangVao({ e: FX_EM[m] || '🏅', ten: b.ten, nhan: 'HUY HIỆU MỚI', thoai: [b.moTa || 'Em vừa mở được huy hiệu mới!'], an: false });
+    fxHangVao({ ma: m, e: FX_EM[m] || '🏅', ten: b.ten, nhan: 'HUY HIỆU MỚI', thoai: [b.moTa || 'Em vừa mở được huy hiệu mới!'], an: false });
   });
   var an = (d.mod && d.mod.HuyHieuAn && d.mod.HuyHieuAn.ds) || [];
   fxSoSanh('fx_an_' + ma, an.map(function (x) { return x.ma; }), 'lang', function (m) {
     var c = FX_AN[m]; if (!c) return;
-    fxHangVao({ e: c.e, ten: c.ten, nhan: '🤫 HUY HIỆU BÍ MẬT', thoai: c.thoai, an: true });
+    fxHangVao({ ma: m, e: c.e, ten: c.ten, nhan: '🤫 HUY HIỆU BÍ MẬT', thoai: c.thoai, an: true });
   });
 });
 
@@ -2638,7 +2653,7 @@ onHook('sau_ve', function (man) {
   Array.prototype.forEach.call(s.querySelectorAll('[data-fx]'), function (b) {
     b.onclick = function () {
       var c = FX_AN[b.dataset.fx];
-      fxHangVao({ e: c.e, ten: c.ten, nhan: '🤫 HUY HIỆU BÍ MẬT', thoai: c.thoai, an: true });
+      fxHangVao({ ma: m, e: c.e, ten: c.ten, nhan: '🤫 HUY HIỆU BÍ MẬT', thoai: c.thoai, an: true });
     };
   });
 });
@@ -6484,11 +6499,27 @@ function hhGan_(el, ma) {
   var cu = el.querySelector(':scope > .hh-deo'); if (cu) cu.remove();
   if (!ma) return;
   el.classList.add('hh-co');
-  el.insertAdjacentHTML('beforeend', '<span class="hh-deo" title="' + esc(hhTen_(ma)) + '">' + hhIc_(ma) + '</span>');
+  el.insertAdjacentHTML('beforeend', '<span class="hh-deo ' + hhHao_(ma) + '" title="' + esc(hhTen_(ma)) + '">' + hhIc_(ma) + '</span>');
+}
+function hhHao_(ma) { return HH_IC_THUONG[ma] ? 'hh-vang' : 'hh-tim'; }
+function hhLvHtml_() {
+  var ma = hhCuaToi_(); if (!ma) return '';
+  return '<span class="lv-hh ' + hhHao_(ma) + '" title="' + esc(hhTen_(ma)) + '">' + hhIc_(ma) + '</span>';
 }
 function hhCuaToi_() { var m = S.data && S.data.mod && S.data.mod.HuyHieuAn; return (m && m.deo) || ''; }
 function hhGanAvatar_() { hhGan_(document.getElementById('avt'), hhCuaToi_()); }
 (function () {
+  function hhLvGan_() {
+    var b = hhLvHtml_();
+    Array.prototype.forEach.call(document.querySelectorAll('.dl-the-lv, .evbig'), function (el) {
+      var cu = el.querySelector(':scope > .lv-hh');
+      if (cu && (!b || cu.outerHTML !== b)) { cu.remove(); cu = null; }
+      if (b && !cu) { el.classList.add('hh-co'); el.insertAdjacentHTML('beforeend', b); }
+    });
+  }
+  window.hhLvGan_ = hhLvGan_;
+  var hhHen = 0;
+  try { new MutationObserver(function () { clearTimeout(hhHen); hhHen = setTimeout(hhLvGan_, 60); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
   if (typeof veToi === 'function') {
     var gocToi = veToi;
     veToi = function () {
@@ -6512,7 +6543,7 @@ function hhGanAvatar_() { hhGan_(document.getElementById('avt'), hhCuaToi_()); }
           var v = s.value; s.disabled = true;
           call('modHhDeo', [S.token, v]).then(function (r) {
             S.data.mod = S.data.mod || {}; S.data.mod.HuyHieuAn = S.data.mod.HuyHieuAn || {}; S.data.mod.HuyHieuAn.deo = r.deo;
-            hhGanAvatar_(); var a2 = document.querySelectorAll('#app .card .who .av'); if (a2.length) hhGan_(a2[a2.length - 1], r.deo);
+            hhGanAvatar_(); hhLvGan_(); var a2 = document.querySelectorAll('#app .card .who .av'); if (a2.length) hhGan_(a2[a2.length - 1], r.deo);
             toast(r.deo ? 'Đã đeo ' + hhIc_(r.deo) + ' ' + hhTen_(r.deo) + '!' : 'Đã tháo huy hiệu.');
           }).catch(function (e) { toast('⚠️ ' + (e.message || e)); s.value = deo; }).then(function () { s.disabled = false; });
         };
