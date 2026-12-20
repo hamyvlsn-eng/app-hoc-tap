@@ -8005,7 +8005,7 @@ function qzVeBang_() {
   };
 }
 /* ===== Sneak peek: bộ linh vật Chú Thuật Sư – phần thưởng cho em đạt 700 EXP trong tháng 12/2026 ===== */
-var SNEAK = { khoa: 'sneak:cts:202612', moc: 700, lv: 'mmxoh594p', tu: '2026-12-31', het: '2027-01-07' };   /* chỉ hiện cuối tháng: từ 'tu' tới 'het' */
+var SNEAK = { khoa: 'sneak:cts:202612', moc: 700, lv: 'mmxoh594p', tu: '2026-12-21', het: '2026-12-31' };   /* hiện từ 'tu' tới hết 'het' */
 function sneakVe_() {
   try {
     if (!S.data || !S.data.hs || S.gv || document.querySelector('#app .snk-the')) return;
@@ -8019,10 +8019,10 @@ function sneakVe_() {
     var d = document.createElement('div');
     d.className = 'card snk-the';
     d.innerHTML = '<div class="snk-h"><div class="snk-anh">' + (u ? '<img src="' + esc(u) + '" alt="" draggable="false">' : '<span>👹</span>') + '<b>?</b></div>' +
-      '<div class="snk-tx"><div class="snk-nhan">🔮 SẮP RA MẮT</div><div class="snk-ten">Bộ linh vật <b>Chú Thuật Sư</b> 👹</div>' +
-      '<div class="snk-mo">Em nào đạt <b>' + SNEAK.moc + ' EXP trong tháng 12</b> sẽ được mở khoá sớm bộ linh vật bí ẩn này!</div></div></div>' +
+      '<div class="snk-tx"><div class="snk-nhan">🔮 LINH VẬT ĐỘC QUYỀN</div><div class="snk-ten"><b>Chú Thuật Sư</b> 👹</div>' +
+      '<div class="snk-mo">Đạt <b>' + SNEAK.moc + ' EXP trước cuối tháng này (31/12)</b> để nhận linh vật độc quyền <b>Chú Thuật Sư</b>. Cô sẽ trao cho các em đạt mốc vào đầu tháng 1.</div></div></div>' +
       '<div class="snk-thanh"><i style="width:' + pt + '%"></i></div>' +
-      '<div class="snk-so">' + (dat ? '🎉 Em đã đạt mốc! Chờ cô mở khoá nhé.' : 'Tháng này em có <b>' + xp + '</b>/' + SNEAK.moc + ' EXP · còn ' + (SNEAK.moc - xp) + ' EXP') + '</div>' +
+      '<div class="snk-so">' + (dat ? '🎉 Em đã đạt mốc! Cô sẽ trao linh vật vào đầu tháng 1 nhé.' : 'Tháng này em có <b>' + xp + '</b>/' + SNEAK.moc + ' EXP · còn ' + (SNEAK.moc - xp) + ' EXP') + '</div>' +
       '<button type="button" class="btn ghost snk-nut">Em đã biết 👀</button>';
     var lm = app.querySelector('.lm-the');
     if (lm && lm.nextSibling) app.insertBefore(d, lm.nextSibling); else app.insertBefore(d, app.firstChild);
