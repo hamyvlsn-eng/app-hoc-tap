@@ -8759,10 +8759,11 @@ function tdBaoTreu_() {
       var t = kq && kq.thachDau; if (!t) return;
       if (t.cho) toast('⚔️ Đã gửi lời thách đấu tới ' + t.ten + '!');
       if (t.xong) {
-        var ic = t.ketQua === 'thang' ? '🏆' : t.ketQua === 'hoa' ? '🤝' : '😅';
-        hienOver('<div class="card td-hop"><div class="td-to">' + ic + '</div><h2>' + (t.ketQua === 'thang' ? 'Em thắng ' : t.ketQua === 'hoa' ? 'Hoà với ' : 'Em thua ') + esc(t.ten) + '</h2>' +
-          '<p class="td-ti">' + esc(t.tiSo) + '</p>' + (t.thuong ? '<p><b>+' + t.thuong + ' EXP</b> thách đấu</p>' : '<p class="muted">Luyện thêm rồi thách lại bạn ấy nhé!</p>') +
-          '<button class="btn" data-dong="ok" style="margin-top:12px;min-width:160px">OK</button></div>', function () { });
+        /* hiện ngay trên thẻ kết quả: EXP thắng + câu nhắn có sẵn cho bạn kia */
+        kq.exp = (Number(kq.exp) || 0) + (Number(t.thuong) || 0);
+        kq.lyDo = (t.ketQua === 'thang' ? '🏆 Em thắng ' : t.ketQua === 'hoa' ? '🤝 Hoà với ' : '😅 Em thua ') + t.ten + ' · tỉ số ' + t.tiSo +
+          (t.thuong ? ' · +' + t.thuong + ' EXP thách đấu' : ' · Luyện thêm rồi thách lại bạn ấy nhé!');
+        TDX.kqMoi = t;
       }
     }, function () { });
     return p;
@@ -8773,6 +8774,34 @@ onHook('sau_ve', function (man) {
   if (man === 'luyen' && !S.de) tdVe_();
   tdBaoTreu_();
 });
+
+/* thẻ "Nhắn bạn ấy" ngay dưới kết quả trận vừa xong */
+(function () {
+  if (typeof veKetQua !== 'function') return;
+  var goc = veKetQua;
+  veKetQua = function () {
+    var r = goc.apply(this, arguments);
+    try {
+      var t = TDX.kqMoi, m = tdDuLieu_() || {}, mau = (m.mauNhan || {})[t && t.ketQua];
+      if (!t || !t.ma || !mau) return r;
+      var the = document.querySelector('#app .card');
+      if (!the || document.getElementById('tdNhanKq')) return r;
+      var d = document.createElement('div');
+      d.className = 'card td-card'; d.id = 'tdNhanKq';
+      d.innerHTML = '<div style="font-weight:800;margin-bottom:8px">' + (t.ketQua === 'thang' ? '🏆' : t.ketQua === 'hoa' ? '🤝' : '😅') + ' Nhắn ' + esc(t.ten) + ' một câu</div><div class="td-mau">' +
+        mau.map(function (x, i) { return '<button type="button" class="btn ghost" data-i="' + i + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+      the.parentNode.insertBefore(d, the.nextSibling);
+      d.onclick = function (e) {
+        var b = e.target.closest('[data-i]'); if (!b) return;
+        Array.prototype.forEach.call(d.querySelectorAll('button'), function (x) { x.disabled = true; });
+        call('modTdNhan', [S.token, t.ma, Number(b.dataset.i)]).then(function () {
+          d.innerHTML = '<div class="muted">💬 Đã nhắn ' + esc(t.ten) + ': <b>' + esc(mau[Number(b.dataset.i)]) + '</b></div>'; TDX.kqMoi = null;
+        }).catch(function (er) { toast('⚠️ ' + (er.message || er)); Array.prototype.forEach.call(d.querySelectorAll('button'), function (x) { x.disabled = false; }); });
+      };
+    } catch (e) { }
+    return r;
+  };
+})();
 /* ---------- Mô-đun thông báo đẩy: nút 🔔 cạnh nút sáng / tối + tab "📖 Hướng dẫn" (học sinh và giáo viên) ----------
    Bấm 🔔: xin quyền → đăng ký Web Push (khoá VAPID của máy chủ) → gửi đăng ký lên máy chủ → gửi 1 tin thử.
    Bấm lại khi đang bật: tắt trên máy này. Đăng xuất / Thoát: tự tắt để máy dùng chung không nhận tin của người trước. */

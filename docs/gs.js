@@ -7011,7 +7011,7 @@ function thdSauNop_(hs, de, soDung, giay, maLuot) {
     try {
       tbThem_([o.TuMa], { tieuDe: kq === 'tu' ? '🏆 Em thắng ' + tenDen + '!' : kq === 'den' ? '😅 ' + tenDen + ' thắng em rồi' : '🤝 Hoà với ' + tenDen, noiDung: 'Tỉ số ' + tiSo + (th[0] ? '. Em được +' + th[0] + ' EXP.' : '. Luyện thêm rồi thách lại nhé!'), loai: 'td', tag: 'td' });
     } catch (e) { }
-    return { xong: true, ketQua: kq === 'den' ? 'thang' : kq === 'tu' ? 'thua' : 'hoa', thuong: th[1], tiSo: thdSo_(soDung) + ' – ' + thdSo_(o.DungTu), ten: thdTen_(o.TuMa) };
+    return { xong: true, ma: o.Ma, ketQua: kq === 'den' ? 'thang' : kq === 'tu' ? 'thua' : 'hoa', thuong: th[1], tiSo: thdSo_(soDung) + ' – ' + thdSo_(o.DungTu), ten: thdTen_(o.TuMa) };
   }
   return null;
 }
