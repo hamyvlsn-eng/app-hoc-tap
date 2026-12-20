@@ -985,6 +985,7 @@ input,select,textarea{font-size:max(16px,1em)}
 .card.kd-thieu .kd-thieubar{background:rgba(255,255,255,.75)}
 .card.kd-thieu .kd-thieuc:hover{background:rgba(255,255,255,.55)}
 .card.kd-thieu .kd-thieuso{background:#fff;color:#a6420d}
+.kd-knloi{width:100%;margin:8px 0 6px;font-size:15px;resize:vertical}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -4900,7 +4901,7 @@ function mdVeKhieuNai(el) {
     }).join('');
     return '<div class="card kd-kn" data-kn="' + esc(n.cau.maCau) + '"><div class="kd-knhead"><b>' + n.khieuNai.length + ' em khiếu nại</b> ' + ld + '</div>' + c +
       '<ul class="kd-knai">' + ai + '</ul>' +
-      (xem === 'cho' ? '<div class="kd-knnut"><button type="button" class="btn" data-xl="sua">✅ Đã sửa xong</button><button type="button" class="btn ghost" data-xl="dung">👍 Câu đúng, không sửa</button></div>' : '') + '</div>';
+      (xem === 'cho' ? '<textarea class="inp kd-knloi" rows="2" maxlength="500" placeholder="Lời nhắn của thầy cô gửi các em (vd: giải thích vì sao đáp án là B…) – không bắt buộc"></textarea><div class="kd-knnut"><button type="button" class="btn" data-xl="sua">✅ Đã sửa xong</button><button type="button" class="btn ghost" data-xl="dung">👍 Câu đúng, không sửa</button></div>' : '') + '</div>';
   }
   function tai() {
     var o = $('kdKnDs'); o.innerHTML = '<div class="spin">Đang tải…</div>';
@@ -4914,9 +4915,9 @@ function mdVeKhieuNai(el) {
         b.onclick = function () {
           var hop = b.closest('[data-kn]'), ma = hop.dataset.kn;
           b.disabled = true;
-          call('gvKhieuNaiXuLy', [mdToken(), ma, b.dataset.xl, '']).then(function (k) {
+          call('gvKhieuNaiXuLy', [mdToken(), ma, b.dataset.xl, (hop.querySelector('.kd-knloi') || {}).value || '']).then(function (k) {
             toast('✅ Đã xử lí, gửi lời nhắn cho ' + k.nhan + ' em');
-            hop.classList.add('xong'); hop.querySelector('.kd-knnut').innerHTML = '<span class="muted">' + (b.dataset.xl === 'dung' ? '👍 Đã báo câu đúng' : '✅ Đã báo đã sửa') + '</span>';
+            hop.classList.add('xong'); var tl = hop.querySelector('.kd-knloi'); if (tl) { if (tl.value.trim()) tl.insertAdjacentHTML('afterend', '<div class="kd-knghi">💬 Cô nhắn: ' + esc(tl.value.trim()) + '</div>'); tl.remove(); } hop.querySelector('.kd-knnut').innerHTML = '<span class="muted">' + (b.dataset.xl === 'dung' ? '👍 Đã báo câu đúng' : '✅ Đã báo đã sửa') + '</span>';
             mdDemKN();
           }, function (e) { b.disabled = false; toast('⚠️ ' + mdLoi(e)); });
         };

@@ -6639,7 +6639,7 @@ function gvKhieuNaiDs(token, xem) {
 function gvKhieuNaiXuLy(token, maCau, ketQua, loiThem) {
   var gv = gvAuth_(token);
   maCau = String(maCau || ''); ketQua = ketQua === 'dung' ? 'dung' : 'sua';
-  loiThem = String(loiThem || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  loiThem = String(loiThem || '').replace(/\s+/g, ' ').trim().slice(0, 500);
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   var nhan = [];
@@ -6657,7 +6657,7 @@ function gvKhieuNaiXuLy(token, maCau, ketQua, loiThem) {
         nhan.push({ ma: String(r[2]), noiDung: (ketQua === 'sua'
           ? 'Cảm ơn con đã báo lỗi câu hỏi "' + String(xem.cau.de || '').slice(0, 60) + (String(xem.cau.de || '').length > 60 ? '…' : '') + '". Cô đã xem và sửa lại câu này rồi nhé.'
           : 'Cô đã xem lại câu hỏi "' + String(xem.cau.de || '').slice(0, 60) + (String(xem.cau.de || '').length > 60 ? '…' : '') + '" con khiếu nại: câu này đúng rồi nhé.')
-          + (loiThem ? ' ' + loiThem : '') });
+          + (loiThem ? ' Cô nhắn: ' + loiThem : '') });
     });
   } finally { lock.releaseLock(); }
   if (nhan.length && typeof lnDamBao_ === 'function') {
@@ -6694,7 +6694,7 @@ function lnDamBao_() {
 function lnThem_(ds, lop, gv, nguon) {
   var gio = gioNay_(), hang = [];
   (ds || []).forEach(function (x) {
-    var nd = String(x && x.noiDung || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    var nd = String(x && x.noiDung || '').replace(/\s+/g, ' ').trim().slice(0, 700);
     if (x && x.ma && nd) hang.push(['N' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), String(x.ma), lop, nd, gv || '', gio, nguon || '', '']);
   });
   if (!hang.length) return 0;
