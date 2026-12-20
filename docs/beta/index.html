@@ -1701,8 +1701,11 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .tb-hopn{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 18px 14px;max-width:440px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .tb-hopn .btn{width:100%;margin-top:12px}
 /* mod_vaihs.css */
-.vaihs-hop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
-.vaihs-hop .small{flex:1;min-width:180px;font-size:12.5px}
+.vaihs-nut{display:inline-flex;align-items:center;gap:5px;margin:0 0 10px 6px;padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,#1971c2 40%,var(--line,#e3e7ea));background:color-mix(in srgb,#1971c2 8%,var(--card,#fff));color:var(--ink,#1b2b24);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;vertical-align:top}
+.vaihs-nut:hover{background:color-mix(in srgb,#1971c2 16%,var(--card,#fff))}
+.vaihs-nut.nhay{animation:vaihsNhay 1.4s ease-in-out infinite}
+@keyframes vaihsNhay{0%,100%{box-shadow:0 0 0 0 rgba(25,113,194,.55)}50%{box-shadow:0 0 0 7px rgba(25,113,194,0);background:color-mix(in srgb,#1971c2 22%,var(--card,#fff))}}
+@media (prefers-reduced-motion:reduce){.vaihs-nut.nhay{animation:none;outline:2px solid #1971c2}}
 .vaihs-dai{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9000;background:#1d2b4f;color:#fff;font-size:13px;padding:7px 8px 7px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
 .vaihs-dai button{border:0;border-radius:999px;background:#ffd34d;color:#1d2b4f;font:inherit;font-weight:800;padding:4px 12px;cursor:pointer}
 @media (max-width:420px){.vaihs-dai{font-size:12px}}
@@ -9057,29 +9060,36 @@ function tbMoHuongDan_() {
 onHook('sau_ve', function () { tbVeNut_(); });
 setTimeout(tbVeNut_, 0);
 setInterval(function () { if (!document.hidden) tbVeNut_(); }, 60000);
-/* ===== Giáo viên: nút "Đóng vai học sinh" ở tab Lớp → mở màn học sinh minh hoạ (demo, không lưu gì) để hướng dẫn trên lớp ===== */
+/* ===== Giáo viên: nút nhỏ "📺 Đóng vai HS" cạnh nút Hướng dẫn ở tab Lớp → mở màn học sinh minh hoạ (demo, không lưu gì).
+   Nhấp nháy tới khi thầy cô bấm lần đầu (nhớ trên máy: vaihs_da). ===== */
 function vaiHsMo_() {
+  try { localStorage.setItem('vaihs_da', '1'); } catch (e) { }
   var u = location.pathname + '?demo=1&vai=hs';
   var w = window.open(u, '_blank');
   if (!w) location.href = u;
 }
+function vaiHsGan_() {
+  try {
+    var app = document.getElementById('app');
+    if (!app || !window.GVS || GVS.tab !== 'lop' || !document.getElementById('gvLuoi')) return;
+    var hd = app.querySelector('.hd-mo'), nut = app.querySelector('.vaihs-nut');
+    if (nut && (!hd || nut.previousElementSibling === hd)) return;
+    if (!nut) {
+      nut = document.createElement('button'); nut.type = 'button'; nut.className = 'vaihs-nut';
+      nut.innerHTML = '📺 Đóng vai HS'; nut.title = 'Mở màn học sinh (dữ liệu minh hoạ) để chiếu hướng dẫn cả lớp. Bấm gì cũng không lưu.';
+      nut.onclick = function () { nut.classList.remove('nhay'); vaiHsMo_(); };
+    }
+    var da = false; try { da = localStorage.getItem('vaihs_da') === '1'; } catch (e) { }
+    nut.classList.toggle('nhay', !da);
+    if (hd) hd.parentNode.insertBefore(nut, hd.nextSibling); else app.insertBefore(nut, app.firstChild);
+  } catch (e) { }
+}
 (function () {
-  if (typeof gvVeLop_ !== 'function') return;
-  var goc = gvVeLop_;
-  gvVeLop_ = function () {
-    var r = goc.apply(this, arguments);
-    try {
-      var app = document.getElementById('app');
-      if (app && !app.querySelector('.vaihs-nut')) {
-        var d = document.createElement('div'); d.className = 'vaihs-hop';
-        d.innerHTML = '<button type="button" class="btn ghost vaihs-nut">📺 Đóng vai học sinh</button><span class="muted small">Mở màn học sinh (dữ liệu minh hoạ) để chiếu hướng dẫn cả lớp. Bấm gì cũng không lưu.</span>';
-        var ch = document.getElementById('gvChao');
-        if (ch) ch.parentNode.insertBefore(d, ch); else app.appendChild(d);
-        d.querySelector('button').onclick = vaiHsMo_;
-      }
-    } catch (e) { }
-    return r;
-  };
+  if (typeof gvVeLop_ === 'function') {
+    var goc = gvVeLop_;
+    gvVeLop_ = function () { var r = goc.apply(this, arguments); vaiHsGan_(); setTimeout(vaiHsGan_, 50); return r; };
+  }
+  if (typeof onHook === 'function') onHook('sau_ve', function () { setTimeout(vaiHsGan_, 20); });
 })();
 /* ===== Giáo viên: học sinh vừa vào app lần đầu → ô "Gửi lời chào" đầu màn Lớp =====
    Máy chủ: ModVaoMoi.gs (gvVaoMoi, gvVaoMoiChao, gvVaoMoiAn). */
