@@ -10,6 +10,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>/* Chế độ minh hoạ (?demo=1): dữ liệu lưu trên máy tách riêng (tiền tố demo:) để không đụng phiên đăng nhập thật; ?vai=hs = giáo viên đóng vai học sinh, vào thẳng không cần đăng nhập */
+(function () {
+  if (!/[?&]demo=1/.test(location.search)) return;
+  try {
+    var P = Storage.prototype, g = P.getItem, st = P.setItem, rm = P.removeItem, L = window.localStorage;
+    P.getItem = function (k) { return this === L ? g.call(this, 'demo:' + k) : g.call(this, k); };
+    P.setItem = function (k, v) { return this === L ? st.call(this, 'demo:' + k, v) : st.call(this, k, v); };
+    P.removeItem = function (k) { return this === L ? rm.call(this, 'demo:' + k) : rm.call(this, k); };
+    if (/[?&]vai=hs/.test(location.search) && !L.getItem('token')) { L.setItem('token', '"demo"'); L.setItem('ma', '"HS0001"'); }
+  } catch (e) { }
+  if (/[?&]vai=hs/.test(location.search)) document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div'); b.className = 'vaihs-dai';
+    b.innerHTML = '📺 <b>Đóng vai học sinh</b> · dữ liệu minh hoạ, bấm gì cũng không lưu <button type="button" onclick="window.close()">Đóng</button>';
+    document.body.appendChild(b); document.body.classList.add('vaihs');
+  });
+})();</script>
 <script>(function () { var t = 'light'; try { t = localStorage.getItem('nenChon') || 'light'; } catch (e) { } document.documentElement.setAttribute('data-theme', t); })();</script>
 <title>Học tập VLSN</title>
 <style>
@@ -1684,6 +1700,12 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .tb-hop{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
 .tb-hopn{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 18px 14px;max-width:440px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .tb-hopn .btn{width:100%;margin-top:12px}
+/* mod_vaihs.css */
+.vaihs-hop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.vaihs-hop .small{flex:1;min-width:180px;font-size:12.5px}
+.vaihs-dai{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9000;background:#1d2b4f;color:#fff;font-size:13px;padding:7px 8px 7px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+.vaihs-dai button{border:0;border-radius:999px;background:#ffd34d;color:#1d2b4f;font:inherit;font-weight:800;padding:4px 12px;cursor:pointer}
+@media (max-width:420px){.vaihs-dai{font-size:12px}}
 /* mod_vaomoi.css */
 .vm-hop{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .vm-the{background:color-mix(in srgb,#ffd43b 18%,var(--card));border:1px solid color-mix(in srgb,#f59f00 45%,var(--line));border-radius:14px;padding:10px 12px}
@@ -9032,6 +9054,30 @@ function tbMoHuongDan_() {
 onHook('sau_ve', function () { tbVeNut_(); });
 setTimeout(tbVeNut_, 0);
 setInterval(function () { if (!document.hidden) tbVeNut_(); }, 60000);
+/* ===== Giáo viên: nút "Đóng vai học sinh" ở tab Lớp → mở màn học sinh minh hoạ (demo, không lưu gì) để hướng dẫn trên lớp ===== */
+function vaiHsMo_() {
+  var u = location.pathname + '?demo=1&vai=hs';
+  var w = window.open(u, '_blank');
+  if (!w) location.href = u;
+}
+(function () {
+  if (typeof gvVeLop_ !== 'function') return;
+  var goc = gvVeLop_;
+  gvVeLop_ = function () {
+    var r = goc.apply(this, arguments);
+    try {
+      var app = document.getElementById('app');
+      if (app && !app.querySelector('.vaihs-nut')) {
+        var d = document.createElement('div'); d.className = 'vaihs-hop';
+        d.innerHTML = '<button type="button" class="btn ghost vaihs-nut">📺 Đóng vai học sinh</button><span class="muted small">Mở màn học sinh (dữ liệu minh hoạ) để chiếu hướng dẫn cả lớp. Bấm gì cũng không lưu.</span>';
+        var ch = document.getElementById('gvChao');
+        if (ch) ch.parentNode.insertBefore(d, ch); else app.appendChild(d);
+        d.querySelector('button').onclick = vaiHsMo_;
+      }
+    } catch (e) { }
+    return r;
+  };
+})();
 /* ===== Giáo viên: học sinh vừa vào app lần đầu → ô "Gửi lời chào" đầu màn Lớp =====
    Máy chủ: ModVaoMoi.gs (gvVaoMoi, gvVaoMoiChao, gvVaoMoiAn). */
 var VM_MAU = 'Chào [tên]! [Cô] rất vui khi thấy con vào App Học Tập của Vật Lý Siêu Nhẩm. Con chăm luyện đề để tích EXP, nuôi linh vật lớn nhanh nhé 💛';

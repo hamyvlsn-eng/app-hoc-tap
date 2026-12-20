@@ -29,6 +29,7 @@ if (process.env.UP === '1' || !fs.existsSync(path.join(DOCS, 'index.html'))) fs.
 if (process.env.UP === '1' || !fs.existsSync(path.join(DOCS, 'phien-ban.md'))) fs.copyFileSync(path.join(GOC, 'PHIEN-BAN.md'), path.join(DOCS, 'phien-ban.md'));
 for (const f of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(BG, 'phat-hanh', f), path.join(DOCS, f));
 fs.cpSync(path.join(BG, 'phat-hanh', 'anh'), path.join(DOCS, 'anh'), { recursive: true });
+for (const f of ['demo.js', 'demo_diem.js', 'demo_gv.js', 'demo_de.js']) fs.copyFileSync(path.join(BG, f), path.join(DOCS, f));   /* chế độ minh hoạ – Đóng vai học sinh */
 let qt = fs.readFileSync(path.join(GOC, 'cong-cu', 'quan-tri.html'), 'utf8').replace('__API__', api);
 fs.writeFileSync(path.join(DOCS, 'quan-tri.html'), qt);
 fs.writeFileSync(path.join(DOCS, '.nojekyll'), '');
