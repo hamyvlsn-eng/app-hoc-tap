@@ -1228,18 +1228,28 @@ input,select,textarea{font-size:max(16px,1em)}
 .card.podium .pav .hh-deo{right:-4px;bottom:-4px}
 .hh-chon{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px}
 .hh-chon select{flex:0 1 220px;min-width:0;font-size:16px}
-.hh-vang{border-color:#f5b301!important;box-shadow:0 0 0 2px rgba(245,179,1,.25),0 0 10px 3px rgba(245,179,1,.65)!important}
-.hh-tim{border-color:#9b5cff!important;box-shadow:0 0 0 2px rgba(155,92,255,.25),0 0 12px 4px rgba(155,92,255,.75)!important;animation:hhTim 2.4s ease-in-out infinite}
-@keyframes hhTim{50%{box-shadow:0 0 0 2px rgba(155,92,255,.35),0 0 18px 7px rgba(155,92,255,.9)}}
 .lv-hh{position:absolute;right:-4px;top:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1;background:var(--card,#fff);border:2px solid #f5b301;z-index:3;pointer-events:none;animation:lvHhBay 3s ease-in-out infinite}
 .dl-the-lv{position:relative}
 .lv-nho .lv-hh{width:20px;height:20px;font-size:11px;right:-6px;top:-4px;border-width:1.5px}
 .lv-xem .lv-hh{width:40px;height:40px;font-size:22px}
-.lv-hh.hh-tim{animation:lvHhBay 3s ease-in-out infinite,hhTim 2.4s ease-in-out infinite}
 @keyframes lvHhBay{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(6deg)}}
-.fx-hh.hh-vang,.fx-hh.hh-tim{border-radius:50%;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border:3px solid;background:var(--card,#fff)}
 .fx-dem{margin-top:10px;font-weight:600;color:inherit;opacity:.85}
-@media (prefers-reduced-motion:reduce){.lv-hh,.hh-tim{animation:none!important}}
+
+.hh-vang,.hh-tim{--hq:255,205,40;background:transparent!important;border-color:transparent!important;box-shadow:none!important;overflow:visible;isolation:isolate}
+.hh-tim{--hq:170,100,255}
+.hh-vang::before,.hh-tim::before{content:"";position:absolute;inset:-70%;border-radius:50%;z-index:-1;pointer-events:none;
+background:radial-gradient(circle,rgba(var(--hq),.95) 0 18%,rgba(var(--hq),.35) 34%,transparent 60%),repeating-conic-gradient(from 0deg,rgba(var(--hq),.85) 0 7deg,transparent 7deg 20deg);
+-webkit-mask:radial-gradient(circle,#000 22%,transparent 70%);mask:radial-gradient(circle,#000 22%,transparent 70%);animation:hqXoay 9s linear infinite}
+.hh-vang::after,.hh-tim::after{content:"";position:absolute;inset:-55%;z-index:1;pointer-events:none;
+background:radial-gradient(circle,#fff 0 1.4px,rgba(var(--hq),.9) 2px,transparent 3px) 18% 22%/24% 24% no-repeat,radial-gradient(circle,#fff 0 1px,rgba(var(--hq),.9) 1.6px,transparent 2.6px) 80% 30%/20% 20% no-repeat,radial-gradient(circle,#fff 0 1.2px,rgba(var(--hq),.9) 1.8px,transparent 2.8px) 70% 82%/22% 22% no-repeat,radial-gradient(circle,#fff 0 .9px,rgba(var(--hq),.9) 1.4px,transparent 2.4px) 22% 78%/18% 18% no-repeat,radial-gradient(circle,#fff 0 .8px,transparent 1.8px) 50% 6%/14% 14% no-repeat;
+animation:hqHat 1.8s ease-in-out infinite}
+.hh-tim::after{animation-duration:1.4s}
+@keyframes hqXoay{to{transform:rotate(360deg)}}
+@keyframes hqHat{0%,100%{opacity:.25;transform:scale(.85) rotate(0)}50%{opacity:1;transform:scale(1.08) rotate(12deg)}}
+.fx-hh.hh-vang,.fx-hh.hh-tim{position:relative;display:inline-grid;place-items:center}
+.fx-hh.hh-vang::before,.fx-hh.hh-tim::before{inset:-45%}
+.fx-hh.hh-vang::after,.fx-hh.hh-tim::after{inset:-30%}
+@media (prefers-reduced-motion:reduce){.lv-hh,.hh-vang::before,.hh-tim::before,.hh-vang::after,.hh-tim::after{animation:none!important}}
 /* mod_huongdan.css */
 /* Hướng dẫn lần đầu, từng bước */
 #nav button{position:relative}
@@ -1451,6 +1461,22 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .qz-gop{background:var(--sky-soft,#e3f1fb);color:#1d5d8a}
 .qz-nhan{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#8a4b12;background:#fff4e5;border-radius:10px;padding:6px 10px;cursor:pointer}
 .qz-nhan input{width:18px;height:18px}
+/* mod_sneak.css */
+.snk-the{background:linear-gradient(135deg,#1d1433,#3a1f5c 60%,#5b2a6e);color:#f3eaff;border:1px solid rgba(180,120,255,.5);box-shadow:0 0 18px rgba(150,80,255,.25)}
+.snk-h{display:flex;gap:12px;align-items:center}
+.snk-anh{position:relative;flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(190,120,255,.45),transparent 70%)}
+.snk-anh img{width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 6px rgba(190,120,255,.9));animation:snkNhun 3s ease-in-out infinite}
+.snk-anh span{font-size:38px;filter:brightness(0) drop-shadow(0 0 6px rgba(190,120,255,.9))}
+.snk-anh b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:#e6d2ff;text-shadow:0 0 10px #a060ff}
+.snk-nhan{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#c9a6ff}
+.snk-ten{font-size:17px;margin:2px 0 4px}
+.snk-mo{font-size:13.5px;line-height:1.45;color:#e7dbff}
+.snk-thanh{height:9px;border-radius:9px;background:rgba(255,255,255,.12);margin:12px 0 6px;overflow:hidden}
+.snk-thanh i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#9b5cff,#ff6fd8)}
+.snk-so{font-size:13px;color:#e7dbff}
+.snk-nut{margin-top:10px;width:100%;color:#f3eaff!important;background:rgba(255,255,255,.08)!important;border-color:rgba(200,160,255,.5)!important}
+@keyframes snkNhun{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.snk-anh img{animation:none}}
 /* mod_tatu.css */
 /* Tà tu – thẻ, khế ước, Ma giới (hình nhân vật ở mod_tatu_hinh.css) */
 .ttu-ev{display:block;width:100%;height:100%;overflow:visible}
@@ -1464,7 +1490,7 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .ttx-card.big .ttx-pic{width:132px;height:132px;cursor:pointer}
 .ttx-info{flex:1;min-width:0}
 .ttx-tt{display:block;font-size:17px}
-.ttx-mau{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:900;color:#ff3a52;text-shadow:0 0 8px rgba(255,0,40,.35)}
+.ttx-mau{font-family:inherit;font-style:italic;font-weight:800;letter-spacing:.2px;color:#ff3a52;text-shadow:0 0 8px rgba(255,0,40,.35)}
 .ttx-br{font-size:13px;color:#ff9ab0}.ttx-br i{color:#ffd34d;font-style:normal}
 .ttx-st{display:block;font-size:21px;margin:2px 0}
 .ttx-chk{font-size:13px;margin-top:6px;color:#ff8a8a}.ttx-chk span{display:inline-block;margin:2px 6px 0 0;padding:2px 8px;border-radius:10px;background:rgba(255,80,100,.14)}
@@ -2578,10 +2604,11 @@ function fxChay() {
   if (typeof OVQ !== 'undefined' && OVQ.length) { setTimeout(fxChay, 500); return; }
   FX.ban = true;
   var it = FX.hang.shift();
-  var dem = it.ma && FX.dem ? Math.max(Number(FX.dem[it.ma]) || 0, 1) : 0;
+  var dem = 0, tong = FX.dem ? Number(FX.dem._tong) || 0 : 0;
+  if (it.ma && tong) { dem = Math.max(Number(FX.dem[it.ma]) || 0, 1); dem = Math.min(100, dem * 100 / tong); dem = dem < 1 ? '<1' : dem < 10 ? (Math.round(dem * 10) / 10) : Math.round(dem); }
   var h = '<div><div class="fx-hh' + (it.ma ? (it.an ? ' hh-tim' : ' hh-vang') : '') + '">' + it.e + '</div><div class="muted fx-nhan">' + esc(it.nhan) + '</div><h2>' + esc(it.ten) + '</h2>' +
     it.thoai.map(function (t) { return '<p class="fx-thoai">' + esc(t) + '</p>'; }).join('') +
-    (dem ? '<p class="fx-dem">👥 Có ' + dem + ' bạn trong trung tâm đã nhận huy hiệu này</p>' : '') +
+    (dem ? '<p class="fx-dem">👥 ' + (dem === '<1' || dem <= 30 ? 'Chỉ ' : '') + dem + '% học sinh trong trung tâm có huy hiệu này</p>' : '') +
     '<button class="btn" data-dong="ok" style="margin-top:18px;min-width:200px">Tuyệt vời</button></div>';
   hienOver(h, function () { FX.ban = false; fxChay(); });
   fxPhao(true); fxSfx(it.an ? 'twinkle' : 'bell');
@@ -7980,6 +8007,37 @@ function qzVeBang_() {
     }, function (e) { b.disabled = false; b.textContent = '➕ Cộng điểm'; gvLoi_(e); });
   };
 }
+/* ===== Sneak peek: bộ linh vật Chú Thuật Sư – phần thưởng cho em đạt 700 EXP trong tháng 12/2026 ===== */
+var SNEAK = { khoa: 'sneak:cts:202612', moc: 700, lv: 'mmxoh594p', het: '2026-12-31' };
+function sneakVe_() {
+  try {
+    if (!S.data || !S.data.hs || S.gv || document.querySelector('#app .snk-the')) return;
+    var nay = new Date(), ngay = nay.getFullYear() + '-' + ('0' + (nay.getMonth() + 1)).slice(-2) + '-' + ('0' + nay.getDate()).slice(-2);
+    if (ngay > SNEAK.het) return;
+    var k = SNEAK.khoa + ':' + S.data.hs.ma;
+    if (localStorage.getItem(k)) return;
+    var app = document.getElementById('app'); if (!app) return;
+    var xp = Math.max(0, Number(S.data.exp && S.data.exp.thangNay) || 0), pt = Math.min(100, Math.round(xp * 100 / SNEAK.moc)), dat = xp >= SNEAK.moc;
+    var u = typeof lvaUrl_ === 'function' ? lvaUrl_(SNEAK.lv, 0) : '';
+    var d = document.createElement('div');
+    d.className = 'card snk-the';
+    d.innerHTML = '<div class="snk-h"><div class="snk-anh">' + (u ? '<img src="' + esc(u) + '" alt="" draggable="false">' : '<span>👹</span>') + '<b>?</b></div>' +
+      '<div class="snk-tx"><div class="snk-nhan">🔮 SẮP RA MẮT</div><div class="snk-ten">Bộ linh vật <b>Chú Thuật Sư</b> 👹</div>' +
+      '<div class="snk-mo">Em nào đạt <b>' + SNEAK.moc + ' EXP trong tháng 12</b> sẽ được mở khoá sớm bộ linh vật bí ẩn này!</div></div></div>' +
+      '<div class="snk-thanh"><i style="width:' + pt + '%"></i></div>' +
+      '<div class="snk-so">' + (dat ? '🎉 Em đã đạt mốc! Chờ cô mở khoá nhé.' : 'Tháng này em có <b>' + xp + '</b>/' + SNEAK.moc + ' EXP · còn ' + (SNEAK.moc - xp) + ' EXP') + '</div>' +
+      '<button type="button" class="btn ghost snk-nut">Em đã biết 👀</button>';
+    var lm = app.querySelector('.lm-the');
+    if (lm && lm.nextSibling) app.insertBefore(d, lm.nextSibling); else app.insertBefore(d, app.firstChild);
+    d.querySelector('.snk-nut').onclick = function () { try { localStorage.setItem(k, '1'); } catch (e) { } d.remove(); };
+  } catch (e) { }
+}
+(function () {
+  ['veToi'].forEach(function (ten) {
+    var goc = window[ten]; if (typeof goc !== 'function') return;
+    window[ten] = function () { var r = goc.apply(this, arguments); sneakVe_(); return r; };
+  });
+})();
 /* Tà tu – Nhập ma: thẻ ở màn Tôi, chọn nhánh + ký khế ước, báo tẩu hoả / thiên kiếp, Ma giới.
    Dữ liệu: S.data.mod.TaTu (modDuLieuTaTu_); gọi máy chủ: modTaTuXem, modTaTuNhap, modTaTuBang. Hình + lời thoại: TTU (mod_tatu_hinh.js). */
 var TTX = { cau: 0 };
@@ -7988,7 +8046,13 @@ var TTX_THU = ['dragon_d', 'satan', 'matu', 'fox', 'blackhole', 'jiang'];
 
 function ttxDl_() { return S.data && S.data.mod && S.data.mod.TaTu; }
 function ttxNgay_(s) { s = String(s || ''); return s.slice(8, 10) + '/' + s.slice(5, 7); }
-function ttxHinh_(br, cap, cls) { try { return TTU.ve(br, cap || 1, cls || ''); } catch (e) { return ''; } }
+function ttxHinh_(br, cap, cls) {
+  try {
+    var u = typeof lvaUrl_ === 'function' ? lvaUrl_('ta_' + br, Math.max(0, Math.min(4, (Number(cap) || 1) - 1))) : '';
+    if (u) return '<img class="ttu-ev ev-anh l-' + esc(br) + ' ' + esc(cls || '') + '" src="' + esc(u) + '" alt="" draggable="false" loading="lazy">';
+    return TTU.ve(br, cap || 1, cls || '');
+  } catch (e) { return ''; }
+}
 
 /* Lời thoại gốc viết cho app thói quen: đổi chữ cho hợp học sinh, bỏ câu nói về chạy bộ / đọc sách / thói quen */
 function ttxDoi_(t, v) {

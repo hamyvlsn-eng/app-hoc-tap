@@ -3744,6 +3744,7 @@ function hhDemDat_() {
     try { tinhHuyHieu_(ht[h.ma] || [], ex[h.ma] || { chuoi: 0, cap: 0 }, td).forEach(function (b) { if (b.dat) cong(b.ma); }); } catch (e) { }
     try { modTinhHuyHieuAn_(hhaLuotHopLe_(l), dl[h.ma] || [], { hanGiao: han, ngayCoVu: cv[h.ma] || [] }).forEach(function (b) { cong(b.ma); }); } catch (e) { }
   });
+  dem._tong = hsDs.length;
   try { cache.put('hh_dem', JSON.stringify(dem), 1800); } catch (e) { }
   return dem;
 }
@@ -3846,6 +3847,7 @@ function lvMoiGhi_(ds) { PropertiesService.getScriptProperties().setProperty('LV
 function lvHopLe_(ma, coAn) {
   ma = String(ma || '');
   if (LV_HOP_LE.indexOf(ma) >= 0) return true;
+  if (/^ta_(dragon_d|satan|matu|fox|blackhole|jiang)$/.test(ma)) return true;   /* nhánh Tà tu: 5 mức (0–4) */
   var anh = lvAnhDoc_();
   return lvMoiDoc_().some(function (x) { return x.id === ma && (coAn || (!x.an && anh[ma] && anh[ma]['0'])); });
 }

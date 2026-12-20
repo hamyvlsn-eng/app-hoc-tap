@@ -367,7 +367,13 @@ var LV_TEN = { dragon: ['🐉 Thần long', ['Trứng rồng', 'Tiểu xà', 'Gi
   hero: ['⚔️ Chiến thần', ['Mã Siêu', 'Triệu Vân', 'Lữ Bố', 'Quan Vũ', 'Nhạc Phi', 'Hàn Tín', 'Hạng Vũ', 'Na Tra', 'Nhị Lang Thần', 'Tề Thiên Đại Thánh']],
   sage: ['☯️ Tu tiên', ['Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp', 'Chân Tiên']],
   tree: ['🌳 Thần mộc', ['Hạt giống', 'Mầm non', 'Chồi biếc', 'Cây non', 'Cây xanh', 'Cây hoa', 'Cây trái', 'Đại thụ', 'Cổ thụ', 'Thần mộc']],
-  star: ['✨ Tinh tú', ['Bụi vũ trụ', 'Tinh vân', 'Tiền sao', 'Sao sơ sinh', 'Ngôi sao', 'Sao đôi', 'Chòm sao', 'Cụm sao', 'Thiên hà', 'Tinh tú']] };
+  star: ['✨ Tinh tú', ['Bụi vũ trụ', 'Tinh vân', 'Tiền sao', 'Sao sơ sinh', 'Ngôi sao', 'Sao đôi', 'Chòm sao', 'Cụm sao', 'Thiên hà', 'Tinh tú']],
+  ta_dragon_d: ['😈 Tà tu · 🐉 Hắc long', ['Cá chép tạch môn', 'Hắc giao', 'Thôn lôi giao', 'Hắc lôi long', 'Thôn nhật ma long']],
+  ta_satan: ['😈 Tà tu · 😈 Satan', ['Lucifer', 'Fallen Angel', 'Mephisto', 'Abaddon', 'Satan']],
+  ta_matu: ['😈 Tà tu · 👤 Ma tôn', ['Đạo sĩ cấm thư', 'Tâm ma', 'Ma ảnh', 'Vực ngoại thiên ma', 'Ma tôn']],
+  ta_fox: ['😈 Tà tu · 🦊 Hồ ly tinh', ['Tiểu hồ ly', 'Linh hồ', 'Yêu hồ', 'Thiên hồ', 'Cửu vĩ yêu cơ']],
+  ta_blackhole: ['😈 Tà tu · 🕳️ Hố đen', ['Jack', 'Sao khổng lồ đỏ', 'Supernova', 'Pulsar', 'Hố đen nuốt sao']],
+  ta_jiang: ['😈 Tà tu · 🧟 Cương thi', ['Tà thi', 'Mao cương', 'Phệ huyết thi', 'Phi thiên dạ xoa', 'Hạn bạt']] };
 /* ảnh động (GIF, WebP động, PNG động/APNG) gửi nguyên tệp để giữ chuyển động; ảnh tĩnh giữ nguyên nếu ≤ 1024 px, lớn hơn thì thu về 1024 px (PNG, giữ nền trong suốt) */
 function lvDocTep(file) {
   return new Promise(function (ok, loi) {
@@ -422,7 +428,7 @@ function veLvAnh(el, dl) {
   Object.keys(LV_TEN).forEach(function (k) { TEN[k] = LV_TEN[k]; });
   moi.forEach(function (x) { TEN[x.id] = [x.ic + ' ' + x.n, x.st, x]; });
   var h = '<div class="card"><h2>🐉 Ảnh linh vật tự vẽ</h2><ol class="small" style="margin:0 0 6px;padding-left:20px">' +
-    '<li>Mỗi linh vật có <b>10 mức tiến hoá</b> (theo cấp của học sinh). Bấm <b>📤 Tải ảnh</b> ở ô mức muốn thay, chọn ảnh cô vẽ (PNG nền trong suốt là đẹp nhất, hoặc JPG).</li>' +
+    '<li>Mỗi linh vật có <b>10 mức tiến hoá</b> (theo cấp của học sinh); các nhánh <b>Tà tu</b> có 5 mức (theo cảnh giới). Bấm <b>📤 Tải ảnh</b> ở ô mức muốn thay, chọn ảnh cô vẽ (PNG nền trong suốt là đẹp nhất, hoặc JPG).</li>' +
     '<li>Ảnh ở một mức được dùng cho <b>mức đó và các mức sau</b>, tới mức có ảnh khác. Ví dụ chỉ tải ảnh ở Mức 1 → cả 10 mức dùng ảnh đó; tải thêm ở Mức 5 → mức 1–4 ảnh cũ, mức 5–10 ảnh mới.</li>' +
     '<li>Linh vật chưa có ảnh nào thì vẫn dùng hình vẽ sẵn của app. Bấm ✕ để bỏ ảnh, quay về như cũ.</li>' +
     '<li>Học sinh và thầy cô thấy ảnh mới sau khi tải lại app (tối đa vài phút).</li>' +
