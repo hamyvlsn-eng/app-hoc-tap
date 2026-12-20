@@ -7121,8 +7121,8 @@ function thdThuongTatCa_(homNay) {
 
 /* ---------- Nhắn sau trận (chỉ câu có sẵn, mỗi bạn 1 lần/trận) — ScriptProperty TD_NHAN = { maTran: { tu: {nd, luc, xem}, den: {...} } } ---------- */
 var THD_NHAN = {
-  thang: ['GG! Trận hay lắm 😎', 'Hẹn tái đấu nha 🔥', 'Luyện thêm rồi thách mình tiếp nhé 💪', 'Cảm ơn bạn đã nhận lời 🤝'],
-  thua: ['GG! Bạn giỏi thật 👏', 'Lần sau mình gỡ lại 😤', 'Tái đấu không? 🔥', 'Mình sẽ luyện thêm 💪'],
+  thang: ['Lêu lêu thua rồi kìa 🤓', 'Hẹn tái đấu nha 🔥', 'Luyện thêm rồi thách mình tiếp nhé 💪', 'Good game 🤝'],
+  thua: ['Kay quá 😠', 'Lần sau mình gỡ lại 😤', 'Tái đấu không? 🔥', 'Mình sẽ luyện thêm, chờ đó! 💪'],
   hoa: ['Hoà rồi, tái đấu phân thắng bại nha 🔥', 'GG! Ngang tài ngang sức 🤝', 'Trận sau mình không nhường đâu 😎']
 };
 function thdNhanDoc_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('TD_NHAN') || '{}') || {}; } catch (e) { return {}; } }
