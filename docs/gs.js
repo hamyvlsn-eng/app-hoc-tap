@@ -7067,7 +7067,7 @@ function modDuLieuThachDau_(hs, d) {
     var lock = LockService.getScriptLock();
     if (lock.tryLock(5000)) { try { thdDonHan_(ds, ch); } finally { lock.releaseLock(); } }
   }
-  var cua = ds.filter(function (o) { return o.TuMa === hs.ma || o.DenMa === hs.ma; }), tenM = {};
+  var cua = ds.filter(function (o) { return o.TuMa === hs.ma || o.DenMa === hs.ma; }), tenM = {}, nh = typeof thdNhanDoc_ === 'function' ? thdNhanDoc_() : {}, nhanMoi = [];
   var ten = function (m) { return tenM[m] || (tenM[m] = thdTen_(m)); };
   var ra = function (o) {
     var laTu = o.TuMa === hs.ma, ban = laTu ? o.DenMa : o.TuMa;
@@ -7076,6 +7076,9 @@ function modDuLieuThachDau_(hs, d) {
       x.toi = Number(laTu ? o.DungTu : o.DungDen) || 0; x.banDung = Number(laTu ? o.DungDen : o.DungTu) || 0;
       x.kq = o.KetQua === 'hoa' ? 'hoa' : (o.KetQua === 'tu') === laTu ? 'thang' : 'thua';
       x.thuong = Number(laTu ? o.ThuongTu : o.ThuongDen) || 0;
+      var t = nh[o.Ma] || {}, di = t[laTu ? 'tu' : 'den'], den = t[laTu ? 'den' : 'tu'];
+      x.daNhan = !!di; if (di) x.nhanDi = di.nd;
+      if (den) { x.nhanDen = den.nd; if (!den.xem) nhanMoi.push({ ban: x.ban, nd: den.nd }); }
     }
     if (o.TrangThai === 'cho' && laTu) x.toi = Number(o.DungTu) || 0;
     if ((o.TrangThai === 'tuchoi' || o.TrangThai === 'het') && laTu) { x.thuong = Number(o.ThuongTu) || 0; x.daTreu = !!o.Treu; }
@@ -7089,7 +7092,7 @@ function modDuLieuThachDau_(hs, d) {
     cho: moi.filter(function (o) { return o.TuMa === hs.ma && o.TrangThai === 'cho'; }).map(ra),
     xong: moi.filter(function (o) { return ['xong', 'tuchoi', 'het'].indexOf(o.TrangThai) >= 0; }).slice(0, 8).map(ra),
     treu: moi.filter(function (o) { return o.DenMa === hs.ma && o.Treu && !o.DaXem; }).map(ra),
-    mau: THD_TREU, expThang: ch.thang, expTuChoi: ch.tuChoi, han: ch.han
+    mau: THD_TREU, mauNhan: typeof THD_NHAN !== 'undefined' ? THD_NHAN : null, nhanMoi: nhanMoi, expThang: ch.thang, expTuChoi: ch.tuChoi, han: ch.han
   };
 }
 
@@ -7114,6 +7117,52 @@ function thdThuongTatCa_(homNay) {
     });
   });
   return out;
+}
+
+/* ---------- Nhắn sau trận (chỉ câu có sẵn, mỗi bạn 1 lần/trận) — ScriptProperty TD_NHAN = { maTran: { tu: {nd, luc, xem}, den: {...} } } ---------- */
+var THD_NHAN = {
+  thang: ['GG! Trận hay lắm 😎', 'Hẹn tái đấu nha 🔥', 'Luyện thêm rồi thách mình tiếp nhé 💪', 'Cảm ơn bạn đã nhận lời 🤝'],
+  thua: ['GG! Bạn giỏi thật 👏', 'Lần sau mình gỡ lại 😤', 'Tái đấu không? 🔥', 'Mình sẽ luyện thêm 💪'],
+  hoa: ['Hoà rồi, tái đấu phân thắng bại nha 🔥', 'GG! Ngang tài ngang sức 🤝', 'Trận sau mình không nhường đâu 😎']
+};
+function thdNhanDoc_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('TD_NHAN') || '{}') || {}; } catch (e) { return {}; } }
+function thdNhanGhi_(m) {
+  var ks = Object.keys(m);
+  if (ks.length > 400) ks.sort(function (a, b) { return String((m[a].tu || m[a].den || {}).luc) < String((m[b].tu || m[b].den || {}).luc) ? -1 : 1; }).slice(0, ks.length - 400).forEach(function (k) { delete m[k]; });
+  PropertiesService.getScriptProperties().setProperty('TD_NHAN', JSON.stringify(m));
+}
+function thdKqCua_(o, laTu) { return o.KetQua === 'hoa' ? 'hoa' : (o.KetQua === 'tu') === laTu ? 'thang' : 'thua'; }
+function modTdNhan(token, ma, so) {
+  var hs = auth_(token), i = Number(so);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var o = thdDoc_().filter(function (x) { return x.Ma === String(ma); })[0];
+    if (!o || o.TrangThai !== 'xong' || (o.TuMa !== hs.ma && o.DenMa !== hs.ma)) throw new Error('Không gửi được lời nhắn cho trận này.');
+    var laTu = o.TuMa === hs.ma, mau = THD_NHAN[thdKqCua_(o, laTu)];
+    if (!(i >= 0 && i < mau.length)) throw new Error('Câu nhắn không hợp lệ.');
+    var m = thdNhanDoc_(), t = m[o.Ma] = m[o.Ma] || {}, ben = laTu ? 'tu' : 'den';
+    if (t[ben]) throw new Error('Em đã nhắn bạn ấy rồi.');
+    t[ben] = { nd: mau[i], luc: gioNay_(), xem: '' };
+    thdNhanGhi_(m);
+    try { tbThem_([laTu ? o.DenMa : o.TuMa], { tieuDe: '💬 ' + modTtTenNgan_(hs.hoTen) + ' nhắn em sau trận', noiDung: mau[i], loai: 'td', tag: 'td' }); } catch (e) { }
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function modTdNhanXem(token) {
+  var hs = auth_(token);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var m = thdNhanDoc_(), doi = false;
+    thdDoc_().forEach(function (o) {
+      var t = m[o.Ma]; if (!t) return;
+      var ben = o.TuMa === hs.ma ? 'den' : o.DenMa === hs.ma ? 'tu' : '';   /* lời nhắn bạn kia gửi cho em */
+      if (ben && t[ben] && !t[ben].xem) { t[ben].xem = gioNay_(); doi = true; }
+    });
+    if (doi) thdNhanGhi_(m);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
 }
 
 /* ===== ModThongBao.gs ===== */

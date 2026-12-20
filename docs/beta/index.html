@@ -8695,7 +8695,8 @@ function tdVe_() {
     } else if (x.tt === 'xong') {
       var ic = x.kq === 'thang' ? '🏆' : x.kq === 'hoa' ? '🤝' : '😅', ch = x.kq === 'thang' ? 'Em thắng ' : x.kq === 'hoa' ? 'Hoà với ' : 'Em thua ';
       trai = '<b>' + ic + ' ' + ch + esc(x.ban) + '</b><div class="muted small">Tỉ số ' + tdSo_(x.toi) + ' – ' + tdSo_(x.banDung) + ' · ' + esc(x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7)) + '</div>';
-      phai = x.thuong ? '<span class="td-exp">+' + x.thuong + ' EXP</span>' : '';
+      trai += (x.nhanDen ? '<div class="small td-treu">💬 ' + esc(x.ban) + ': ' + esc(x.nhanDen) + '</div>' : '') + (x.nhanDi ? '<div class="muted small">Em đã nhắn: ' + esc(x.nhanDi) + '</div>' : '');
+      phai = (x.thuong ? '<span class="td-exp">+' + x.thuong + ' EXP</span>' : '') + (!x.daNhan && m.mauNhan ? '<button class="btn ghost td-nho" data-td="nhan" data-kq="' + x.kq + '" data-ma="' + esc(x.ma) + '">💬 Nhắn</button>' : '');
     } else if (x.laTu) {
       trai = '<b>' + (x.tt === 'het' ? '⌛ ' + esc(x.ban) + ' không nhận lời' : '🙅 ' + esc(x.ban) + ' đã từ chối') + '</b><div class="muted small">' + (x.daTreu ? 'Em đã gửi lời nhắn' : 'Em có thể gửi 1 lời nhắn cho bạn ấy') + '</div>';
       phai = (x.thuong ? '<span class="td-exp">+' + x.thuong + ' EXP</span>' : '') + (x.daTreu ? '' : '<button class="btn ghost td-nho" data-td="treu" data-ma="' + esc(x.ma) + '">💬 Nhắn</button>');
@@ -8718,22 +8719,31 @@ function tdVe_() {
         if (!confirm('Từ chối lời thách đấu này? Bạn ấy vẫn được +' + m.expTuChoi + ' EXP và có thể nhắn lại cho em.')) return;
         call('modTdTuChoi', [S.token, ma]).then(function () { toast('Đã từ chối'); taiDuLieu(true); }).catch(function (e) { toast('⚠️ ' + e.message); });
       } else if (l === 'treu') tdChonTreu_(ma, m.mau);
+      else if (l === 'nhan') tdChonTreu_(ma, m.mauNhan[b.dataset.kq] || [], 'modTdNhan');
     };
   });
 }
-function tdChonTreu_(ma, mau) {
+function tdChonTreu_(ma, mau, fn) {
   var h = '<div class="card td-hop"><h3>💬 Nhắn bạn ấy</h3><div class="td-mau">' + mau.map(function (t, i) {
     return '<button class="btn ghost" data-dong="m' + i + '">' + esc(t) + '</button>';
   }).join('') + '</div><button class="btn ghost tt-dong" data-dong="dong">Thôi</button></div>';
   hienOver(h, function (v) {
     if (!/^m\d+$/.test(v)) return;
-    call('modTdTreu', [S.token, ma, Number(v.slice(1))]).then(function () { toast('💬 Đã gửi'); taiDuLieu(true); }).catch(function (e) { toast('⚠️ ' + e.message); });
+    call(fn || 'modTdTreu', [S.token, ma, Number(v.slice(1))]).then(function () { toast('💬 Đã gửi'); taiDuLieu(true); }).catch(function (e) { toast('⚠️ ' + e.message); });
   });
 }
 /* lời nhắn mới cho em (sau khi em từ chối) */
 function tdBaoTreu_() {
   var m = tdDuLieu_();
-  if (TDX.dangBao || !m || !m.treu.length) return;
+  if (TDX.dangBao || !m) return;
+  if (!m.treu.length && (m.nhanMoi || []).length) {
+    TDX.dangBao = true;
+    hienOver('<div class="card td-hop"><div class="td-to">💬</div>' + m.nhanMoi.map(function (x) { return '<p><b>' + esc(x.ban) + '</b> nhắn em sau trận: <b>' + esc(x.nd) + '</b></p>'; }).join('') +
+      '<div class="muted small">Em có thể nhắn lại ở mục ⚔️ Thách đấu (tab Luyện đề).</div><button class="btn" data-dong="ok" style="margin-top:12px;min-width:160px">OK 👍</button></div>',
+      function () { TDX.dangBao = false; m.nhanMoi = []; call('modTdNhanXem', [S.token]).catch(function () { }); });
+    return;
+  }
+  if (!m.treu.length) return;
   TDX.dangBao = true;
   var h = '<div class="card td-hop"><div class="td-to">💬</div>' + m.treu.map(function (x) { return '<p><b>' + esc(x.ban) + '</b> nhắn em: <b>' + esc(x.treu) + '</b></p>'; }).join('') +
     '<div class="muted small">Lần sau nhận lời thách đấu để chứng minh nhé! 💪</div><button class="btn" data-dong="ok" style="margin-top:12px;min-width:160px">Được thôi 😎</button></div>';
