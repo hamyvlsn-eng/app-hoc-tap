@@ -2157,6 +2157,18 @@ function theoDoiRoiBai() {
   document.addEventListener('visibilitychange', function () { if (document.hidden) roi(); else ve(); });
   window.addEventListener('blur', function () { if (!(S.de && S.de.dangThongBao)) roi(); });
   window.addEventListener('focus', ve);
+  window.addEventListener('pageshow', ve);
+  /* iPad / iPhone (web thêm vào màn hình chính): về màn hình chính thì trang bị "đóng băng", các tín hiệu rời bài
+     tới muộn hoặc không tới. Nhịp 1 giây: nếu trang bị đứng > 3 giây thì coi là em đã rời bài trong khoảng đó. */
+  var nhip = Date.now();
+  setInterval(function () {
+    var n = Date.now(), cach = n - nhip; nhip = n;
+    if (cach < 3000 || !dangDe() || document.hidden || (S.de && S.de.dangThongBao)) return;
+    if (n - sauVe < 2000) return;   /* tín hiệu thường đã tính lần này rồi */
+    var st = S.de; st.roi = st.roi || { lan: 0, ms: 0, tu: 0 };
+    if (!st.roi.tu || st.roi.tu > n - cach) st.roi.tu = n - cach;
+    ve();
+  }, 1000);
 }
 function moThongBaoRoi(lan, giay, con) {
   var o = document.getElementById('roiBai');
