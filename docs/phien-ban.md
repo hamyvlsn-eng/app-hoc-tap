@@ -4,6 +4,16 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.14.0 – 21/12/2026 03:30
+- Huy hiệu đang đeo bay lơ lửng cạnh linh vật; huy hiệu ở avatar (cả bảng xếp hạng) có hào quang tia sáng xoay + hạt lấp lánh: vàng = thường, tím = bí mật.
+- Nhận huy hiệu mới: popup ghi tỉ lệ học sinh trong trung tâm đã có huy hiệu đó (vd "Chỉ 5% học sinh…").
+- Thẻ "🔮 Linh vật độc quyền Chú Thuật Sư": đạt 700 EXP trước 31/12, cô trao đầu tháng 1 (hiện tới hết 31/12).
+- Tà tu: luật mới mỗi tuần 40 câu Lý + 40 Hoá + 40 Sinh (câu của lượt đạt từ 70%), làm môn nào trước cũng được; sửa lỗi font chữ đỏ.
+- Giáo viên: chip "📺 Đóng vai HS" ở tab Lớp mở màn học sinh minh hoạ (không lưu gì) để chiếu hướng dẫn; nhấp nháy tới khi bấm lần đầu.
+- iPad nằm ngang: đóng thẻ thông báo thì các thẻ dồn lên, không để khoảng trống.
+- Trang quản trị: tải ảnh tự vẽ cho 6 nhánh Tà tu (5 mức mỗi nhánh).
+- (Máy chủ, đã chạy từ trước) Trừ EXP luyện đề của các lượt thách đấu cũ (9 em), cộng bù 15 EXP mỗi em; độ khó tự tính từ 5 lượt làm.
+
 ## 1.13.0 – 20/12/2026 23:45
 - Thách đấu: kết quả thắng/thua hiện ngay trên thẻ kết quả, cộng cả EXP thưởng.
 - Thách đấu: nhắn bạn sau trận bằng câu có sẵn (thắng / thua / hoà), mỗi bạn 1 lần mỗi trận.
