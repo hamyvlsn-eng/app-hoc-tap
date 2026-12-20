@@ -60,6 +60,7 @@ var CAUHINH_MAC_DINH = [
   ['ZOOM_NOI_NHIEU_HE_SO', 2, 'Chat: em có số tin nhắn KHÔNG phải trả lời (nói chuyện + spam) (không tính thả cảm xúc) gấp bao nhiêu lần trung bình lớp thì gắn "không tập trung trong giờ" (0 = tắt)'],
   ['ZOOM_NOI_NHIEU_TOI_THIEU', 5, 'Chat: phải có ít nhất bấy nhiêu tin không phải trả lời mới bị gắn "không tập trung trong giờ"'],
   ['TD_EXP_THANG', 25, 'Thách đấu: EXP cho người thắng (hoà: mỗi bạn một nửa)'],
+  ['TD_EXP_BAN_MOI', 10, 'Thách đấu: trận đầu tiên giữa 2 bạn, cả 2 được thêm bấy nhiêu EXP'],
   ['TD_EXP_TUCHOI', 10, 'Thách đấu: EXP mặc định cho người thách khi bạn từ chối / không trả lời'],
   ['TD_HAN_NGAY', 3, 'Thách đấu: số ngày chờ bạn nhận lời, quá hạn tính như từ chối'],
   ['TD_TOI_DA_NGAY', 3, 'Thách đấu: mỗi em gửi tối đa bao nhiêu lời thách mỗi ngày'],
@@ -6866,7 +6867,7 @@ var THD_TREU = ['Bạn sợ sao B-)', 'Không dám nhận lời à 😏', 'Hẹn
 
 function thdCH_() {
   var c = docCauHinh_(), so = function (k, md) { var v = Number(c[k]); return c[k] === '' || c[k] == null || !isFinite(v) ? md : v; };
-  return { thang: so('TD_EXP_THANG', 25), tuChoi: so('TD_EXP_TUCHOI', 10), han: so('TD_HAN_NGAY', 3), toiDa: so('TD_TOI_DA_NGAY', 3), soCau: so('TD_SO_CAU', 10) };
+  return { thang: so('TD_EXP_THANG', 25), tuChoi: so('TD_EXP_TUCHOI', 10), han: so('TD_HAN_NGAY', 3), toiDa: so('TD_TOI_DA_NGAY', 3), soCau: so('TD_SO_CAU', 10), banMoi: so('TD_EXP_BAN_MOI', 10) };
 }
 function thdTab_() { return modTtTaoTab_(THD_TAB, THD_HEAD, null); }
 function thdDoc_() {
@@ -7004,14 +7005,17 @@ function thdSauNop_(hs, de, soDung, giay, maLuot) {
   }
   if (o.DenMa === hs.ma && o.TrangThai === 'cho') {
     var kq = thdAiThang_(o.DungTu, o.GiayTu, soDung, giay), th = thdThuong_(kq, ch);
+    /* lần đầu 2 bạn đấu với nhau (chưa có trận xong nào giữa 2 bạn): cả 2 được thêm +banMoi EXP */
+    var banMoi = ch.banMoi > 0 && !thdDoc_().some(function (x) { return x.Ma !== o.Ma && x.TrangThai === 'xong' && ((x.TuMa === o.TuMa && x.DenMa === o.DenMa) || (x.TuMa === o.DenMa && x.DenMa === o.TuMa)); });
+    if (banMoi) th = [(Number(th[0]) || 0) + ch.banMoi, (Number(th[1]) || 0) + ch.banMoi];
     thdGhi_(o, { TrangThai: 'xong', LuotDen: maLuot, DungDen: soDung, GiayDen: giay, KetQua: kq, ThuongTu: th[0], ThuongDen: th[1] });
     if (th[1]) thdCongExp_(hs.ma, th[1]);
     if (th[0]) thdCongExp_(o.TuMa, th[0]);
     var tiSo = thdSo_(o.DungTu) + ' – ' + thdSo_(soDung), tenDen = modTtTenNgan_(hs.hoTen);
     try {
-      tbThem_([o.TuMa], { tieuDe: kq === 'tu' ? '🏆 Em thắng ' + tenDen + '!' : kq === 'den' ? '😅 ' + tenDen + ' thắng em rồi' : '🤝 Hoà với ' + tenDen, noiDung: 'Tỉ số ' + tiSo + (th[0] ? '. Em được +' + th[0] + ' EXP.' : '. Luyện thêm rồi thách lại nhé!'), loai: 'td', tag: 'td' });
+      tbThem_([o.TuMa], { tieuDe: kq === 'tu' ? '🏆 Em thắng ' + tenDen + '!' : kq === 'den' ? '😅 ' + tenDen + ' thắng em rồi' : '🤝 Hoà với ' + tenDen, noiDung: 'Tỉ số ' + tiSo + (th[0] ? '. Em được +' + th[0] + ' EXP' + (banMoi ? ' (có +' + ch.banMoi + ' đấu bạn mới)' : '') + '.' : '. Luyện thêm rồi thách lại nhé!'), loai: 'td', tag: 'td' });
     } catch (e) { }
-    return { xong: true, ma: o.Ma, ketQua: kq === 'den' ? 'thang' : kq === 'tu' ? 'thua' : 'hoa', thuong: th[1], tiSo: thdSo_(soDung) + ' – ' + thdSo_(o.DungTu), ten: thdTen_(o.TuMa) };
+    return { xong: true, ma: o.Ma, banMoi: banMoi ? ch.banMoi : 0, ketQua: kq === 'den' ? 'thang' : kq === 'tu' ? 'thua' : 'hoa', thuong: th[1], tiSo: thdSo_(soDung) + ' – ' + thdSo_(o.DungTu), ten: thdTen_(o.TuMa) };
   }
   return null;
 }

@@ -7329,7 +7329,7 @@ function luatMoiVe_() {
     var d = document.createElement('div');
     d.className = 'card lm-the';
     d.innerHTML = '<div class="lm-dau">📢 Luật mới từ 20/12</div><ul class="lm-ds">' +
-      '<li>⚔️ <b>Thách đấu:</b> chỉ bạn <b>thắng</b> được +25 EXP (hoà mỗi bạn một nửa). Làm đề thách đấu không cộng EXP luyện đề nữa.</li>' +
+      '<li>⚔️ <b>Thách đấu:</b> chỉ bạn <b>thắng</b> được +25 EXP (hoà mỗi bạn một nửa). Làm đề thách đấu không cộng EXP luyện đề nữa. Lần đầu đấu với một bạn mới: cả 2 được thêm +10 EXP.</li>' +
       '<li>🚪 <b>Rời khỏi bài khi thách đấu:</b> từ lần thứ 2, mỗi lần bị trừ 1 câu đúng.</li>' +
       '<li>⚡ <b>Câu trả lời dưới 2 giây</b> không được cộng EXP; lướt quá nửa đề thì cả lượt 0 EXP. Đọc kỹ rồi hãy chọn nhé!</li>' +
       '<li>✨ <b>Mới:</b> in đề ra giấy tự ôn, luyện nhiều phần một lúc, làm đề bằng bàn phím (A B C D, ← →), đeo huy hiệu ở avatar.</li>' +
@@ -8708,7 +8708,7 @@ function tdVe_() {
   var ds = m.nhan.concat(m.nhap, m.cho, m.xong);
   k.innerHTML = '<div class="sec"><h3>⚔️ Thách đấu</h3><span>' + (m.nhan.length ? m.nhan.length + ' lời mời' : '') + '</span></div>' +
     '<div class="card td-card">' + (co ? ds.map(dong).join('') : '') +
-    '<div class="muted small td-goiy">' + (co ? '' : 'Chưa có trận nào. ') + 'Vào tab <b>Lớp</b>, bấm vào một bạn → <b>⚔️ Thách đấu</b>. Ai đúng nhiều hơn được +' + m.expThang + ' EXP.</div></div>';
+    '<div class="muted small td-goiy">' + (co ? '' : 'Chưa có trận nào. ') + 'Vào tab <b>Lớp</b>, bấm vào một bạn → <b>⚔️ Thách đấu</b>. Ai đúng nhiều hơn được +' + m.expThang + ' EXP. Lần đầu đấu với một bạn mới: cả 2 được thêm +10 EXP.</div></div>';
   var neo = $('slot-luyen-top');
   if (neo && neo.parentNode) neo.parentNode.insertBefore(k, neo.nextSibling); else app.insertBefore(k, app.firstChild);
   Array.prototype.forEach.call(k.querySelectorAll('[data-td]'), function (b) {
@@ -8762,7 +8762,7 @@ function tdBaoTreu_() {
         /* hiện ngay trên thẻ kết quả: EXP thắng + câu nhắn có sẵn cho bạn kia */
         kq.exp = (Number(kq.exp) || 0) + (Number(t.thuong) || 0);
         kq.lyDo = (t.ketQua === 'thang' ? '🏆 Em thắng ' : t.ketQua === 'hoa' ? '🤝 Hoà với ' : '😅 Em thua ') + t.ten + ' · tỉ số ' + t.tiSo +
-          (t.thuong ? ' · +' + t.thuong + ' EXP thách đấu' : ' · Luyện thêm rồi thách lại bạn ấy nhé!');
+          (t.thuong ? ' · +' + t.thuong + ' EXP thách đấu' + (t.banMoi ? ' (có +' + t.banMoi + ' vì lần đầu đấu với bạn này)' : '') : ' · Luyện thêm rồi thách lại bạn ấy nhé!');
         TDX.kqMoi = t;
       }
     }, function () { });
