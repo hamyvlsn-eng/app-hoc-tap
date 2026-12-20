@@ -4,6 +4,15 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.12.0 – 20/12/2026 16:08
+- Làm đề bằng bàn phím: A B C D / 1 2 3 4 chọn đáp án, D·S hoặc 1·2 cho Đúng/Sai, ← → đổi câu, Enter câu sau.
+- Chống lướt: câu trả lời dưới 2 giây không cộng EXP, lướt quá nửa đề thì 0 EXP (Cấu hình GIAY_LUOT_CAU).
+- Rời bài trên iPad/iPhone (về màn hình chính) giờ được ghi nhận.
+- Huy hiệu đeo ở góc avatar, cả lớp thấy ở bảng xếp hạng.
+- Thanh thông báo "Luật mới từ 20/12" cho học sinh.
+- Thêm câu: bỏ ô gõ chương, chương tự điền theo bài đã chọn.
+- (Máy chủ, đã chạy từ trước) Thách đấu chỉ cộng EXP khi thắng; rời bài trong thách đấu trừ câu đúng (đã tính lại 4 trận cũ). Lớp chưa lưu Chương đã học tự giới hạn theo Kế hoạch dạy học. Bảng Toàn trung tâm bỏ danh sách chưa đăng nhập, ẩn tài khoản TNxxx. Sửa lỗi khớp nhầm Chương V / VI lớp 6.
+
 ## 1.11.0 – 20/12/2026 01:38
 - Kho đề › Khiếu nại: hiện câu trả lời của từng em (lượt gần nhất trước khi khiếu nại) kèm đúng / sai.
 - Lệnh chép cho AI: chia câu theo chương (và bài) SGK KHTN 6–9, mỗi nhóm có dòng ## Chương … / ### Bài ….
