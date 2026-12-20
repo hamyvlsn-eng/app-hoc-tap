@@ -1016,6 +1016,7 @@ function chamCau_(cau, tl) {
   if (cau.Loai === 'DS') {
     var da = String(cau.DapAn).toUpperCase().replace(/D/g, 'Đ'), t = tl.toUpperCase().replace(/D/g, 'Đ'), n = 0;
     for (var i = 0; i < da.length; i++) if (t[i] === da[i]) n++;
+    if (da.length === 4) return [0, 0.1, 0.25, 0.5, 1][n];   /* như thi THPT: đúng 1/2/3/4 ý = 10% / 25% / 50% / 100% */
     return da.length ? n / da.length : 0;
   }
   if (cau.Loai === 'TLN') {
