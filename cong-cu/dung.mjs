@@ -25,6 +25,8 @@ const nhanBeta = '<div style="position:fixed;left:8px;bottom:8px;z-index:2147483
 fs.mkdirSync(path.join(DOCS, 'beta'), { recursive: true });
 fs.writeFileSync(path.join(DOCS, 'beta', 'index.html'), (function (h) { h = h.replace(/<head>/i, '<head><base href="../">'); const k = h.toLowerCase().lastIndexOf('</body>'); return k < 0 ? h + nhanBeta : h.slice(0, k) + nhanBeta + h.slice(k + 7); })(idx));
 if (process.env.UP === '1' || !fs.existsSync(path.join(DOCS, 'index.html'))) fs.writeFileSync(path.join(DOCS, 'index.html'), idx);
+/* nhật ký phiên bản cho trang quản trị: chỉ thay khi up bản chính thức */
+if (process.env.UP === '1' || !fs.existsSync(path.join(DOCS, 'phien-ban.md'))) fs.copyFileSync(path.join(GOC, 'PHIEN-BAN.md'), path.join(DOCS, 'phien-ban.md'));
 for (const f of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(BG, 'phat-hanh', f), path.join(DOCS, f));
 fs.cpSync(path.join(BG, 'phat-hanh', 'anh'), path.join(DOCS, 'anh'), { recursive: true });
 let qt = fs.readFileSync(path.join(GOC, 'cong-cu', 'quan-tri.html'), 'utf8').replace('__API__', api);

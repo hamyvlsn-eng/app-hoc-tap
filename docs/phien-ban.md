@@ -1,0 +1,131 @@
+# App Học Tập – các phiên bản
+
+Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một phiên bản.
+Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
+Số phiên bản hiện ở cuối màn Tôi của học sinh.
+
+## 1.13.0 – 20/12/2026 23:45
+- Thách đấu: kết quả thắng/thua hiện ngay trên thẻ kết quả, cộng cả EXP thưởng.
+- Thách đấu: nhắn bạn sau trận bằng câu có sẵn (thắng / thua / hoà), mỗi bạn 1 lần mỗi trận.
+- Thách đấu: trận đầu tiên giữa 2 bạn, cả 2 được thêm +10 EXP (Cấu hình TD_EXP_BAN_MOI).
+- Khiếu nại: thầy cô gõ lời nhắn giải thích gửi các em khi xử lí.
+- (Máy chủ) Câu Đúng/Sai 4 ý chấm theo thang THPT: 1/2/3/4 ý đúng = 10/25/50/100%.
+- (Máy chủ) Luyện đề và thách đấu ưu tiên câu em chưa làm, câu cả trung tâm ít làm.
+- (Máy chủ) Tà tu: đề luyện phải đạt từ 70% mới tính; tài khoản TNxxx luôn đủ điều kiện để thầy cô xem thử.
+- Trang quản trị: thêm mục 🆕 Phiên bản, tự cập nhật mỗi lần up.
+
+## 1.12.0 – 20/12/2026 16:08
+- Làm đề bằng bàn phím: A B C D / 1 2 3 4 chọn đáp án, D·S hoặc 1·2 cho Đúng/Sai, ← → đổi câu, Enter câu sau.
+- Chống lướt: câu trả lời dưới 2 giây không cộng EXP, lướt quá nửa đề thì 0 EXP (Cấu hình GIAY_LUOT_CAU).
+- Rời bài trên iPad/iPhone (về màn hình chính) giờ được ghi nhận.
+- Huy hiệu đeo ở góc avatar, cả lớp thấy ở bảng xếp hạng.
+- Thanh thông báo "Luật mới từ 20/12" cho học sinh.
+- Thêm câu: bỏ ô gõ chương, chương tự điền theo bài đã chọn.
+- (Máy chủ, đã chạy từ trước) Thách đấu chỉ cộng EXP khi thắng; rời bài trong thách đấu trừ câu đúng (đã tính lại 4 trận cũ). Lớp chưa lưu Chương đã học tự giới hạn theo Kế hoạch dạy học. Bảng Toàn trung tâm bỏ danh sách chưa đăng nhập, ẩn tài khoản TNxxx. Sửa lỗi khớp nhầm Chương V / VI lớp 6.
+
+## 1.11.0 – 20/12/2026 01:38
+- Kho đề › Khiếu nại: hiện câu trả lời của từng em (lượt gần nhất trước khi khiếu nại) kèm đúng / sai.
+- Lệnh chép cho AI: chia câu theo chương (và bài) SGK KHTN 6–9, mỗi nhóm có dòng ## Chương … / ### Bài ….
+- Đọc đề (chữ dán hoặc file Word): dòng ## Chương / ### Bài tự điền chương, bài cho từng câu.
+
+## 1.10.0 – 20/12/2026 01:30
+- Học sinh: "🖨 In đề ra giấy tự ôn" – tự chọn phần + số câu (10–40), in theo mẫu có logo; không kèm đáp án, không chấm, không cộng điểm; tối đa 5 đề/ngày.
+- Học sinh: "🧩 Luyện nhiều phần một lúc" – chọn nhiều chương/bài cùng lúc (menu Lý ▾ Hoá ▾ Sinh ▾ + ô tích), đề 10 câu có cộng EXP.
+- Bộ chọn bài tự tích sẵn: lần chọn trước của em, nếu chưa có thì bài mới học gần nhất mỗi môn (theo Kế hoạch dạy học).
+- Kho đề: gửi file Word có hình → ảnh tự tải lên và gắn đúng câu; đọc được file viết sẵn theo mẫu thẻ [TN]/[DS]/[DIEN]…
+- Dữ liệu: gắn bài cho 311 câu chưa có bài, sửa chương/môn cho 69 câu xếp nhầm.
+
+## 1.9.1 – 16/12/2026 15:57 (patch)
+- Kết quả bài: câu em chưa làm thì ẩn đáp án và lời giải.
+- iPad / điện thoại: chạm 2 lần hoặc chạm ô nhập không tự phóng to.
+- Điện thoại: tên trung tâm trên thanh đầu 1 dòng; thẻ chào học sinh mới (giáo viên) gọn hơn.
+- Huy hiệu bí mật: 1 hàng lướt ngang, mỗi lần thấy 6 huy hiệu.
+- Chuỗi 7–29 ngày: lửa xanh dương (trước gần giống màu cam).
+
+## 1.9.0 – 16/12/2026 12:19
+- Màn chào mừng "Góc học tập VLSN" trước trang đăng nhập: thẻ nảy lên, pháo hoa màu thương hiệu, nút "Khám phá ngay"; ẩn thanh trên cho thoáng. Xem lại: thêm ?chao=1 vào link.
+- Thanh trên: 3 nút âm thanh / thông báo / sáng tối một hàng trên điện thoại; nút đang tắt chuyển xám nhạt; nhãn "Học tập VLSN" rõ hơn.
+- Linh vật tự vẽ: ảnh nét hơn (bỏ co giãn, đổ bóng động), linh vật cô thêm hiện cho học sinh chọn; ảnh tĩnh nhún nhẹ, ảnh động GIF/APNG/WebP giữ chuyển động.
+- Thách đấu: bạn đang làm đề thì người được thách thấy "Bạn ấy đang làm đề…", không còn lỗi "Lời thách đấu không còn".
+- Quản trị: thêm linh vật mới, công tắc dùng ảnh tự vẽ / hình mặc định. Trang riêng "Tạo linh vật cử động" để làm ảnh động.
+
+## 1.8.1 – 15/12/2026 14:03 (patch)
+- Rời bài: lần 1 chỉ nhắc, không trừ EXP; lần 2 −5, lần 3 −10, lần 4 −15… (cộng dồn 0, 5, 15, 30…); không làm EXP của bài âm.
+
+## 1.8.0 – 15/12/2026 13:59
+- Rời bài: theo dõi ở mọi đề (tự luyện, thách đấu, đề cô giao); trừ EXP luỹ tiến lần 1 −5, lần 2 −10, lần 3 −15…; trừ quá EXP của bài thì bài còn 0, không âm. Màn kết quả ghi rõ số bị trừ.
+- Ảnh linh vật tự vẽ: trang quản trị tab 🐉 Ảnh linh vật, tải ảnh theo từng mức tiến hoá (ảnh mức k dùng cho mức k trở lên); app tự dùng ảnh mới ở mọi chỗ có linh vật.
+- Hướng dẫn lần đầu nhớ theo từng tài khoản (không theo máy); bảng thách đấu, chúc mừng, lời nhắn thầy cô đợi hướng dẫn xong mới hiện.
+
+## 1.7.1 – 15/12/2026 13:38 (patch)
+- Lịch sử cộng/trừ: Xem lại hiện đúng điểm từng em (trước đó lấy điểm em đầu cho cả lớp); lần mỗi em một số điểm thì hiện vòng +, có em bị trừ thì thêm vòng −.
+- Trang quản trị: tab 📈 Học sinh vào app (đã vào / chưa vào, em mới theo tuần, theo lớp); thứ Hai 7 giờ báo số em mới tuần trước cho giáo viên quản trị.
+
+## 1.7.0 – 15/12/2026 13:32
+**Giáo viên**
+- Học sinh vào app lần đầu: màn Lớp hiện "Lớp …: [tên] vừa đăng nhập lần đầu, thầy cô hãy chào em ấy 1 câu nhé!" kèm nút 👋 Gửi lời chào (mẫu cố định, xưng Cô/Thầy); giáo viên chỉ thấy em ở lớp mình; có thông báo đẩy.
+- Lịch sử cộng/trừ: nút Xem lại, hiện từng em và số điểm mỗi em.
+- Ô Cả lớp căn giữa.
+
+**Kho đề**
+- In đề: logo đầu trang, logo chìm, ô Họ tên – Lớp – Thời gian, đáp án A–D xếp cột, bảng Đúng/Sai; bỏ ngày giờ / about:blank / số trang ở 4 góc.
+- Bộ đề: nút Đổi tên.
+- Thêm câu: khung "Chương còn thiếu câu" (mục tiêu 40 câu / chương / môn / lớp), bấm chương để chọn sẵn ở ô thêm câu.
+- Tạo đề ngẫu nhiên: ô "Lớp đã học" tích theo chương / bài, thu gọn khi chưa mở.
+
+## 1.6.0 – 15/12/2026 12:37
+**Cộng điểm**
+- Tab Zoom đổi tên thành ➕ Cộng điểm, gồm 💬 Chat Zoom và 🎯 Quiz.
+- Quiz: đọc ảnh, PDF (quiz.com), Excel (Wayground/Quizizz). Cộng cho em đạt ngưỡng 60% / 75% / số tự gõ, mặc định +1.
+- Quiz: em bị văng ra rồi vào làm tiếp thì cộng dồn các lượt.
+- Nhớ tên Zoom/quiz ngay khi gán, dùng chung giữa các lớp em đó học.
+- Em bỏ quá 40% câu quiz nhận lời nhắn riêng ở màn Tôi.
+
+**Học sinh**
+- Bấm Nộp bài hiện hộp "Em chắc chắn muốn nộp bài?".
+- Nút "Khiếu nại câu này" dưới nút Nộp bài và ở màn kết quả, chọn lí do (đáp án sai, không đúng lớp/chương, đề thiếu dữ kiện, hình lỗi, lỗi khác).
+- Mở app lần đầu không còn bật chúc mừng huy hiệu đã có từ trước; bảng chúc mừng đợi hướng dẫn xong mới hiện.
+
+**Kho đề (giáo viên)**
+- Tab ⚑ Khiếu nại: xem câu bị khiếu nại, sửa/bỏ/chuyển lớp ngay tại đó, bấm "Đã sửa xong" hoặc "Câu đúng" để nhắn lại cho các em.
+- Mỗi câu có nút ✏️ Sửa, 🚫 Bỏ / ↩ Bật lại, 🔀 Không thuộc lớp/môn này?.
+- Sửa câu: đổi lớp/môn thì danh sách chương, bài đổi theo; chương luôn khớp theo bài.
+- 🎲 Tạo đề ngẫu nhiên: chọn môn (có Hoá + Sinh), số câu, 4 mức độ khó (Khởi động, Vững vàng, Tăng tốc, Chinh phục), tích chương/bài lớp đã học; xem trước, đổi từng câu rồi tạo bộ đề.
+- Gắn bài: câu đã gắn bài xuống cuối danh sách.
+
+**Sửa lỗi**
+- Giáo viên đăng nhập bằng mã (GV005…) không vào được do mật khẩu nằm ở dòng phụ.
+- Sửa 93 câu có bài nhưng lệch chương trong ngân hàng câu.
+
+## 1.5.1 – 15/12/2026 07:26 (patch)
+- Rời bài trên iPad chỉ tính 1 lần (trước bị tính 2 lần rồi tự nộp).
+
+## 1.5.0 – 15/12/2026 07:18
+- Thông báo đẩy, thách đấu.
+- Bạn chưa đăng nhập vẫn hiện trong lớp và bảng xếp hạng (tên + quả trứng, điểm khoá).
+- iPad nằm ngang chia 2 cột; sửa lỗi lặp nút "Hướng dẫn".
+- Ô điểm chữ trắng trên nền xanh.
+
+## 1.4.0 – 14/12/2026 18:09
+- Zoom: nhận tin rác và em nói chuyện nhiều.
+- Kho đề: giao đề, ảnh trong câu, báo câu trùng, độ khó, hẹn giờ, theo dõi rời bài.
+- Hướng dẫn từng bước cho học sinh và giáo viên.
+- Nút Thoát trên đầu; thử thách theo lớp 60 câu/bạn; màn EXP cho giáo viên.
+- Huy hiệu chuỗi; lịch sử điểm lớp cho học sinh.
+
+## 1.3.0 – 13/12/2026 15:02
+- Chọn buổi khi cộng điểm chat Zoom.
+- Nhắc việc sau buổi học; nút chấm bài với Claude.
+
+## 1.2.1 – 09/12/2026 23:51 (patch)
+- Sửa lỗi nộp bài (vé đề).
+- Thẻ Nhiệm vụ chuyển sang Luyện đề; nút chọn/bỏ chọn ở Zoom.
+
+## 1.2.0 – 08/12/2026 15:54
+- Nút Sửa câu ở Kho đề; phông chữ Nunito; lưới học sinh màn giáo viên đều ô.
+
+## 1.1.0 – 08/12/2026 09:11
+- Bỏ nhãn BETA; độ khó / chương riêng từng câu; xếp hạng "Lớp em" tính theo từng lớp.
+
+## 1.0.0 – 05/12/2026
+- Bản đầu tiên chạy trên Supabase.

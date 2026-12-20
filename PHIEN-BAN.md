@@ -4,6 +4,16 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.13.0 – 20/12/2026 23:45
+- Thách đấu: kết quả thắng/thua hiện ngay trên thẻ kết quả, cộng cả EXP thưởng.
+- Thách đấu: nhắn bạn sau trận bằng câu có sẵn (thắng / thua / hoà), mỗi bạn 1 lần mỗi trận.
+- Thách đấu: trận đầu tiên giữa 2 bạn, cả 2 được thêm +10 EXP (Cấu hình TD_EXP_BAN_MOI).
+- Khiếu nại: thầy cô gõ lời nhắn giải thích gửi các em khi xử lí.
+- (Máy chủ) Câu Đúng/Sai 4 ý chấm theo thang THPT: 1/2/3/4 ý đúng = 10/25/50/100%.
+- (Máy chủ) Luyện đề và thách đấu ưu tiên câu em chưa làm, câu cả trung tâm ít làm.
+- (Máy chủ) Tà tu: đề luyện phải đạt từ 70% mới tính; tài khoản TNxxx luôn đủ điều kiện để thầy cô xem thử.
+- Trang quản trị: thêm mục 🆕 Phiên bản, tự cập nhật mỗi lần up.
+
 ## 1.12.0 – 20/12/2026 16:08
 - Làm đề bằng bàn phím: A B C D / 1 2 3 4 chọn đáp án, D·S hoặc 1·2 cho Đúng/Sai, ← → đổi câu, Enter câu sau.
 - Chống lướt: câu trả lời dưới 2 giây không cộng EXP, lướt quá nửa đề thì 0 EXP (Cấu hình GIAY_LUOT_CAU).

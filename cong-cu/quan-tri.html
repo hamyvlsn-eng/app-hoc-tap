@@ -15,6 +15,7 @@ header a{color:#9ee6cf}
 main{max-width:1180px;margin:0 auto;padding:16px}
 nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 nav.tabs button{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+details.pb{border-top:1px solid var(--line);padding:10px 0}details.pb summary{cursor:pointer;font-size:15px}details.pb ul{margin:8px 0 0;padding-left:20px;line-height:1.5}
 nav.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .card h2{font-size:16px;margin:0 0 10px}
@@ -141,10 +142,10 @@ function tai() {
 }
 
 function ve() {
-  var tabs = [['chuc-nang', '🧰 Chức năng'], ['sheet-lop', '📗 Sheet lớp'], ['du-lieu', '🗂 Dữ liệu'], ['chuyen', '🔁 Chuyển / sao lưu'], ['vao-app', '📈 Học sinh vào app'], ['lv-anh', '🐉 Ảnh linh vật'], ['nhat-ky', '📜 Nhật ký']];
+  var tabs = [['chuc-nang', '🧰 Chức năng'], ['sheet-lop', '📗 Sheet lớp'], ['du-lieu', '🗂 Dữ liệu'], ['chuyen', '🔁 Chuyển / sao lưu'], ['vao-app', '📈 Học sinh vào app'], ['lv-anh', '🐉 Ảnh linh vật'], ['phien-ban', '🆕 Phiên bản'], ['nhat-ky', '📜 Nhật ký']];
   $('m').innerHTML = '<nav class="tabs">' + tabs.map(function (x) { return '<button data-t="' + x[0] + '"' + (x[0] === TAB ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</nav><div id="trang"></div>';
   Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.onclick = function () { TAB = b.dataset.t; ve(); }; });
-  ({ 'chuc-nang': veChucNang, 'sheet-lop': veSheetLop, 'du-lieu': veDuLieu, 'chuyen': veChuyen, 'vao-app': veVaoApp, 'lv-anh': veLvAnh, 'nhat-ky': veNhatKy })[TAB]($('trang'));
+  ({ 'chuc-nang': veChucNang, 'sheet-lop': veSheetLop, 'du-lieu': veDuLieu, 'chuyen': veChuyen, 'vao-app': veVaoApp, 'lv-anh': veLvAnh, 'phien-ban': vePhienBan, 'nhat-ky': veNhatKy })[TAB]($('trang'));
 }
 
 /* ---------- Chức năng (thay menu "App Học Tập" của Google Sheet) ---------- */
@@ -487,6 +488,21 @@ function veLvAnh(el, dl) {
       api('lv-moi', { viecLv: 'an', lv: { id: b.dataset.lvan, an: an } }).then(function (r) { if (!r.ok) throw new Error(r.loi); veLvAnh(el, r); }).catch(function (e) { alert(e.message); });
     };
   });
+}
+
+/* ---------- Phiên bản: đọc phien-ban.md (tự sinh mỗi lần "up" bản chính thức) ---------- */
+function vePhienBan(el) {
+  el.innerHTML = '<div class="card"><p class="muted">Đang tải…</p></div>';
+  fetch('phien-ban.md?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('Chưa có nhật ký phiên bản.'); return r.text(); }).then(function (md) {
+    var khoi = md.split(/\n(?=## )/).filter(function (k) { return /^## /.test(k); });
+    var dong = function (t) { return esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>'); };
+    el.innerHTML = '<div class="card"><h2>🆕 Phiên bản bản chính thức</h2><p class="muted small" style="margin-top:0">Tự cập nhật mỗi lần đưa bản mới lên web học sinh. Mới nhất ở trên cùng.</p>' +
+      khoi.map(function (k, i) {
+        var ls = k.split('\n'), tieu = ls[0].replace(/^##\s*/, '');
+        var ds = ls.slice(1).filter(function (x) { return /^\s*-\s+/.test(x); }).map(function (x) { return '<li>' + dong(x.replace(/^\s*-\s+/, '')) + '</li>'; }).join('');
+        return '<details class="pb"' + (i < 2 ? ' open' : '') + '><summary><b>' + dong(tieu) + '</b>' + (i === 0 ? ' <span class="chip g">Đang chạy</span>' : '') + '</summary><ul>' + ds + '</ul></details>';
+      }).join('') + '</div>';
+  }).catch(function (e) { el.innerHTML = '<div class="tin loi">⚠️ ' + esc(e.message) + '</div>'; });
 }
 
 function veNhatKy(el) {
