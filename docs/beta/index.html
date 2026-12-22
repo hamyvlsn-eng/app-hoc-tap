@@ -1373,8 +1373,9 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 @keyframes kkRun{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-4px) rotate(-6deg)}75%{transform:translateX(4px) rotate(6deg)}}
 .kk-emo.trung{animation:kkTrung .6s ease-out}
 @keyframes kkTrung{0%{transform:scale(.4) rotate(-20deg)}60%{transform:scale(1.2) rotate(10deg)}100%{transform:none}}
-.kk-kiembay{position:absolute;right:-30px;bottom:-6px;font-size:46px;animation:kkChem .45s ease-in infinite alternate;display:inline-block}
-@keyframes kkChem{from{transform:rotate(-40deg) translate(20px,-14px)}to{transform:rotate(30deg) translate(-16px,6px)}}
+.kk-kiembay{position:absolute;right:-34px;bottom:-30px;width:34px;height:136px;transform-origin:50% 92%;animation:kkChem .4s ease-in infinite alternate;pointer-events:none}
+.kk-kiemdai{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+@keyframes kkChem{from{transform:rotate(25deg)}to{transform:rotate(-70deg)}}
 .kk-khienlac{animation:kkTrung .6s ease-out}
 .kk-2nut{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .kk-2nut .btn{margin:0}
@@ -7297,6 +7298,11 @@ function kkSoHai_() {
   try { i = (Number(localStorage.getItem('kk_mat')) || 0) % KK_SO.length; localStorage.setItem('kk_mat', String(i + 1)); } catch (e) { i = Math.floor(Math.random() * KK_SO.length); }
   return KK_SO[i];
 }
+/* kiếm dài vẽ bằng SVG (emoji 🗡️ là dao găm ngắn) */
+var KK_KIEM = '<svg class="kk-kiemdai" viewBox="0 0 40 160" aria-hidden="true"><defs><linearGradient id="kkLuoi" x1="0" x2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset=".5" stop-color="#b8c4d2"/><stop offset="1" stop-color="#8795a8"/></linearGradient></defs>' +
+  '<path d="M20 2 L27 16 L27 112 L13 112 L13 16 Z" fill="url(#kkLuoi)" stroke="#5c6b7e" stroke-width="1.5"/><line x1="20" y1="10" x2="20" y2="110" stroke="#7d8a9b" stroke-width="1.2"/>' +
+  '<rect x="3" y="111" width="34" height="8" rx="4" fill="#d4a017" stroke="#8a6400" stroke-width="1.5"/><rect x="16" y="119" width="8" height="28" rx="3" fill="#7b4a26" stroke="#4d2c12" stroke-width="1.5"/>' +
+  '<circle cx="20" cy="152" r="6" fill="#d4a017" stroke="#8a6400" stroke-width="1.5"/></svg>';
 function kkHoiTanCong_(ma, ten) {
   var m = kkDuLieu_() || { exp: 20 }, sq = kkSoHai_();
   hienOver('<div class="card kk-hop"><span class="kk-trungkhung" id="kkMat">' + kkEmo_(sq[0], sq[1], 'run') + '</span><div id="kkNoi">' +
@@ -7307,12 +7313,13 @@ function kkHoiTanCong_(ma, ten) {
   $('kkThoi').onclick = dong;
   $('kkDanh').onclick = function () {
     var mat = $('kkMat'), noi = $('kkNoi'), bd = Date.now();
-    mat.insertAdjacentHTML('beforeend', '<span class="kk-kiembay">🗡️</span>');
+    mat.insertAdjacentHTML('beforeend', '<span class="kk-kiembay">' + KK_KIEM + '</span>');
     noi.innerHTML = '<h3>Đang tấn công ' + esc(ten) + '…</h3>';
     call('modKkTanCong', [S.token, ma]).then(function (r) {
       setTimeout(function () {
         KKX.cheDo = false;
         var k = mat.querySelector('.kk-kiembay'); if (k) k.remove();
+        var e0 = mat.querySelector('.kk-emo'); if (e0) { e0.classList.remove('run'); var im = e0.querySelector('img'); if (im) im.src = im.src.replace('/512.webp', '/emoji.svg'); }
         mat.insertAdjacentHTML('beforeend', r.kq === 'chan' ? '<span class="kk-khienbat">🛡️</span>' : kkEmo_('1f4a5', '💥', 'no'));
         noi.innerHTML = '<h3>' + (r.kq === 'chan' ? esc(r.ten) + ' đã đỡ được!' : 'Trúng đòn! 💥') + '</h3><p>' +
           (r.kq === 'chan' ? 'Bạn ấy có Khiên nên đòn bị chặn. Mai thử lại nhé!' : esc(r.ten) + ' −' + r.exp + ' EXP · em <b class="kk-cong">+' + r.exp + ' EXP</b>') +
