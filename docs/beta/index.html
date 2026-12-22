@@ -7319,9 +7319,12 @@ function kkHoiTanCong_(ma, ten) {
       setTimeout(function () {
         KKX.cheDo = false;
         var k = mat.querySelector('.kk-kiembay'); if (k) k.remove();
-        var e0 = mat.querySelector('.kk-emo'); if (e0) { e0.classList.remove('run'); var im = e0.querySelector('img'); if (im) im.src = im.src.replace('/512.webp', '/emoji.svg'); }
-        mat.insertAdjacentHTML('beforeend', r.kq === 'chan' ? '<span class="kk-khienbat">🛡️</span>' : kkEmo_('1f4a5', '💥', 'no'));
-        noi.innerHTML = '<h3>' + (r.kq === 'chan' ? esc(r.ten) + ' đã đỡ được!' : 'Trúng đòn! 💥') + '</h3><p>' +
+        var e0 = mat.querySelector('.kk-emo');
+        if (r.kq === 'chan') {
+          if (e0) { e0.classList.remove('run'); var im = e0.querySelector('img'); if (im) im.src = im.src.replace('/512.webp', '/emoji.svg'); }
+          mat.insertAdjacentHTML('beforeend', '<span class="kk-khienbat">🛡️</span>');
+        } else mat.innerHTML = kkEmo_('1f635', '😵', 'trung');
+        noi.innerHTML = '<h3>' + (r.kq === 'chan' ? esc(r.ten) + ' đã đỡ được!' : 'Trúng đòn!') + '</h3><p>' +
           (r.kq === 'chan' ? 'Bạn ấy có Khiên nên đòn bị chặn. Mai thử lại nhé!' : esc(r.ten) + ' −' + r.exp + ' EXP · em <b class="kk-cong">+' + r.exp + ' EXP</b>') +
           '</p><button type="button" class="btn" id="kkOk">OK</button>';
         $('kkOk').onclick = function () { dong(); taiDuLieu(true); };
