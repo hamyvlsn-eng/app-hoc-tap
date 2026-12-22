@@ -1576,7 +1576,7 @@ var API = {
         ds = exp.map(function (r) { return [String(r[0]), r[1], r[2], Number(r[col]) || 0, Number(r[6]) || 0]; });
       }
       ds = ds.filter(function (r) { return r[3] > 0; }).sort(function (a, b) { return b[3] - a[3]; });
-      try { cache.put(key, JSON.stringify(ds), 300); } catch (e) { }
+      try { cache.put(key, JSON.stringify(ds), 60); } catch (e) { }   /* 60 giây: số EXP vừa nộp bài ở trang Tôi khớp bảng nhanh hơn (trước là 5 phút) */
     }
     var deoHH = typeof hhDeoDoc_ === 'function' ? hhDeoDoc_() : {};
     function bang(list) {
