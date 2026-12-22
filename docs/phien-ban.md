@@ -4,6 +4,14 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.15.0 – 22/12/2026 20:15
+- 🔔 Hộp thông báo kiểu Facebook: chuông có số đỏ đếm tin chưa đọc, bấm xem các tin 30 ngày qua (được cộng điểm, thách đấu, đề mới, lời nhắn…), kể cả em chưa bật thông báo trên máy. Nút bật/tắt báo lên điện thoại chuyển xuống cuối hộp. Giáo viên cũng có.
+- Câu điền từ: gỡ từ xong thì từ chọn tiếp điền vào ô trống đầu tiên (trước đây rơi vào ô vừa bấm nên dễ bị đảo thứ tự).
+- Bảng xếp hạng: 3 ô đổi tên "EXP luyện đề tuần · EXP tháng · Tổng EXP", có dòng giải thích mỗi ô tính gì; bảng cập nhật sau khoảng 1 phút (trước 5 phút).
+- Trang Tôi tự tải lại số EXP khi quay lại app sau ≥ 2 phút hoặc mở tab Xếp hạng → khớp bảng xếp hạng.
+- Chú Thuật Sư: em đạt 700 EXP tháng 12 được mở linh vật từ 1/1 (danh sách tự cập nhật mỗi lần đồng bộ).
+- (Chưa mở cho học sinh, chỉ ở bản beta) Kiếm & Khiên.
+
 ## 1.14.0 – 21/12/2026 03:30
 - Huy hiệu đang đeo bay lơ lửng cạnh linh vật; huy hiệu ở avatar (cả bảng xếp hạng) có hào quang tia sáng xoay + hạt lấp lánh: vàng = thường, tím = bí mật.
 - Nhận huy hiệu mới: popup ghi tỉ lệ học sinh trong trung tâm đã có huy hiệu đó (vd "Chỉ 5% học sinh…").
