@@ -1856,6 +1856,32 @@ html body .badges.fx-an{display:grid!important;grid-template-columns:none!import
   -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:6px;scrollbar-width:thin}
 html body .badges.fx-an > *{scroll-snap-align:start;min-width:0}
 html body .badges.fx-an > *:nth-child(6n+1){scroll-snap-align:start}
+/* mod_zzgdm.css */
+/* Giao diện mới (beta): chỉ có tác dụng khi <html class="gdm"> (mod_zzgdm.js bật ở /beta/). Tệp tên zz để ghép sau cùng. */
+html.gdm[data-theme=light]{--bg:#F8FAFC;--card:#FFFFFF;--card2:#F1F5F9;--line:#E2E8F0;--edge:#E2E8F0;--ink:#0F172A;--muted:#64748B;--primary:#0F766E;--primary-ink:#FFFFFF;--primary-soft:#CCFBF1;--mint:#0F766E;--glow:transparent;--shadow:0 1px 2px rgba(15,23,42,.05);--r:20px}
+html.gdm:not([data-theme=light]){--bg:#0B1220;--card:#131C2E;--card2:#1B2539;--line:#26324A;--edge:#26324A;--ink:#E2E8F0;--muted:#94A3B8;--primary:#2DD4BF;--primary-ink:#042F2E;--primary-soft:rgba(45,212,191,.14);--mint:#2DD4BF;--glow:transparent;--shadow:none;--r:20px}
+html.gdm body{font-family:'Be Vietnam Pro',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg)}
+html.gdm .card{border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow)}
+html.gdm .btn{background:var(--primary);color:var(--primary-ink);box-shadow:none;border-radius:14px;font-weight:700}
+html.gdm .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+html.gdm .brand{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+html.gdm .chip{border-radius:999px}
+html.gdm .nav{background:var(--card)!important;border-top:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+html.gdm .nav button{font-weight:600;color:var(--muted)}
+html.gdm .nav button b{filter:none;opacity:1;line-height:0;height:24px;display:flex;align-items:center}
+html.gdm .nav button.on{color:var(--primary);font-weight:700}
+html.gdm .nav button.on b svg{stroke-width:2.4}
+/* Máy tính: thanh chuyển trang thành menu dọc bên trái */
+@media (min-width:1100px){
+  html.gdm body{padding-left:240px}
+  html.gdm .nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:240px;max-width:none;margin:0;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding:110px 14px 20px;z-index:20;box-sizing:border-box}
+  html.gdm .nav::before{content:'Vật Lý Siêu Nhẩm';position:absolute;top:34px;left:24px;right:16px;font-size:17px;font-weight:800;color:var(--ink)}
+  html.gdm .nav::after{content:'HỌC TẬP VLSN';position:absolute;top:16px;left:24px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--primary)}
+  html.gdm .nav div{flex-direction:column;max-width:none;gap:4px;margin:0}
+  html.gdm .nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:15px;border-radius:12px;position:relative}
+  html.gdm .nav button.on{background:var(--primary-soft)}
+  html.gdm .nav button:hover:not(.on){background:var(--card2)}
+}
 </style>
 </head>
 <body>
@@ -9650,6 +9676,34 @@ onHook('sau_ve', function () {
 });
 window.addEventListener('resize', hcHen_);
 window.addEventListener('orientationchange', function () { setTimeout(hcXep, 300); });
+/* ---------- Giao diện mới (bản beta): kiểu Tailwind, phông Be Vietnam Pro, thanh chuyển trang biểu tượng nét ----------
+   Chỉ bật ở bản beta (đường dẫn /beta/) hoặc tệp thử trên máy; bản chính thức giữ nguyên. CSS: mod_zzgdm.css (html.gdm). */
+var GDM_BAT = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
+var GDM_ICON = {
+  toi: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  lop: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  hoc: '<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  luyen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
+};
+function gdmNav_() {
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button[data-tab]'), function (b) {
+    var i = GDM_ICON[b.dataset.tab], o = b.querySelector('b');
+    if (!i || !o || o.dataset.gdm) return;
+    o.dataset.gdm = '1';
+    o.innerHTML = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + i + '</svg>';
+  });
+}
+if (GDM_BAT) {
+  document.documentElement.classList.add('gdm');
+  try {
+    var gdmL = document.createElement('link');
+    gdmL.rel = 'stylesheet';
+    gdmL.href = 'https:/' + '/fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap';
+    document.head.appendChild(gdmL);
+  } catch (e) { }
+  gdmNav_();
+  onHook('sau_ve', function () { gdmNav_(); });
+}
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {
