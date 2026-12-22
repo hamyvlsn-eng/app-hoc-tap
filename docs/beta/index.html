@@ -1331,6 +1331,32 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 .kn-link:hover,.kn-link:active,.kn-link:focus-visible{text-decoration:underline;color:var(--ink)}
 .kn-link.da{color:var(--muted);text-decoration:none}
 .kn-kq{margin:6px 0 0 auto;margin-right:auto}
+/* mod_kiemkhien.css */
+#app[data-v=luyen] > #kkKhung{column-span:all;-webkit-column-span:all}
+.kk-card{padding:12px 14px}
+.kk-tieu{font-weight:700;margin-bottom:10px}
+.kk-chon{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kk-vat{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;text-align:center;transition:transform .15s,border-color .15s}
+.kk-vat:hover{transform:translateY(-2px);border-color:var(--primary)}
+.kk-vat b{font-size:16px}
+.kk-ic{font-size:34px;line-height:1}
+.kk-dang{display:flex;align-items:center;gap:12px}
+.kk-dang .sp{flex:1;min-width:0}
+.kk-card .kk-nut{flex:none;width:auto;margin:0;padding:9px 16px}
+.kk-dang .sp{text-align:left}
+.kk-khoa{display:grid;gap:8px}
+.kk-thanh{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.kk-thanh i{display:block;height:100%;background:linear-gradient(90deg,#f08c00,#e03131);border-radius:9px}
+.kk-lsk{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+.kk-ls{display:flex;justify-content:space-between;gap:8px;padding:4px 0;align-items:center}
+.kk-tru{color:#e03131;font-weight:800}
+.kk-cong{color:#2b8a3e;font-weight:800}
+.kk-hop{text-align:center;max-width:380px;margin:auto}
+.kk-to{font-size:52px;line-height:1.1}
+.kk-ds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;max-height:46vh;overflow:auto}
+.kk-ban{padding:9px 8px;font-size:14px}
+.kk-hop h3{text-align:center;margin:6px 0}
+.kk-hop p.kk-ls{text-align:left;margin:6px 0}
 /* mod_loinhan.css */
 .ln-the{border:2px solid #f2b66d;background:color-mix(in srgb,#f2b66d 12%,var(--card))}
 .ln-dau{font-weight:800;margin-bottom:8px}
@@ -7152,6 +7178,89 @@ function knMo_(maCau, nut) {
     } catch (e) { }
   };
 })();
+/* ---------- Kiếm & Khiên (tiền tố kk-): khu ở tab Luyện đề, ngay dưới Thách đấu ----------
+   Máy chủ: ModKiemKhien.gs (modKkChon, modKkTanCong, modKkDsBan, modKkDaXem, d.mod.KiemKhien). */
+var KKX = { dangBao: false };
+function kkDuLieu_() { return S.data && S.data.mod && S.data.mod.KiemKhien && !S.data.mod.KiemKhien.loi ? S.data.mod.KiemKhien : null; }
+function kkNgay_(s) { return String(s || '').slice(11, 16) + ' ' + String(s || '').slice(8, 10) + '/' + String(s || '').slice(5, 7); }
+
+function kkVe_() {
+  var m = kkDuLieu_(), app = $('app');
+  if (!app || !m) return;
+  var cu = $('kkKhung'); if (cu) cu.remove();
+  var k = document.createElement('div'); k.id = 'kkKhung';
+  var giua = '';
+  if (m.moChon) {
+    giua = '<div class="kk-tieu">🎉 Em đã làm đủ ' + m.can + ' đề hôm nay! Chọn 1 vật phẩm:</div><div class="kk-chon">' +
+      '<button class="kk-vat" data-kk="kiem"><span class="kk-ic">🗡️</span><b>Kiếm</b><span class="small muted">Tấn công 1 bạn cùng lớp: bạn −' + m.exp + ' EXP, em +' + m.exp + '</span></button>' +
+      '<button class="kk-vat" data-kk="khien"><span class="kk-ic">🛡️</span><b>Khiên</b><span class="small muted">Chặn 1 lần bị tấn công trong hôm nay</span></button></div>';
+  } else if (m.kiem) {
+    giua = '<div class="kk-dang"><span class="kk-ic">🗡️</span><div class="sp"><b>Em đang có Kiếm</b><div class="small muted">Dùng trước hết hôm nay nhé</div></div><button class="btn kk-nut" data-kk="tc">Tấn công ›</button></div>';
+  } else if (m.khien) {
+    giua = '<div class="kk-dang"><span class="kk-ic">🛡️</span><div class="sp"><b>Khiên đang bật</b><div class="small muted">Chặn được 1 lần bị tấn công, tới hết hôm nay</div></div></div>';
+  } else if (m.vat) {
+    giua = '<div class="kk-dang"><span class="kk-ic">' + (m.vat === 'kiem' ? '🗡️' : '🛡️') + '</span><div class="sp"><b>' + (m.vat === 'kiem' ? 'Em đã dùng Kiếm hôm nay' : 'Khiên đã đỡ 1 đòn hôm nay') + '</b><div class="small muted">Mai làm đủ ' + m.can + ' đề để nhận tiếp nhé</div></div></div>';
+  } else {
+    var pt = Math.min(100, Math.round(100 * m.soDe / Math.max(1, m.can)));
+    giua = '<div class="kk-khoa"><div class="small">🔒 Làm đủ <b>' + m.can + ' đề</b> hôm nay để nhận <b>🗡️ Kiếm</b> hoặc <b>🛡️ Khiên</b> · đã làm ' + Math.min(m.soDe, m.can) + '/' + m.can + '</div><div class="kk-thanh"><i style="width:' + pt + '%"></i></div></div>';
+  }
+  var ls = (m.lichSu || []).map(function (x) {
+    var t = x.bi ? (x.kq === 'chan' ? '🛡️ Khiên chặn đòn của <b>' + esc(x.ten) + '</b>' : '🗡️ <b>' + esc(x.ten) + '</b> tấn công em <span class="kk-tru">−' + x.exp + '</span>')
+      : (x.kq === 'chan' ? '🛡️ <b>' + esc(x.ten) + '</b> đỡ được đòn của em' : '🗡️ Em tấn công <b>' + esc(x.ten) + '</b> <span class="kk-cong">+' + x.exp + '</span>');
+    return '<div class="kk-ls small"><span>' + t + '</span><span class="muted">' + esc(kkNgay_(x.luc)) + '</span></div>';
+  }).join('');
+  k.innerHTML = '<div class="sec-h"><h3>🗡️ Kiếm &amp; Khiên 🛡️</h3></div><div class="card kk-card">' + giua + (ls ? '<div class="kk-lsk">' + ls + '</div>' : '') + '</div>';
+  var neo = $('tdKhung') || $('slot-luyen-top');
+  if (neo && neo.parentNode) neo.parentNode.insertBefore(k, neo.nextSibling); else app.insertBefore(k, app.firstChild);
+  Array.prototype.forEach.call(k.querySelectorAll('[data-kk]'), function (b) {
+    b.onclick = function () {
+      var v = b.dataset.kk;
+      if (v === 'tc') { kkChonBan_(); return; }
+      if (!confirm(v === 'kiem' ? 'Nhận 🗡️ Kiếm hôm nay?\n\nNhận Kiếm thì hôm nay em không có Khiên tự vệ.' : 'Nhận 🛡️ Khiên hôm nay?\n\nNhận Khiên thì hôm nay em không tấn công được bạn.')) return;
+      b.disabled = true;
+      call('modKkChon', [S.token, v]).then(function () { toast(v === 'kiem' ? '🗡️ Đã nhận Kiếm!' : '🛡️ Khiên đã bật!'); taiDuLieu(true); })
+        .catch(function (e) { b.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
+    };
+  });
+}
+
+function kkChonBan_() {
+  var m = kkDuLieu_();
+  call('modKkDsBan', [S.token]).then(function (ds) {
+    if (!ds.length) { toast('Lớp em chưa có bạn nào vào app để tấn công.'); return; }
+    var h = '<div class="card kk-hop"><div class="kk-to">🗡️</div><h3>Chọn bạn để tấn công</h3><div class="small muted">Bạn bị trúng −' + m.exp + ' EXP, em +' + m.exp + '. Nếu bạn có Khiên thì đòn bị chặn và Kiếm vẫn mất.</div><div class="kk-ds">' +
+      ds.map(function (b) { return '<button type="button" class="btn ghost kk-ban" data-dong="' + esc(b.ma) + '">' + esc(b.ten) + '</button>'; }).join('') +
+      '</div><button type="button" class="btn ghost" data-dong="">Thôi</button></div>';
+    hienOver(h, function (v) {
+      if (!v) return;
+      var ten = (ds.filter(function (b) { return b.ma === v; })[0] || {}).ten || '';
+      if (!confirm('Tấn công ' + ten + '?')) return;
+      call('modKkTanCong', [S.token, v]).then(function (r) {
+        hienOver('<div class="card kk-hop"><div class="kk-to">' + (r.kq === 'chan' ? '🛡️' : '💥') + '</div><h3>' + (r.kq === 'chan' ? esc(r.ten) + ' đã đỡ được!' : 'Trúng đòn!') + '</h3><p>' +
+          (r.kq === 'chan' ? 'Bạn ấy có Khiên nên đòn bị chặn. Mai thử lại nhé!' : esc(r.ten) + ' −' + r.exp + ' EXP · em <b class="kk-cong">+' + r.exp + ' EXP</b>') +
+          '</p><button type="button" class="btn" data-dong="ok">OK</button></div>', function () { taiDuLieu(true); });
+      }).catch(function (e) { toast('⚠️ ' + ((e && e.message) || e)); });
+    });
+  }).catch(function (e) { toast('⚠️ ' + ((e && e.message) || e)); });
+}
+
+function kkBaoBi_() {
+  var m = kkDuLieu_();
+  if (!m || !m.biMoi || !m.biMoi.length || KKX.dangBao) return;
+  KKX.dangBao = true;
+  var tru = m.biMoi.reduce(function (s, x) { return s + (x.kq === 'chan' ? 0 : x.exp); }, 0);
+  hienOver('<div class="card kk-hop"><div class="kk-to">⚔️</div><h3>Em vừa bị tấn công!</h3>' + m.biMoi.map(function (x) {
+    return '<p class="kk-ls"><span>' + (x.kq === 'chan' ? '🛡️ Khiên chặn đòn của <b>' + esc(x.ten) + '</b>' : '🗡️ <b>' + esc(x.ten) + '</b> tấn công em <span class="kk-tru">−' + x.exp + ' EXP</span>') + '</span><span class="muted small">' + esc(kkNgay_(x.luc)) + '</span></p>';
+  }).join('') + (tru ? '<p class="small muted">Làm đủ ' + m.can + ' đề mỗi ngày để nhận Khiên tự vệ hoặc Kiếm phản công!</p>' : '') +
+    '<button type="button" class="btn" data-dong="ok">Đã hiểu</button></div>', function () {
+    KKX.dangBao = false; m.biMoi = []; call('modKkDaXem', [S.token]).catch(function () { });
+  });
+}
+
+onHook('sau_ve', function (man) {
+  if (man === 'luyen' && !S.de) setTimeout(kkVe_, 0);
+  if (!S.de) kkBaoBi_();
+});
 /* ===== Lời nhắn riêng của thầy cô (vd sau quiz: em bỏ nhiều câu vì mạng yếu) — hiện đầu màn Tôi =====
    Máy chủ: ModLoiNhan.gs (d.mod.LoiNhan.ds, modLoiNhanDaXem). */
 function lnDs_() { var m = S.data && S.data.mod && S.data.mod.LoiNhan; return m && !m.loi && m.ds ? m.ds : []; }

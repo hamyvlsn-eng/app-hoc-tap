@@ -35,11 +35,17 @@
     /* thách đấu (demo) */
     if (fn === 'modThuThachHoSo') return Promise.resolve({ ma: a[1], ten: 'Bảo Châu', lop: 'Lớp mẫu', cap: 3, exp: 820, chuoi: 4, soHuyHieu: 3, tongHuyHieu: 7, laToi: a[1] === 'HS0001', coVuConLai: 3, daCoVuHomNay: false,
       cungLop: true, tdDang: '', tdMa: '', tdExp: 25, canhBaoTd: a[1] === 'HS0003' ? 'Bạn này đã 9 ngày không vào app, có thể lâu mới thấy lời thách đấu.' : '' });
+    if (fn === 'modKkChon') return Promise.resolve({ ok: true, vat: a[1] });
+    if (fn === 'modKkDsBan') return Promise.resolve([{ ma: 'HS0002', ten: 'Nguyễn Gia Bảo' }, { ma: 'HS0003', ten: 'Trần Thu Hà' }]);
+    if (fn === 'modKkTanCong') return Promise.resolve({ kq: 'trung', exp: 20, ten: 'Gia Bảo' });
+    if (fn === 'modKkDaXem') return Promise.resolve({ ok: true });
     if (fn === 'modTdTao') return Promise.resolve({ ma: 'TD00000001' });
     if (fn === 'layDe' && /^@td:/.test(a[1] || '')) return window.DEMO_CALL('layDe', [a[0], '']).then(function (de) { de.chuong = '⚔️ Thách đấu với Bảo Châu [TD00000001]'; return de; });
     if (fn === 'modTdTuChoi' || fn === 'modTdTreu' || fn === 'modTdDaXem') return Promise.resolve({ ok: true });
     if (fn === 'layDuLieu') return cu(fn, a).then(function (d) {
       d.mod = d.mod || {};
+      d.mod.KiemKhien = { soDe: 2, can: 2, moChon: true, vat: '', kiem: false, khien: false, exp: 20,
+        biMoi: [{ ten: 'Thu Hà', kq: 'trung', exp: 20, luc: '2026-12-22 09:15' }], lichSu: [{ bi: true, ten: 'Thu Hà', kq: 'trung', exp: 20, luc: '2026-12-22 09:15' }, { bi: false, ten: 'Gia Bảo', kq: 'chan', exp: 0, luc: '2026-12-21 19:02' }] };
       d.mod.ThachDau = { expThang: 25, expTuChoi: 10, han: 3, mau: ['Bạn sợ sao B-)', 'Không dám nhận lời à 😏', 'Hẹn bạn trận sau nha 😎'], treu: [],
         nhan: [{ ma: 'TD1', ban: 'Gia Bảo', laTu: false, tt: 'cho', soCau: 10, ngay: '2026-12-15 08:00' }],
         nhap: [], cho: [{ ma: 'TD2', ban: 'Thu Hà', laTu: true, tt: 'cho', soCau: 10, toi: 8, ngay: '2026-12-14 20:00' }],
