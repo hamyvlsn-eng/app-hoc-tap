@@ -7283,13 +7283,14 @@ function kkLopTrangTri_() {
   }
 }
 
+var KK_SO = [['1f628', '😨'], ['1f631', '😱'], ['1f630', '😰'], ['1fae3', '🫣'], ['1f640', '🙀']];
 function kkHoiTanCong_(ma, ten) {
-  var m = kkDuLieu_() || { exp: 20 };
-  hienOver('<div class="card kk-hop">' + kkEmo_('1f62c', '😬', 'run') + '<h3>Tấn công ' + esc(ten) + '?</h3>' +
+  var m = kkDuLieu_() || { exp: 20 }, sq = KK_SO[Math.floor(Math.random() * KK_SO.length)];
+  hienOver('<div class="card kk-hop">' + kkEmo_(sq[0], sq[1], 'run') + '<h3>Tấn công ' + esc(ten) + '?</h3>' +
     '<div class="small muted">Trúng: bạn −' + m.exp + ' EXP, em +' + m.exp + '. Nếu bạn có 🛡️ Khiên thì đòn bị chặn và Kiếm vẫn mất.</div>' +
     '<div class="kk-2nut"><button type="button" class="btn ghost" data-dong="">Thôi</button><button type="button" class="btn kk-danh" data-dong="danh">🗡️ Tấn công</button></div></div>', function (v) {
     if (v !== 'danh') return;
-    hienOver('<div class="card kk-hop">' + kkEmo_('1f62c', '😬', 'run') + '<div class="kk-kiembay">🗡️</div><h3>Đang tấn công…</h3><button type="button" data-dong="" hidden id="kkDongCho"></button></div>', function () { });
+    hienOver('<div class="card kk-hop">' + kkEmo_(sq[0], sq[1], 'run') + '<div class="kk-kiembay">🗡️</div><h3>Đang tấn công…</h3><button type="button" data-dong="" hidden id="kkDongCho"></button></div>', function () { });
     var bd = Date.now();
     call('modKkTanCong', [S.token, ma]).then(function (r) {
       setTimeout(function () {
