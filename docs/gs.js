@@ -1192,7 +1192,7 @@ function goi(fn, args) {
 }
 
 /** Mô-đun phụ: mỗi mô-đun có thể khai báo modDuLieu<Ten>_(hs, d) để gắn thêm dữ liệu vào d.mod.<Ten>. */
-var MOD_DS = ['VaoMoi', 'ChuongMo', 'LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan', 'KhieuNai', 'DacQuyen', 'KiemKhien'];
+var MOD_DS = ['VaoMoi', 'ChuongMo', 'LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan', 'KhieuNai', 'DacQuyen', 'KiemKhien', 'HopThu'];
 /** Những em ĐÃ TỪNG vào app (đăng nhập / mở app / đã xem điểm / có lượt luyện / chọn linh vật / cổ vũ).
     Bảng lớp và bảng toàn trung tâm phía học sinh chỉ hiện tên + điểm các em này; em chưa vào ghi "Chưa đăng nhập", xếp cuối. */
 function hsDaVao_() {
@@ -6681,6 +6681,57 @@ function qtDacQuyen_() {
   });
 }
 
+/* ===== ModHopThu.gs ===== */
+/** Hộp thông báo trong app (bấm 🔔 ở đầu trang): mọi tin gửi qua tbThem_ đều được lưu vào tab HopThu cho từng người
+    (mã HS hoặc 'GV:<tên>'), kể cả người chưa bật thông báo đẩy. Bỏ qua tin nhắc lặp lại hằng ngày (nhắc chuỗi, nhắc hạn, tin thử).
+    Hiện 40 tin gần nhất trong 30 ngày; DaDoc rỗng = chưa đọc. */
+var HT_TAB = 'HopThu';
+var HT_HEAD = ['Id', 'Nguoi', 'TieuDe', 'NoiDung', 'Loai', 'Luc', 'DaDoc'];
+var HT_BO_QUA = { thu: 1, nhac: 1, chuoi: 1, han: 1 };
+
+function htTab_() { return modTtTaoTab_(HT_TAB, HT_HEAD, null); }
+function htThem_(ds, tin) {
+  try {
+    if (!tin || HT_BO_QUA[String(tin.loai || '')]) return 0;
+    var nguoi = (ds || []).map(String).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    if (!nguoi.length) return 0;
+    var sh = htTab_(), gio = gioNay_();
+    var rows = nguoi.map(function (n) {
+      return ['H' + Utilities.getUuid().replace(/-/g, '').slice(0, 12), n, String(tin.tieuDe || '').slice(0, 80), String(tin.noiDung || '').slice(0, 220), String(tin.loai || ''), gio, ''];
+    });
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, HT_HEAD.length).setNumberFormat('@').setValues(rows);
+    return rows.length;
+  } catch (e) { return 0; }
+}
+/** Hàm thuần: tin của 1 người, mới nhất trước, trong soNgay ngày, tối đa toiDa tin. */
+function htLoc_(rows, nguoi, tuNgay, toiDa) {
+  var out = rows.filter(function (r) { return String(r[1]) === nguoi && String(r[5]).slice(0, 10) >= tuNgay; })
+    .sort(function (a, b) { return String(a[5]) < String(b[5]) ? 1 : -1; });
+  return { chuaDoc: out.filter(function (r) { return !r[6]; }).length, ds: out.slice(0, toiDa) };
+}
+function htTuNgay_() { return nvNgayCong_(homNay_(), -30); }
+function htDs_(nguoi) {
+  var x = htLoc_(modTtDoc_(HT_TAB, HT_HEAD.length), nguoi, htTuNgay_(), 40);
+  return { chuaDoc: x.chuaDoc, ds: x.ds.map(function (r) { return { id: String(r[0]), tieuDe: String(r[2]), noiDung: String(r[3]), loai: String(r[4]), luc: String(r[5]).slice(0, 16), moi: !r[6] }; }) };
+}
+function htDaDoc_(nguoi) {
+  var sh = SpreadsheetApp.getActive().getSheetByName(HT_TAB); if (!sh || sh.getLastRow() < 2) return { ok: true };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var gio = gioNay_(), v = sh.getRange(2, 1, sh.getLastRow() - 1, HT_HEAD.length).getValues(), c = HT_HEAD.indexOf('DaDoc') + 1;
+    v.forEach(function (r, i) { if (String(r[1]) === nguoi && !r[6]) sh.getRange(i + 2, c).setNumberFormat('@').setValue(gio); });
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function modHtDs(token) { var hs = auth_(token); return htDs_(hs.ma); }
+function modHtDaDoc(token) { var hs = auth_(token); return htDaDoc_(hs.ma); }
+function gvHtDs(token) { var a = gvAuth_(token); return htDs_('GV:' + a.ten); }
+function gvHtDaDoc(token) { var a = gvAuth_(token); return htDaDoc_('GV:' + a.ten); }
+/** d.mod.HopThu = { chuaDoc } (số tin mới cho chấm đỏ trên 🔔). */
+function modDuLieuHopThu_(hs) {
+  return { chuaDoc: htLoc_(modTtDoc_(HT_TAB, HT_HEAD.length), hs.ma, htTuNgay_(), 40).chuaDoc };
+}
+
 /* ===== ModKhieuNai.gs ===== */
 /* ================= Khiếu nại câu hỏi (học sinh báo câu sai) =================
    Tab KhieuNai: Ma, MaCau, MaHS, Lop, LyDo, GhiChu, ThoiGian, TrangThai, GiaoVien, XuLyLuc, KetQua
@@ -6828,6 +6879,7 @@ function gvKhieuNaiXuLy(token, maCau, ketQua, loiThem) {
 /** Kiếm & Khiên (tiền tố kk): mỗi ngày làm đủ KK_SO_DE đề (mặc định 2) được chọn 1 trong 2:
     - 🗡️ Kiếm: tấn công 1 bạn cùng lớp (đã từng vào app) → bạn đó −KK_EXP (20) EXP, em +đúng số đó (bạn có ít hơn 20 thì lấy hết phần bạn có).
     - 🛡️ Khiên: chặn 1 lần bị tấn công.
+    - Mỗi em bị đánh TRÚNG tối đa KK_TOI_DA_BI lần/ngày (mặc định 1; 0 = không giới hạn).
     Kiếm / khiên chỉ dùng trong ngày nhận (hết ngày là mất). Bị tấn công (trúng hay chặn) đều được báo tên người tấn công.
     EXP tính vào EXP luyện đề + EXP tháng (cộng qua kkThuongTatCa_ lúc đồng bộ, cộng ngay bằng thdCongExp_ cho khớp số). */
 
@@ -6836,7 +6888,7 @@ var KK_HEAD = ['Ma', 'Loai', 'TuMa', 'DenMa', 'Lop', 'Ngay', 'Luc', 'KetQua', 'E
 
 function kkCH_() {
   var c = docCauHinh_(), so = function (k, md) { var v = Number(c[k]); return c[k] === '' || c[k] == null || !isFinite(v) ? md : v; };
-  return { soDe: so('KK_SO_DE', 2), exp: so('KK_EXP', 20), soCauToiThieu: so('KK_SO_CAU_TOI_THIEU', 5) };
+  return { soDe: so('KK_SO_DE', 2), exp: so('KK_EXP', 20), soCauToiThieu: so('KK_SO_CAU_TOI_THIEU', 5), toiDaBi: so('KK_TOI_DA_BI', 1) };
 }
 function kkTab_() { return modTtTaoTab_(KK_TAB, KK_HEAD, null); }
 function kkDoc_() {
@@ -6871,6 +6923,16 @@ function kkTrangThai_(ds, ma, ngay, soDe, can) {
     kiem: soKiem > soDanh, soKiem: Math.max(0, soKiem - soDanh), daDanh: daDanh,
     khien: soKhien > soChan, daChan: daChan
   };
+}
+
+/** Những em đã bị đánh TRÚNG trong ngày đủ toiDa lần (0 = không giới hạn) → { ma: 1 }. Hàm thuần.
+    Đòn bị Khiên chặn không tính (em không mất EXP). */
+function kkDaBiDu_(ds, ngay, toiDa) {
+  var dem = {}, out = {};
+  if (!toiDa) return out;
+  ds.forEach(function (o) { if (o.Loai === 'tc' && o.Ngay === ngay && o.KetQua === 'trung') dem[o.DenMa] = (dem[o.DenMa] || 0) + 1; });
+  Object.keys(dem).forEach(function (m) { if (dem[m] >= toiDa) out[m] = 1; });
+  return out;
 }
 
 /** Kết quả 1 đòn. Hàm thuần. → { kq: 'chan' | 'trung', exp } */
@@ -6928,6 +6990,7 @@ function modKkTanCong(token, denMa) {
     if (!t.kiem) throw new Error(t.daDanh ? 'Hôm nay em đã dùng Kiếm rồi.' : 'Em chưa có Kiếm hôm nay.');
     var ban = kkDsBan_(hs).filter(function (b) { return b.ma === denMa; })[0];
     if (!ban) throw new Error('Chỉ tấn công được bạn cùng lớp đã vào app.');
+    if (kkDaBiDu_(ds, hn, ch.toiDaBi)[denMa]) throw new Error(modTtTenNgan_(ban.ten) + ' hôm nay đã bị tấn công rồi. Mỗi bạn chỉ bị tấn công ' + ch.toiDaBi + ' lần/ngày, em chọn bạn khác nhé!');
     var don = kkDon_(ds, denMa, hn, kkTongExp_(denMa), ch), toi = modTtTenNgan_(hs.hoTen), tenBan = modTtTenNgan_(ban.ten);
     kkThem_({ Ma: 'KK' + Utilities.getUuid().replace(/-/g, '').slice(0, 8).toUpperCase(), Loai: 'tc', TuMa: hs.ma, DenMa: denMa, Lop: hs.lop, Ngay: hn, Luc: gioNay_(), KetQua: don.kq, Exp: don.exp });
     if (don.exp) { thdCongExp_(denMa, -don.exp); thdCongExp_(hs.ma, don.exp); }
@@ -6955,8 +7018,8 @@ function modKkDaXem(token) {
 
 /** Danh sách bạn tấn công được (mở khi bấm Tấn công). */
 function modKkDsBan(token) {
-  var hs = auth_(token);
-  return kkDsBan_(hs).map(function (b) { return { ma: b.ma, ten: b.ten }; });
+  var hs = auth_(token), du = kkDaBiDu_(kkDoc_(), homNay_(), kkCH_().toiDaBi);
+  return kkDsBan_(hs).map(function (b) { return { ma: b.ma, ten: b.ten, daBi: !!du[b.ma] }; });
 }
 
 /** Gắn vào d.mod.KiemKhien. */
@@ -6967,6 +7030,7 @@ function modDuLieuKiemKhien_(hs, d) {
   var bi = ds.filter(function (o) { return o.Loai === 'tc' && o.DenMa === hs.ma; }).sort(function (a, b) { return a.Luc < b.Luc ? 1 : -1; });
   var danh = ds.filter(function (o) { return o.Loai === 'tc' && o.TuMa === hs.ma; }).sort(function (a, b) { return a.Luc < b.Luc ? 1 : -1; });
   t.exp = ch.exp;
+  t.daBi = Object.keys(kkDaBiDu_(ds, hn, ch.toiDaBi)); t.toiDaBi = ch.toiDaBi;
   t.biMoi = bi.filter(function (o) { return !o.DaXem; }).map(function (o) { return { ten: ten(o.TuMa), kq: o.KetQua, exp: Number(o.Exp) || 0, luc: o.Luc.slice(0, 16) }; });
   t.lichSu = bi.slice(0, 6).map(function (o) { return { bi: true, ten: ten(o.TuMa), kq: o.KetQua, exp: Number(o.Exp) || 0, luc: o.Luc.slice(0, 16) }; })
     .concat(danh.slice(0, 6).map(function (o) { return { bi: false, ten: ten(o.DenMa), kq: o.KetQua, exp: Number(o.Exp) || 0, luc: o.Luc.slice(0, 16) }; }))
@@ -7535,6 +7599,7 @@ function tbGioGui_(gio, ch) {
 
 /** Đưa tin vào hàng chờ cho những người ĐÃ bật thông báo. ds: mã HS / 'GV:<tên>'. tin: {tieuDe, noiDung, url, loai, tag}. → số người. */
 function tbThem_(ds, tin) {
+  if (typeof htThem_ === 'function') htThem_(ds, tin);   /* hộp thông báo trong app (ModHopThu.gs), kể cả người chưa bật đẩy */
   try {
     var ch = tbCH_();
     if (!ch.bat) return 0;

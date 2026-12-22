@@ -1387,6 +1387,9 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 .kk-emo.no .kk-emo-chu{font-size:56px;line-height:76px}
 .kk-khienbat{position:absolute;right:-30px;bottom:-8px;font-size:64px;line-height:1;animation:kkNo .5s ease-out both;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .kk-hop{width:min(360px,86vw)}
+.dl-luoi.kk-che .dl-o.kk-dabi{opacity:.45;outline:none;animation:none;cursor:not-allowed}
+.dl-luoi.kk-che .dl-o.kk-dabi::after{content:'🩹 Đã bị đánh';position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;background:var(--card);border-radius:8px;padding:1px 6px}
+.dl-luoi .dl-o{position:relative}
 /* mod_loinhan.css */
 .ln-the{border:2px solid #f2b66d;background:color-mix(in srgb,#f2b66d 12%,var(--card))}
 .ln-dau{font-weight:800;margin-bottom:8px}
@@ -1756,6 +1759,27 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .tb-hop{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
 .tb-hopn{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 18px 14px;max-width:440px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .tb-hopn .btn{width:100%;margin-top:12px}
+/* mod_thongbao_hop.css */
+.tb-nut{position:relative}
+.tb-nut .ht-so{position:absolute;top:-6px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:11.5px;font-weight:800;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--card);font-family:inherit}
+.ht-hop{position:fixed;right:max(10px,calc(50vw - 330px));top:80px;z-index:9000;width:min(380px,calc(100vw - 20px));max-height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);overflow:hidden;animation:htVao .16s ease-out}
+@keyframes htVao{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.ht-dau{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}
+.ht-dau b{font-size:20px}
+.ht-x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px}
+.ht-ds{overflow:auto;padding:0 6px 6px;flex:1}
+.ht-tin{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px}
+.ht-tin .sp{flex:1;min-width:0}
+.ht-tin.moi{background:color-mix(in srgb,var(--primary) 9%,transparent)}
+.ht-td{font-weight:700;font-size:14.5px}
+.ht-nd{font-size:13.5px;color:var(--muted);margin-top:2px}
+.ht-luc{font-size:12px;margin-top:3px;color:var(--muted)}
+.ht-tin.moi .ht-luc{color:var(--primary);font-weight:700}
+.ht-cham{flex:none;width:10px;height:10px;border-radius:50%;background:var(--primary)}
+.ht-cho{padding:18px 10px;text-align:center;color:var(--muted);font-size:14px}
+.ht-day{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.ht-day .sp{flex:1}
+.btn.ht-daynut{width:auto;margin:0;padding:7px 12px;font-size:13px;flex:none}
 /* mod_vaihs.css */
 .vaihs-nut{display:inline-flex;align-items:center;gap:5px;margin:0 0 10px 6px;padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,#1971c2 40%,var(--line,#e3e7ea));background:color-mix(in srgb,#1971c2 8%,var(--card,#fff));color:var(--ink,#1b2b24);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;vertical-align:top}
 .vaihs-nut:hover{background:color-mix(in srgb,#1971c2 16%,var(--card,#fff))}
@@ -7277,6 +7301,8 @@ function kkLopTrangTri_() {
   g.parentNode.insertBefore(b, g);
   b.querySelector('[data-kkl]').onclick = function () { KKX.cheDo = this.dataset.kkl === 'bat'; kkLopTrangTri_(); };
   g.classList.toggle('kk-che', !!KKX.cheDo);
+  var daBi = {}; (m.daBi || []).forEach(function (x) { daBi[x] = 1; });
+  Array.prototype.forEach.call(g.querySelectorAll('.dl-o[data-ma]'), function (o) { o.classList.toggle('kk-dabi', !!(KKX.cheDo && daBi[o.dataset.ma])); });
   if (!g.kkGan) {
     g.kkGan = true;
     g.addEventListener('click', function (e) {
@@ -7286,6 +7312,7 @@ function kkLopTrangTri_() {
       e.stopPropagation(); e.preventDefault();
       if (!t || t === g) return;
       if (S.data && t.dataset.ma === S.data.hs.ma) { toast('Em không thể tự tấn công mình 😅'); return; }
+      if (t.classList.contains('kk-dabi')) { toast('🩹 Bạn này hôm nay đã bị tấn công rồi, em chọn bạn khác nhé!'); return; }
       var ten = (t.querySelector('.dl-ten') || {}).textContent || '';
       kkHoiTanCong_(t.dataset.ma, ten);
     }, true);
@@ -9340,6 +9367,79 @@ function tbMoHuongDan_() {
 onHook('sau_ve', function () { tbVeNut_(); });
 setTimeout(tbVeNut_, 0);
 setInterval(function () { if (!document.hidden) tbVeNut_(); }, 60000);
+/* ---------- Hộp thông báo (tiền tố ht-): bấm 🔔 ở đầu trang → danh sách tin mới, chấm đỏ đếm tin chưa đọc ----------
+   Máy chủ: ModHopThu.gs (modHtDs / modHtDaDoc, gvHtDs / gvHtDaDoc, d.mod.HopThu.chuaDoc).
+   Bật / tắt thông báo đẩy trên máy này chuyển xuống cuối hộp (mod_thongbao.js: tbBam_). */
+var HT = { so: 0, gvLuc: 0, daMo: false };
+function htSo_() {
+  var v = tbVai_(); if (!v) return 0;
+  if (!v.gv) { var m = S.data && S.data.mod && S.data.mod.HopThu; return m && !m.loi ? Number(m.chuaDoc) || 0 : 0; }
+  if (Date.now() - HT.gvLuc > 300000) {
+    HT.gvLuc = Date.now();
+    call('gvHtDs', [v.tk]).then(function (r) { HT.so = r.chuaDoc || 0; htVeNut_(); }).catch(function () { });
+  }
+  return HT.so;
+}
+function htVeNut_() {
+  var b = tbNut_(); if (!b) return;
+  var n = htSo_();
+  b.onclick = htMo_;
+  b.classList.remove('bat', 'nut-tat');
+  b.innerHTML = '🔔' + (n ? '<span class="ht-so">' + (n > 9 ? '9+' : n) + '</span>' : '');
+  b.title = n ? n + ' thông báo mới' : 'Thông báo';
+  b.setAttribute('aria-label', b.title);
+}
+if (typeof tbVeNut_ === 'function') {
+  tbVeNut_ = function () {
+    htVeNut_();
+    if (!tbHoTro_() || Notification.permission !== 'granted') { TB.day = false; return; }
+    tbDangKyHienTai_().then(function (s) { TB.day = !!s && !!tbVai_(); htVeDay_(); });
+  };
+}
+function htGio_(s) {
+  var t = new Date(String(s).replace(' ', 'T') + ':00+07:00').getTime(), p = Math.round((Date.now() - t) / 60000);
+  if (!isFinite(p)) return s;
+  if (p < 1) return 'Vừa xong';
+  if (p < 60) return p + ' phút trước';
+  if (p < 1440) return Math.floor(p / 60) + ' giờ trước';
+  if (p < 2880) return 'Hôm qua ' + String(s).slice(11, 16);
+  return String(s).slice(8, 10) + '/' + String(s).slice(5, 7) + ' ' + String(s).slice(11, 16);
+}
+function htVeDay_() {
+  var o = $('htDay'); if (!o) return;
+  var ho = tbHoTro_();
+  o.innerHTML = '<span class="sp">📲 Báo lên điện thoại / máy tính kể cả khi không mở app: <b>' + (TB.day ? 'đang bật' : 'đang tắt') + '</b></span>' +
+    '<button type="button" class="btn ' + (TB.day ? 'ghost ' : '') + 'ht-daynut" id="htDayNut">' + (TB.day ? 'Tắt' : (ho ? 'Bật' : 'Cách bật')) + '</button>';
+  $('htDayNut').onclick = function () { htDong_(); tbBam_(); };
+}
+function htDong_() { var p = $('htHop'); if (p) p.remove(); HT.daMo = false; document.removeEventListener('pointerdown', htNgoai_, true); }
+function htNgoai_(e) { var p = $('htHop'), b = $('tbBtn'); if (p && !p.contains(e.target) && !(b && b.contains(e.target))) htDong_(); }
+function htMo_() {
+  if (HT.daMo) { htDong_(); return; }
+  var v = tbVai_();
+  if (!v) { toast('Đăng nhập trước để xem thông báo'); return; }
+  HT.daMo = true;
+  var p = document.createElement('div'); p.id = 'htHop'; p.className = 'ht-hop';
+  p.innerHTML = '<div class="ht-dau"><b>Thông báo</b><button type="button" class="ht-x" aria-label="Đóng">✕</button></div><div class="ht-ds" id="htDs"><div class="ht-cho">Đang tải…</div></div><div class="ht-day" id="htDay"></div>';
+  document.body.appendChild(p);
+  var b = $('tbBtn');
+  if (b) { var r = b.getBoundingClientRect(); p.style.top = Math.max(10, Math.round(r.bottom + 8)) + 'px'; }
+  p.querySelector('.ht-x').onclick = htDong_;
+  setTimeout(function () { document.addEventListener('pointerdown', htNgoai_, true); }, 0);
+  htVeDay_();
+  call(v.gv ? 'gvHtDs' : 'modHtDs', [v.tk]).then(function (r) {
+    var o = $('htDs'); if (!o) return;
+    o.innerHTML = r.ds.length ? r.ds.map(function (x) {
+      return '<div class="ht-tin' + (x.moi ? ' moi' : '') + '"><div class="sp"><div class="ht-td">' + esc(x.tieuDe) + '</div>' +
+        (x.noiDung ? '<div class="ht-nd">' + esc(x.noiDung) + '</div>' : '') + '<div class="ht-luc">' + esc(htGio_(x.luc)) + '</div></div>' + (x.moi ? '<i class="ht-cham"></i>' : '') + '</div>';
+    }).join('') : '<div class="ht-cho">Chưa có thông báo nào trong 30 ngày qua.</div>';
+    if (r.chuaDoc) {
+      call(v.gv ? 'gvHtDaDoc' : 'modHtDaDoc', [v.tk]).catch(function () { });
+      HT.so = 0; if (S.data && S.data.mod && S.data.mod.HopThu) S.data.mod.HopThu.chuaDoc = 0;
+      htVeNut_();
+    }
+  }).catch(function (e) { var o = $('htDs'); if (o) o.innerHTML = '<div class="ht-cho">⚠️ ' + esc((e && e.message) || e) + '</div>'; });
+}
 /* ===== Giáo viên: nút nhỏ "📺 Đóng vai HS" cạnh nút Hướng dẫn ở tab Lớp → mở màn học sinh minh hoạ (demo, không lưu gì).
    Nhấp nháy tới khi thầy cô bấm lần đầu (nhớ trên máy: vaihs_da). ===== */
 function vaiHsMo_() {

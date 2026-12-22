@@ -35,6 +35,11 @@
     /* thách đấu (demo) */
     if (fn === 'modThuThachHoSo') return Promise.resolve({ ma: a[1], ten: 'Bảo Châu', lop: 'Lớp mẫu', cap: 3, exp: 820, chuoi: 4, soHuyHieu: 3, tongHuyHieu: 7, laToi: a[1] === 'HS0001', coVuConLai: 3, daCoVuHomNay: false,
       cungLop: true, tdDang: '', tdMa: '', tdExp: 25, canhBaoTd: a[1] === 'HS0003' ? 'Bạn này đã 9 ngày không vào app, có thể lâu mới thấy lời thách đấu.' : '' });
+    if (fn === 'modHtDs') return Promise.resolve({ chuaDoc: 2, ds: [
+      { tieuDe: '🗡️ Thu Hà đã tấn công em!', noiDung: 'Em bị −20 EXP. Làm đủ 2 đề mỗi ngày để nhận Khiên tự vệ hoặc Kiếm phản công nhé!', luc: '2026-12-22 16:40', moi: true },
+      { tieuDe: '⭐ Cô Hà My cộng điểm', noiDung: '+2 Phát biểu · Buổi học Thứ 3, 22/12', luc: '2026-12-22 15:10', moi: true },
+      { tieuDe: '⚔️ Gia Bảo thách đấu em!', noiDung: 'Vào tab Luyện đề để nhận lời.', luc: '2026-12-21 20:05', moi: false }] });
+    if (fn === 'modHtDaDoc') return Promise.resolve({ ok: true });
     if (fn === 'modKkChon') return Promise.resolve({ ok: true, vat: a[1] });
     if (fn === 'modKkDsBan') return Promise.resolve([{ ma: 'HS0002', ten: 'Nguyễn Gia Bảo' }, { ma: 'HS0003', ten: 'Trần Thu Hà' }]);
     if (fn === 'modKkTanCong') return Promise.resolve({ kq: 'trung', exp: 20, ten: 'Gia Bảo' });
@@ -44,6 +49,7 @@
     if (fn === 'modTdTuChoi' || fn === 'modTdTreu' || fn === 'modTdDaXem') return Promise.resolve({ ok: true });
     if (fn === 'layDuLieu') return cu(fn, a).then(function (d) {
       d.mod = d.mod || {};
+      d.mod.HopThu = { chuaDoc: 2 };
       d.mod.KiemKhien = { soDe: 2, can: 2, moChon: true, vat: '', kiem: false, khien: false, exp: 20,
         biMoi: [{ ten: 'Thu Hà', kq: 'trung', exp: 20, luc: '2026-12-22 09:15' }], lichSu: [{ bi: true, ten: 'Thu Hà', kq: 'trung', exp: 20, luc: '2026-12-22 09:15' }, { bi: false, ten: 'Gia Bảo', kq: 'chan', exp: 0, luc: '2026-12-21 19:02' }] };
       d.mod.ThachDau = { expThang: 25, expTuChoi: 10, han: 3, mau: ['Bạn sợ sao B-)', 'Không dám nhận lời à 😏', 'Hẹn bạn trận sau nha 😎'], treu: [],
