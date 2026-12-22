@@ -4165,7 +4165,7 @@ CAU_KIEU.DIEN = {
         h += deHtml(p);
         if (b < soCho) h += '<button type="button" data-b="' + b + '" class="de-bl' + (fill[b] >= 0 ? ' co' : '') + (act === b ? ' sel' : '') + '">' + (fill[b] >= 0 ? esc(tu[fill[b]]) : '&nbsp;' + (b + 1) + '&nbsp;') + '</button>';
       });
-      h += '</div><div class="de-ghhd">Bấm chỗ trống, rồi bấm một từ. Bấm chỗ đã điền để bỏ từ.</div><div class="de-tu">';
+      h += '</div><div class="de-ghhd">Bấm một từ để điền vào chỗ trống đầu tiên (hoặc bấm chọn chỗ trống trước). Bấm chỗ đã điền để bỏ từ.</div><div class="de-tu">';
       tu.forEach(function (t, j) {
         h += '<button type="button" data-w="' + j + '" class="de-w' + (dung_(j) ? ' dung' : '') + '"' + (dung_(j) ? ' disabled' : '') + '>' + esc(t) + '</button>';
       });
@@ -4174,7 +4174,7 @@ CAU_KIEU.DIEN = {
       Array.prototype.forEach.call(el.querySelectorAll('[data-b]'), function (b) {
         b.onclick = function () {
           var n = Number(b.dataset.b);
-          if (fill[n] >= 0) { fill[n] = -1; act = n; ghiLai(); } else act = n;
+          if (fill[n] >= 0) { fill[n] = -1; act = -1; ghiLai(); } else act = act === n ? -1 : n;
           ve();
         };
       });
