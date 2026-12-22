@@ -7305,14 +7305,24 @@ var KK_KIEM = '<svg class="kk-kiemdai" viewBox="0 0 40 160" aria-hidden="true"><
   '<rect x="3" y="111" width="34" height="8" rx="4" fill="#d4a017" stroke="#8a6400" stroke-width="1.5"/><rect x="16" y="119" width="8" height="28" rx="3" fill="#7b4a26" stroke="#4d2c12" stroke-width="1.5"/>' +
   '<circle cx="20" cy="152" r="6" fill="#d4a017" stroke="#8a6400" stroke-width="1.5"/></svg>';
 /* tiếng kiếm (tệp anh/kiem.mp3, Pixabay "sword slice", cắt 0,7 giây): phát 2 lần (cách 0,75 giây), theo nút tắt tiếng chung */
-var KK_AM = { buf: null, dang: false };
-function kkTaiAm_() {
-  if (KK_AM.buf || KK_AM.dang || typeof fxAc !== 'function' || !window.fetch) return;
+var KK_AM = { buf: null, dang: false, khien: null, dangK: false };
+function kkTaiTep_(url, xong) {
+  if (typeof fxAc !== 'function' || !window.fetch) return;
   var a = fxAc(); if (!a) return;
-  KK_AM.dang = true;
-  fetch('/anh/kiem.mp3').then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+  fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
     return new Promise(function (ok, loi) { a.decodeAudioData(ab, ok, loi); });
-  }).then(function (b) { KK_AM.buf = b; }).catch(function () { }).then(function () { KK_AM.dang = false; });
+  }).then(function (b) { xong(b); }).catch(function () { xong(null); });
+}
+function kkTaiAm_() {
+  if (!KK_AM.buf && !KK_AM.dang) { KK_AM.dang = true; kkTaiTep_('/anh/kiem.mp3', function (b) { KK_AM.buf = b; KK_AM.dang = false; }); }
+  if (!KK_AM.khien && !KK_AM.dangK) { KK_AM.dangK = true; kkTaiTep_('/anh/khien.mp3', function (b) { KK_AM.khien = b; KK_AM.dangK = false; }); }
+}
+/* tiếng kiếm chém vào khiên (tệp anh/khien.mp3, Pixabay): khi đòn bị Khiên chặn – cả bên tấn công lẫn bên có Khiên */
+function kkAmKhien_() {
+  if (typeof FX === 'undefined' || !FX.on || typeof fxAc !== 'function') return;
+  var a = fxAc(); if (!a) return;
+  var phat = function () { if (!KK_AM.khien) return; var s = a.createBufferSource(); s.buffer = KK_AM.khien; s.connect(a.destination); s.start(a.currentTime + 0.02); };
+  if (KK_AM.khien) phat(); else { KK_AM.dangK = true; kkTaiTep_('/anh/khien.mp3', function (b) { KK_AM.khien = b; KK_AM.dangK = false; phat(); }); }
 }
 function kkAmKiem_() {
   if (typeof FX === 'undefined' || !FX.on || typeof fxAc !== 'function') return;
@@ -7347,6 +7357,7 @@ function kkHoiTanCong_(ma, ten) {
         if (r.kq === 'chan') {
           if (e0) { e0.classList.remove('run'); var im = e0.querySelector('img'); if (im) im.src = im.src.replace('/512.webp', '/emoji.svg'); }
           mat.insertAdjacentHTML('beforeend', '<span class="kk-khienbat">🛡️</span>');
+          try { kkAmKhien_(); } catch (e) { }
         } else mat.innerHTML = kkEmo_('1f635', '😵', 'trung');
         noi.innerHTML = '<h3>' + (r.kq === 'chan' ? esc(r.ten) + ' đã đỡ được!' : 'Trúng đòn!') + '</h3><p>' +
           (r.kq === 'chan' ? 'Bạn ấy có Khiên nên đòn bị chặn. Mai thử lại nhé!' : esc(r.ten) + ' −' + r.exp + ' EXP · em <b class="kk-cong">+' + r.exp + ' EXP</b>') +
@@ -7366,12 +7377,26 @@ function kkBaoBi_() {
   if (!m || !m.biMoi || !m.biMoi.length || KKX.dangBao) return;
   KKX.dangBao = true;
   var tru = m.biMoi.reduce(function (s, x) { return s + (x.kq === 'chan' ? 0 : x.exp); }, 0);
-  hienOver('<div class="card kk-hop"><div class="kk-to">⚔️</div><h3>Em vừa bị tấn công!</h3>' + m.biMoi.map(function (x) {
+  var coChan = m.biMoi.some(function (x) { return x.kq === 'chan'; });
+  hienOver('<div class="card kk-hop" id="kkBiMo"><div class="kk-to">' + (coChan ? '🛡️' : '⚔️') + '</div><h3>Em vừa bị tấn công!</h3>' + m.biMoi.map(function (x) {
     return '<p class="kk-ls"><span>' + (x.kq === 'chan' ? '🛡️ Khiên chặn đòn của <b>' + esc(x.ten) + '</b>' : '🗡️ <b>' + esc(x.ten) + '</b> tấn công em <span class="kk-tru">−' + x.exp + ' EXP</span>') + '</span><span class="muted small">' + esc(kkNgay_(x.luc)) + '</span></p>';
   }).join('') + (tru ? '<p class="small muted">Làm đủ ' + m.can + ' đề mỗi ngày để nhận Khiên tự vệ hoặc Kiếm phản công!</p>' : '') +
     '<button type="button" class="btn" data-dong="ok">Đã hiểu</button></div>', function () {
     KKX.dangBao = false; m.biMoi = []; call('modKkDaXem', [S.token]).catch(function () { });
   });
+  if (!coChan) return;
+  try { kkTaiAm_(); } catch (e) { }
+  /* bảng có thể đang xếp hàng sau bảng khác: đợi bảng hiện ra mới phát tiếng khiên;
+     trình duyệt chưa cho phát tiếng (em chưa chạm vào trang) thì phát ở lần chạm đầu tiên */
+  var lan = 0, cho = setInterval(function () {
+    if (++lan > 600) { clearInterval(cho); return; }
+    if (!$('kkBiMo')) return;
+    clearInterval(cho);
+    var a = typeof fxAc === 'function' ? fxAc() : null;
+    if (a && a.state === 'running') { kkAmKhien_(); return; }
+    var cham = function () { document.removeEventListener('pointerdown', cham, true); if ($('kkBiMo')) kkAmKhien_(); };
+    document.addEventListener('pointerdown', cham, true);
+  }, 300);
 }
 
 onHook('sau_ve', function (man) {
