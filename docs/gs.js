@@ -6860,13 +6860,14 @@ function kkSoDe_(luot, ma, ngay, toiThieu) {
 
 /** Trạng thái kiếm / khiên của em trong ngày. Hàm thuần. */
 function kkTrangThai_(ds, ma, ngay, soDe, can) {
-  var nhan = ds.filter(function (o) { return o.Loai === 'nhan' && o.TuMa === ma && o.Ngay === ngay; })[0];
-  var daDanh = ds.some(function (o) { return o.Loai === 'tc' && o.TuMa === ma && o.Ngay === ngay; });
+  var dsNhan = ds.filter(function (o) { return o.Loai === 'nhan' && o.TuMa === ma && o.Ngay === ngay; }), nhan = dsNhan[0];
+  var soKiem = dsNhan.filter(function (o) { return o.KetQua === 'kiem'; }).length;   /* thường 1; thầy cô có thể cấp thêm */
+  var soDanh = ds.filter(function (o) { return o.Loai === 'tc' && o.TuMa === ma && o.Ngay === ngay; }).length, daDanh = soDanh > 0;
   var daChan = ds.some(function (o) { return o.Loai === 'tc' && o.DenMa === ma && o.Ngay === ngay && o.KetQua === 'chan'; });
   var vat = nhan ? nhan.KetQua : '';
   return {
     soDe: soDe, can: can, moChon: !nhan && soDe >= can, vat: vat,
-    kiem: vat === 'kiem' && !daDanh, daDanh: daDanh,
+    kiem: soKiem > soDanh, soKiem: Math.max(0, soKiem - soDanh), daDanh: daDanh,
     khien: vat === 'khien' && !daChan, daChan: daChan
   };
 }

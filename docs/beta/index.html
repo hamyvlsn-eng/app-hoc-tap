@@ -7217,7 +7217,7 @@ function kkVe_() {
       '<button class="kk-vat" data-kk="kiem"><span class="kk-ic">🗡️</span><b>Kiếm</b><span class="small muted">Tấn công 1 bạn cùng lớp: bạn −' + m.exp + ' EXP, em +' + m.exp + '</span></button>' +
       '<button class="kk-vat" data-kk="khien"><span class="kk-ic">🛡️</span><b>Khiên</b><span class="small muted">Chặn 1 lần bị tấn công trong hôm nay</span></button></div>';
   } else if (m.kiem) {
-    giua = '<div class="kk-dang"><span class="kk-ic">🗡️</span><div class="sp"><b>Em đang có Kiếm</b><div class="small muted">Dùng trước hết hôm nay nhé</div></div><button class="btn kk-nut" data-kk="tc">Tấn công ›</button></div>';
+    giua = '<div class="kk-dang"><span class="kk-ic">🗡️</span><div class="sp"><b>Em đang có ' + (m.soKiem > 1 ? m.soKiem + ' ' : '') + 'Kiếm</b><div class="small muted">Dùng trước hết hôm nay nhé</div></div><button class="btn kk-nut" data-kk="tc">Tấn công ›</button></div>';
   } else if (m.khien) {
     giua = '<div class="kk-dang"><span class="kk-ic">🛡️</span><div class="sp"><b>Khiên đang bật</b><div class="small muted">Chặn được 1 lần bị tấn công, tới hết hôm nay</div></div></div>';
   } else if (m.vat) {
@@ -7264,7 +7264,7 @@ function kkLopTrangTri_() {
   b.className = 'kk-lopbang' + (KKX.cheDo ? ' bat' : '');
   b.innerHTML = KKX.cheDo
     ? '<span class="kk-ic">🗡️</span><div class="sp"><b>Bấm vào bạn em muốn tấn công</b><div class="small">Trúng: bạn −' + m.exp + ' EXP, em +' + m.exp + '</div></div><button type="button" class="btn ghost kk-nut" data-kkl="tat">✕ Thôi</button>'
-    : '<span class="kk-ic">🗡️</span><div class="sp"><b>Em đang có Kiếm</b><div class="small muted">Dùng trước hết hôm nay nhé</div></div><button type="button" class="btn kk-nut" data-kkl="bat">Chọn bạn ›</button>';
+    : '<span class="kk-ic">🗡️</span><div class="sp"><b>Em đang có ' + (m.soKiem > 1 ? m.soKiem + ' ' : '') + 'Kiếm</b><div class="small muted">Dùng trước hết hôm nay nhé</div></div><button type="button" class="btn kk-nut" data-kkl="bat">Chọn bạn ›</button>';
   g.parentNode.insertBefore(b, g);
   b.querySelector('[data-kkl]').onclick = function () { KKX.cheDo = this.dataset.kkl === 'bat'; kkLopTrangTri_(); };
   g.classList.toggle('kk-che', !!KKX.cheDo);
