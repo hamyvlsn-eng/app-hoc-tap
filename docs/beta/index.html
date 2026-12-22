@@ -1882,6 +1882,25 @@ html.gdm .nav button.on b svg{stroke-width:2.4}
   html.gdm .nav button.on{background:var(--primary-soft)}
   html.gdm .nav button:hover:not(.on){background:var(--card2)}
 }
+/* Hộp cài đặt: ẩn nút âm thanh + sáng/tối rời, thay bằng ⚙️ */
+html.gdm .fx-snd,html.gdm #themeBtn{display:none!important}
+html.gdm .gdm-cai{display:flex;align-items:center;justify-content:center;color:var(--ink)}
+html.gdm #slot-brand{display:flex;flex-direction:row-reverse;gap:8px;align-items:center}
+.gdm-hop{position:fixed;right:max(10px,calc(50vw - 330px));top:80px;z-index:9000;width:min(360px,calc(100vw - 20px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.22);overflow:hidden;animation:htVao .16s ease-out}
+.gdm-dau{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px}
+.gdm-dau b{font-size:19px}
+.gdm-x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px}
+.gdm-ds{padding:4px 8px 10px}
+.gdm-dong{display:flex;align-items:center;gap:12px;padding:12px 8px;border-top:1px solid var(--line)}
+.gdm-dong:first-child{border-top:0}
+.gdm-dong .sp{flex:1;min-width:0}
+.gdm-dong b{display:block;font-size:15px}
+.gdm-dong small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.gdm-ct{flex:none;position:relative;width:52px;height:30px;border-radius:999px;border:0;background:#CBD5E1;cursor:pointer;padding:0;transition:background .2s}
+.gdm-ct i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.gdm-ct.bat{background:var(--primary)}
+.gdm-ct.bat i{transform:translateX(22px)}
+@media (prefers-reduced-motion:reduce){.gdm-ct,.gdm-ct i{transition:none}}
 </style>
 </head>
 <body>
@@ -9703,6 +9722,62 @@ if (GDM_BAT) {
   } catch (e) { }
   gdmNav_();
   onHook('sau_ve', function () { gdmNav_(); });
+}
+
+/* ---------- Hộp cài đặt (⚙️): gom nút âm thanh, bật/tắt thông báo trên máy và sáng/tối thành các dòng có công tắc ----------
+   Chuông 🔔 giữ lại để mở hộp thông báo (tin mới). */
+function gdmCongTac_(id, nhan, phu, bat) {
+  return '<div class="gdm-dong"><div class="sp"><b>' + nhan + '</b>' + (phu ? '<small>' + phu + '</small>' : '') + '</div>' +
+    '<button type="button" role="switch" aria-checked="' + (bat ? 'true' : 'false') + '" aria-label="' + nhan + '" class="gdm-ct' + (bat ? ' bat' : '') + '" id="' + id + '"><i></i></button></div>';
+}
+function gdmVeCaiDat_() {
+  var p = $('gdmHop'); if (!p) return;
+  var toi = document.documentElement.getAttribute('data-theme') !== 'light';
+  var day = typeof TB !== 'undefined' && !!TB.day, am = typeof FX !== 'undefined' && !!FX.on;
+  p.querySelector('.gdm-ds').innerHTML =
+    gdmCongTac_('gdmAm', 'Âm thanh', 'Tiếng hiệu ứng khi làm bài, nhận điểm', am) +
+    gdmCongTac_('gdmDay', 'Thông báo trên máy này', 'Báo lên điện thoại / máy tính kể cả khi không mở app', day) +
+    gdmCongTac_('gdmToi', 'Chế độ tối', 'Nền tối, dịu mắt buổi tối', toi);
+  $('gdmAm').onclick = function () { if (typeof FX === 'undefined') return; FX.on = !FX.on; luu('fx_snd', FX.on ? 1 : 0); if (typeof fxNutTieng === 'function') fxNutTieng(); if (FX.on && typeof fxSfx === 'function') fxSfx('pop'); gdmVeCaiDat_(); };
+  $('gdmDay').onclick = function () { gdmDongCaiDat_(); if (typeof tbBam_ === 'function') tbBam_(); };
+  $('gdmToi').onclick = function () { if (typeof datNen === 'function') datNen(toi ? 'light' : 'dark', true); gdmVeCaiDat_(); };
+}
+function gdmDongCaiDat_() { var p = $('gdmHop'); if (p) p.remove(); document.removeEventListener('pointerdown', gdmNgoai_, true); }
+function gdmNgoai_(e) { var p = $('gdmHop'), b = $('gdmCai'); if (p && !p.contains(e.target) && !(b && b.contains(e.target))) gdmDongCaiDat_(); }
+function gdmMoCaiDat_() {
+  if ($('gdmHop')) { gdmDongCaiDat_(); return; }
+  var p = document.createElement('div'); p.id = 'gdmHop'; p.className = 'gdm-hop';
+  p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Cài đặt');
+  p.innerHTML = '<div class="gdm-dau"><b>Cài đặt</b><button type="button" class="gdm-x" aria-label="Đóng">✕</button></div><div class="gdm-ds"></div>';
+  document.body.appendChild(p);
+  var b = $('gdmCai'); if (b) { var r = b.getBoundingClientRect(); p.style.top = Math.max(10, Math.round(r.bottom + 8)) + 'px'; }
+  p.querySelector('.gdm-x').onclick = gdmDongCaiDat_;
+  setTimeout(function () { document.addEventListener('pointerdown', gdmNgoai_, true); }, 0);
+  gdmVeCaiDat_();
+}
+function gdmNutCaiDat_() {
+  var s = $('slot-brand'); if (!s || $('gdmCai')) return;
+  var b = document.createElement('button');
+  b.id = 'gdmCai'; b.type = 'button'; b.className = 'themebtn gdm-cai'; b.title = 'Cài đặt'; b.setAttribute('aria-label', 'Cài đặt');
+  b.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+  b.onclick = gdmMoCaiDat_;
+  s.appendChild(b);
+}
+if (GDM_BAT) {
+  gdmNutCaiDat_();
+  onHook('sau_ve', function () { gdmNutCaiDat_(); });
+}
+
+/* chuông 🔔 (hộp thông báo) cũng thành biểu tượng nét */
+if (GDM_BAT && typeof htVeNut_ === 'function') {
+  var gdmGocChuong_ = htVeNut_;
+  htVeNut_ = function () {
+    gdmGocChuong_.apply(this, arguments);
+    var b = $('tbBtn'); if (!b) return;
+    b.innerHTML = b.innerHTML.replace('🔔', '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>');
+    b.style.color = 'var(--ink)';
+  };
+  htVeNut_();
 }
 
 function khoiDong() {
