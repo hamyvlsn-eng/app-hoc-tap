@@ -1357,6 +1357,28 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 .kk-ban{padding:9px 8px;font-size:14px}
 .kk-hop h3{text-align:center;margin:6px 0}
 .kk-hop p.kk-ls{text-align:left;margin:6px 0}
+.kk-lopbang{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 10px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.kk-lopbang .sp{flex:1;min-width:0}
+.kk-lopbang .kk-ic{font-size:28px}
+.kk-lopbang .kk-nut{flex:none;width:auto;margin:0;padding:8px 14px}
+.kk-lopbang.bat{border-color:#e03131;background:color-mix(in srgb,#e03131 10%,var(--card));animation:kkNhip 1.6s ease-in-out infinite}
+@keyframes kkNhip{50%{box-shadow:0 0 0 4px rgba(224,49,49,.18)}}
+.dl-luoi.kk-che .dl-o[data-ma]:not(.toi){outline:2px dashed rgba(224,49,49,.55);outline-offset:-3px;animation:kkRung 2.2s ease-in-out infinite;cursor:crosshair}
+.dl-luoi.kk-che .dl-o.toi,.dl-luoi.kk-che .dl-an,.dl-luoi.kk-che .dl-lop{opacity:.45}
+@keyframes kkRung{0%,86%,100%{transform:none}90%{transform:rotate(-2deg)}95%{transform:rotate(2deg)}}
+.kk-emo{display:block;width:112px;height:112px;margin:0 auto 4px}
+.kk-emo img{width:100%;height:100%;object-fit:contain}
+.kk-emo-chu{display:block;font-size:84px;line-height:112px}
+.kk-emo.run{animation:kkRun .5s ease-in-out infinite}
+@keyframes kkRun{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-4px) rotate(-6deg)}75%{transform:translateX(4px) rotate(6deg)}}
+.kk-emo.trung{animation:kkTrung .6s ease-out}
+@keyframes kkTrung{0%{transform:scale(.4) rotate(-20deg)}60%{transform:scale(1.2) rotate(10deg)}100%{transform:none}}
+.kk-kiembay{font-size:46px;margin:-60px 0 10px 70px;animation:kkChem .45s ease-in infinite alternate;display:inline-block}
+@keyframes kkChem{from{transform:rotate(-40deg) translate(20px,-14px)}to{transform:rotate(30deg) translate(-16px,6px)}}
+.kk-khienlac{animation:kkTrung .6s ease-out}
+.kk-2nut{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kk-2nut .btn{margin:0}
+.btn.kk-danh{background:linear-gradient(135deg,#e03131,#c2255c);color:#fff}
 /* mod_loinhan.css */
 .ln-the{border:2px solid #f2b66d;background:color-mix(in srgb,#f2b66d 12%,var(--card))}
 .ln-dau{font-weight:800;margin-bottom:8px}
@@ -7178,7 +7200,7 @@ function knMo_(maCau, nut) {
     } catch (e) { }
   };
 })();
-/* ---------- Kiếm & Khiên (tiền tố kk-): khu ở tab Luyện đề, ngay dưới Thách đấu ----------
+/* ---------- Kiếm & Khiên (tiền tố kk-): khu ở tab Luyện đề, ngay dưới Thách đấu; chọn bạn để tấn công ở tab Lớp ----------
    Máy chủ: ModKiemKhien.gs (modKkChon, modKkTanCong, modKkDsBan, modKkDaXem, d.mod.KiemKhien). */
 var KKX = { dangBao: false };
 function kkDuLieu_() { return S.data && S.data.mod && S.data.mod.KiemKhien && !S.data.mod.KiemKhien.loi ? S.data.mod.KiemKhien : null; }
@@ -7224,24 +7246,66 @@ function kkVe_() {
   });
 }
 
-function kkChonBan_() {
-  var m = kkDuLieu_();
-  call('modKkDsBan', [S.token]).then(function (ds) {
-    if (!ds.length) { toast('Lớp em chưa có bạn nào vào app để tấn công.'); return; }
-    var h = '<div class="card kk-hop"><div class="kk-to">🗡️</div><h3>Chọn bạn để tấn công</h3><div class="small muted">Bạn bị trúng −' + m.exp + ' EXP, em +' + m.exp + '. Nếu bạn có Khiên thì đòn bị chặn và Kiếm vẫn mất.</div><div class="kk-ds">' +
-      ds.map(function (b) { return '<button type="button" class="btn ghost kk-ban" data-dong="' + esc(b.ma) + '">' + esc(b.ten) + '</button>'; }).join('') +
-      '</div><button type="button" class="btn ghost" data-dong="">Thôi</button></div>';
-    hienOver(h, function (v) {
-      if (!v) return;
-      var ten = (ds.filter(function (b) { return b.ma === v; })[0] || {}).ten || '';
-      if (!confirm('Tấn công ' + ten + '?')) return;
-      call('modKkTanCong', [S.token, v]).then(function (r) {
-        hienOver('<div class="card kk-hop"><div class="kk-to">' + (r.kq === 'chan' ? '🛡️' : '💥') + '</div><h3>' + (r.kq === 'chan' ? esc(r.ten) + ' đã đỡ được!' : 'Trúng đòn!') + '</h3><p>' +
+/* emoji động (Noto Animated Emoji, Google); không tải được thì dùng emoji thường có CSS lắc */
+function kkEmo_(ma, chu, cls) {
+  return '<span class="kk-emo ' + (cls || '') + '"><img src="https:/' + '/fonts.gstatic.com/s/e/notoemoji/latest/' + ma + '/512.webp" alt="' + chu + '" onerror="this.parentNode.innerHTML=\'<span class=kk-emo-chu>' + chu + '</span>\'"></span>';
+}
+
+/* nút Tấn công ở Luyện đề → sang tab Lớp, bật chế độ chọn bạn */
+function kkChonBan_() { KKX.cheDo = true; S.tab = 'lop'; S.de = null; ve(); }
+
+/* tab Lớp: chế độ chọn bạn để tấn công */
+function kkLopTrangTri_() {
+  var m = kkDuLieu_(), g = $('dl-luoi'), app = $('app');
+  var cu = $('kkLopBang'); if (cu) cu.remove();
+  if (!g || !app || app.dataset.v !== 'lop') return;
+  if (!m || !m.kiem) { KKX.cheDo = false; g.classList.remove('kk-che'); return; }
+  var b = document.createElement('div'); b.id = 'kkLopBang';
+  b.className = 'kk-lopbang' + (KKX.cheDo ? ' bat' : '');
+  b.innerHTML = KKX.cheDo
+    ? '<span class="kk-ic">🗡️</span><div class="sp"><b>Bấm vào bạn em muốn tấn công</b><div class="small">Trúng: bạn −' + m.exp + ' EXP, em +' + m.exp + '</div></div><button type="button" class="btn ghost kk-nut" data-kkl="tat">✕ Thôi</button>'
+    : '<span class="kk-ic">🗡️</span><div class="sp"><b>Em đang có Kiếm</b><div class="small muted">Dùng trước hết hôm nay nhé</div></div><button type="button" class="btn kk-nut" data-kkl="bat">Chọn bạn ›</button>';
+  g.parentNode.insertBefore(b, g);
+  b.querySelector('[data-kkl]').onclick = function () { KKX.cheDo = this.dataset.kkl === 'bat'; kkLopTrangTri_(); };
+  g.classList.toggle('kk-che', !!KKX.cheDo);
+  if (!g.kkGan) {
+    g.kkGan = true;
+    g.addEventListener('click', function (e) {
+      if (!KKX.cheDo || !g.classList.contains('kk-che')) return;
+      var t = e.target;
+      while (t && t !== g && !(t.dataset && t.dataset.ma)) t = t.parentNode;
+      e.stopPropagation(); e.preventDefault();
+      if (!t || t === g) return;
+      if (S.data && t.dataset.ma === S.data.hs.ma) { toast('Em không thể tự tấn công mình 😅'); return; }
+      var ten = (t.querySelector('.dl-ten') || {}).textContent || '';
+      kkHoiTanCong_(t.dataset.ma, ten);
+    }, true);
+  }
+}
+
+function kkHoiTanCong_(ma, ten) {
+  var m = kkDuLieu_() || { exp: 20 };
+  hienOver('<div class="card kk-hop">' + kkEmo_('1f62c', '😬', 'run') + '<h3>Tấn công ' + esc(ten) + '?</h3>' +
+    '<div class="small muted">Trúng: bạn −' + m.exp + ' EXP, em +' + m.exp + '. Nếu bạn có 🛡️ Khiên thì đòn bị chặn và Kiếm vẫn mất.</div>' +
+    '<div class="kk-2nut"><button type="button" class="btn ghost" data-dong="">Thôi</button><button type="button" class="btn kk-danh" data-dong="danh">🗡️ Tấn công</button></div></div>', function (v) {
+    if (v !== 'danh') return;
+    hienOver('<div class="card kk-hop">' + kkEmo_('1f62c', '😬', 'run') + '<div class="kk-kiembay">🗡️</div><h3>Đang tấn công…</h3><button type="button" data-dong="" hidden id="kkDongCho"></button></div>', function () { });
+    var bd = Date.now();
+    call('modKkTanCong', [S.token, ma]).then(function (r) {
+      setTimeout(function () {
+        var x = $('kkDongCho'); if (x) x.click();
+        KKX.cheDo = false;
+        hienOver('<div class="card kk-hop">' + (r.kq === 'chan' ? '<div class="kk-to kk-khienlac">🛡️</div>' : kkEmo_('1f635', '😵', 'trung')) +
+          '<h3>' + (r.kq === 'chan' ? esc(r.ten) + ' đã đỡ được!' : 'Trúng đòn! 💥') + '</h3><p>' +
           (r.kq === 'chan' ? 'Bạn ấy có Khiên nên đòn bị chặn. Mai thử lại nhé!' : esc(r.ten) + ' −' + r.exp + ' EXP · em <b class="kk-cong">+' + r.exp + ' EXP</b>') +
           '</p><button type="button" class="btn" data-dong="ok">OK</button></div>', function () { taiDuLieu(true); });
-      }).catch(function (e) { toast('⚠️ ' + ((e && e.message) || e)); });
-    });
-  }).catch(function (e) { toast('⚠️ ' + ((e && e.message) || e)); });
+      }, Math.max(0, 1400 - (Date.now() - bd)));
+    }).catch(function (e) { var x = $('kkDongCho'); if (x) x.click(); toast('⚠️ ' + ((e && e.message) || e)); });
+  });
+}
+if (typeof dlVeLuoi_ === 'function') {
+  var kkGocLuoi_ = dlVeLuoi_;
+  dlVeLuoi_ = function () { kkGocLuoi_.apply(this, arguments); kkLopTrangTri_(); };
 }
 
 function kkBaoBi_() {
@@ -7259,6 +7323,7 @@ function kkBaoBi_() {
 
 onHook('sau_ve', function (man) {
   if (man === 'luyen' && !S.de) setTimeout(kkVe_, 0);
+  if (man === 'lop') setTimeout(kkLopTrangTri_, 0);
   if (!S.de) kkBaoBi_();
 });
 /* ===== Lời nhắn riêng của thầy cô (vd sau quiz: em bỏ nhiều câu vì mạng yếu) — hiện đầu màn Tôi =====
