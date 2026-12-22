@@ -7238,7 +7238,9 @@ function knMo_(maCau, nut) {
 /* ---------- Kiếm & Khiên (tiền tố kk-): khu ở tab Luyện đề, ngay dưới Thách đấu; chọn bạn để tấn công ở tab Lớp ----------
    Máy chủ: ModKiemKhien.gs (modKkChon, modKkTanCong, modKkDsBan, modKkDaXem, d.mod.KiemKhien). */
 var KKX = { dangBao: false };
-function kkDuLieu_() { return S.data && S.data.mod && S.data.mod.KiemKhien && !S.data.mod.KiemKhien.loi ? S.data.mod.KiemKhien : null; }
+/* chưa mở cho học sinh: chỉ hiện ở bản beta (và tệp thử trên máy) */
+var KK_MO = /[/]beta[/]/.test(location.pathname) || location.protocol === "file:";
+function kkDuLieu_() { return KK_MO && S.data && S.data.mod && S.data.mod.KiemKhien && !S.data.mod.KiemKhien.loi ? S.data.mod.KiemKhien : null; }
 function kkNgay_(s) { return String(s || '').slice(11, 16) + ' ' + String(s || '').slice(8, 10) + '/' + String(s || '').slice(5, 7); }
 
 function kkVe_() {
