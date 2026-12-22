@@ -759,6 +759,11 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
       await kho.ghiNhatKy('Linh vật mới: ' + (b.viecLv || ''), String((b.lv && (b.lv.n || b.lv.id)) || ''));
       return Object.assign({ ok: true }, kq.kq);
     }
+    if (viec === 'dac-quyen') {   /* linh vật đặc quyền: danh sách em đạt / gần đạt (tự cập nhật mỗi lần đồng bộ) */
+      await may.dongBo();
+      const kq = await may.chay(G => G.qtDacQuyen_());
+      return { ok: true, ds: kq.kq };
+    }
     if (viec === 'vao-app') {   /* thống kê học sinh vào app (tuần, lớp) */
       await may.dongBo();
       const kq = await may.chay(G => G.qtThongKeVaoApp_());

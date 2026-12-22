@@ -925,6 +925,7 @@ function dongBo_(chiLop, tuy) {
     } catch (e) { loi.push('Thưởng thách đấu: ' + e.message); }
     var expRows = tongHopExp_(hocTap, docBang_(TAB.LUOT), homNay, soCH_(cfg, 'CAP_HE_SO'), gio, expDiemLopTatCa_(cfg, homNay), taTuExp, thuongTT);
     ghiBang_(TAB.EXP, expRows);
+    if (typeof dqCapNhat_ === 'function') try { dqCapNhat_(expRows, homNay); } catch (e) { loi.push('Linh vật đặc quyền: ' + e.message); }
     if (typeof tongQuan_ === 'function') ghiBang_(TAB.TQ, tongQuan_(hocTapThat, expRows.filter(function (r) { return !laThu(r); }), docBang_(TAB.HS).filter(function (r) { return !laThu(r); }), homNay));
     ghiBang_(TAB.CHO, cho);
     PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
@@ -1187,7 +1188,7 @@ function goi(fn, args) {
 }
 
 /** Mô-đun phụ: mỗi mô-đun có thể khai báo modDuLieu<Ten>_(hs, d) để gắn thêm dữ liệu vào d.mod.<Ten>. */
-var MOD_DS = ['VaoMoi', 'ChuongMo', 'LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan', 'KhieuNai'];
+var MOD_DS = ['VaoMoi', 'ChuongMo', 'LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan', 'KhieuNai', 'DacQuyen'];
 /** Những em ĐÃ TỪNG vào app (đăng nhập / mở app / đã xem điểm / có lượt luyện / chọn linh vật / cổ vũ).
     Bảng lớp và bảng toàn trung tâm phía học sinh chỉ hiện tên + điểm các em này; em chưa vào ghi "Chưa đăng nhập", xếp cuối. */
 function hsDaVao_() {
@@ -3792,7 +3793,7 @@ function modDuLieuLinhVat_(hs, d) {
 function modLinhVatChon(token, ma) {
   var hs = auth_(token);
   ma = String(ma || '').trim();
-  if (!lvHopLe_(ma)) throw new Error('Linh vật không hợp lệ.');
+  if (!lvHopLe_(ma) && !(typeof dqDuocDung_ === 'function' && dqDuocDung_(hs.ma, ma))) throw new Error('Linh vật không hợp lệ.');
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -6607,6 +6608,73 @@ function nvChonBuoiZoom_(buoi, ngayNhac, ngayFile) {
   var chua = buoi.filter(function (b) { return !b.coZoom; })[0];
   if (chua) return { ngay: chua.ngay, theo: 'chua' };
   return buoi.length ? { ngay: buoi[0].ngay, theo: 'moi' } : { ngay: hop(ngayFile) ? ngayFile : '', theo: hop(ngayFile) ? 'file' : '' };
+}
+
+/* ===== ModDacQuyen.gs ===== */
+/* ================= Linh vật đặc quyền (phần thưởng theo tháng) =================
+   DQ_DS: mỗi đợt thưởng = 1 linh vật đang ẨN (LV_MOI an:true) mở riêng cho em đạt `moc` EXP trong tháng `thang`.
+   - Tự chạy: mỗi lần đồng bộ (Code.gs, sau khi tính bảng Exp) ghi lại em có EXP tháng (cột thangNay) ≥ moc
+     vào thuộc tính LV_DQ = { id: { MaHS: { exp, luc } } }. Đã đạt là giữ, EXP cao hơn thì cập nhật.
+   - Từ ngày `trao` (giờ VN): em đã đạt được chọn linh vật đó (lvHopLe_ ở ModLinhVat.gs vẫn coi là ẩn với em khác).
+   - Không tính tài khoản TNxxx. */
+var DQ_DS = [
+  { id: 'cts', lv: 'mmxoh594p', ten: 'Chú Thuật Sư', ic: '👹', thang: '2026-12', moc: 700, trao: '2027-01-01' }
+];
+
+function dqDoc_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('LV_DQ') || '{}') || {}; } catch (e) { return {}; } }
+function dqGhi_(o) { PropertiesService.getScriptProperties().setProperty('LV_DQ', JSON.stringify(o)); }
+function dqLuc_() { return Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH:mm'); }
+
+/** Gọi sau khi tính bảng Exp. expRows: [ma, hoTen, lop, hocTap, luyen, tong, cap, thangNay, …]. */
+function dqCapNhat_(expRows, homNay) {
+  var thang = String(homNay).slice(0, 7), dq = null, doi = false;
+  DQ_DS.forEach(function (q) {
+    if (q.thang !== thang) return;
+    dq = dq || dqDoc_();
+    var ds = dq[q.id] = dq[q.id] || {};
+    (expRows || []).forEach(function (r) {
+      var ma = String(r[0] || ''), e = Math.round(Number(r[7]) || 0);
+      if (!ma || /^TN\d/.test(ma) || e < q.moc) return;
+      if (!ds[ma]) { ds[ma] = { exp: e, luc: dqLuc_() }; doi = true; }
+      else if (e > ds[ma].exp) { ds[ma].exp = e; doi = true; }
+    });
+  });
+  if (doi) dqGhi_(dq);
+}
+
+/** Em đã đạt đợt q chưa, đã tới ngày trao chưa. */
+function dqCua_(ma, homNay) {
+  var dq = dqDoc_(); homNay = homNay || homNay_();
+  return DQ_DS.map(function (q) {
+    var x = (dq[q.id] || {})[ma] || null;
+    return { id: q.id, lv: q.lv, ten: q.ten, ic: q.ic, thang: q.thang, moc: q.moc, trao: q.trao, dat: !!x, exp: x ? x.exp : 0, mo: !!x && homNay >= q.trao };
+  });
+}
+function dqDuocDung_(ma, lv) {
+  return dqCua_(ma).some(function (q) { return q.lv === lv && q.mo; });
+}
+
+/** Gắn vào layDuLieu: d.mod.DacQuyen = { ds: [đợt…], lv: [linh vật đã mở cho em: { id, n, ic, st }] }. */
+function modDuLieuDacQuyen_(hs, d) {
+  var ds = dqCua_(hs.ma), mo = ds.filter(function (q) { return q.mo; }).map(function (q) { return q.lv; });
+  var lv = mo.length ? lvMoiDoc_().filter(function (x) { return mo.indexOf(x.id) >= 0; }).map(function (x) { return { id: x.id, n: x.n, ic: x.ic, st: x.st }; }) : [];
+  return { ds: ds, lv: lv };
+}
+
+/** Trang quản trị: danh sách tự cập nhật – em đã đạt + em gần đạt (≥ 60% mốc) trong tháng đang chạy. */
+function qtDacQuyen_() {
+  var dq = dqDoc_(), homNay = homNay_(), thang = homNay.slice(0, 7), hs = {};
+  docBang_(TAB.HS).forEach(function (r) { hs[String(r[0])] = { ten: String(r[1] || ''), lop: String(r[2] || '') }; });
+  var exp = {};
+  docBang_(TAB.EXP).forEach(function (r) { exp[String(r[0])] = Math.round(Number(r[7]) || 0); });
+  return DQ_DS.map(function (q) {
+    var d = dq[q.id] || {}, dat = Object.keys(d).map(function (ma) {
+      return { ma: ma, ten: (hs[ma] || {}).ten || ma, lop: (hs[ma] || {}).lop || '', exp: Math.max(d[ma].exp, q.thang === thang ? (exp[ma] || 0) : 0), luc: d[ma].luc };
+    }).sort(function (a, b) { return b.exp - a.exp; });
+    var gan = q.thang !== thang ? [] : Object.keys(exp).filter(function (ma) { return !d[ma] && !/^TN\d/.test(ma) && exp[ma] >= q.moc * 0.6 && hs[ma]; })
+      .map(function (ma) { return { ma: ma, ten: hs[ma].ten, lop: hs[ma].lop, exp: exp[ma] }; }).sort(function (a, b) { return b.exp - a.exp; });
+    return { id: q.id, ten: q.ten, ic: q.ic, lv: q.lv, thang: q.thang, moc: q.moc, trao: q.trao, dangChay: q.thang === thang, daTrao: homNay >= q.trao, dat: dat, gan: gan };
+  });
 }
 
 /* ===== ModKhieuNai.gs ===== */

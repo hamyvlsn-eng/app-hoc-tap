@@ -142,10 +142,10 @@ function tai() {
 }
 
 function ve() {
-  var tabs = [['chuc-nang', '🧰 Chức năng'], ['sheet-lop', '📗 Sheet lớp'], ['du-lieu', '🗂 Dữ liệu'], ['chuyen', '🔁 Chuyển / sao lưu'], ['vao-app', '📈 Học sinh vào app'], ['lv-anh', '🐉 Ảnh linh vật'], ['phien-ban', '🆕 Phiên bản'], ['nhat-ky', '📜 Nhật ký']];
+  var tabs = [['chuc-nang', '🧰 Chức năng'], ['sheet-lop', '📗 Sheet lớp'], ['du-lieu', '🗂 Dữ liệu'], ['chuyen', '🔁 Chuyển / sao lưu'], ['vao-app', '📈 Học sinh vào app'], ['lv-anh', '🐉 Ảnh linh vật'], ['dac-quyen', '👹 Linh vật đặc quyền'], ['phien-ban', '🆕 Phiên bản'], ['nhat-ky', '📜 Nhật ký']];
   $('m').innerHTML = '<nav class="tabs">' + tabs.map(function (x) { return '<button data-t="' + x[0] + '"' + (x[0] === TAB ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</nav><div id="trang"></div>';
   Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.onclick = function () { TAB = b.dataset.t; ve(); }; });
-  ({ 'chuc-nang': veChucNang, 'sheet-lop': veSheetLop, 'du-lieu': veDuLieu, 'chuyen': veChuyen, 'vao-app': veVaoApp, 'lv-anh': veLvAnh, 'phien-ban': vePhienBan, 'nhat-ky': veNhatKy })[TAB]($('trang'));
+  ({ 'chuc-nang': veChucNang, 'sheet-lop': veSheetLop, 'du-lieu': veDuLieu, 'chuyen': veChuyen, 'vao-app': veVaoApp, 'lv-anh': veLvAnh, 'dac-quyen': veDacQuyen, 'phien-ban': vePhienBan, 'nhat-ky': veNhatKy })[TAB]($('trang'));
 }
 
 /* ---------- Chức năng (thay menu "App Học Tập" của Google Sheet) ---------- */
@@ -497,6 +497,26 @@ function veLvAnh(el, dl) {
 }
 
 /* ---------- Phiên bản: đọc phien-ban.md (tự sinh mỗi lần "up" bản chính thức) ---------- */
+function veDacQuyen(el) {
+  el.innerHTML = '<div class="card"><h2>👹 Linh vật đặc quyền</h2><div id="dqKq" class="muted">Đang tải…</div></div>';
+  var ng = function (s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; };
+  api('dac-quyen').then(function (r) {
+    if (!r.ok) throw new Error(r.loi || 'Lỗi');
+    $('dqKq').className = '';
+    $('dqKq').innerHTML = '<p class="muted small" style="margin-top:0">Danh sách <b>tự chạy</b>: mỗi lần đồng bộ (mỗi giờ), em nào có EXP trong tháng đạt mốc được ghi vào đây và giữ luôn. Từ ngày trao, các em này tự chọn được linh vật trong màn Tôi; em khác không thấy. Không tính tài khoản TN.</p>' +
+      r.ds.map(function (q) {
+        var bang = function (ds, coLuc) {
+          return '<div class="bang"><table><thead><tr><th>#</th><th>Học sinh</th><th>Lớp</th><th>EXP tháng</th>' + (coLuc ? '<th>Đạt lúc</th>' : '') + '</tr></thead><tbody>' +
+            ds.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(x.ten) + ' <span class="muted small">' + esc(x.ma) + '</span></td><td>' + esc(x.lop) + '</td><td><b>' + x.exp + '</b>' + (coLuc ? '' : ' <span class="muted small">còn ' + (q.moc - x.exp) + '</span>') + '</td>' + (coLuc ? '<td class="small">' + esc(x.luc.slice(11) + ' ' + ng(x.luc.slice(0, 10))) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>';
+        };
+        return '<h3>' + esc(q.ic + ' ' + q.ten) + '</h3><p class="small" style="margin:0 0 8px">Mốc <b>' + q.moc + ' EXP</b> trong tháng ' + esc(q.thang.slice(5) + '/' + q.thang.slice(0, 4)) + ' · trao từ <b>' + ng(q.trao) + '</b> · ' +
+          (q.daTrao ? '<span class="chip g">Đã trao</span>' : q.dangChay ? '<span class="chip">Đang chạy</span>' : '<span class="chip">Chờ trao</span>') + '</p>' +
+          '<h4 style="margin:10px 0 4px">✅ Đã đạt (' + q.dat.length + ' em)</h4>' + (q.dat.length ? bang(q.dat, true) : '<p class="muted small">Chưa có em nào.</p>') +
+          (q.dangChay ? '<h4 style="margin:14px 0 4px">⏳ Gần đạt – từ ' + Math.round(q.moc * 0.6) + ' EXP (' + q.gan.length + ' em)</h4>' + (q.gan.length ? bang(q.gan, false) : '<p class="muted small">Chưa có em nào.</p>') : '');
+      }).join('') + '<button class="btn ghost" style="margin-top:12px" id="dqTai">↻ Tải lại</button>';
+    $('dqTai').onclick = function () { veDacQuyen(el); };
+  }).catch(function (e) { $('dqKq').innerHTML = '<div class="tin loi">' + esc(e.message) + '</div>'; });
+}
 function vePhienBan(el) {
   el.innerHTML = '<div class="card"><p class="muted">Đang tải…</p></div>';
   fetch('phien-ban.md?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('Chưa có nhật ký phiên bản.'); return r.text(); }).then(function (md) {
