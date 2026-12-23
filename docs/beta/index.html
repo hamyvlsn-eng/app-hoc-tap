@@ -1961,6 +1961,7 @@ html.gdm .tt-card.tt-xong{display:none!important}
 html.gdm .gdm-gop-nut{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none}
 html.gdm .gdm-gop-nut .go{text-align:center}
 html.gdm .gdm-chon{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+html.gdm .inde-the .chic{color:#b45309}html.gdm[data-theme=dark] .inde-the .chic{color:#fcd34d}
 </style>
 </head>
 <body>
@@ -10355,6 +10356,8 @@ function gdmLuyen_() {
     }
   }
   gdmGopDe_(app);
+  var ic = app.querySelector('.inde-the .chic');
+  if (ic && !ic.querySelector('svg')) ic.innerHTML = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
   var vang = nay - gdmNgaySo_(d.exp && d.exp.ngayLuyenCuoi), nhac = app.querySelector('.gdm-nhac');
   if (vang > 3 && isFinite(vang) && !nhac) {
     nhac = document.createElement('div'); nhac.className = 'card gdm-nhac';
