@@ -1237,6 +1237,11 @@ input,select,textarea{font-size:max(16px,1em)}
 .gv-lsem span{background:var(--primary-soft);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
 .gv-lsem span b{color:#1e7a46;margin-left:2px}.gv-lsem span b.am{color:#c92a2a}
 .gv-ls .gv-bd-l+.gv-bd-l{margin-left:4px}
+/* lớp chưa có tiến trình học */
+.gv-nut.gv-nhay{animation:gvNhay 1.2s ease-in-out infinite;border-color:#f59e0b!important;background:#fff7e6!important;color:#92400e!important}
+@keyframes gvNhay{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}50%{box-shadow:0 0 0 6px rgba(245,158,11,0)}}
+@media (prefers-reduced-motion:reduce){.gv-nut.gv-nhay{animation:none}}
+.gv-chmuon{background:#fff7e6;border:1px solid #fcd34d;color:#78350f;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
 /* mod_hhdeo.css */
 .hh-co{position:relative;overflow:visible!important}
 .hh-deo{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;background:var(--card,#fff);border:1.5px solid #f5b301;z-index:2;pointer-events:auto}
@@ -6119,6 +6124,7 @@ function gvVeLuoi_() {
   bar += '<div class="gv-go"><input class="inp" id="gvGoTen" list="gvGoDs" placeholder="✍️ Gõ tên rồi Enter để chọn (gõ nhiều tên, cách nhau dấu phẩy)" autocomplete="off">' + gvDsGoiY_('gvGoDs', ds) + '</div>';
   $('gvBar').innerHTML = bar;
   if ($('gvChuong')) $('gvChuong').onclick = gvMoChuong_;
+  gvThieuCh_();
   var go = $('gvGoTen');
   var chonTen = function (chu) {
     var phan = String(chu || '').split(/[,;\n]+/).map(function (x) { return x.trim(); }).filter(String), duoc = 0, loi = [];
@@ -6274,6 +6280,17 @@ function gvGanTuyChinh_(o, em, doiTieu) {
 }
 
 /* ---------- Chương đã học của lớp (học sinh chỉ luyện các chương này) ---------- */
+/* Lớp chưa có tiến trình học (chưa tích chương, Kế hoạch dạy học chưa có lịch): nút Chương đã học nhấp nháy, ô chọn lớp có ⚠️.
+   Học sinh lớp đó tạm dùng tiến trình của lớp gần nhất (máy chủ: cmBanDung_). */
+function gvThieuCh_(moi) {
+  var ve = function () {
+    var m = GVS.thieuCh || {}, b = $('gvChuong');
+    if (b) { b.classList.toggle('gv-nhay', m.hasOwnProperty(GVS.lop)); b.title = m.hasOwnProperty(GVS.lop) ? 'Lớp chưa có tiến trình học' + (m[GVS.lop] ? ': học sinh đang dùng tạm của lớp ' + m[GVS.lop] : '') + '. Bấm để tích chương đã học.' : 'Chọn các chương lớp đã học: học sinh chỉ luyện đề trong các chương này'; }
+    Array.prototype.forEach.call(document.querySelectorAll('.gv-sel option'), function (o) { o.textContent = (m.hasOwnProperty(o.value) ? '⚠️ ' : '') + o.value; });
+  };
+  if (GVS.thieuCh && !moi && Date.now() - (GVS.thieuChLuc || 0) < 600000) { ve(); return; }
+  gvGoi_('gvLopThieuChuong', []).then(function (r) { GVS.thieuCh = r || {}; GVS.thieuChLuc = Date.now(); ve(); }, function () { });
+}
 function gvMoChuong_() {
   var o = document.createElement('div'); o.className = 'gv-bk'; o.id = 'gvBangCh';
   o.innerHTML = '<div class="gv-sh"><div class="gv-sh-top"><h3>📚 Chương đã học · ' + esc(GVS.lop) + '</h3><button class="gv-x" aria-label="Đóng">✕</button></div><div id="gvChNd"><div class="spin">Đang tải…</div></div></div>';
@@ -6285,6 +6302,7 @@ function gvMoChuong_() {
     var nd = o.querySelector('#gvChNd'), coGoiY = r.ds.some(function (x) { return x.goiY; });
     var h = '<p class="muted small">Tích các chương lớp đã học: học sinh lớp này chỉ thấy và chỉ được ra đề (kể cả đề tổng hợp) trong các chương đã tích. ' +
       'Môn nào không tích chương nào thì vẫn mở hết như cũ.</p>';
+    if (r.thieu) h += '<div class="gv-chmuon">⚠️ <b>Lớp chưa có tiến trình học.</b> ' + (r.muon ? 'Học sinh đang tạm dùng tiến trình của lớp <b>' + esc(r.muon) + '</b>.' : 'Chưa có lớp nào gần để mượn nên học sinh đang được luyện mọi chương.') + ' Tích các chương lớp đã học rồi bấm Lưu để dùng riêng.</div>';
     if (coGoiY) h += '<div class="gv-chgy">📅 <b>Theo kế hoạch dạy học</b>, lớp đã học tới hôm nay các chương có dấu <span class="gv-chtag">kế hoạch</span>' +
       (r.goiYLuc ? ' (đọc lúc ' + esc(r.goiYLuc) + ')' : '') + '.</div>';
     else if (!r.coKeHoach) h += '<div class="muted small">Chưa nối Sheet kế hoạch dạy học nên chưa có gợi ý.</div>';
@@ -6342,7 +6360,7 @@ function gvMoChuong_() {
       });
       var b = this; b.disabled = true; b.textContent = 'Đang lưu…';
       gvGoi_('gvChuongLuu', [GVS.lop, mo]).then(function (r2) {
-        toast(mo.length ? '✅ Đã mở ' + mo.length + ' chương cho lớp ' + GVS.lop : '✅ Lớp ' + GVS.lop + ' được luyện mọi chương'); ve(r2);
+        toast(mo.length ? '✅ Đã mở ' + mo.length + ' chương cho lớp ' + GVS.lop : '✅ Lớp ' + GVS.lop + ' được luyện mọi chương'); ve(r2); gvThieuCh_(true);
       }, function (e) { b.disabled = false; b.textContent = '💾 Lưu'; gvLoi_(e); });
     };
   };

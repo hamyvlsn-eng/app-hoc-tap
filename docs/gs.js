@@ -6197,14 +6197,41 @@ function cmDsChuong_(lop) {
   return ds;
 }
 
+/* ---------- lớp chưa có tiến trình học: mượn của lớp gần nhất ---------- */
+/** Chương mở của 1 bản ghi: thầy cô tích tay, không thì gợi ý từ Kế hoạch dạy học. */
+function cmMoCua_(b) {
+  if (!b) return [];
+  return b.st.mo.length ? b.st.mo : (b.st.goiY || []).map(function (x) { return { ten: x.ten, mon: x.mon, bai: x.baiSgk && x.baiSgk.length ? x.baiSgk : null }; });
+}
+function cmSoLop_(lop) { var m = /([6-9])\s*([a-z]+)\s*(\d+)/.exec(boDau_(lop).replace(/\b(vat ly|ly|hoa|sinh|khtn|vat)\b/g, ' ')); return m ? { khoi: m[1], loai: m[2], so: +m[3] } : null; }
+/** Lớp cùng khối, cùng môn, đã có tiến trình, số lớp gần nhất (6ONL2 → 6ONL1). Không có → null. */
+function cmLopGan_(lop, ban) {
+  var a = cmSoLop_(lop), khoi = cmKhoiLop_(lop), mons = cmMonLop_(lop).join('|'), tot = null, kc = 1e9;
+  if (!khoi) return null;
+  Object.keys(ban).forEach(function (k) {
+    var b = ban[k]; if (k === cmKhoaLop_(lop) || !cmMoCua_(b).length) return;
+    if (cmKhoiLop_(b.lop) !== khoi || cmMonLop_(b.lop).join('|') !== mons) return;
+    var x = cmSoLop_(b.lop), d = 500;
+    if (a && x) d = (a.loai === x.loai ? 0 : 100) + Math.abs(a.so - x.so) * 2 + (x.so > a.so ? 1 : 0);
+    if (d < kc) { kc = d; tot = b; }
+  });
+  return tot;
+}
+/** Bản ghi dùng cho lớp: của chính lớp nếu đã có tiến trình, không thì của lớp gần nhất. → { b, muon } */
+function cmBanDung_(lop, ban) {
+  var b = ban[cmKhoaLop_(lop)];
+  if (cmMoCua_(b).length) return { b: b, muon: '' };
+  var g = cmLopGan_(lop, ban);
+  return g ? { b: g, muon: g.lop } : { b: b, muon: '' };
+}
+
 /* ---------- lọc ngân hàng cho học sinh ---------- */
 /** → null (không lọc) hoặc { mon: [tên chương mở] } theo các lớp của em. */
 function cmMoCuaHs_(hs) {
   var ban = cmDocHet_(), out = null;
   (hs.lops || [hs.lop]).forEach(function (l) {
-    var b = ban[cmKhoaLop_(l)]; if (!b) return;
-    /* thầy cô chưa lưu tay → tự dùng gợi ý từ Kế hoạch dạy học (chương đã dạy; chương đang dạy dở thì tới bài đã dạy) */
-    var mo = b.st.mo.length ? b.st.mo : (b.st.goiY || []).map(function (x) { return { ten: x.ten, mon: x.mon, bai: x.baiSgk && x.baiSgk.length ? x.baiSgk : null }; });
+    /* thầy cô chưa lưu tay → tự dùng gợi ý từ Kế hoạch dạy học; lớp chưa có gì → mượn tiến trình của lớp gần nhất */
+    var mo = cmMoCua_(cmBanDung_(l, ban).b);
     if (!mo.length) return;
     out = out || {};
     var mons = cmMonLop_(l);
@@ -6246,7 +6273,9 @@ function gvChuongLop(token, lop) {
     });
     return x;
   });
-  return { lop: lop, khoi: cmKhoiLop_(lop), mons: cmMonLop_(lop), ds: ds, coMo: st.mo.length > 0, goiYLuc: st.goiYLuc || '',
+  var dung = cmBanDung_(lop, cmDocHet_());
+  return { lop: lop, khoi: cmKhoiLop_(lop), mons: cmMonLop_(lop), ds: ds, coMo: st.mo.length > 0, goiYLuc: st.goiYLuc || '', muon: dung.muon,
+    thieu: !cmMoCua_(b).length,
     coKeHoach: !!String(docCauHinh_().KE_HOACH_DAY_HOC || '').trim() };
 }
 
@@ -6407,6 +6436,14 @@ function modDuLieuChuongMo_(hs, d) {
     });
   });
   return { moi: moi };
+}
+
+/** gvLopThieuChuong(token) → { lop: tên lớp đang mượn ('' nếu không có lớp nào để mượn) } cho các lớp của thầy cô chưa có tiến trình học. */
+function gvLopThieuChuong(token) {
+  var a = gvAuth_(token), ban = cmDocHet_(), out = {};
+  var ds = (a.lop || []).filter(function (l) { return l && l !== '*'; });
+  ds.forEach(function (l) { if (!cmMoCua_(ban[cmKhoaLop_(l)]).length) { var g = cmLopGan_(l, ban); out[l] = g ? g.lop : ''; } });
+  return out;
 }
 
 /* ===== ModNhacViec.gs ===== */
