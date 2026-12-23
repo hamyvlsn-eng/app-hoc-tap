@@ -1,0 +1,63 @@
+/* LINH VẬT MỚI – mảnh vá nối cuối phần <style>.
+   Chuyển động chỉ chạy ở hình lớn (.evfx .ev, .ev.tafx, .ev.song); tắt khi thẻ html có lớp no-fx hoặc máy đặt giảm chuyển động; lớp fx-nhe (máy yếu) thì chỉ còn cử chỉ, diễn khi chạm. Bản cỡ nhỏ không có nhóm chuyển động nào. */
+.ev.lvat{display:block;width:100%;height:100%;overflow:visible}
+/* bộ cũ cho cả thân vươn vai, nhảy (.pt-all); hình mới đã có cử chỉ riêng nên bỏ, khỏi chồng hai động tác */
+.ev.lvat .pt-all{animation:none!important}
+/* khung .evfx có hình mới: bỏ canvas chấm ô, vệt quét, vòng bảy màu, nhảy và phát sáng của bộ cũ; quầng mới là .lv-quang */
+.evfx.lvm .fxc,.evfx.lvm::before,.evfx.lvm::after{display:none!important}
+.evfx:has(>.ev.lvat) .fxc,.evfx:has(>.ev.lvat)::before,.evfx:has(>.ev.lvat)::after{display:none!important}
+.evfx .ev.lvat{animation:none!important;filter:none}
+.lv-quang{display:none}
+.evfx>.lv-quang{display:block;position:absolute;inset:0;z-index:0;pointer-events:none}
+.lv-quang svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;transform-origin:50% 53%}
+/* bản đứng trong cảnh: chân chạm đáy, không trôi; sao và hố đen thì lơ lửng */
+.ev.lvat.canh{width:100%;height:100%;background:none;font-size:inherit}
+.ev.lvat.canh .bd{animation:none!important}
+@media (prefers-reduced-motion:no-preference){
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) [class^=lv-]{animation:0s ease-in-out infinite alternate}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) :is(.lv-dau,.lv-nap){animation-name:lv-gat;animation-duration:2.6s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) .lv-mat{animation:lv-chop 4.6s linear infinite}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) .lv-lua{animation-name:lv-lua;animation-duration:.55s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) :is(.lv-canh,.lv-canhP){animation-name:lv-vo;animation-duration:1.5s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) .lv-canhT{animation-name:lv-voT;animation-duration:1.5s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) :is(.lv-duoi,.lv-toc,.lv-bom,.lv-ao,.lv-tri){animation-name:lv-dua;animation-duration:1.9s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) :is(.lv-treo,.lv-bua,.lv-chuong,.lv-mam,.lv-but){animation-name:lv-lac;animation-duration:1.4s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) .lv-tay{animation:lv-vay 3.4s ease-in-out infinite}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) :is(.lv-bay,.lv-sach,.lv-tayb){animation-name:lv-bay;animation-duration:1.7s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) :is(.lv-bong,.lv-tan,.lv-kiem,.lv-giay){animation-name:lv-tho;animation-duration:2.4s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) :is(.lv-dan,.lv-tim){animation-name:lv-dap;animation-duration:.8s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) :is(.lv-vong,.lv-quat){animation-name:lv-nghieng;animation-duration:2.8s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) .lv-xoay{animation:lv-xoay 40s linear infinite}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) :is(.lv-tai,.lv-luoi){animation:lv-giat 3.8s ease-in-out infinite}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) .lv-lap{animation-name:lv-lap;animation-duration:1.1s}
+html:not(.no-fx,.fx-nhe) :is(.evfx .ev.lvat,.ev.lvat.tafx,.ev.lvat.canh,.ev.lvat.song) .lv-cc{animation:var(--a) 8s ease-in-out 1.2s infinite}
+/* máy yếu (app tự gắn lớp fx-nhe): đứng yên khi cuộn; cử chỉ diễn một lần khi chạm, khi mở khung xem to và lúc lên cấp */
+html.fx-nhe:not(.no-fx) :is(.pvbig .ev.lvat,.lunew .ev.lvat,.ev.lvat.lv-dien) .lv-cc{animation:var(--a) 8s ease-in-out .3s}
+html.fx-nhe .ev.lvat .bd{animation:none!important}
+.ev.lvat.lv-lai .lv-cc{animation:none!important}
+/* cuộn khỏi tầm mắt thì ngủ, khỏi tốn máy (lớp do 99-noi.js gắn) */
+.ev.lvat.lv-ngu *,.ev.lvat.lv-ngu+.lv-quang *{animation-play-state:paused!important}
+html:not(.no-fx,.fx-nhe) .lv-quang .q0{animation:lv-quang 2.8s ease-in-out infinite alternate}
+html:not(.no-fx,.fx-nhe) .lv-quang .q1{animation:lv-xoay 26s linear infinite}
+html:not(.no-fx,.fx-nhe) .lv-quang .q2{animation:lv-xoay 34s linear infinite reverse}
+html:not(.no-fx,.fx-nhe) .lv-quang .q3{animation:lv-quang2 1.7s ease-in-out infinite alternate}
+html:not(.no-fx,.fx-nhe) .ev.lvat.canh:is(.l-star,.l-blackhole) .bd{animation:lv-noi 2.4s ease-in-out infinite alternate!important}
+}
+@keyframes lv-quang{from{opacity:.72}to{opacity:1}}
+@keyframes lv-quang2{from{opacity:.25}to{opacity:1}}
+@keyframes lv-noi{from{transform:none}to{transform:translateY(-5px)}}
+@keyframes lv-gat{from{transform:translateY(1px) rotate(-1.4deg)}to{transform:translateY(-3px) rotate(1.4deg)}}
+@keyframes lv-chop{0%,93.5%,100%{transform:none}96%,97.2%{transform:scaleY(.13)}}
+@keyframes lv-lua{from{transform:scale(1.02,.97) skewX(-1.5deg)}to{transform:scale(.97,1.07) skewX(2deg)}}
+@keyframes lv-vo{from{transform:rotate(3deg)}to{transform:rotate(-4deg)}}
+@keyframes lv-voT{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes lv-dua{from{transform:rotate(-2deg)}to{transform:rotate(2.6deg)}}
+@keyframes lv-lac{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes lv-vay{0%,52%,100%{transform:none}62%,80%{transform:rotate(-9deg)}71%{transform:rotate(3deg)}}
+@keyframes lv-bay{from{transform:translateY(4px)}to{transform:translateY(-6px)}}
+@keyframes lv-tho{from{transform:scale(1)}to{transform:scale(1.018)}}
+@keyframes lv-dap{from{transform:scale(.96)}to{transform:scale(1.07)}}
+@keyframes lv-nghieng{from{transform:rotate(-1.2deg)}to{transform:rotate(1.6deg)}}
+@keyframes lv-xoay{to{transform:rotate(360deg)}}
+@keyframes lv-giat{0%,86%,100%{transform:none}89%,95%{transform:rotate(-2.5deg) scaleY(.93)}92%{transform:rotate(1.5deg)}}
+@keyframes lv-lap{from{transform:scale(.35);opacity:.35}to{transform:scale(1.1);opacity:1}}
