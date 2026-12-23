@@ -1958,6 +1958,9 @@ html.gdm .gdm-nhac-ic{font-size:28px}
 html.gdm .gdm-nhac .sp{flex:1;min-width:0}
 html.gdm .gdm-nhac-nut{width:auto;padding:10px 14px;margin:0;white-space:nowrap}
 html.gdm .tt-card.tt-xong{display:none!important}
+html.gdm .gdm-gop-nut{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none}
+html.gdm .gdm-gop-nut .go{text-align:center}
+html.gdm .gdm-chon{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -10351,6 +10354,7 @@ function gdmLuyen_() {
       };
     }
   }
+  gdmGopDe_(app);
   var vang = nay - gdmNgaySo_(d.exp && d.exp.ngayLuyenCuoi), nhac = app.querySelector('.gdm-nhac');
   if (vang > 3 && isFinite(vang) && !nhac) {
     nhac = document.createElement('div'); nhac.className = 'card gdm-nhac';
@@ -10364,6 +10368,20 @@ function gdmLuyen_() {
   }
 }
 if (GDM_BAT) onHook('sau_ve', function () { gdmLuyen_(); setTimeout(gdmLuyen_, 0); });
+
+/* Gộp "Tổng hợp mọi chương" + "Luyện nhiều phần một lúc" thành 1 thẻ: Làm ngay (mọi phần lớp đã học) / Chọn phần */
+function gdmGopDe_(app) {
+  if (app.querySelector('.gdm-gop')) return;
+  var th = app.querySelector('.chcard[data-ch=""]'), nh = Array.prototype.filter.call(app.querySelectorAll('.cp-the'), function (e) { return !e.classList.contains('inde-the'); })[0];
+  if (!th || !nh) return;
+  var so = (th.querySelector('.muted') || {}).textContent || '';
+  th.classList.add('gdm-gop');
+  th.querySelector('.sp').innerHTML = '<b>Luyện đề 10 câu</b><div class="muted small">Mọi phần lớp đã học · ' + esc(so.replace(' trong ngân hàng', '')) + ' · có cộng EXP</div>';
+  var go = th.querySelector('.go');
+  if (go) go.outerHTML = '<span class="gdm-gop-nut"><span class="go">Làm ngay ›</span><button type="button" class="gdm-chon">Chọn phần</button></span>';
+  th.querySelector('.gdm-chon').onclick = function (e) { e.stopPropagation(); nh.click(); };
+  nh.style.display = 'none';
+}
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {
