@@ -4,6 +4,11 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.16.0 – 23/12/2026 15:35
+- 🐉 Hình linh vật mới cho cả 14 linh vật (8 chính đạo × 10 mức, 6 nhánh Tà tu × 5 mức): nét hơn, hình lớn ở màn Tôi có cử động (thở, chớp mắt, vẫy đuôi…), chạm vào thì diễn động tác riêng. Ô lớp, bảng xếp hạng dùng bản nhỏ đứng yên. Ảnh cô tự tải lên (còn tích "Dùng ảnh tự vẽ") vẫn được ưu tiên.
+- Mã hình tải sau khi màn đầu đã hiện nên không làm chậm lúc mở app.
+- (Chưa mở cho học sinh, chỉ ở bản beta) Lời thoại mới của linh vật và truyện «Ngọn đèn thứ chín mươi»; giao diện mới; Kiếm & Khiên.
+
 ## 1.15.0 – 22/12/2026 20:15
 - 🔔 Hộp thông báo kiểu Facebook: chuông có số đỏ đếm tin chưa đọc, bấm xem các tin 30 ngày qua (được cộng điểm, thách đấu, đề mới, lời nhắn…), kể cả em chưa bật thông báo trên máy. Nút bật/tắt báo lên điện thoại chuyển xuống cuối hộp. Giáo viên cũng có.
 - Câu điền từ: gỡ từ xong thì từ chọn tiếp điền vào ô trống đầu tiên (trước đây rơi vào ô vừa bấm nên dễ bị đảo thứ tự).

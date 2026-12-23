@@ -1924,7 +1924,7 @@ html.gdm #slot-brand{display:flex;flex-direction:row-reverse;gap:8px;align-items
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.15.0';
+var APP_VER_WEB = '1.16.0';
 var EXEC_ID = 'SUPABASE';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
 
@@ -7810,8 +7810,9 @@ function luatMoiVe_() {
 /* ===== Linh vật mới (gói 23/12/2026): hình có cử động, lời thoại mới, truyện «Ngọn đèn thứ chín mươi" =====
    Mã gói nằm ở anh/lv/ (linh-vat.css, linh-vat.js, thoai.js, truyen.js), tải sau khi màn đầu đã hiện.
    Tên tệp bắt đầu bằng lv0 để chạy TRƯỚC mod_lvanh: ảnh cô tự tải lên vẫn được ưu tiên hơn hình vẽ.
-   Tạm chỉ bật ở bản beta. */
-var LVN_BAT = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
+   Hình mới: bật ở mọi bản (1.16.0). Lời thoại mới và truyện: tạm chỉ bật ở bản beta. */
+var LVN_BAT = true;
+var LVN_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var LVN = { xong: false, dang: false, cham: [] };
 
 /* ---- 1. Hình: chọn hình mới khi đã tải, không thì hình cũ ---- */
@@ -7844,7 +7845,9 @@ function lvnNap_() {
   window.LINES = LVH.LINES;
   window.TA_BR = (window.TTU && TTU.BR) || { dragon_d: {}, satan: {}, matu: {}, fox: {}, blackhole: {}, jiang: {} };
   var v = '?v=20261223a';
-  Promise.all([lvnTai_('anh/lv/linh-vat.css' + v, 1), lvnTai_('anh/lv/linh-vat.js' + v), lvnTai_('anh/lv/thoai.js' + v), lvnTai_('anh/lv/truyen.js' + v)])
+  var ds = [lvnTai_('anh/lv/linh-vat.css' + v, 1), lvnTai_('anh/lv/linh-vat.js' + v)];
+  if (LVN_BETA) ds.push(lvnTai_('anh/lv/thoai.js' + v), lvnTai_('anh/lv/truyen.js' + v));
+  Promise.all(ds)
     .then(function () {
       if (!window.LINHVAT || !window.evo) throw new Error('thiếu LINHVAT');
       LVN.xong = true;
@@ -7862,7 +7865,7 @@ function lvnTaTu_() {
     var j = Math.max(1, Math.min(5, Number(k) || 1));
     return LINHVAT.CO(br, j) ? window.evoTaB(br, j, cls) : cu.apply(this, arguments);
   };
-  if (window.THOAI_MOI && TTU.SAY) TRUYEN_TT_().forEach(function (br) {
+  if (LVN_BETA && window.THOAI_MOI && TTU.SAY) TRUYEN_TT_().forEach(function (br) {
     var m = THOAI_MOI[br]; if (!m || !m.v) return;
     TTU.SAY[br] = { sit: m.sit || {}, v: m.v.map(function (o) { return (o.base || []).slice(); }) };
   });
@@ -7935,7 +7938,7 @@ function lvnCau_(d, ln, dung) {
     var cu = lvCau;
     window.lvCau = function (d, ln, dung) {
       var t = null;
-      if (LVN.xong) { try { t = lvnCau_(d, ln, dung); } catch (e) { t = null; } }
+      if (LVN.xong && LVN_BETA) { try { t = lvnCau_(d, ln, dung); } catch (e) { t = null; } }
       return t || cu.apply(this, arguments);
     };
   }
@@ -8119,7 +8122,7 @@ function lvtVeNut_() {
 onHook('sau_ve', function (man) {
   if (!LVN_BAT) return;
   if (!LVN.xong) { if (S.token && S.data) setTimeout(lvnNap_, 1200); return; }
-  if (man === 'toi' && S.data) { try { lvtNhan_(); lvtVeNut_(); } catch (e) { if (window.console) console.warn(e); } }
+  if (man === 'toi' && S.data && LVN_BETA) { try { lvtNhan_(); lvtVeNut_(); } catch (e) { if (window.console) console.warn(e); } }
 });
 /* ===== Ảnh linh vật tự vẽ + linh vật cô tự thêm (trang quản trị → tab 🐉 Ảnh linh vật) =====
    Máy chủ: modLvDs() = { anh: { dragon: { "0": url, "4": url }, mxxx: {…} }, moi: [{ id, n, ic, st[10] }] }.
