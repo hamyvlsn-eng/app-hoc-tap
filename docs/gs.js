@@ -5372,6 +5372,7 @@ function kdTabGiao_() {
 }
 
 /** Các lần giao: [{ma, maBoDe, ten, lop:[], han, soLan, tron, giaoVien, taoLuc, bat, dong}] */
+var KD_GIAO_AN_DIEM = 7, KD_GIAO_AN_NGAY = 14;
 function kdDocGiao_() {
   var sh = SpreadsheetApp.getActive().getSheetByName('GiaoDe');
   if (!sh || sh.getLastRow() < 2) return [];
@@ -5412,7 +5413,12 @@ function deGiaoCuaHs_(hs, luot) {
   return ds.map(function (g) {
     var tt = kdTrangThaiGiao_(g, kdLuotCuaGiao_(luot, g.ma), hn);
     return { ma: g.ma, ten: g.ten, soCau: boDe[g.maBoDe] || 0, han: g.han, soLan: g.soLan, phut: g.phut, roiToiDa: g.roi, giaoVien: g.giaoVien,
-      soLanLam: tt.soLanLam, diemCao: tt.diemCao, conLuot: tt.conLuot, hetHan: tt.hetHan };
+      soLanLam: tt.soLanLam, diemCao: tt.diemCao, conLuot: tt.conLuot, hetHan: tt.hetHan, taoLuc: g.taoLuc };
+  }).filter(function (x) {
+    /* ẩn đề em đã làm đạt từ 7/10, và đề giao quá 2 tuần */
+    if (x.soLanLam && Number(x.diemCao) >= KD_GIAO_AN_DIEM) return false;
+    var t = String(x.taoLuc || '').slice(0, 10);
+    return !/^\d{4}-\d{2}-\d{2}$/.test(t) || hn <= nvNgayCong_(t, KD_GIAO_AN_NGAY);
   }).reverse();
 }
 
