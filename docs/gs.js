@@ -5742,7 +5742,9 @@ function ttTinh_(a, luyen, buoi, monCo, homNay, gio, c) {
   luyen.forEach(function (l) {
     if (l.ngay < S || l.pt < c.pt) return;
     var tk = ttDauTuan_(l.ngay); if (tk < c.cauTu) return;
-    var t = cauTuan[tk] = cauTuan[tk] || {}; t[l.mon || '?'] = (t[l.mon || '?'] || 0) + (Number(l.soCau) || 0);
+    var t = cauTuan[tk] = cauTuan[tk] || {}, ms = l.monSo && Object.keys(l.monSo).length ? l.monSo : null;
+    if (ms) Object.keys(ms).forEach(function (m) { t[m] = (t[m] || 0) + (Number(ms[m]) || 0); });
+    else t[l.mon || '?'] = (t[l.mon || '?'] || 0) + (Number(l.soCau) || 0);
   });
   var canMonCau = function (tk) {
     var conNgay = 7 - ttCach_(tk, S > tk ? S : tk);
@@ -5842,12 +5844,16 @@ function ttGhi_(ma, st, dong) {
   var sh = ttDamBaoTab_(), v = [[ma, JSON.stringify(st), gioNay_()]];
   if (dong) sh.getRange(dong, 1, 1, 3).setNumberFormat('@').setValues(v); else themDong_('TaTu', v);
 }
-function ttxMonCau_() { var m = {}; nganHang_().forEach(function (c) { if (c.Mon) m[String(c.MaCau)] = String(c.Mon); }); return m; }
+/* môn của từng câu: dùng chung ttMonCau_ (ModThuThach.gs: cột Mon, câu chưa ghi môn thì đoán theo tên chương) */
+function ttxMonCau_() { return ttMonCau_(); }
+/** Lượt luyện của em: mon = môn chiếm nhiều câu nhất (luật cũ xoay môn), monSo = số câu từng môn (luật mới: đề gộp nhiều môn chia đúng câu cho từng môn). */
 function ttLuyenCua_(ma, monCau) {
   return docBang_(TAB.LUOT).filter(function (r) { return String(r[1]) === ma; }).map(function (r) {
     var kq = []; try { kq = JSON.parse(r[8] || '[]'); } catch (e) { }
-    var so = Number(r[4]) || 0;
-    return { ngay: String(r[2]).slice(0, 10), mon: ttMonLuot_(kq, monCau, r[3]), pt: so ? Math.round(Number(r[5]) / so * 100) : 0, exp: Number(r[7]) || 0, soCau: so };
+    var so = Number(r[4]) || 0, mon = ttMonLuot_(kq, monCau, r[3]), monSo = {}, dem = 0;
+    (kq || []).forEach(function (k) { var m = monCau[String(k && k[0])]; if (m) { monSo[m] = (monSo[m] || 0) + 1; dem++; } });
+    if (dem < so && mon) monSo[mon] = (monSo[mon] || 0) + (so - dem);   /* câu đã xoá khỏi ngân hàng: tính vào môn chính của lượt */
+    return { ngay: String(r[2]).slice(0, 10), mon: mon, monSo: monSo, pt: so ? Math.round(Number(r[5]) / so * 100) : 0, exp: Number(r[7]) || 0, soCau: so };
   });
 }
 /** Buổi học từ HocTap (ChiTiet của Sheet lớp): [{ngay, ok, ly}] – chỉ buổi có ngày. */
