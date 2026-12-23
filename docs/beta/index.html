@@ -1967,6 +1967,7 @@ html.gdm .gdm-gop-nut{display:flex;flex-direction:column;gap:6px;align-items:str
 html.gdm .gdm-gop-nut .go{text-align:center}
 html.gdm .gdm-chon{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 html.gdm .inde-the .chic{color:#b45309}html.gdm[data-theme=dark] .inde-the .chic{color:#fcd34d}
+html.gdm .gdm-khoi{display:flow-root}html.gdm .gdm-khoi>.sec:first-child{margin-top:4px}
 </style>
 </head>
 <body>
@@ -10240,6 +10241,7 @@ function gdmToi_() {
     if (nv.parentNode !== bo) bo.appendChild(nv);
     var hd = app.querySelector(':scope > .hd-mo'); if (hd && bo.nextSibling !== hd) app.insertBefore(hd, bo.nextSibling);
   }
+  if (typeof hcHen_ === 'function' && !gdmToi_.da) { gdmToi_.da = 1; hcHen_(); setTimeout(function () { gdmToi_.da = 0; }, 2000); }
 }
 if (GDM_BAT) onHook('sau_ve', function () { gdmToi_(); setTimeout(gdmToi_, 0); setTimeout(gdmToi_, 400); setTimeout(gdmToi_, 1500); });
 
@@ -10356,9 +10358,9 @@ function gdmLuyen_() {
   var app = $('app'), d = S.data;
   if (!app || app.dataset.v !== 'luyen' || !d) return;
   var ds = d.lichSuLuyen || [], nay = gdmNgaySo_(d.homNay);
-  var sec = Array.prototype.filter.call(app.querySelectorAll(':scope > .sec'), function (e) { return /Lượt gần đây/.test(e.textContent); })[0];
+  var doi = false, sec = Array.prototype.filter.call(app.querySelectorAll('.sec'), function (e) { return /Lượt gần đây/.test(e.textContent); })[0];
   if (sec && !sec.classList.contains('gdm-luot')) {
-    sec.classList.add('gdm-luot');
+    sec.classList.add('gdm-luot'); doi = true;
     var the = sec.nextElementSibling, gan = ds.filter(function (l) { return nay - gdmNgaySo_(l.thoiGian) <= 2; }).slice(0, 3);
     if (the && the.querySelector('.list')) {
       sec.querySelector('span').textContent = gan.length ? '3 ngày gần nhất' : '';
@@ -10373,7 +10375,7 @@ function gdmLuyen_() {
       };
     }
   }
-  gdmGopDe_(app);
+  if (gdmGopDe_(app)) doi = true;
   var ic = app.querySelector('.inde-the .chic');
   if (ic && !ic.querySelector('svg')) ic.innerHTML = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
   var vang = nay - gdmNgaySo_(d.exp && d.exp.ngayLuyenCuoi), nhac = app.querySelector('.gdm-nhac');
@@ -10381,27 +10383,46 @@ function gdmLuyen_() {
     nhac = document.createElement('div'); nhac.className = 'card gdm-nhac';
     nhac.innerHTML = '<span class="gdm-nhac-ic">⏰</span><div class="sp"><b>Em đã ' + vang + ' ngày chưa làm đề</b><div class="small muted">Làm luôn 1 đề ngay bây giờ nhé, chỉ 10 câu thôi!</div></div><button type="button" class="btn gdm-nhac-nut">Làm ngay ›</button>';
     var hd = app.querySelector(':scope > .hd-mo');
-    app.insertBefore(nhac, hd ? hd.nextSibling : app.firstChild);
+    app.insertBefore(nhac, hd ? hd.nextSibling : app.firstChild); doi = true;
     nhac.querySelector('.gdm-nhac-nut').onclick = function () {
       var c = Array.prototype.filter.call(app.querySelectorAll('.chcard'), function (e) { return /Tổng hợp/.test(e.textContent); })[0];
       var go = c && (c.querySelector('.go') || c); if (go) go.click();
     };
   }
+  if (gdmKhoi_(app)) doi = true;
+  if (doi && typeof hcHen_ === 'function') hcHen_();
+}
+/* gom mỗi mục (tiêu đề .sec + các thẻ đi sau) thành 1 khối, để chia 2 cột trên máy tính không tách tiêu đề khỏi thẻ, không tách các môn */
+function gdmKhoi_(app) {
+  if (app.querySelector('.gdm-khoi')) return false;
+  if (typeof hcGo_ === 'function') hcGo_(app);
+  var con = Array.prototype.slice.call(app.children), co = false;
+  con.forEach(function (e, i) {
+    if (!e.classList.contains('sec') || e.parentNode !== app) return;
+    var k = document.createElement('div'); k.className = 'gdm-khoi';
+    app.insertBefore(k, e);
+    var x = e;
+    while (x && (x === e || !x.classList.contains('sec'))) { var sau = x.nextElementSibling; k.appendChild(x); x = sau; if (x && (x.classList.contains('hd-mo') || x.classList.contains('gdm-khoi'))) break; }
+    co = true;
+  });
+  return co;
 }
 if (GDM_BAT) onHook('sau_ve', function () { gdmLuyen_(); setTimeout(gdmLuyen_, 0); });
 
 /* Gộp "Tổng hợp mọi chương" + "Luyện nhiều phần một lúc" thành 1 thẻ: Làm ngay (mọi phần lớp đã học) / Chọn phần */
 function gdmGopDe_(app) {
-  if (app.querySelector('.gdm-gop')) return;
+  if (app.querySelector('.gdm-gop')) return false;
   var th = app.querySelector('.chcard[data-ch=""]'), nh = Array.prototype.filter.call(app.querySelectorAll('.cp-the'), function (e) { return !e.classList.contains('inde-the'); })[0];
-  if (!th || !nh) return;
+  if (!th || !nh) return false;
   var so = (th.querySelector('.muted') || {}).textContent || '';
   th.classList.add('gdm-gop');
   th.querySelector('.sp').innerHTML = '<b>Luyện đề 10 câu</b><div class="muted small">Mọi phần lớp đã học · ' + esc(so.replace(' trong ngân hàng', '')) + ' · có cộng EXP</div>';
   var go = th.querySelector('.go');
   if (go) go.outerHTML = '<span class="gdm-gop-nut"><span class="go">Làm ngay ›</span><button type="button" class="gdm-chon">Ôn bài cụ thể</button></span>';
   th.querySelector('.gdm-chon').onclick = function (e) { e.stopPropagation(); nh.click(); };
-  nh.style.display = 'none';
+  var kho = $('gdmDeKho'); if (!kho) { kho = document.createElement('div'); kho.id = 'gdmDeKho'; kho.hidden = true; document.body.appendChild(kho); }
+  kho.innerHTML = ''; kho.appendChild(nh);
+  return true;
 }
 
 function khoiDong() {
