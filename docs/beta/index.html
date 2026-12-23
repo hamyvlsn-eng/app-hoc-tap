@@ -1939,6 +1939,15 @@ html.gdm[data-theme=dark] .gdm-ic.xanh,html.gdm.dark .gdm-ic.xanh{background:#07
 html.gdm .gdm-nv{margin-bottom:14px}
 html.gdm .gdm-nv .sec{margin-top:0}
 @media (min-width:1100px){html.gdm #app[data-v=toi] .gdm-hero,html.gdm #app[data-v=toi] .gdm-nv{column-span:all}html.gdm #app[data-v=toi] .gdm-hero{margin-bottom:18px}}
+/* thẻ cập nhật trong hộp thông báo */
+html.gdm #app>.lm-the,html.gdm #app>.snk-the{display:none!important}
+.gdm-cn{padding:8px 8px 4px;border-bottom:1px solid var(--line);flex:none}
+.ht-hop:has(#gdmCn){overflow-y:auto}.ht-hop:has(#gdmCn) .ht-ds{overflow:visible;flex:none}.ht-hop:has(#gdmCn) .ht-dau{position:sticky;top:0;z-index:2;background:var(--card)}
+.gdm-cn-dau{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted);padding:2px 6px 6px}
+.gdm-tin{margin:0 0 8px}
+.gdm-tin-nd>.card{margin:0!important;box-shadow:none!important;font-size:14px}
+.gdm-tin.gon .gdm-tin-nd{max-height:120px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.gdm-them{display:block;margin:4px auto 0;border:0;background:none;color:var(--primary,#0f766e);font:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:4px 10px}
 </style>
 </head>
 <body>
@@ -10176,6 +10185,75 @@ function gdmToi_() {
   }
 }
 if (GDM_BAT) onHook('sau_ve', function () { gdmToi_(); setTimeout(gdmToi_, 0); setTimeout(gdmToi_, 400); setTimeout(gdmToi_, 1500); });
+
+/* ---------- Thẻ cập nhật (Luật mới, Chú Thuật Sư…) chuyển vào hộp thông báo 🔔, dài thì "Xem thêm" ---------- */
+var GDM_TIN_LOP = ['lm-the', 'snk-the'];
+function gdmKho_() {
+  var k = $('gdmTinKho');
+  if (!k) { k = document.createElement('div'); k.id = 'gdmTinKho'; k.hidden = true; document.body.appendChild(k); }
+  return k;
+}
+function gdmGomTin_() {
+  var app = $('app'); if (!app) return;
+  var kho = gdmKho_(), doi = false;
+  GDM_TIN_LOP.forEach(function (l) {
+    var e = app.querySelector('.' + l); if (!e) return;
+    var cu = kho.querySelector('.' + l); if (cu) cu.remove();
+    var hop = $('gdmCn'); if (hop) { var c2 = hop.querySelector('.' + l); if (c2) c2.closest('.gdm-tin').remove(); }
+    kho.appendChild(e); doi = true;
+  });
+  if (doi && typeof htVeNut_ === 'function') htVeNut_();
+}
+function gdmSoTin_() {
+  var k = $('gdmTinKho'), h = $('gdmCn');
+  return (k ? k.children.length : 0) + (h ? h.querySelectorAll('.gdm-tin').length : 0);
+}
+function gdmBoc_(e) {
+  var w = document.createElement('div'); w.className = 'gdm-tin gon';
+  w.innerHTML = '<div class="gdm-tin-nd"></div><button type="button" class="gdm-them">Xem thêm ▾</button>';
+  w.firstChild.appendChild(e);
+  w.querySelector('.gdm-them').onclick = function (ev) {
+    ev.stopPropagation();
+    var mo = w.classList.toggle('gon');
+    this.textContent = mo ? 'Xem thêm ▾' : 'Thu gọn ▴';
+  };
+  return w;
+}
+if (GDM_BAT && typeof htMo_ === 'function' && typeof htDong_ === 'function') {
+  var gdmGocMo_ = htMo_, gdmGocDong_ = htDong_;
+  htMo_ = function () {
+    gdmGocMo_.apply(this, arguments);
+    var p = $('htHop'), ds = $('htDs'), kho = $('gdmTinKho');
+    if (!p || !ds || !kho || !kho.children.length) return;
+    var cn = document.createElement('div'); cn.id = 'gdmCn'; cn.className = 'gdm-cn';
+    cn.innerHTML = '<div class="gdm-cn-dau">📌 Cập nhật mới</div>';
+    Array.prototype.slice.call(kho.children).forEach(function (e) { cn.appendChild(gdmBoc_(e)); });
+    ds.parentNode.insertBefore(cn, ds);
+    Array.prototype.forEach.call(cn.querySelectorAll('.gdm-tin'), function (w) {
+      var nd = w.firstChild; if (nd.scrollHeight <= nd.clientHeight + 4) { w.classList.remove('gon'); w.querySelector('.gdm-them').remove(); }
+    });
+    new MutationObserver(function () {
+      Array.prototype.forEach.call(cn.querySelectorAll('.gdm-tin'), function (w) { if (!w.firstChild.children.length) w.remove(); });
+      if (!cn.querySelector('.gdm-tin')) cn.remove();
+      htVeNut_();
+    }).observe(cn, { childList: true, subtree: true });
+  };
+  htDong_ = function () {
+    var cn = $('gdmCn'), kho = gdmKho_();
+    if (cn) Array.prototype.forEach.call(cn.querySelectorAll('.gdm-tin-nd > *'), function (e) { kho.appendChild(e); });
+    return gdmGocDong_.apply(this, arguments);
+  };
+  var gdmGocChuong2_ = htVeNut_;
+  htVeNut_ = function () {
+    gdmGocChuong2_.apply(this, arguments);
+    var b = $('tbBtn'), them = gdmSoTin_(); if (!b || !them) return;
+    var s = b.querySelector('.ht-so'), n = (s ? parseInt(s.textContent, 10) || 9 : 0) + them;
+    if (!s) { s = document.createElement('span'); s.className = 'ht-so'; b.appendChild(s); }
+    s.textContent = n > 9 ? '9+' : n;
+    b.title = n + ' thông báo mới'; b.setAttribute('aria-label', b.title);
+  };
+  onHook('sau_ve', function () { gdmGomTin_(); setTimeout(gdmGomTin_, 0); setTimeout(gdmGomTin_, 400); setTimeout(gdmGomTin_, 1500); });
+}
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {
