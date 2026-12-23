@@ -98,23 +98,6 @@ var CAUHINH_MAC_DINH = [
 
 /* ================= Menu & cài đặt ================= */
 
-function onOpen() {
-  SpreadsheetApp.getUi().createMenu('App Học Tập')
-    .addItem('1. Cài đặt các tab', 'caiDat')
-    .addItem('2. Đồng bộ ngay', 'dongBoNgay')
-    .addItem('3. Áp dụng xác nhận ghép (ChoGhep)', 'apDungXacNhan')
-    .addItem('4. Bật tự động (mỗi giờ + điểm lớp tự động)', 'batDongBoTuDong')
-    .addSeparator()
-    .addItem('5. Cấp PIN cho em chưa có', 'capPinChuaCo')
-    .addItem('6. Đặt lại PIN', 'datLaiPin')
-    .addItem('7. Gộp 2 mã của cùng 1 em', 'gopHaiMa')
-    .addItem('8. Đánh dấu nghỉ học', 'danhDauNghi')
-    .addSeparator()
-    .addItem('9. Đặt mật khẩu giáo viên', 'datMatKhauGV')
-    .addItem('10. Tạo mã giáo viên từ bảng phân công', 'taoMaGiaoVien')
-    .addToUi();
-}
-
 function caiDat() {
   var ss = SpreadsheetApp.getActive();
   Object.keys(HEADERS).forEach(function (name) {
@@ -1166,22 +1149,6 @@ function dauTuan_(ngay) {
 }
 
 /* ================= Cổng gọi ================= */
-
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('index').setTitle('Học tập VLSN')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
-}
-
-function doPost(e) {
-  var out;
-  try {
-    var req = JSON.parse(e.postData.contents);
-    out = { ok: true, v: goi(req.fn, req.args) };
-  } catch (err) {
-    out = { ok: false, error: err.message };
-  }
-  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
-}
 
 /** Dùng chung cho doPost và google.script.run. */
 function goi(fn, args) {
@@ -3284,10 +3251,6 @@ function ddChuanZoom_(s) {
   return String(s || '').replace(/^﻿/, '').replace(/\r\n|\r/g, '\n').split('\n').map(function (x) { return x.replace(/\s+$/, ''); }).join('\n').trim();
 }
 
-function ddSoZoom_(lop, ten) {
-  return ddDoc_('ZoomBiDanh').filter(function (r) { return ddLopBang_(r[0], lop) && boDau_(r[1]) === boDau_(ten); })[0] || null;
-}
-
 /** Ghép tên Zoom với 1 em: { ma, cachGhep } ('nho' theo bí danh, 'ten' theo tên, '' chưa ghép). */
 function ddGhepZoom_(lop, tenZoom, dsHs, biDanh) {
   /* tên đã nhớ: ưu tiên của chính lớp này; không có thì lấy tên cô đã gán ở lớp khác mà em đó cũng học (Lý ↔ Hoá Sinh) */
@@ -3824,8 +3787,6 @@ function modLinhVatChon(token, ma) {
 function lvAnhDoc_() {
   try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('LV_ANH') || '{}') || {}; } catch (e) { return {}; }
 }
-/** Công khai (không cần đăng nhập): chỉ là link ảnh. */
-function modLvAnhDs() { var a = lvAnhDoc_(); lvTatDoc_().forEach(function (l) { delete a[l]; }); return a; }
 /** Quản trị: đặt / xoá ảnh cho (linh vật, mức 0–9). url rỗng = xoá. */
 function qtLvAnhDat_(line, k, url) {
   line = String(line || ''); k = Math.floor(Number(k));
@@ -3892,15 +3853,6 @@ function qtLvMoi_(viec, o) {
   return { anh: lvAnhDoc_(), moi: ds };
 }
 function qtLvTatCa_() { return { anh: lvAnhDoc_(), moi: lvMoiDoc_(), tat: lvTatDoc_() }; }
-
-/** Quản trị: bỏ hết ảnh tự vẽ của 1 linh vật → về hình vẽ sẵn của app. */
-function qtLvVeMacDinh_(line) {
-  line = String(line || '');
-  if (!lvHopLe_(line, true)) throw new Error('Linh vật không hợp lệ.');
-  var m = lvAnhDoc_(); delete m[line];
-  PropertiesService.getScriptProperties().setProperty('LV_ANH', JSON.stringify(m));
-  return qtLvTatCa_();
-}
 
 /** Quản trị: bật/tắt ảnh tự vẽ của 1 linh vật (tắt = dùng hình mặc định, ảnh vẫn giữ). */
 function qtLvBatTat_(line, tat) {
@@ -5890,7 +5842,7 @@ function ttGhi_(ma, st, dong) {
   var sh = ttDamBaoTab_(), v = [[ma, JSON.stringify(st), gioNay_()]];
   if (dong) sh.getRange(dong, 1, 1, 3).setNumberFormat('@').setValues(v); else themDong_('TaTu', v);
 }
-function ttMonCau_() { var m = {}; nganHang_().forEach(function (c) { if (c.Mon) m[String(c.MaCau)] = String(c.Mon); }); return m; }
+function ttxMonCau_() { var m = {}; nganHang_().forEach(function (c) { if (c.Mon) m[String(c.MaCau)] = String(c.Mon); }); return m; }
 function ttLuyenCua_(ma, monCau) {
   return docBang_(TAB.LUOT).filter(function (r) { return String(r[1]) === ma; }).map(function (r) {
     var kq = []; try { kq = JSON.parse(r[8] || '[]'); } catch (e) { }
@@ -5936,7 +5888,7 @@ function ttCapNhatEm_(hs, ban, cfg, monCau) {
   var c = ttCfg_(cfg), st = ban ? ban.st : { a: null, h: [] }, kq = null, doi = false;
   var hn = homNay_(), gio = Number(Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'H'));
   if (st.a) {
-    kq = ttTinh_(st.a, ttLuyenCua_(hs.ma, monCau || ttMonCau_()), ttBuoiCua_(hs.ma), ttMonCo_(hs), hn, gio, c);
+    kq = ttTinh_(st.a, ttLuyenCua_(hs.ma, monCau || ttxMonCau_()), ttBuoiCua_(hs.ma), ttMonCo_(hs), hn, gio, c);
     if (kq.nga) {
       /* phạt tẩu hoả không làm tụt quá 1 cấp */
       var e = expCuaHs_(hs.ma), heSo = soCH_(cfg || docCauHinh_(), 'CAP_HE_SO'), khac = e.tong - (e.expTaTu || 0);
@@ -5955,7 +5907,7 @@ function ttTongLs_(h) { return (h || []).reduce(function (s, x) { return s + (Nu
 function ttExpTatCa_() {
   var out = {}, ban = ttDocHet_(), ma = Object.keys(ban);
   if (!ma.length) return out;
-  var cfg = docCauHinh_(), monCau = ttMonCau_(), hs = {};
+  var cfg = docCauHinh_(), monCau = ttxMonCau_(), hs = {};
   docBang_(TAB.HS).forEach(function (r) { hs[String(r[0])] = { ma: String(r[0]), hoTen: String(r[1]), lop: String(r[2]), lops: cacLopCuaDong_(r) }; });
   ma.forEach(function (m) { if (hs[m]) try { out[m] = ttCapNhatEm_(hs[m], ban[m], cfg, monCau).exp; } catch (e) { Logger.log('TaTu ' + m + ': ' + e.message); } });
   return out;
@@ -7740,7 +7692,6 @@ function modTbKiem(token, endpoint) { var hs = auth_(token); return { co: tbCoDk
 /** Giáo viên bật / tắt 🔔. */
 function gvTbDangKy(token, sub, thietBi) { var a = gvAuth_(token); return tbLuuDk_('GV:' + a.ten, sub, thietBi); }
 function gvTbHuy(token, endpoint) { var a = gvAuth_(token); return tbXoaDk_('GV:' + a.ten, endpoint); }
-function gvTbKiem(token, endpoint) { var a = gvAuth_(token); return { co: tbCoDk_('GV:' + a.ten, endpoint) }; }
 /** Gửi thử tới chính mình (nút trong tab Hướng dẫn). */
 function modTbThu(token) { var hs = auth_(token); return { so: tbThem_([hs.ma], { tieuDe: '🔔 Thông báo đã bật', noiDung: 'Em sẽ nhận tin khi cô giao đề, khi được cộng điểm và lời nhắc giữ chuỗi.', loai: 'thu', tag: 'thu' }) }; }
 function gvTbThu(token) { var a = gvAuth_(token); return { so: tbThem_(['GV:' + a.ten], { tieuDe: '🔔 Thông báo đã bật', noiDung: 'Thầy cô sẽ nhận lời nhắc việc buổi tối và tin học sinh nộp đề.', loai: 'thu', tag: 'thu' }) }; }

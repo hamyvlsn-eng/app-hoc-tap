@@ -1984,18 +1984,14 @@ html.gdm .gdm-khoi{display:flow-root}html.gdm .gdm-khoi>.sec:first-child{margin-
 
 <script>
 var APP_VER_WEB = '1.16.0';
-var EXEC_ID = 'SUPABASE';
+/* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
+var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
 
-function exec_() { return "https://adifpmtfawpfvxjptior.supabase.co/functions/v1/api"; } /* bản Supabase */
+function exec_() { return "https://adifpmtfawpfvxjptior.supabase.co/functions/v1/api"; } /* bản Supabase */ /* địa chỉ máy chủ: cong-cu/dung.mjs (bản Supabase) thay dòng này bằng địa chỉ Edge Function */
 
 function call(fn, args) {
   if (window.DEMO_CALL) return window.DEMO_CALL(fn, args || []);
-  if (window.google && google.script && google.script.run) {
-    return new Promise(function (res, rej) {
-      google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(e); }).goi(fn, args || []);
-    });
-  }
   return fetch(exec_(), { method: 'POST', body: JSON.stringify({ fn: fn, args: args || [] }) })
     .then(function (r) { return r.json(); })
     .then(function (j) { if (!j.ok) throw new Error(j.error); return j.v; });
@@ -2215,10 +2211,6 @@ function veHocTap() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-hl]'), function (b) { b.onclick = function () { S.hocLop = b.dataset.hl; veHocTap(); }; });
 }
 function stat(v, l) { return '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>'; }
-function expChiTiet(e) {
-  if (!e) return '';
-  return EXP_NGUON.filter(function (n) { return e[n[0]]; }).map(function (n) { return n[1] + ' +' + e[n[0]]; }).join(' · ');
-}
 function bieuDo(ds) {
   ds = ds.slice(-6);
   if (!ds.length) return '';
@@ -6835,6 +6827,7 @@ function hhGanAvatar_() { hhGan_(document.getElementById('avt'), hhCuaToi_()); }
     };
   }
   if (typeof call === 'function') {
+    /* BỌC call: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_hhdeo.js (gửi kèm huy hiệu đang đeo); mod_tgcau.js (ghi thời gian từng câu); mod_thachdau.js (lượt thách đấu) */
     var gocCall = call;
     call = function (fn) {
       var p = gocCall.apply(this, arguments);
@@ -7009,10 +7002,6 @@ function hdThay(s) {
   return null;
 }
 /* đợi màn tải xong dữ liệu (hết vòng "Đang tải…") rồi mới bắt đầu, để không bỏ sót bước */
-function hdBan_() {
-  var o = document.getElementById('over');
-  return !!((o && o.children.length) || (typeof OVQ !== 'undefined' && OVQ.length) || (window.FX && (FX.ban || (FX.hang && FX.hang.length))) || document.getElementById('tbHop'));
-}
 function hdChoTai(vai, tab, xong) {
   var bd = Date.now();
   (function cho() {
@@ -7335,6 +7324,7 @@ function knMo_(maCau, nut) {
 /* gắn nút vào từng câu của màn kết quả */
 (function () {
   if (typeof veKetQua !== 'function') return;
+  /* BỌC veKetQua: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_khieunai.js (nút khiếu nại); mod_thachdau.js (kết quả thách đấu) */
   var cu = veKetQua;
   veKetQua = function () {
     cu.apply(this, arguments);
@@ -7364,7 +7354,7 @@ function knMo_(maCau, nut) {
    Máy chủ: ModKiemKhien.gs (modKkChon, modKkTanCong, modKkDsBan, modKkDaXem, d.mod.KiemKhien). */
 var KKX = { dangBao: false };
 /* chưa mở cho học sinh: chỉ hiện ở bản beta (và tệp thử trên máy) */
-var KK_MO = /[/]beta[/]/.test(location.pathname) || location.protocol === "file:";
+var KK_MO = LA_BETA;   /* cờ chung ở index.pre06.html */
 function kkDuLieu_() { return KK_MO && S.data && S.data.mod && S.data.mod.KiemKhien && !S.data.mod.KiemKhien.loi ? S.data.mod.KiemKhien : null; }
 function kkNgay_(s) { return String(s || '').slice(11, 16) + ' ' + String(s || '').slice(8, 10) + '/' + String(s || '').slice(5, 7); }
 
@@ -7617,10 +7607,6 @@ var DL = { ky: 'tuan', lop: '', ds: null, tongLop: 0, timer: 0, tai: 0, daBao: {
 function dlMod_() {
   var m = S.data && S.data.mod && S.data.mod.Diem;
   return m && !m.loi ? m : null;
-}
-
-function dlDau_(s) {
-  return String(s || '').normalize ? String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D') : String(s || '');
 }
 
 function dlSo_(n) {
@@ -7884,12 +7870,13 @@ function luatMoiVe_() {
    Tên tệp bắt đầu bằng lv0 để chạy TRƯỚC mod_lvanh: ảnh cô tự tải lên vẫn được ưu tiên hơn hình vẽ.
    Hình mới: bật ở mọi bản (1.16.0). Lời thoại mới và truyện: tạm chỉ bật ở bản beta. */
 var LVN_BAT = true;
-var LVN_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
+var LVN_BETA = LA_BETA;   /* cờ chung ở index.pre06.html */
 var LVN = { xong: false, dang: false, cham: [] };
 
 /* ---- 1. Hình: chọn hình mới khi đã tải, không thì hình cũ ---- */
 (function () {
   if (!LVN_BAT || !window.LVH || !LVH.evo) return;
+  /* BỌC LVH.evo: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_lv0moi.js (hình linh vật mới); mod_lvanh.js (ảnh cô tự tải lên, ưu tiên nhất) */
   var goc = LVH.evo, gocFx = LVH.evfx;
   LVH.evo = function (l, s, k, c) {
     var j = Math.max(0, Math.min(9, Number(k) || 0));
@@ -8224,6 +8211,7 @@ function lvaDangKy_() {
   if (!window.LVH || !LVH.evo) return;
   Object.keys(LVH.LINES).forEach(function (k) { LVA_GOC[k] = 1; });
   lvaDangKy_();
+  /* BỌC LVH.evo: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_lv0moi.js (hình linh vật mới); mod_lvanh.js (ảnh cô tự tải lên, ưu tiên nhất) */
   var cu = LVH.evo;
   LVH.evo = function (line, skin, k, cls) {
     var u = lvaUrl_(line, Math.max(0, Math.min(9, Number(k) || 0)));
@@ -8277,6 +8265,7 @@ function lvaDangKy_() {
     if (o && /^[0-9.,\-]$/.test(k)) o.focus();
   });
   if (typeof veDe !== 'function') return;
+  /* BỌC veDe: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_phimtat.js (phím tắt làm đề); mod_tgcau.js (bấm giờ từng câu) */
   var goc = veDe;
   veDe = function () {
     goc.apply(this, arguments);
@@ -8290,9 +8279,8 @@ function pwaLaApp_() { try { return matchMedia('(display-mode: standalone)').mat
 var PWA_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var PWA_TRONG_APP = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line[/]/i.test(navigator.userAgent);
 var PWA_DT = PWA_IOS || /Android/i.test(navigator.userAgent);
-function pwaGs_() { return !!(window.google && google.script && google.script.run); }
 function pwaThe_() {
-  if (pwaGs_() || window.DEMO_CALL || pwaLaApp_() || (!PWA_DT && !PWA.bip)) return '';
+  if (window.DEMO_CALL || pwaLaApp_() || (!PWA_DT && !PWA.bip)) return '';
   try { if (Date.now() < Number(localStorage.getItem('ht_inst_x') || 0)) return ''; } catch (e) { }
   var body, btn = '';
   if (PWA_TRONG_APP) body = 'Em đang mở trong <b>Zalo / Messenger</b>. Bấm <b>⋯</b> ở góc trên → <b>Mở bằng trình duyệt</b> (' + (PWA_IOS ? 'Safari' : 'Chrome') + '), rồi cài app.';
@@ -8321,7 +8309,7 @@ document.addEventListener('click', function (e) {
     p.userChoice.then(function (c) { if (c && c.outcome !== 'accepted') PWA.bip = p; pwaGan_(); }, function () { pwaGan_(); });
   } catch (_) { pwaGan_(); }
 });
-if (!pwaGs_() && 'serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
   try { navigator.serviceWorker.register('sw.js').catch(function () { }); } catch (e) { }
 }
 /* ===== Cộng điểm từ kết quả quiz trên lớp (quiz.com, Playground, Kahoot…) =====
@@ -9497,6 +9485,7 @@ return { BR: TA_BR, SAY: TA_SAY, TITLE: TA_TITLE, ve: evoTaB };
     d.t = now;
   }
   if (typeof veDe === 'function') {
+    /* BỌC veDe: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_phimtat.js (phím tắt làm đề); mod_tgcau.js (bấm giờ từng câu) */
     var goc = veDe;
     veDe = function () {
       var st = S.de;
@@ -9513,6 +9502,7 @@ return { BR: TA_BR, SAY: TA_SAY, TITLE: TA_TITLE, ve: evoTaB };
     if (document.hidden) chot(); else st._tgDang.t = Date.now();
   });
   if (typeof call === 'function') {
+    /* BỌC call: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_hhdeo.js (gửi kèm huy hiệu đang đeo); mod_tgcau.js (ghi thời gian từng câu); mod_thachdau.js (lượt thách đấu) */
     var gocCall = call;
     call = function (fn, args) {
       if (fn === 'nopBai' && args && S.de && S.de.de && args[1] === S.de.de.maLuot) {
@@ -9645,6 +9635,7 @@ function tdBaoTreu_() {
 /* sau khi nộp đề thách đấu */
 (function () {
   if (typeof call !== 'function') return;
+  /* BỌC call: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_hhdeo.js (gửi kèm huy hiệu đang đeo); mod_tgcau.js (ghi thời gian từng câu); mod_thachdau.js (lượt thách đấu) */
   var goc = call;
   call = function (fn, args) {
     var p = goc(fn, args);
@@ -9671,6 +9662,7 @@ onHook('sau_ve', function (man) {
 /* thẻ "Nhắn bạn ấy" ngay dưới kết quả trận vừa xong */
 (function () {
   if (typeof veKetQua !== 'function') return;
+  /* BỌC veKetQua: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_khieunai.js (nút khiếu nại); mod_thachdau.js (kết quả thách đấu) */
   var goc = veKetQua;
   veKetQua = function () {
     var r = goc.apply(this, arguments);
@@ -10094,7 +10086,7 @@ window.addEventListener('resize', hcHen_);
 window.addEventListener('orientationchange', function () { setTimeout(hcXep, 300); });
 /* ===== Tải lại trang (F5) thì giữ nguyên màn đang xem, cả học sinh lẫn giáo viên =====
    Nhớ trong sessionStorage: đóng hẳn tab / mở app mới thì vẫn về màn mặc định. Tạm chỉ bật ở bản beta. */
-var TNH_BAT = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
+var TNH_BAT = LA_BETA;   /* cờ chung ở index.pre06.html */
 function tnhLay_(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function tnhGhi_(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { } }
 if (TNH_BAT) {
@@ -10119,7 +10111,7 @@ if (TNH_BAT) {
 }
 /* ---------- Giao diện mới (bản beta): kiểu Tailwind, phông Be Vietnam Pro, thanh chuyển trang biểu tượng nét ----------
    Chỉ bật ở bản beta (đường dẫn /beta/) hoặc tệp thử trên máy; bản chính thức giữ nguyên. CSS: mod_zzgdm.css (html.gdm). */
-var GDM_BAT = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
+var GDM_BAT = LA_BETA;   /* cờ chung ở index.pre06.html */
 var GDM_ICON = {
   toi: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   lop: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
@@ -10192,6 +10184,7 @@ if (GDM_BAT) {
 
 /* chuông 🔔 (hộp thông báo) cũng thành biểu tượng nét */
 if (GDM_BAT && typeof htVeNut_ === 'function') {
+  /* BỌC htVeNut_: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_thongbao_hop.js (gốc); mod_zzgdm.js #1 (chuông nét); mod_zzgdm.js #2 (cộng số thẻ cập nhật) */
   var gdmGocChuong_ = htVeNut_;
   htVeNut_ = function () {
     gdmGocChuong_.apply(this, arguments);
@@ -10332,6 +10325,7 @@ if (GDM_BAT && typeof htMo_ === 'function' && typeof htDong_ === 'function') {
     if (cn) Array.prototype.forEach.call(cn.querySelectorAll('.gdm-tin-nd > *'), function (e) { kho.appendChild(e); });
     return gdmGocDong_.apply(this, arguments);
   };
+  /* BỌC htVeNut_: các tệp mod_*.js nạp theo thứ tự tên, lớp bọc sau gọi lớp trước. Bọc ở: mod_thongbao_hop.js (gốc); mod_zzgdm.js #1 (chuông nét); mod_zzgdm.js #2 (cộng số thẻ cập nhật) */
   var gdmGocChuong2_ = htVeNut_;
   htVeNut_ = function () {
     gdmGocChuong2_.apply(this, arguments);
