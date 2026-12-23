@@ -10378,7 +10378,7 @@ function gdmGopDe_(app) {
   th.classList.add('gdm-gop');
   th.querySelector('.sp').innerHTML = '<b>Luyện đề 10 câu</b><div class="muted small">Mọi phần lớp đã học · ' + esc(so.replace(' trong ngân hàng', '')) + ' · có cộng EXP</div>';
   var go = th.querySelector('.go');
-  if (go) go.outerHTML = '<span class="gdm-gop-nut"><span class="go">Làm ngay ›</span><button type="button" class="gdm-chon">Chọn phần</button></span>';
+  if (go) go.outerHTML = '<span class="gdm-gop-nut"><span class="go">Làm ngay ›</span><button type="button" class="gdm-chon">Ôn bài cụ thể</button></span>';
   th.querySelector('.gdm-chon').onclick = function (e) { e.stopPropagation(); nh.click(); };
   nh.style.display = 'none';
 }
