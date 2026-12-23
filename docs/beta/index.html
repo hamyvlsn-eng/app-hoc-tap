@@ -1968,6 +1968,18 @@ html.gdm .gdm-gop-nut .go{text-align:center}
 html.gdm .gdm-chon{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 html.gdm .inde-the .chic{color:#b45309}html.gdm[data-theme=dark] .inde-the .chic{color:#fcd34d}
 html.gdm .gdm-khoi{display:flow-root}html.gdm .gdm-khoi>.sec:first-child{margin-top:4px}
+/* icon hai tông */
+html.gdm .ic2{display:flex;align-items:center;justify-content:center;font-size:0}
+html.gdm .ic2-xanh{background:#ccfbf1;color:#0f766e;--ic2-to:#5eead4}
+html.gdm .ic2-duong{background:#e0f2fe;color:#0369a1;--ic2-to:#7dd3fc}
+html.gdm .ic2-hong{background:#ffe4e6;color:#be123c;--ic2-to:#fda4af}
+html.gdm .ic2-la{background:#dcfce7;color:#15803d;--ic2-to:#86efac}
+html.gdm .ic2-vang{background:#fef3c7;color:#b45309;--ic2-to:#fcd34d}
+html.gdm[data-theme=dark] .ic2-xanh{background:#073b36;color:#5eead4;--ic2-to:#0f766e}
+html.gdm[data-theme=dark] .ic2-duong{background:#0c2d48;color:#7dd3fc;--ic2-to:#0369a1}
+html.gdm[data-theme=dark] .ic2-hong{background:#4c0519;color:#fda4af;--ic2-to:#9f1239}
+html.gdm[data-theme=dark] .ic2-la{background:#052e16;color:#86efac;--ic2-to:#15803d}
+html.gdm[data-theme=dark] .ic2-vang{background:#422006;color:#fcd34d;--ic2-to:#a16207}
 </style>
 </head>
 <body>
@@ -10370,8 +10382,7 @@ function gdmLuyen_() {
     }
   }
   if (gdmGopDe_(app)) doi = true;
-  var ic = app.querySelector('.inde-the .chic');
-  if (ic && !ic.querySelector('svg')) ic.innerHTML = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
+  gdmIcon2_(app);
   var vang = nay - gdmNgaySo_(d.exp && d.exp.ngayLuyenCuoi), nhac = app.querySelector('.gdm-nhac');
   if (vang > 3 && isFinite(vang) && !nhac) {
     nhac = document.createElement('div'); nhac.className = 'card gdm-nhac';
@@ -10417,6 +10428,28 @@ function gdmGopDe_(app) {
   var kho = $('gdmDeKho'); if (!kho) { kho = document.createElement('div'); kho.id = 'gdmDeKho'; kho.hidden = true; document.body.appendChild(kho); }
   kho.innerHTML = ''; kho.appendChild(nh);
   return true;
+}
+
+/* Icon hai tông (kiểu D) cho các thẻ chức năng ở tab Luyện đề: nét đậm + tô màu nhạt bên trong */
+var GDM_IC2 = {
+  xuc: ['<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/>', 'xanh'],
+  ly: ['<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>', 'duong'],
+  hoa: ['<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>', 'hong'],
+  sinh: ['<path d="M11 20A7 7 0 0 1 4 13c0-6 6-10 16-10 0 10-4 16-10 16Z"/><path d="M4 21c3-6 7-9 12-11" fill="none"/>', 'la'],
+  giay: ['<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6" fill="none"/><path d="M8 13h8M8 17h5" fill="none"/>', 'vang'],
+  xong: ['<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6" fill="none"/>', 'la'],
+  ghim: ['<path d="M12 17v5"/><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4Z"/>', 'vang']
+};
+function gdmSvg2_(k) { var x = GDM_IC2[k]; return '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="var(--ic2-to)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + x[0] + '</svg>'; }
+function gdmDatIc_(el, k) { if (!el || el.getAttribute('data-ic2') === k) return; el.setAttribute('data-ic2', k); el.className = el.className.replace(/\bic2-\S+/g, '') + ' ic2 ic2-' + GDM_IC2[k][1]; el.removeAttribute('style'); el.innerHTML = gdmSvg2_(k); }
+function gdmIcon2_(app) {
+  gdmDatIc_(app.querySelector('.inde-the .chic'), 'giay');
+  var th = app.querySelector('.chcard[data-ch=""] .chic'); if (th) gdmDatIc_(th, 'xuc');
+  Array.prototype.forEach.call(app.querySelectorAll('.monbox > summary'), function (sm) {
+    var t = sm.textContent, k = /Vật lý/.test(t) ? 'ly' : /Hoá học|Hóa học/.test(t) ? 'hoa' : /Sinh học/.test(t) ? 'sinh' : '';
+    var ic = sm.querySelector('.chic') || sm.firstElementChild; if (k && ic) gdmDatIc_(ic, k);
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('.degiao .chic'), function (ic) { gdmDatIc_(ic, /✅/.test(ic.textContent) || ic.getAttribute('data-ic2') === 'xong' ? 'xong' : 'ghim'); });
 }
 
 function khoiDong() {
