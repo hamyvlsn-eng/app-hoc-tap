@@ -1065,7 +1065,7 @@ function chonCau_(bank, chuong, n, rnd) {
     var daCo = {}, gom = [];
     ks.forEach(function (k) { chonCau_(bank, k, 100000, rnd).forEach(function (c) { if (!daCo[c.MaCau]) { daCo[c.MaCau] = 1; gom.push(c); } }); });
     for (var q = gom.length - 1; q > 0; q--) { var w = Math.floor(rnd() * (q + 1)), x = gom[q]; gom[q] = gom[w]; gom[w] = x; }
-    return uuTienCau_(gom, rnd).slice(0, n);
+    return chiaDeuMon_(uuTienCau_(gom, rnd), n, rnd);
   }
   var mon = chuong.indexOf('@mon:') === 0 ? chuong.slice(5) : '', bai = '';
   if (chuong.indexOf('@bai:') === 0) { var p = chuong.slice(5).split('|'); chuong = p[0]; bai = p.slice(1).join('|'); }
@@ -1073,7 +1073,24 @@ function chonCau_(bank, chuong, n, rnd) {
     return String(c.Bat).toUpperCase() !== 'FALSE' && (!chuong || (mon ? monCau_(c) === mon : c.Chuong === chuong)) && (!bai || String(c.Bai || '') === bai);
   });
   for (var i = ds.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = ds[i]; ds[i] = ds[j]; ds[j] = t; }
-  return uuTienCau_(ds, rnd).slice(0, n);
+  ds = uuTienCau_(ds, rnd);
+  return chuong ? ds.slice(0, n) : chiaDeuMon_(ds, n, rnd);   /* '' = mọi chương: chia đều các môn */
+}
+
+/** Đề gộp nhiều môn: lấy lần lượt mỗi môn 1 câu (giữ thứ tự ưu tiên trong từng môn) để các môn gần bằng nhau, môn thiếu câu thì môn khác bù. */
+function chiaDeuMon_(ds, n, rnd) {
+  var nhom = {}, mons = [];
+  ds.forEach(function (c) { var m = monCau_(c); if (!nhom[m]) { nhom[m] = []; mons.push(m); } nhom[m].push(c); });
+  if (mons.length < 2) return ds.slice(0, n);
+  for (var i = mons.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = mons[i]; mons[i] = mons[j]; mons[j] = t; }
+  var out = [], vi = {};
+  while (out.length < n) {
+    var them = false;
+    mons.forEach(function (m) { if (out.length >= n) return; var k = vi[m] || 0; if (k < nhom[m].length) { out.push(nhom[m][k]); vi[m] = k + 1; them = true; } });
+    if (!them) break;
+  }
+  for (var a = out.length - 1; a > 0; a--) { var b = Math.floor(rnd() * (a + 1)), x = out[a]; out[a] = out[b]; out[b] = x; }
+  return out;
 }
 
 /* Ưu tiên câu ít người làm / em chưa làm: CAU_UU_TIEN_ = { maCau: trọng số } (đặt bởi datUuTienCau_ trước khi chọn đề).
