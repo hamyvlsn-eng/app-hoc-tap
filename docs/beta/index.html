@@ -1940,7 +1940,10 @@ html.gdm .gdm-nv{margin-bottom:14px}
 html.gdm .gdm-nv .sec{margin-top:0}
 @media (min-width:1100px){html.gdm #app[data-v=toi] .gdm-hero,html.gdm #app[data-v=toi] .gdm-nv{column-span:all}html.gdm #app[data-v=toi] .gdm-hero{margin-bottom:18px}}
 /* thẻ cập nhật trong hộp thông báo */
-html.gdm #app>.lm-the,html.gdm #app>.snk-the{display:none!important}
+html.gdm #app>.lm-the,html.gdm #app>.snk-the,html.gdm #app #tdKhung,html.gdm #app #kkKhung{display:none!important}
+html.gdm .tt-card .tt-mt,html.gdm .tt-card .tt-chuc{display:none}
+.gdm-tin-nd .sec,.gdm-tin-nd .sec-h{margin:0 0 6px!important;padding:0 4px}.gdm-tin-nd .sec h3,.gdm-tin-nd .sec-h h3{font-size:14px}
+.gdm-tt{display:flex;flex-direction:column;gap:4px}
 .gdm-cn{padding:8px 8px 4px;border-bottom:1px solid var(--line);flex:none}
 .ht-hop:has(#gdmCn){overflow-y:auto}.ht-hop:has(#gdmCn) .ht-ds{overflow:visible;flex:none}.ht-hop:has(#gdmCn) .ht-dau{position:sticky;top:0;z-index:2;background:var(--card)}
 .gdm-cn-dau{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted);padding:2px 6px 6px}
@@ -1948,6 +1951,12 @@ html.gdm #app>.lm-the,html.gdm #app>.snk-the{display:none!important}
 .gdm-tin-nd>.card{margin:0!important;box-shadow:none!important;font-size:14px}
 .gdm-tin.gon .gdm-tin-nd{max-height:120px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .gdm-them{display:block;margin:4px auto 0;border:0;background:none;color:var(--primary,#0f766e);font:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:4px 10px}
+/* Luyện đề: nhắc khi lâu chưa làm */
+html.gdm .gdm-nhac{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff7e6,#ffedd5);border-color:#fdba74}
+html.gdm[data-theme=dark] .gdm-nhac{background:linear-gradient(135deg,#3b2a12,#4a2c10);border-color:#9a5b1e}
+html.gdm .gdm-nhac-ic{font-size:28px}
+html.gdm .gdm-nhac .sp{flex:1;min-width:0}
+html.gdm .gdm-nhac-nut{width:auto;padding:10px 14px;margin:0;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -10186,27 +10195,57 @@ function gdmToi_() {
 }
 if (GDM_BAT) onHook('sau_ve', function () { gdmToi_(); setTimeout(gdmToi_, 0); setTimeout(gdmToi_, 400); setTimeout(gdmToi_, 1500); });
 
-/* ---------- Thẻ cập nhật (Luật mới, Chú Thuật Sư…) chuyển vào hộp thông báo 🔔, dài thì "Xem thêm" ---------- */
-var GDM_TIN_LOP = ['lm-the', 'snk-the'];
+/* ---------- Hộp thông báo 🔔 gom: Thách đấu, Kiếm & Khiên, thưởng thử thách tháng, Luật mới, Chú Thuật Sư. Dài thì "Xem thêm" ----------
+   Thanh tiến độ thử thách tháng vẫn ở tab Luyện đề. */
+var GDM_TIN_SEL = ['#tdKhung', '#kkKhung', '#gdmTt', '.lm-the', '.snk-the'];
 function gdmKho_() {
   var k = $('gdmTinKho');
   if (!k) { k = document.createElement('div'); k.id = 'gdmTinKho'; k.hidden = true; document.body.appendChild(k); }
   return k;
 }
+function gdmTtTin_() {
+  var m = typeof ttDuLieu === 'function' ? ttDuLieu() : null, t = m && m.thuThach, cu = $('gdmTt');
+  if (!t || (!t.moTa && !t.thuongExp && !t.xong)) { if (cu) cu.remove(); return; }
+  var h = '<div class="sec-h"><h3>🏆 Thử thách tháng</h3></div><div class="card gdm-tt"><b>' + esc(t.ten || '') + '</b>' +
+    (t.moTa ? '<div class="muted small">' + esc(t.moTa) + '</div>' : '') +
+    (t.xong ? '<div class="tt-chuc">Cả lớp đã hoàn thành thử thách! ' + (t.thuongExp ? (t.emDong >= 1 ? 'Em được thưởng +' + so(t.thuongExp) + ' EXP 💚' : 'Em chưa góp câu đúng nào nên chưa được thưởng.') : '') + '</div>'
+      : (t.thuongExp ? '<div class="small">Hoàn thành: bạn nào <b>có góp câu đúng</b> được thưởng <b>+' + so(t.thuongExp) + ' EXP</b>' + (t.emDong >= 1 ? ' (em đã góp ✓)' : ' (em chưa góp: luyện 1 đề để được tính)') + '</div>' : '')) + '</div>';
+  if (cu && cu.getAttribute('data-h') === h) return;
+  if (cu) cu.remove();
+  var e = document.createElement('div'); e.id = 'gdmTt'; e.setAttribute('data-h', h); e.innerHTML = h;
+  gdmKho_().appendChild(e);
+}
 function gdmGomTin_() {
-  var app = $('app'); if (!app) return;
-  var kho = gdmKho_(), doi = false;
-  GDM_TIN_LOP.forEach(function (l) {
-    var e = app.querySelector('.' + l); if (!e) return;
-    var cu = kho.querySelector('.' + l); if (cu) cu.remove();
-    var hop = $('gdmCn'); if (hop) { var c2 = hop.querySelector('.' + l); if (c2) c2.closest('.gdm-tin').remove(); }
-    kho.appendChild(e); doi = true;
+  var app = $('app'); if (!app || !S.data || S.gv) return;
+  var kho = gdmKho_();
+  gdmTtTin_();
+  GDM_TIN_SEL.forEach(function (sel) {
+    var e = app.querySelector(sel); if (!e) return;
+    var cn = $('gdmCn'), o = cn && cn.querySelector('.gdm-tin-nd > ' + sel);
+    if (o && o !== e) o.closest('.gdm-tin').remove();
+    var c = kho.querySelector(':scope > ' + sel); if (c && c !== e) c.remove();
+    if (cn && cn.style.display !== 'none') cn.appendChild(gdmBoc_(e)); else kho.appendChild(e);
   });
-  if (doi && typeof htVeNut_ === 'function') htVeNut_();
+  if (typeof htVeNut_ === 'function') htVeNut_();
+}
+/* đang ở tab khác thì tự vẽ khu Thách đấu / Kiếm & Khiên rồi gom vào hộp */
+function gdmNapTin_() {
+  if (!S.data || S.gv || !$('app')) return;
+  try { if (typeof tdVe_ === 'function' && !$('tdKhung')) tdVe_(); } catch (e) { }
+  try { if (typeof kkVe_ === 'function' && !$('kkKhung')) kkVe_(); } catch (e) { }
+  gdmGomTin_();
+}
+function gdmMoiCua_(e) {
+  if (e.matches('.lm-the,.snk-the')) return 1;
+  if (e.id === 'tdKhung') return e.querySelectorAll('[data-td="tuchoi"]').length;
+  if (e.id === 'kkKhung') return e.querySelector('[data-kk="kiem"]') ? 1 : 0;
+  return 0;
 }
 function gdmSoTin_() {
-  var k = $('gdmTinKho'), h = $('gdmCn');
-  return (k ? k.children.length : 0) + (h ? h.querySelectorAll('.gdm-tin').length : 0);
+  var n = 0, k = $('gdmTinKho'), h = $('gdmCn');
+  if (k) Array.prototype.forEach.call(k.children, function (e) { n += gdmMoiCua_(e); });
+  if (h) Array.prototype.forEach.call(h.querySelectorAll('.gdm-tin-nd > *'), function (e) { n += gdmMoiCua_(e); });
+  return n;
 }
 function gdmBoc_(e) {
   var w = document.createElement('div'); w.className = 'gdm-tin gon';
@@ -10217,24 +10256,24 @@ function gdmBoc_(e) {
     var mo = w.classList.toggle('gon');
     this.textContent = mo ? 'Xem thêm ▾' : 'Thu gọn ▴';
   };
+  setTimeout(function () { var nd = w.firstChild, b = w.querySelector('.gdm-them'); if (b && nd.scrollHeight <= nd.clientHeight + 4) { w.classList.remove('gon'); b.remove(); } }, 0);
   return w;
 }
+var GDM_TAB = '';
 if (GDM_BAT && typeof htMo_ === 'function' && typeof htDong_ === 'function') {
   var gdmGocMo_ = htMo_, gdmGocDong_ = htDong_;
   htMo_ = function () {
+    gdmNapTin_();
     gdmGocMo_.apply(this, arguments);
     var p = $('htHop'), ds = $('htDs'), kho = $('gdmTinKho');
     if (!p || !ds || !kho || !kho.children.length) return;
     var cn = document.createElement('div'); cn.id = 'gdmCn'; cn.className = 'gdm-cn';
     cn.innerHTML = '<div class="gdm-cn-dau">📌 Cập nhật mới</div>';
-    Array.prototype.slice.call(kho.children).forEach(function (e) { cn.appendChild(gdmBoc_(e)); });
+    var ds0 = Array.prototype.slice.call(kho.children), thu = function (e) { for (var i = 0; i < GDM_TIN_SEL.length; i++) if (e.matches(GDM_TIN_SEL[i])) return i; return 99; };
+    ds0.sort(function (a, b) { return thu(a) - thu(b); }).forEach(function (e) { cn.appendChild(gdmBoc_(e)); });
     ds.parentNode.insertBefore(cn, ds);
-    Array.prototype.forEach.call(cn.querySelectorAll('.gdm-tin'), function (w) {
-      var nd = w.firstChild; if (nd.scrollHeight <= nd.clientHeight + 4) { w.classList.remove('gon'); w.querySelector('.gdm-them').remove(); }
-    });
     new MutationObserver(function () {
       Array.prototype.forEach.call(cn.querySelectorAll('.gdm-tin'), function (w) { if (!w.firstChild.children.length) w.remove(); });
-      if (!cn.querySelector('.gdm-tin')) cn.remove();
       htVeNut_();
     }).observe(cn, { childList: true, subtree: true });
   };
@@ -10252,8 +10291,53 @@ if (GDM_BAT && typeof htMo_ === 'function' && typeof htDong_ === 'function') {
     s.textContent = n > 9 ? '9+' : n;
     b.title = n + ' thông báo mới'; b.setAttribute('aria-label', b.title);
   };
-  onHook('sau_ve', function () { gdmGomTin_(); setTimeout(gdmGomTin_, 0); setTimeout(gdmGomTin_, 400); setTimeout(gdmGomTin_, 1500); });
+  onHook('sau_ve', function () {
+    if (S.tab !== GDM_TAB) { GDM_TAB = S.tab; if ($('htHop')) htDong_(); }
+    gdmNapTin_(); setTimeout(gdmGomTin_, 0); setTimeout(gdmGomTin_, 400); setTimeout(gdmGomTin_, 1500);
+  });
+  onHook('du_lieu', function () { setTimeout(gdmGomTin_, 0); });
 }
+
+/* ---------- Tab Luyện đề: "Lượt gần đây" chỉ hiện 3 lượt trong 3 ngày gần nhất, còn lại bấm Xem tất cả; quá 3 ngày chưa làm thì nhắc ở đầu trang ---------- */
+function gdmNgaySo_(s) { var p = String(s || '').slice(0, 10).split('-'); return p.length === 3 ? Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5 : NaN; }
+function gdmDongLuot_(l) {
+  var k = l.soCau ? l.soDung / l.soCau : 0, mau = k >= .8 ? 'mint' : k >= .5 ? 'gold' : 'pink';
+  return '<div class="row"><span class="score" style="background:var(--' + mau + '-soft);color:var(--' + mau + ')">' + so(l.soDung, 1) + '/' + l.soCau + '</span><div class="sp"><b>' + esc(l.de) + '</b><div class="muted small">' + esc(String(l.thoiGian || '').slice(0, 16)) + '</div></div><span class="chip">+' + l.exp + '</span></div>';
+}
+function gdmLuyen_() {
+  var app = $('app'), d = S.data;
+  if (!app || app.dataset.v !== 'luyen' || !d) return;
+  var ds = d.lichSuLuyen || [], nay = gdmNgaySo_(d.homNay);
+  var sec = Array.prototype.filter.call(app.querySelectorAll(':scope > .sec'), function (e) { return /Lượt gần đây/.test(e.textContent); })[0];
+  if (sec && !sec.classList.contains('gdm-luot')) {
+    sec.classList.add('gdm-luot');
+    var the = sec.nextElementSibling, gan = ds.filter(function (l) { return nay - gdmNgaySo_(l.thoiGian) <= 2; }).slice(0, 3);
+    if (the && the.querySelector('.list')) {
+      sec.querySelector('span').textContent = gan.length ? '3 ngày gần nhất' : '';
+      the.innerHTML = '<div class="list gdm-luot-gan">' + (gan.length ? gan.map(gdmDongLuot_).join('') : '<div class="muted small" style="padding:6px 4px">Chưa có lượt nào trong 3 ngày gần nhất.</div>') + '</div>' +
+        '<div class="list gdm-luot-het" hidden>' + ds.map(gdmDongLuot_).join('') + '</div>' +
+        (ds.length > gan.length ? '<button type="button" class="gdm-them gdm-luot-nut">Xem tất cả ' + ds.length + ' lượt ▾</button>' : '');
+      var nut = the.querySelector('.gdm-luot-nut');
+      if (nut) nut.onclick = function () {
+        var het = the.querySelector('.gdm-luot-het'), mo = het.hidden;
+        het.hidden = !mo; the.querySelector('.gdm-luot-gan').hidden = mo;
+        nut.textContent = mo ? 'Thu gọn ▴' : 'Xem tất cả ' + ds.length + ' lượt ▾';
+      };
+    }
+  }
+  var vang = nay - gdmNgaySo_(d.exp && d.exp.ngayLuyenCuoi), nhac = app.querySelector('.gdm-nhac');
+  if (vang > 3 && isFinite(vang) && !nhac) {
+    nhac = document.createElement('div'); nhac.className = 'card gdm-nhac';
+    nhac.innerHTML = '<span class="gdm-nhac-ic">⏰</span><div class="sp"><b>Em đã ' + vang + ' ngày chưa làm đề</b><div class="small muted">Làm luôn 1 đề ngay bây giờ nhé, chỉ 10 câu thôi!</div></div><button type="button" class="btn gdm-nhac-nut">Làm ngay ›</button>';
+    var hd = app.querySelector(':scope > .hd-mo');
+    app.insertBefore(nhac, hd ? hd.nextSibling : app.firstChild);
+    nhac.querySelector('.gdm-nhac-nut').onclick = function () {
+      var c = Array.prototype.filter.call(app.querySelectorAll('.chcard'), function (e) { return /Tổng hợp/.test(e.textContent); })[0];
+      var go = c && (c.querySelector('.go') || c); if (go) go.click();
+    };
+  }
+}
+if (GDM_BAT) onHook('sau_ve', function () { gdmLuyen_(); setTimeout(gdmLuyen_, 0); });
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {
