@@ -1980,6 +1980,33 @@ html.gdm[data-theme=dark] .ic2-duong{background:#0c2d48;color:#7dd3fc;--ic2-to:#
 html.gdm[data-theme=dark] .ic2-hong{background:#4c0519;color:#fda4af;--ic2-to:#9f1239}
 html.gdm[data-theme=dark] .ic2-la{background:#052e16;color:#86efac;--ic2-to:#15803d}
 html.gdm[data-theme=dark] .ic2-vang{background:#422006;color:#fcd34d;--ic2-to:#a16207}
+/* Bước 3: tab Lớp */
+html.gdm body:has(#app[data-v]) #who{display:none!important}
+html.gdm .gdm-lop-dau{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 2px 12px}
+html.gdm .gdm-lop-dau small{font-size:13px;color:var(--muted);font-weight:600}
+html.gdm .gdm-lop-dau h2{margin:0;font-size:24px;font-weight:800;line-height:1.2}
+html.gdm .gdm-chip{font-size:12px;font-weight:700;color:#0f766e;background:#ccfbf1;padding:6px 10px;border-radius:999px;white-space:nowrap}
+html.gdm[data-theme=dark] .gdm-chip{background:#073b36;color:#5eead4}
+html.gdm .dl-seg{background:var(--line);border-radius:14px;padding:4px;border:0;box-shadow:none}
+html.gdm .dl-seg button{border-radius:10px;font-weight:600;color:var(--muted);background:transparent}
+html.gdm .dl-seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+html.gdm .gdm-lop-tong{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:12px 0}
+html.gdm .gdm-lop-tong .chic{width:44px;height:44px;border-radius:14px;flex:none}
+html.gdm .gdm-lop-tong small{display:block;font-size:13px;color:var(--muted)}
+html.gdm .gdm-lop-tong b{font-size:22px;font-weight:800}
+html.gdm .dl-lop{display:none!important}
+html.gdm .dl-o{border:1px solid var(--line);border-radius:18px;box-shadow:none}
+html.gdm .dl-hy{box-shadow:none;top:8px;right:8px;min-width:24px;height:24px;font-size:12px}
+html.gdm .dl-hy.duong{background:#dcfce7;color:#15803d}
+html.gdm .dl-hy.am{background:#ffe4e6;color:#be123c}
+html.gdm[data-theme=dark] .dl-hy.duong{background:#052e16;color:#86efac}
+html.gdm[data-theme=dark] .dl-hy.am{background:#4c0519;color:#fda4af}
+html.gdm .dl-o .dl-lv{margin-top:8px}
+/* tab Học tập: icon hai tông trong tiêu đề thẻ */
+html.gdm .card>h3>.ic.ic2{width:32px;height:32px;border-radius:10px}
+html.gdm .card>h3>.ic.ic2 svg{width:19px;height:19px}
+html.gdm .thang .kchip>.e.ic2{width:30px;height:30px;border-radius:9px;flex:none}
+html.gdm .thang .kchip>.e.ic2 svg{width:17px;height:17px}
 </style>
 </head>
 <body>
@@ -10451,6 +10478,43 @@ function gdmIcon2_(app) {
   });
   Array.prototype.forEach.call(app.querySelectorAll('.degiao .chic'), function (ic) { gdmDatIc_(ic, /✅/.test(ic.textContent) || ic.getAttribute('data-ic2') === 'xong' ? 'xong' : 'ghim'); });
 }
+
+/* ---------- Bước 3: tab Lớp (tên lớp + số bạn, thẻ "Cả lớp", điểm từng bạn màu nhạt) và tab Học tập (icon hai tông) ---------- */
+GDM_IC2.cup = ['<path d="M8 21h8M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" fill="none"/>', 'vang'];
+GDM_IC2.lich = ['<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18" fill="none"/>', 'la'];
+GDM_IC2.sach = ['<path d="M4 19.5V5a2 2 0 0 1 2-2h14v18H6.5A2.5 2.5 0 0 1 4 18.5Z"/><path d="M8 7h8M8 11h6" fill="none"/>', 'duong'];
+GDM_IC2.vo = ['<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6Z"/><path d="M6 3v18M4 7h2M4 12h2M4 17h2M10 8h6" fill="none"/>', 'vang'];
+GDM_IC2.but = ['<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M12 20h9" fill="none"/>', 'hong'];
+GDM_IC2.cay = ['<path d="M12 21v-8"/><path d="M12 13C12 8 8 5 3 5c0 5 4 8 9 8Z"/><path d="M12 11c0-4 3-7 9-7 0 4-3 7-9 7Z"/>', 'la'];
+GDM_IC2.bieudo = ['<path d="M3 3v18h18" fill="none"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/>', 'hong'];
+GDM_IC2.tia = ['<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>', 'xanh'];
+var GDM_EMO_IC = { '⚡': 'tia', '📅': 'lich', '📚': 'sach', '📒': 'vo', '✍️': 'but', '✍': 'but', '🌱': 'cay', '📈': 'bieudo', '🧪': 'hoa' };
+function gdmEmoIc_(el) {
+  if (!el || el.getAttribute('data-ic2')) return;
+  var t = el.textContent.trim(), k = GDM_EMO_IC[t] || GDM_EMO_IC[t.replace(/\uFE0F/g, '')];
+  if (k) gdmDatIc_(el, k);
+}
+function gdmHocTap_() {
+  var app = $('app'); if (!app || app.dataset.v !== 'hoc') return;
+  Array.prototype.forEach.call(app.querySelectorAll('.card > h3 > .ic, .thang .kchip > .e'), gdmEmoIc_);
+}
+function gdmLopTab_() {
+  var app = $('app'), seg = app && app.querySelector('.dl-seg'), luoi = $('dl-luoi');
+  if (!seg || !luoi) return;
+  var tile = luoi.querySelector('.dl-lop'), so = luoi.querySelectorAll('.dl-o:not(.dl-lop)').length;
+  var ten = (window.DL && DL.lop) || (S.data && S.data.hs && S.data.hs.lop) || '';
+  var dau = app.querySelector('.gdm-lop-dau');
+  if (!dau) { dau = document.createElement('div'); dau.className = 'gdm-lop-dau'; seg.parentNode.insertBefore(dau, seg); }
+  dau.innerHTML = '<div><small>Lớp của em</small><h2>' + esc(ten) + '</h2></div><span class="gdm-chip">' + so + ' bạn</span>';
+  var tong = app.querySelector('.gdm-lop-tong');
+  if (tile) {
+    var ky = ((seg.querySelector('.on') || {}).textContent || 'tuần này').trim().toLowerCase();
+    if (!tong) { tong = document.createElement('div'); tong.className = 'card gdm-lop-tong'; luoi.parentNode.insertBefore(tong, luoi); }
+    tong.innerHTML = '<span class="chic"></span><div class="sp"><small>Cả lớp ' + esc(ky === 'tổng' ? 'từ trước tới nay' : ky) + '</small><b>' + esc((tile.querySelector('.dl-lop-so') || {}).textContent || '0') + ' điểm</b></div>';
+    gdmDatIc_(tong.querySelector('.chic'), 'cup');
+  }
+}
+if (GDM_BAT) onHook('sau_ve', function () { gdmHocTap_(); gdmLopTab_(); setTimeout(function () { gdmHocTap_(); gdmLopTab_(); }, 0); setTimeout(gdmLopTab_, 600); });
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {
