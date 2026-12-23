@@ -2022,7 +2022,7 @@ html.gdm .thang .kchip>.e.ic2 svg{width:17px;height:17px}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.16.0';
+var APP_VER_WEB = '1.17.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -7909,7 +7909,7 @@ function luatMoiVe_() {
    Tên tệp bắt đầu bằng lv0 để chạy TRƯỚC mod_lvanh: ảnh cô tự tải lên vẫn được ưu tiên hơn hình vẽ.
    Hình mới: bật ở mọi bản (1.16.0). Lời thoại mới và truyện: tạm chỉ bật ở bản beta. */
 var LVN_BAT = true;
-var LVN_BETA = LA_BETA;   /* cờ chung ở index.pre06.html */
+var LVN_BETA = true;   /* lời thoại mới + truyện: mở từ 1.17.0 */
 var LVN = { xong: false, dang: false, cham: [] };
 
 /* ---- 1. Hình: chọn hình mới khi đã tải, không thì hình cũ ---- */
@@ -10124,8 +10124,8 @@ onHook('sau_ve', function () {
 window.addEventListener('resize', hcHen_);
 window.addEventListener('orientationchange', function () { setTimeout(hcXep, 300); });
 /* ===== Tải lại trang (F5) thì giữ nguyên màn đang xem, cả học sinh lẫn giáo viên =====
-   Nhớ trong sessionStorage: đóng hẳn tab / mở app mới thì vẫn về màn mặc định. Tạm chỉ bật ở bản beta. */
-var TNH_BAT = LA_BETA;   /* cờ chung ở index.pre06.html */
+   Nhớ trong sessionStorage: đóng hẳn tab / mở app mới thì vẫn về màn mặc định. Mở cho mọi bản từ 1.17.0. */
+var TNH_BAT = true;   /* mở từ 1.17.0 */
 function tnhLay_(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function tnhGhi_(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { } }
 if (TNH_BAT) {
@@ -10150,7 +10150,7 @@ if (TNH_BAT) {
 }
 /* ---------- Giao diện mới (bản beta): kiểu Tailwind, phông Be Vietnam Pro, thanh chuyển trang biểu tượng nét ----------
    Chỉ bật ở bản beta (đường dẫn /beta/) hoặc tệp thử trên máy; bản chính thức giữ nguyên. CSS: mod_zzgdm.css (html.gdm). */
-var GDM_BAT = LA_BETA;   /* cờ chung ở index.pre06.html */
+var GDM_BAT = true;   /* giao diện mới: mở từ 1.17.0 */
 var GDM_ICON = {
   toi: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   lop: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',

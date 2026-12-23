@@ -4,6 +4,18 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.17.0 – 23/12/2026 19:35
+- 🎨 Giao diện mới: font mới, thanh điều hướng icon nét, nút ⚙️ Cài đặt (Âm thanh, Thông báo, Chế độ tối).
+- Màn Tôi: thẻ chào xanh (Tổng EXP, thanh lên cấp), 3 ô số liệu, Nhiệm vụ hôm nay lên trên; bỏ dòng "Xin chào" ở các tab.
+- 🔔 Hộp thông báo mở ngay dưới chuông, có mục 📌 Cập nhật mới gom Thách đấu, thưởng thử thách tháng, Luật mới, Chú Thuật Sư (dài thì Xem thêm).
+- Luyện đề: thẻ "Luyện đề 10 câu" (Làm ngay / Ôn bài cụ thể) thay 2 thẻ cũ; Lượt gần đây chỉ hiện 3 lượt trong 3 ngày; quá 3 ngày chưa làm đề có thẻ nhắc; thử thách đã hoàn thành thì ẩn; icon hai tông; máy tính không còn lộn 2 cột.
+- Lớp: tên lớp + số bạn, thẻ "Cả lớp tuần này", điểm từng bạn màu nhạt. Học tập: icon hai tông.
+- Tải lại trang giữ nguyên màn đang xem (học sinh và giáo viên).
+- 🏮 Linh vật có lời thoại mới (2.468 câu) và truyện «Ngọn đèn thứ chín mươi» (nút trên thẻ linh vật ở màn Tôi, mỗi ngày 1 chương).
+- Giáo viên: lớp chưa có tiến trình học thì nút 📚 Chương đã học nhấp nháy, ô chọn lớp có ⚠️ (học sinh tạm dùng tiến trình của lớp gần nhất).
+- Đã chạy từ trước ở máy chủ: ẩn đề cô giao đã hết hạn / đạt từ 7/10 / giao quá 2 tuần; Tà tu chia câu theo môn; đề gộp chia đều các môn.
+- (Chỉ ở beta) Kiếm & Khiên.
+
 ## 1.16.0 – 23/12/2026 15:35
 - 🐉 Hình linh vật mới cho cả 14 linh vật (8 chính đạo × 10 mức, 6 nhánh Tà tu × 5 mức): nét hơn, hình lớn ở màn Tôi có cử động (thở, chớp mắt, vẫy đuôi…), chạm vào thì diễn động tác riêng. Ô lớp, bảng xếp hạng dùng bản nhỏ đứng yên. Ảnh cô tự tải lên (còn tích "Dùng ảnh tự vẽ") vẫn được ưu tiên.
 - Mã hình tải sau khi màn đầu đã hiện nên không làm chậm lúc mở app.
