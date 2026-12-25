@@ -93,7 +93,8 @@ var CAUHINH_MAC_DINH = [
   ['EXP_DIEM_LOP_TU', '', 'Chỉ đổi điểm lớp ra EXP từ thời điểm này (vd 2026-12-08 08:55); để trống = không giới hạn'],
   ['EXP_CA_DIEM_TU_DONG', 'FALSE', 'TRUE = đổi cả điểm lớp tự động (từ Sheet lớp) ra EXP; FALSE = không (tránh tính 2 lần vì Sheet lớp đã cho EXP học tập)'],
   ['DONG_BO_TU_THANG', '', 'Chỉ lấy dữ liệu Sheet lớp từ tháng này trở đi (VD 12/2026); để trống = lấy mọi tháng'],
-  ['LOP_KHONG_TU_NGHI', '9A, 9B, 8A, 8B', 'Lớp không tự đánh dấu nghỉ (VD lớp offline), cách nhau dấu phẩy; khớp theo đuôi tên lớp']
+  ['LOP_KHONG_TU_NGHI', '9A, 9B, 8A, 8B', 'Lớp không tự đánh dấu nghỉ (VD lớp offline), cách nhau dấu phẩy; khớp theo đuôi tên lớp'],
+  ['LOP_BO_BTVN_VO', '', 'Lớp không lấy BTVN và vở ghi từ Sheet lớp (không hiện, không tính EXP), cách nhau dấu phẩy; khớp theo đuôi tên lớp (VD 9ONL1, 9A)']
 ];
 
 /* ================= Menu & cài đặt ================= */
@@ -361,6 +362,13 @@ function soCH_(cfg, k) {
   var v = Number(cfg[k]);
   if (isNaN(v)) { for (var i = 0; i < CAUHINH_MAC_DINH.length; i++) if (CAUHINH_MAC_DINH[i][0] === k) return CAUHINH_MAC_DINH[i][1]; return 0; }
   return v;
+}
+
+/** Bỏ BTVN và vở ghi của một học sinh (lớp trong CauHinh LOP_BO_BTVN_VO). Hàm thuần, trả bản sao. */
+function boBtvnVo_(hs) {
+  var o = {}; Object.keys(hs).forEach(function (k) { o[k] = hs[k]; });
+  o.vo = []; o.btvn = []; o.btvnTiLe = null; o.btvnNopMuon = ''; o.voNopMuon = '';
+  return o;
 }
 
 /** Bỏ các ô điểm danh / vở / BTVN ghi ngày sau hôm nay (Sheet điền trước). Hàm thuần, trả bản sao. */
@@ -829,6 +837,8 @@ function dongBo_(chiLop, tuy) {
     var tuCfg = thangTuCauHinh_(cfg.DONG_BO_TU_THANG);   /* v0.9.2: bỏ hẳn các tháng trước mốc */
     var tuDoc = tuCfg && (!tuThang || tuCfg > tuThang) ? tuCfg : tuThang;
     var cungLop = function (a) { return boDau_(a) === boDau_(chiLop); };
+    var boBV = String(cfg.LOP_BO_BTVN_VO || '').split(',').map(function (x) { return boDau_(x).replace(/\s+/g, ''); }).filter(String);
+    var khongBV = function (l) { var k = boDau_(l).replace(/\s+/g, ''); return boBV.some(function (d) { return k.slice(-d.length) === d; }); };
     lopRows.forEach(function (r, idx) {
       var tenLop = chuanChu_(r[0]), id = layIdFile_(r[1]);
       var bat = r[2] === true || String(r[2]).toUpperCase() === 'TRUE';
@@ -844,6 +854,7 @@ function dongBo_(chiLop, tuy) {
           var d = docTabThang_(x.sh.getDataRange().getDisplayValues(), x.th);
           if (d.loi) loi.push(tenLop + ' ' + x.sh.getName() + ': ' + d.loi);
           d.hocSinh = (d.hocSinh || []).map(function (h) { return boNgayToi_(h, x.th, homNay_()); });   /* ô ghi ngày chưa tới: chưa tính */
+          if (khongBV(tenLop)) d.hocSinh = d.hocSinh.map(boBtvnVo_);   /* lớp không lấy BTVN, vở ghi (CauHinh LOP_BO_BTVN_VO) */
           return { thang: x.th, hocSinh: d.hocSinh };
         });
         var kq = ghepLop_(tenLop, cacThang, st, gio);
