@@ -2420,14 +2420,28 @@ html.av-mo{overflow:hidden}
 .dx-dau{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-weight:800}
 .dx-thoat{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer}
 .dx-gio{font-variant-numeric:tabular-nums;font-size:20px;color:var(--gold)}
-.dx-duong{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:12px}
-.dx-lan{display:grid;grid-template-columns:22px 92px 1fr;align-items:center;gap:6px;height:25px;font-size:13px}
-.dx-lan.toi .dx-ten{color:var(--primary);font-weight:800}
-.dx-hang{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
-.dx-ten{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dx-ray{position:relative;height:20px;margin-right:30px;border-bottom:2px dashed var(--line)}
-.dx-ray:after{content:'🏁';position:absolute;right:-28px;top:0;font-size:14px}
-.dx-xe{position:absolute;top:-1px;font-size:18px;line-height:20px;transition:left .8s ease-out;transform:scaleX(-1)}
+.dx-canh{border-radius:16px;overflow:hidden;border:2px solid #1d2433;margin-bottom:12px;display:flex;flex-direction:column;height:min(75vh,max(380px,calc(var(--n,1) * 20px + 80px)))}
+.dx-canh[hidden]{display:none}
+.dx-canh.nho{height:250px}
+.dx-co{background:linear-gradient(#8fe04a,#4fb52c);border-bottom:6px solid #7a5a32;display:flex;justify-content:center;align-items:center;padding:5px}
+.dx-dh{background:#eef2ff;color:#111;border:3px solid #1d2433;border-radius:10px;padding:0 18px;font-weight:900;font-size:30px;font-variant-numeric:tabular-nums}
+.dx-canh.nho .dx-co{height:14px;padding:0}
+.dx-canh.nho .dx-dh{display:none}
+.dx-canh.nho .dx-nhan{max-width:96px}
+.dx-mat{position:relative;flex:1;min-height:0;margin:6px 0;background:#5b6475}
+.dx-canh{background:#5b6475}
+.dx-mat:before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 34px,transparent 34px 80px),repeating-linear-gradient(transparent 0 58px,#000 58px 61px,transparent 61px 62px);-webkit-mask-image:repeating-linear-gradient(transparent 0 58px,#000 58px 61px,transparent 61px 62px);mask-image:repeating-linear-gradient(transparent 0 58px,#000 58px 61px,transparent 61px 62px)}
+.dx-canh.chay .dx-mat:before{animation:dxTroi .5s linear infinite}
+@keyframes dxTroi{to{-webkit-mask-position:-80px 0;mask-position:-80px 0;background-position:-80px 0}}
+.dx-dich{position:absolute;top:0;bottom:0;left:93%;width:18px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/18px 18px}
+.dx-tay{position:absolute;display:flex;align-items:center;gap:4px;height:var(--cao);transform:translateX(-100%);transition:left 1.2s linear,top .4s;white-space:nowrap}
+.dx-tay svg{height:100%;aspect-ratio:48/30;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.dx-canh.chay .dx-tay svg{animation:dxNay .45s ease-in-out infinite alternate}
+.dx-tay:nth-child(odd) svg{animation-delay:-.22s}
+@keyframes dxNay{to{transform:translateY(-2px)}}
+.dx-nhan{background:#fff;color:#111;border:1.5px solid #1d2433;border-radius:7px;padding:0 6px;font-weight:800;font-size:clamp(10px,calc(var(--cao) * .42),16px);line-height:1.35;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.dx-nhan:empty{display:none}
+.dx-tay.toi .dx-nhan{background:#ffd43b}
 .dx-cau{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .dx-de{font-size:18px;font-weight:700;margin-bottom:12px;line-height:1.45}
 .dx-cau img{max-width:100%;border-radius:10px;margin-bottom:10px}
@@ -2454,12 +2468,10 @@ html.av-mo{overflow:hidden}
 .dx-form select{width:100%}
 .dx-nut{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .dx-nut .btn{width:auto;margin:0;padding:12px 20px}
-.dx-gvlan{columns:2 380px;column-gap:18px}
-.dx-gvlan .dx-lan{break-inside:avoid;grid-template-columns:24px 120px 1fr}
 .dx-so{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
 .dx-so div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--muted)}
 .dx-so b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.dx-xe{transition:none}}
+@media (prefers-reduced-motion:reduce){.dx-tay{transition:none}.dx-canh.chay .dx-mat:before,.dx-canh.chay .dx-tay svg{animation:none}}
 /* khung Trò chơi */
 .tc-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tc-the{display:grid;gap:4px;justify-items:center;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 10px;color:var(--ink);font:inherit;cursor:pointer}
@@ -2479,7 +2491,8 @@ html.av-mo{overflow:hidden}
 .tc-cau{border-top:1px solid var(--line);padding:10px 0}
 .tc-bang{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
 .tc-bang th,.tc-bang td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
-#dxGv:fullscreen{background:var(--bg);color:var(--ink);overflow:auto;padding:24px 32px}
+#dxGv:fullscreen{background:var(--bg);color:var(--ink);overflow:auto;padding:16px 24px}
+#dxGv:fullscreen .dx-canh{height:calc(100vh - 190px)}
 </style>
 </head>
 <body>
@@ -12203,29 +12216,47 @@ var DX = { p: null, ve: '', ma: '', tm: 0, gui: false, nhan: 0, coLuc: 0, co: nu
 var DXG = { p: null, tm: 0, tai: null, dangKt: false, lenh: false, luot: 0, loi: '' };
 
 function dxGio_(ms) { var s = Math.ceil(Math.max(0, ms) / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-function dxLan_(hs, vach, toi, toiDa) {
-  var ds = hs.map(function (h, i) { return { h: h, i: i }; });
-  if (toiDa && ds.length > toiDa) {
-    var minh = ds.filter(function (x) { return x.h.ma === toi; })[0];
-    ds = ds.slice(0, toiDa);
-    if (minh && minh.i >= toiDa) ds[toiDa - 1] = minh;
-  }
-  return ds.map(function (x) {
-    var h = x.h;
-    return '<div class="dx-lan' + (h.ma === toi ? ' toi' : '') + '" data-ma="' + esc(h.ma) + '"><span class="dx-hang">' + (x.i + 1) + '</span><span class="dx-ten">' + esc(h.ten) + '</span>' +
-      '<span class="dx-ray"><i class="dx-xe" style="left:calc(' + Math.min(100, h.tien / vach * 100) + '% - ' + Math.round(Math.min(1, h.tien / vach) * 18) + 'px)">' + (h.xong != null ? '🏆' : '🏎️') + '</i></span></div>';
-  }).join('');
+/* đường đua chung: cả lớp trong một cảnh, mỗi bạn một xe, chỉ chạy ngang. Giữ nguyên thẻ cũ nên xe trượt mượt. */
+function dxMau_(ma) { var h = 0; for (var i = 0; i < ma.length; i++) h = (h * 31 + ma.charCodeAt(i)) % 997; return (h * 47) % 360; }
+function dxXe_(mau) {
+  return '<svg viewBox="0 0 48 30" aria-hidden="true"><path d="M2 20c0-6 5-8 11-8l5-7h9l5 8 11 3c3 1 4 3 4 6v2H2z" fill="hsl(' + mau + ',75%,52%)" stroke="#1d2433" stroke-width="1.6"/>' +
+    '<circle cx="23" cy="9" r="5" fill="#fff" stroke="#1d2433" stroke-width="1.6"/><path d="M23 8h5" stroke="#1d2433" stroke-width="2"/>' +
+    '<g fill="#1d2433"><circle cx="12" cy="24" r="5.5"/><circle cx="37" cy="24" r="5.5"/></g><g fill="#cfd6e4"><circle cx="12" cy="24" r="2"/><circle cx="37" cy="24" r="2"/></g></svg>';
 }
-/* vẽ lại đường đua nhưng xe vẫn trượt mượt từ vị trí cũ */
-function dxVeDuong_(el, hs, vach, toi, toiDa) {
+/* toi = mã của em (bản học sinh): chỉ ghi tên em và 3 bạn dẫn đầu cho đỡ rối màn nhỏ; giáo viên ('') ghi tên cả lớp */
+function dxCanh_(el, p, toi) {
   if (!el) return;
+  var duong = el.querySelector('.dx-mat');
+  if (!duong) {
+    el.innerHTML = '<div class="dx-co"><span class="dx-dh"></span></div><div class="dx-mat"><i class="dx-dich"></i></div>';
+    duong = el.querySelector('.dx-mat');
+  }
+  el.classList.toggle('chay', p.tt === 'chay');
+  el.querySelector('.dx-dh').textContent = p.tt === 'xong' ? '🏁' : dxGio_(p.conLai);
+  var hang = {}; p.hs.forEach(function (h, i) { hang[h.ma] = i; });
+  var ds = p.hs.slice().sort(function (x, y) { return String(x.ma).localeCompare(String(y.ma)); }), n = ds.length;
+  el.style.setProperty('--n', n);
+  var H = duong.clientHeight || 360, cao = Math.max(18, Math.min(40, H / Math.max(n, 1) * 1.6));
+  duong.style.setProperty('--cao', cao + 'px');
+  var dau0 = el.classList.contains('nho') ? 44 : 26;   /* vạch xuất phát chừa chỗ cho tên */
   var cu = {};
-  Array.prototype.forEach.call(el.querySelectorAll('.dx-lan'), function (d) { cu[d.dataset.ma] = d.querySelector('.dx-xe').style.left; });
-  el.innerHTML = dxLan_(hs, vach, toi, toiDa);
-  Array.prototype.forEach.call(el.querySelectorAll('.dx-lan'), function (d) {
-    var x = d.querySelector('.dx-xe'), moi = x.style.left, c = cu[d.dataset.ma];
-    if (c && c !== moi) { x.style.left = c; void x.offsetWidth; x.style.left = moi; }
+  Array.prototype.forEach.call(duong.querySelectorAll('.dx-tay'), function (d) { cu[d.dataset.ma] = d; });
+  ds.forEach(function (h, i) {
+    var d = cu[h.ma];
+    if (!d) {
+      d = document.createElement('div'); d.className = 'dx-tay'; d.dataset.ma = h.ma;
+      d.innerHTML = '<span class="dx-nhan"></span>' + dxXe_(dxMau_(String(h.ma)));
+      d.style.left = dau0 + '%'; duong.appendChild(d); void d.offsetWidth;
+    }
+    delete cu[h.ma];
+    var r = hang[h.ma], dau = h.xong != null ? '🏆 ' : r < 3 && h.tien > 0 ? ['🥇 ', '🥈 ', '🥉 '][r] : '';
+    d.firstChild.textContent = !toi || h.ma === toi || r < 3 ? dau + h.ten : '';
+    d.classList.toggle('toi', h.ma === toi);
+    d.style.zIndex = h.ma === toi ? 999 : i + 1;
+    d.style.top = 'calc((100% - ' + cao + 'px) * ' + (n > 1 ? i / (n - 1) : 0.5) + ')';
+    d.style.left = (dau0 + Math.min(1, h.tien / p.vach) * (93 - dau0)) + '%';
   });
+  Object.keys(cu).forEach(function (k) { cu[k].remove(); });
 }
 function dxBuc_(hs) {
   var top = hs.filter(function (h) { return h.dung > 0; }).slice(0, 3);
@@ -12233,6 +12264,16 @@ function dxBuc_(hs) {
   return '<div class="dx-bucxe">' + [1, 0, 2].filter(function (i) { return top[i]; }).map(function (i) {
     return '<div class="dx-buc h' + (i + 1) + '"><span>' + ['🥇', '🥈', '🥉'][i] + '</span>' + esc(top[i].ten) + '<div class="muted small">' + top[i].dung + ' câu đúng</div></div>';
   }).join('') + '</div>';
+}
+
+/* mạng chập hoặc máy chủ bận trong chốc lát thì tự gửi lại 1 lần (máy chủ không đếm đôi) */
+function dxGoi_(fn, args, lai) {
+  return call(fn, args).catch(function (e) {
+    var m = e && e.message;
+    if (!(e instanceof TypeError || e instanceof SyntaxError || !m || m === 'undefined')) throw e;
+    if (lai) lai();
+    return new Promise(function (ok) { setTimeout(ok, 700); }).then(function () { return call(fn, args); });
+  });
 }
 
 /* ================= Học sinh ================= */
@@ -12252,7 +12293,7 @@ function dxThe_() {
   app.insertBefore(d, app.firstChild);
   d.querySelector('button').onclick = function () {
     var b = this; b.disabled = true; b.textContent = 'Đang vào…';
-    call('modDuaVao', [S.token, DX.co.id]).then(dxMo_).catch(function (e) {
+    dxGoi_('modDuaVao', [S.token, DX.co.id]).then(dxMo_).catch(function (e) {
       toast('⚠️ ' + ((e && e.message) || e)); DX.coLuc = 0; DX.co = null; d.remove();
     });
   };
@@ -12261,7 +12302,7 @@ function dxMo_(r) {
   DX.p = r.phong.id; DX.ve = r.ve; DX.ma = r.ma; DX.gui = false; DX.veCau = ''; DX.bao = null;
   var m = document.createElement('div'); m.id = 'dxMan'; m.className = 'dx-man';
   m.innerHTML = '<div class="dx-trong"><div class="dx-dau"><span>🏎️ Đua xe</span><span class="dx-gio" id="dxGio"></span><button type="button" class="dx-thoat" id="dxThoat">Thoát</button></div>' +
-    '<div class="dx-duong" id="dxDuong"></div><div class="dx-bao" id="dxBao"></div><div id="dxNoi"></div></div>';
+    '<div class="dx-canh nho" id="dxDuong"></div><div class="dx-bao" id="dxBao"></div><div id="dxNoi"></div></div>';
   document.body.appendChild(m);
   $('dxThoat').onclick = dxDong_;
   dxNhan_(r);
@@ -12284,7 +12325,7 @@ function dxNhan_(r) {
 }
 function dxVe_() {
   var r = DX.r, p = r.phong, noi = $('dxNoi'); if (!noi) return;
-  dxVeDuong_($('dxDuong'), p.hs, p.vach, DX.ma, 7);
+  dxCanh_($('dxDuong'), p, DX.ma);
   var hang = 0; p.hs.forEach(function (h, i) { if (h.ma === DX.ma) hang = i + 1; });
   var khung = p.tt === 'cho' ? 'cho' : p.tt === 'tam' ? 'tam' : p.tt === 'xong' || p.tt === 'hetgio' ? 'xong' : r.toi.xong != null ? 've' : r.cau ? 'c' + r.cau.stt : '';
   if (khung === DX.veCau && khung !== 'cho' && khung !== 've' && khung !== 'xong') return;
@@ -12321,7 +12362,7 @@ function dxTra_(stt, v) {
   if (DX.gui || Date.now() < DX.khoa) return;
   DX.gui = true; dxKhoa_();
   var id = DX.p;
-  call('modDuaTraLoi', [id, DX.ma, DX.ve, stt, v]).then(function (r) {
+  dxGoi_('modDuaTraLoi', [id, DX.ma, DX.ve, stt, v]).then(function (r) {
     DX.gui = false;
     if (r.nhanh) { toast('Đọc kĩ rồi bấm nhé!'); DX.khoa = Math.max(DX.khoa, Date.now() + 700); }
     if (DX.p === id) dxNhan_(r);
@@ -12406,7 +12447,7 @@ function dxGvPhong_() {
   var o = $('dxGv'); if (!o) return;
   o.innerHTML = '<div class="card"><div class="dx-dau"><span id="dxTt"></span><span class="dx-gio" id="dxGvGio"></span></div><div class="dx-nut" id="dxLenh"></div>' +
     (o.requestFullscreen ? '<button type="button" class="tc-ve" id="dxToan">⛶ Chiếu toàn màn hình</button>' : '') + '</div>' +
-    '<div id="dxTai"></div><div id="dxCho"></div><div id="dxBucGv"></div><div class="dx-duong dx-gvlan" id="dxGvDuong"></div>' +
+    '<div id="dxTai"></div><div id="dxCho"></div><div class="dx-canh" id="dxGvDuong"></div><div id="dxBucGv"></div>' +
     '<details class="card tc-sai" id="dxSaiHop" hidden><summary>📊 Câu sai nhiều nhất</summary><div id="dxSai"></div></details><div id="dxKq"></div>';
   if ($('dxToan')) $('dxToan').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else o.requestFullscreen(); };
   dxGvHoi_();
@@ -12453,7 +12494,7 @@ function dxGvCapNhat_(p) {
     b.onclick = function () { if (confirm('Mời ' + b.dataset.ten + ' ra khỏi phòng này?')) dxGvLenh_('moi', b.dataset.moi); };
   });
   $('dxGvDuong').hidden = p.tt === 'cho';
-  dxVeDuong_($('dxGvDuong'), p.hs, p.vach, '', 0);
+  dxCanh_($('dxGvDuong'), p, '');
   if (xong) dxDat_('dxBucGv', dxBuc_(p.hs) + (DXG.ketQua ? '<div class="card">' + DXG.ketQua + '</div>' : ''));
   /* câu sai: đang chơi thì gấp lại và giấu đáp án (đang chiếu cho lớp), xong ván mới mở */
   var sai = p.sai || [], hop = $('dxSaiHop');
@@ -12502,11 +12543,11 @@ function dxGvKetThuc_() {
 
 /* ---- Thử tải: 30 học sinh ảo gửi yêu cầu thật tới máy chủ, đo thời gian phản hồi ---- */
 function dxThuTai_() {
-  var T = DXG.tai = { ms: [], loi: 0, vao: 0, loiCuoi: '' }, id = DXG.id, khoa = DXG.khoa, so = 30;
+  var T = DXG.tai = { ms: [], lai: 0, loi: 0, vao: 0, loiCuoi: '' }, id = DXG.id, khoa = DXG.khoa, so = 30;
   function song() { return DXG.tai === T && $('dxTai'); }
   function do_(fn, args) {
     var t0 = Date.now();
-    return call(fn, args).then(function (r) { T.ms.push(Date.now() - t0); ve(); return r; }, function (e) { T.loi++; T.loiCuoi = (e && e.message) || String(e); ve(); throw e; });
+    return dxGoi_(fn, args, function () { T.lai++; }).then(function (r) { T.ms.push(Date.now() - t0); ve(); return r; }, function (e) { T.loi++; T.loiCuoi = (e && e.message) || String(e); ve(); throw e; });
   }
   function ve(xong) {
     if (!song()) return;
@@ -12514,6 +12555,7 @@ function dxThuTai_() {
     var tot = !T.loi && a.length && a[Math.floor(a.length * 0.95)] < 4000 && T.vao === so;
     $('dxTai').innerHTML = '<div class="card"><b>🤖 Thử tải ' + so + ' học sinh ảo</b><div class="dx-so"><div><b>' + T.vao + '/' + so + '</b>đã vào phòng</div><div><b>' + a.length + '</b>yêu cầu xong</div><div><b>' + T.loi + '</b>lỗi</div>' +
       '<div><b>' + q(0.5) + '</b>phản hồi thường gặp</div><div><b>' + q(0.95) + '</b>95% nhanh hơn</div><div><b>' + q(1) + '</b>chậm nhất</div></div>' +
+      (T.lai ? '<div class="muted small">' + T.lai + ' yêu cầu bị chập, app tự gửi lại.</div>' : '') +
       (T.xong ? '<div class="' + (tot ? 'muted' : 'warn') + '">' + (tot ? '✅ Ổn: cả 30 bạn vào được, không lỗi.' : '⚠️ Chưa ổn: ' + (T.loi ? 'có ' + T.loi + ' lỗi (' + esc(T.loiCuoi) + ')' : 'phản hồi chậm') + '.') + '</div>' : '') + '</div>';
   }
   var ds = [];
