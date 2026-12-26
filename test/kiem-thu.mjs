@@ -296,6 +296,13 @@ const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai
   const bv = (await g2('gvNopVoBuoi', [tkG, lopT])).v;
   eq(bv.buoi.map(b => [b.loai, b.dat, b.khongDat]), [['vo', 1, 0], ['btvn', 0, 1]], 'danh sách buổi + số bài');
   eq((await g2('modNopVoDs', [tkH])).v.buoi.find(b => b.loai === 'btvn').nop.lyDo, 'Chưa làm câu 3', 'em thấy lời cô');
+  const pdf = 'data:application/pdf;base64,' + Buffer.alloc(5000, 9).toString('base64');
+  tl = { v: 'Đề phiếu: câu 1, câu 2' };
+  const bp = await g2('gvNopVoBang', [tkG, lopT, hn, 'btvn', [pdf]]);
+  eq(bp.ok && Object.keys(anhKho).some(k => /\.pdf$/.test(k)), true, 'cô gửi PDF bảng: lưu .pdf ' + JSON.stringify(bp).slice(0, 150));
+  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [pdf]])).error, 'Bài này đã đạt rồi, em không cần nộp lại.', 'học sinh: bài đạt rồi');
+  const ctP = (await g2('gvNopVoChiTiet', [tkG, lopT, hn, 'btvn'])).v;
+  eq(ctP.laPdf, [true], 'chi tiết đánh dấu PDF');
   eq((await g2('gvNopVoBuoi', ['GV:gia.abc', lopT])).error, 'Phiên đăng nhập giáo viên hết hạn.', 'chặn token GV giả');
 }
 console.log('supabase:', ok, 'đúng,', fail, 'sai');

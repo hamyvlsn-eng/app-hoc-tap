@@ -42,8 +42,8 @@ export function taoKho(url, khoa) {
       return url + '/storage/v1/object/public/anh-de/' + ten;
     },
     /* ảnh vở / BTVN học sinh nộp: kho riêng tư "anh-vo" (chỉ xem qua link có hạn) */
-    taiAnhVo: async (ten, bytes) => {
-      const r = await fetch(url + '/storage/v1/object/anh-vo/' + ten, { method: 'POST', headers: Object.assign({}, dau, { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }), body: bytes });
+    taiAnhVo: async (ten, bytes, loai) => {
+      const r = await fetch(url + '/storage/v1/object/anh-vo/' + ten, { method: 'POST', headers: Object.assign({}, dau, { 'Content-Type': loai || 'image/jpeg', 'x-upsert': 'true' }), body: bytes });
       if (!r.ok) throw new Error('Không lưu được ảnh (' + r.status + '): ' + (await r.text()).slice(0, 200));
       return ten;
     },

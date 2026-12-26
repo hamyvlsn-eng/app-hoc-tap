@@ -1587,6 +1587,7 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .nv-xem-t { left: 10px; top: 50%; }
 .nv-xem-s { right: 10px; top: 50%; }
 .nv-xem-so { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #fff; font-weight: 700; }
+.nv-pdf { display: inline-flex; align-items: center; height: 74px; padding: 0 14px; border-radius: 10px; background: var(--card2, #f1f3f5); color: var(--ink); font-weight: 800; text-decoration: none; border: 1px solid var(--line); }
 /* mod_phimtat.css */
 .pt-goiy{display:none;text-align:center;font-size:12.5px;color:var(--muted,#64748b);margin:4px 0 0}
 .pt-goiy b{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--line,#dfe7e4);border-bottom-width:2px;border-radius:5px;background:var(--card,#fff);color:var(--ink);font-size:11.5px}
@@ -8528,7 +8529,7 @@ function nvGvVe_(el) {
   el.innerHTML = gvTop_('📸 Vở & BTVN', 'nvSel') +
     '<div class="card nv-mo"><b>Mở buổi nộp ảnh</b><div class="nv-mo-h"><input type="date" id="nvNgay" value="' + nvHomNay_() + '">' +
     '<select id="nvLoai"><option value="vo">Vở ghi</option><option value="btvn">BTVN</option></select></div>' +
-    '<div class="nv-mo-h"><label class="nv-nut nv-nut-c"><input type="file" accept="image/*" multiple id="nvBangTep" hidden>📷 Tải ảnh bảng / phiếu</label>' +
+    '<div class="nv-mo-h"><label class="nv-nut nv-nut-c"><input type="file" accept="image/*,application/pdf" multiple id="nvBangTep" hidden>📷 Tải ảnh / PDF bảng, phiếu</label>' +
     '<button class="nv-nut nv-nut-p" id="nvMoKhong">Mở không cần ảnh</button></div>' +
     '<small>Có ảnh bảng thì máy so vở của các em với bảng. Không có thì máy chỉ kiểm ảnh rõ, đủ trang.</small></div>' +
     '<div id="nvGvDs"><div class="spin">Đang tải…</div></div>';
@@ -8543,9 +8544,18 @@ function nvGvVe_(el) {
 function nvGvTaiBang_(files, ngay, loai) {
   var ds = Array.prototype.slice.call(files || []).slice(0, 6); if (!ds.length) return;
   toast('⏳ Đang tải ảnh bảng…');
-  Promise.all(ds.map(nvXuLyAnh_)).then(function (a) {
-    return gvGoi_('gvNopVoBang', [GVS.lop, ngay, loai, a.map(function (x) { return x.b64; })]);
+  Promise.all(ds.map(function (f) { return /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? nvDocPdf_(f) : nvXuLyAnh_(f); })).then(function (a) {
+    return gvGoi_('gvNopVoBang', [GVS.lop, ngay, loai, a.map(function (x) { return x.pdf ? x.url : x.b64; })]);
   }).then(function (r) { toast(r.coChu ? '✅ Đã lưu ảnh bảng, máy đã đọc chữ' : '✅ Đã lưu ảnh bảng'); nvGvTai_(); if (NV.gv.ct) nvGvChiTiet_(ngay, loai); }, gvLoi_);
+}
+function nvDocPdf_(f) {
+  return new Promise(function (ok, loi) {
+    if (f.size > 7 * 1024 * 1024) { loi(new Error('File PDF quá lớn (tối đa 7 MB).')); return; }
+    var r = new FileReader();
+    r.onload = function () { ok({ pdf: true, url: String(r.result).replace(/^data:[^;,]*/, 'data:application/pdf') }); };
+    r.onerror = function () { loi(new Error('Không đọc được file PDF.')); };
+    r.readAsDataURL(f);
+  });
 }
 function nvGvTai_() {
   var o = $('nvGvDs'); if (!o) return;
@@ -8571,8 +8581,8 @@ function nvGvVeCt_() {
   var chua = r.hs.filter(function (h) { return !h.nop || h.nop.tt === 'chuaDat' || h.nop.tt === 'khongDat'; });
   var cho = r.hs.filter(function (h) { return h.nop && h.nop.tt === 'cho'; });
   var h = '<div class="card"><h3>' + NV_TEN[r.loai] + ' · ' + nvNgayNgan_(r.ngay) + ' · ' + esc(r.lop) + '</h3>';
-  h += '<div class="nv-bang">' + (r.anhBang.length ? r.anhBang.map(function (u) { return '<img src="' + esc(u) + '" data-xem="' + esc(u) + '" alt="">'; }).join('') : '<small>Chưa có ảnh bảng.</small>') +
-    '<label class="nv-nut nv-nut-c"><input type="file" accept="image/*" multiple id="nvThemBang" hidden>＋ Ảnh bảng</label></div>';
+  h += '<div class="nv-bang">' + (r.anhBang.length ? r.anhBang.map(function (u, i) { return r.laPdf && r.laPdf[i] ? '<a class="nv-pdf" href="' + esc(u) + '" target="_blank" rel="noopener">📄 PDF bảng</a>' : '<img src="' + esc(u) + '" data-xem="' + esc(u) + '" alt="">'; }).join('') : '<small>Chưa có ảnh bảng.</small>') +
+    '<label class="nv-nut nv-nut-c"><input type="file" accept="image/*,application/pdf" multiple id="nvThemBang" hidden>＋ Ảnh / PDF bảng</label></div>';
   if (r.noiDung) h += '<details class="nv-chu"><summary>Chữ máy đọc từ bảng</summary><pre>' + esc(r.noiDung) + '</pre></details>';
   h += '<div class="nv-thieu"><b>Chưa nộp / phải chụp lại (' + chua.length + '):</b> ' + (chua.length ? chua.map(function (x) { return esc(x.hoTen); }).join(', ') : 'không có') +
     (chua.length ? ' <button class="nv-nut" id="nvChep">📋 Chép danh sách</button>' : '') + '</div>';

@@ -489,8 +489,8 @@ function taoKho(url, khoa) {
       return url + '/storage/v1/object/public/anh-de/' + ten;
     },
     /* ảnh vở / BTVN học sinh nộp: kho riêng tư "anh-vo" (chỉ xem qua link có hạn) */
-    taiAnhVo: async (ten, bytes) => {
-      const r = await fetch(url + '/storage/v1/object/anh-vo/' + ten, { method: 'POST', headers: Object.assign({}, dau, { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }), body: bytes });
+    taiAnhVo: async (ten, bytes, loai) => {
+      const r = await fetch(url + '/storage/v1/object/anh-vo/' + ten, { method: 'POST', headers: Object.assign({}, dau, { 'Content-Type': loai || 'image/jpeg', 'x-upsert': 'true' }), body: bytes });
       if (!r.ok) throw new Error('Không lưu được ảnh (' + r.status + '): ' + (await r.text()).slice(0, 200));
       return ten;
     },
@@ -621,24 +621,28 @@ async function guiHangCho(may) {
 
 const NV_AI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const nvTuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
+const nvLaPdf = s => /^data:application\/pdf/i.test(String(s || ''));
+const nvMime = p => /\.pdf$/i.test(String(p)) ? 'application/pdf' : 'image/jpeg';
 
 function taoNopVo({ kho, may, khoaAi, goiFetch }) {
   const f = goiFetch || ((u, o) => fetch(u, o));
   let hetLuotDen = 0;   /* hết lượt miễn phí: nghỉ gọi AI tới mốc này */
 
-  function anhHopLe(ds, toiDa) {
+  function anhHopLe(ds, toiDa, choPdf) {
     if (!Array.isArray(ds) || !ds.length) throw new Error('Em chưa chọn ảnh nào.');
     if (ds.length > toiDa) throw new Error('Tối đa ' + toiDa + ' ảnh mỗi bài.');
     return ds.map(b => {
+      const pdf = nvLaPdf(b);
+      if (pdf && !choPdf) throw new Error('Chỉ gửi ảnh chụp.');
       const bytes = nvTuB64(b || '');
       if (bytes.length < 2000) throw new Error('Có ảnh bị trống, em chụp lại nhé.');
-      if (bytes.length > 2.5 * 1024 * 1024) throw new Error('Ảnh quá lớn.');
-      return bytes;
+      if (bytes.length > (pdf ? 7 : 2.5) * 1024 * 1024) throw new Error(pdf ? 'File PDF quá lớn (tối đa 7 MB).' : 'Ảnh quá lớn.');
+      return { bytes, pdf };
     });
   }
   async function luuAnh(thuMuc, ds) {
     const ra = [];
-    for (const bytes of ds) ra.push(await kho.taiAnhVo(thuMuc + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.jpg', bytes));
+    for (const x of ds) ra.push(await kho.taiAnhVo(thuMuc + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + (x.pdf ? '.pdf' : '.jpg'), x.bytes, x.pdf ? 'application/pdf' : 'image/jpeg'));
     return ra;
   }
 
@@ -660,7 +664,7 @@ function taoNopVo({ kho, may, khoaAi, goiFetch }) {
       return { chu, json: schema ? JSON.parse(chu) : null };
     } catch (e) { return { loi: 'AI trả lời không đọc được' }; }
   }
-  const anhPhan = ds => ds.map(b => ({ inline_data: { mime_type: 'image/jpeg', data: String(b).replace(/^data:[^,]*,/, '') } }));
+  const anhPhan = ds => ds.map(b => ({ inline_data: { mime_type: nvLaPdf(b) ? 'application/pdf' : 'image/jpeg', data: String(b).replace(/^data:[^,]*,/, '') } }));
 
   const SCHEMA_KIEM = {
     type: 'OBJECT',
@@ -716,7 +720,7 @@ function taoNopVo({ kho, may, khoaAi, goiFetch }) {
 
   async function taiAnhBangB64(duongDan) {
     const ra = [];
-    for (const p of (duongDan || []).slice(0, 3)) { try { ra.push(await kho.docAnhVoB64(p)); } catch (e) { } }
+    for (const p of (duongDan || []).slice(0, 3)) { try { ra.push('data:' + nvMime(p) + ';base64,' + await kho.docAnhVoB64(p)); } catch (e) { } }
     return ra;
   }
 
@@ -734,7 +738,7 @@ function taoNopVo({ kho, may, khoaAi, goiFetch }) {
     if (fn === 'gvNopVoBang') {
       const [token, lop, ngay, loai, anh] = args;
       const k = (await may.chay(G => G.nvKiemBang_(token, lop, ngay, loai))).kq;
-      const bytes = anhHopLe(anh, 6);
+      const bytes = anhHopLe(anh, 6, true);   /* cô gửi được ảnh hoặc PDF bảng / phiếu */
       const duong = await luuAnh('bang/' + ngay.slice(0, 7), bytes);
       const chu = await chepBang(k.moHinh, loai, anh);
       return (await may.chay(G => G.nvGhiBang_(k.gv, k.lop, ngay, loai, duong, chu || null))).kq;
@@ -743,6 +747,7 @@ function taoNopVo({ kho, may, khoaAi, goiFetch }) {
       const r = await may.goi(fn, args);
       const tat = [].concat(r.anhBang || [], ...(r.hs || []).map(h => (h.nop && h.nop.anh) || []));
       const link = tat.length ? await kho.kyAnhVo(tat, 7200) : {};
+      r.laPdf = (r.anhBang || []).map(p => /\.pdf$/i.test(p));
       r.anhBang = (r.anhBang || []).map(p => link[p] || '');
       (r.hs || []).forEach(h => { if (h.nop) h.nop.anh = (h.nop.anh || []).map(p => link[p] || ''); });
       return r;
