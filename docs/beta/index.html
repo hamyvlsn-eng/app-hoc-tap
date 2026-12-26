@@ -4511,6 +4511,19 @@ CAU_KIEU.DIEN = {
 };
 
 /* ---------- Sắp xếp ---------- */
+/* Sắp xếp: các thanh trượt tới chỗ mới (ghi vị trí cũ trước khi vẽ lại rồi trượt từ đó về) */
+function mdViTri(ds) { var o = {}; Array.prototype.forEach.call(ds, function (li) { o[li.dataset.d] = li.getBoundingClientRect().top; }); return o; }
+function mdTruot(ds, cu, boQua) {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  Array.prototype.forEach.call(ds, function (li) {
+    if (li === boQua || cu[li.dataset.d] === undefined) return;
+    var dy = cu[li.dataset.d] - li.getBoundingClientRect().top;
+    if (!dy) return;
+    li.style.transition = 'none'; li.style.transform = 'translateY(' + dy + 'px)';
+    void li.offsetWidth;
+    li.style.transition = 'transform .28s cubic-bezier(.2,.9,.3,1)'; li.style.transform = '';
+  });
+}
 CAU_KIEU.SAPXEP = {
   ten: 'Sắp xếp thứ tự',
   ve: function (el, cau, tl, ghi) {
@@ -4532,7 +4545,9 @@ CAU_KIEU.SAPXEP = {
           '<span class="de-kz" role="presentation">☰</span></li>';
       });
       h += '</ol></div>';
+      var cu = mdViTri(el.querySelectorAll('.de-si'));
       el.innerHTML = h;
+      mdTruot(el.querySelectorAll('.de-si'), cu);
       Array.prototype.forEach.call(el.querySelectorAll('[data-up]'), function (b) { b.onclick = function () { doi(Number(b.dataset.up), -1); }; });
       Array.prototype.forEach.call(el.querySelectorAll('[data-dn]'), function (b) { b.onclick = function () { doi(Number(b.dataset.dn), 1); }; });
       Array.prototype.forEach.call(el.querySelectorAll('.de-kz'), function (z) { z.onpointerdown = function (ev) { keo(ev, z.parentNode); }; });
@@ -4552,8 +4567,10 @@ CAU_KIEU.SAPXEP = {
         while (moi && dem++ < 12) {
           var ds2 = Array.prototype.slice.call(ol.children), vt = ds2.indexOf(li), truoc = ds2[vt - 1], sau = ds2[vt + 1];
           moi = false;
+          var cu2 = mdViTri(ds2);
           if (truoc) { r = truoc.getBoundingClientRect(); if (y < r.top + r.height / 2) { ol.insertBefore(li, truoc); moi = true; } }
           if (!moi && sau) { r = sau.getBoundingClientRect(); if (y > r.top + r.height / 2) { ol.insertBefore(sau, li); moi = true; } }
+          if (moi) mdTruot(ol.children, cu2, li);
         }
       }
       function xong() {
