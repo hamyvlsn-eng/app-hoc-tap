@@ -2134,6 +2134,28 @@ html.gvm .gv-mb:nth-child(3n+2) span{background:#fef3c7}
 html.gvm .gv-mb:nth-child(3n) span{background:#e0f2fe}
 html.gvm:not([data-theme=light]) .gv-mb span{background:var(--card2)!important}
 @media (min-width:760px){html.gvm .gv-them{grid-template-columns:repeat(2,1fr)}}
+/* Công cụ khác = thư mục xổ xuống */
+html.gvm .gv-nut.gv-lui{display:none}
+html.gvm #nav .gvm-thu{display:none}
+html.gvm #nav button.gvm-tm .gvm-mui{font-style:normal;transition:transform .18s}
+html.gvm #nav.gvm-mo button.gvm-tm .gvm-mui{transform:rotate(90deg)}
+html.gvm #nav.gvm-mo .gvm-thu{display:flex}
+html.gvm #nav .gvm-thu button{flex:none;flex-direction:row;justify-content:flex-start;gap:10px;font-size:14px;font-weight:600;color:var(--ink);padding:10px 14px;border-radius:12px}
+html.gvm #nav .gvm-thu button span{font-size:18px;line-height:1}
+html.gvm #nav .gvm-thu button.on{background:var(--primary-soft);color:var(--primary)}
+html.gvm #nav .gvm-thu button::after{display:none}
+/* điện thoại: bật lên phía trên thanh dưới */
+@media (max-width:1099px){
+  html.gvm #nav button.gvm-tm .gvm-mui{display:none}
+  html.gvm #nav .gvm-thu{position:absolute;right:10px;bottom:calc(100% + 8px);flex-direction:column;gap:2px;min-width:210px;max-width:none;margin:0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.18);animation:gvmBat .16s ease-out}
+  @keyframes gvmBat{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+/* máy tính: xổ ngay dưới mục, thụt vào */
+@media (min-width:1100px){
+  html.gvm #nav button.gvm-tm{justify-content:flex-start}
+  html.gvm #nav button.gvm-tm .gvm-mui{margin-left:auto;font-size:18px;color:var(--muted)}
+  html.gvm #nav .gvm-thu{flex-direction:column;gap:2px;padding:2px 0 4px 22px;margin:0}
+}
 /* mod_zzzhieuung.css */
 /* ===== Hiệu ứng mượt kiểu app (không đổi giao diện): bấm co nhẹ, hộp trượt lên, thông báo nảy, đổi tab trượt vào ===== */
 button,.btn,.chip,.gv-o{transition:transform .22s cubic-bezier(.3,1.5,.6,1),background-color .2s,box-shadow .2s}
@@ -11187,6 +11209,34 @@ function gvmNav_() {
     o.innerHTML = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + i + '</svg>';
   });
 }
+/* Công cụ khác thành thư mục: bấm thì xổ danh sách công cụ ngay trong menu (máy tính) hoặc bật lên trên thanh dưới (điện thoại), không mở màn riêng */
+function gvmThuMuc_() {
+  if (!GVM_BAT || !window.GV || !GV.man || GV.man.length < 3) return;
+  var nav = $('nav'), nut = nav && nav.querySelector('button[data-gv="them"]'); if (!nut || nut.dataset.gvmTm) return;
+  nut.dataset.gvmTm = '1';
+  nut.classList.add('gvm-tm');
+  nut.lastChild.nodeType === 3 ? (nut.lastChild.nodeValue = 'Công cụ khác') : nut.appendChild(document.createTextNode('Công cụ khác'));
+  nut.insertAdjacentHTML('beforeend', '<i class="gvm-mui" aria-hidden="true">›</i>');
+  nut.setAttribute('aria-expanded', 'false');
+  var hop = document.createElement('div');
+  hop.className = 'gvm-thu'; hop.id = 'gvmThu';
+  hop.innerHTML = GV.man.map(function (m) {
+    return '<button type="button" data-gvm="' + esc(m.id) + '"><span>' + esc(m.icon) + '</span>' + esc(m.ten) + '</button>';
+  }).join('');
+  nut.insertAdjacentElement('afterend', hop);
+  var mo = function (bat) { nav.classList.toggle('gvm-mo', bat); nut.setAttribute('aria-expanded', bat ? 'true' : 'false'); };
+  nut.onclick = function (e) { e.stopPropagation(); mo(!nav.classList.contains('gvm-mo')); };
+  Array.prototype.forEach.call(hop.querySelectorAll('button'), function (b) {
+    b.onclick = function (e) { e.stopPropagation(); if (window.innerWidth < 1100) mo(false); gvVao_('man:' + b.dataset.gvm); gvmDanh_(); };
+  });
+  document.addEventListener('click', function (e) { if (window.innerWidth < 1100 && !nav.contains(e.target)) mo(false); });
+  gvmDanh_();
+}
+function gvmDanh_() {
+  var t = window.GVS && GVS.tab || '';
+  Array.prototype.forEach.call(document.querySelectorAll('#gvmThu button'), function (b) { b.classList.toggle('on', t === 'man:' + b.dataset.gvm); });
+  if (t.indexOf('man:') === 0 && window.innerWidth >= 1100 && $('nav')) $('nav').classList.add('gvm-mo');
+}
 function gvmThem_() {
   if (!GVM_BAT) return;
   Array.prototype.forEach.call(document.querySelectorAll('#app .gv-mb'), function (b) {
@@ -11197,7 +11247,8 @@ function gvmThem_() {
 }
 if (GVM_BAT) {
   document.documentElement.classList.add('gvm');
-  if (typeof gvVeNav_ === 'function') { var gvmGocNav = gvVeNav_; gvVeNav_ = function () { var r = gvmGocNav.apply(this, arguments); gvmNav_(); return r; }; }
+  if (typeof gvVeNav_ === 'function') { var gvmGocNav = gvVeNav_; gvVeNav_ = function () { var r = gvmGocNav.apply(this, arguments); gvmNav_(); gvmThuMuc_(); return r; }; }
+  if (typeof gvVao_ === 'function') { var gvmGocVao = gvVao_; gvVao_ = function () { var r = gvmGocVao.apply(this, arguments); gvmDanh_(); return r; }; }
   if (typeof gvVeThem_ === 'function') { var gvmGocThem = gvVeThem_; gvVeThem_ = function () { var r = gvmGocThem.apply(this, arguments); gvmThem_(); return r; }; }
 }
 /* ===== Hiệu ứng mượt kiểu app: đổi tab thì nội dung trượt nhẹ vào; điểm của em vừa được cộng thì nảy lên ===== */
