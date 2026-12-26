@@ -35,7 +35,7 @@
     /* avatar & vàng (demo) */
     if (/^modAv/.test(fn)) {
       var AVD = window.__avDemo = window.__avDemo || { vang: 200, hom: 12, tran: 50, tang: 200, co: [], mac: {}, tuan: ['muNoel', 'kinhSao', 'longDen', 'phaoHoa', 'nTet'], hetTuan: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10),
-        gia: { muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'h', 800], muNoel: ['mu', 'w', 400], kinhTron: ['kinh', 't', 60], kinhRam: ['kinh', 't', 100], kinhTim: ['kinh', 'h', 300], kinhSao: ['kinh', 'w', 350], traSua: ['tay', 't', 120], dua: ['tay', 'h', 400], longDen: ['tay', 'w', 300], aoChoang: ['canh', 't', 150], canhBuom: ['canh', 'h', 500], lapLanh: ['hu', 't', 150], phaoHoa: ['hu', 'w', 500], nSan: ['nen', 't', 80], nBien: ['nen', 't', 120], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400] } };
+        gia: { muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'h', 800], muNoel: ['mu', 'w', 400], kinhTron: ['kinh', 't', 60], kinhRam: ['kinh', 't', 100], kinhTim: ['kinh', 'h', 300], kinhSao: ['kinh', 'w', 350], traSua: ['tay', 't', 120], dua: ['tay', 'h', 400], longDen: ['tay', 'w', 300], aoChoang: ['canh', 't', 150], canhBuom: ['canh', 'h', 500], lapLanh: ['hu', 't', 150], phaoHoa: ['hu', 'w', 500], nSan: ['nen', 'k', 0], nBien: ['nen', 't', 120], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400] } };
       if (fn === 'modAvMua') { if (AVD.co.indexOf(a[1]) < 0) { if (AVD.vang < AVD.gia[a[1]][2]) return Promise.reject(new Error('Em còn thiếu vàng.')); AVD.vang -= AVD.gia[a[1]][2]; AVD.co.push(a[1]); } }
       if (fn === 'modAvLuu') { AVD.mac = a[1]; return Promise.resolve({ mac: a[1] }); }
       if (fn === 'modAvNhieu') { var avo = {}, avm = [{ nen: 'nSan', ds: ['pet', 'luoiTrai', 'traSua'] }, { nen: 'nVuTru', ds: ['aoChoang', 'pet', 'kinhRam'] }, { nen: 'nTet', ds: ['canhBuom', 'pet', 'vuongMien', 'lapLanh'] }, null]; a[1].forEach(function (m, i) { if (avm[i % 4]) avo[m] = avm[i % 4]; }); return Promise.resolve(avo); }
@@ -237,7 +237,7 @@
 (function () {
   var cu = window.DEMO_CALL, gio = '2027-01-12 20:15:00';
   var MOC = [
-    { cap: 2, ma: 'avatar', ten: '1 món đồ avatar', mo: 'Mũ lưỡi trai cho linh vật của em.', do: ['luoiTrai'] },
+    { cap: 2, ma: 'avatar', ten: 'Nền Sân trường', mo: 'Phông nền Sân trường cho linh vật của em. Chỉ có ở quà này, cửa hàng không bán.', do: ['nSan'] },
     { cap: 3, ma: 've', ten: '1 vé pass BTVN', mo: 'Được nộp muộn tới trước buổi học sau nữa mà không bị trừ điểm.', ve: 1 },
     { cap: 4, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em.', do: ['vuongMien', 'notNhac'] },
     { cap: 5, ma: 'trasua', ten: '1 cốc trà sữa', mo: 'Cô/thầy gửi 35.000đ để em tự chọn quán em thích.', hienVat: true, tien: 35000 },
@@ -253,7 +253,7 @@
   }
   window.DEMO_CALL = function (fn, a) {
     if (fn === 'modQuaXem') return kq();
-    if (fn === 'modQuaNhan') { Q.nhan[a[1]] = Q.nhan[a[1]] || gio; return kq(); }
+    if (fn === 'modQuaNhan') { var qm = MOC.filter(function (m) { return m.cap === Number(a[1]); })[0], avd = window.__avDemo; if (qm && qm.do && avd) qm.do.forEach(function (i) { if (avd.co.indexOf(i) < 0) avd.co.push(i); }); Q.nhan[a[1]] = Q.nhan[a[1]] || gio; return kq(); }
     if (fn === 'modQuaDungVe') { if (hoc) return Promise.reject(new Error('Hôm nay em có buổi học: từ 12 giờ trưa vé pass bị khoá, ngày mai mở lại.')); Q.dung.push({ lop: a[1], buoi: '2027-01-12', luc: gio }); return kq(); }
     if (fn === 'gvQuaDs' || fn === 'gvQuaGui') {
       if (fn === 'gvQuaGui') Q.gui[a[2]] = a[3] ? gio : '';

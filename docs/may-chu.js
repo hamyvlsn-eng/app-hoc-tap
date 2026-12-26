@@ -1187,7 +1187,7 @@ function taoDua({ kho, may }) {
 /* Avatar & Vàng: ví vàng, cửa hàng, lưu bộ đang mặc. Bảng avatar_hs (mỗi em 1 dòng). Giá do máy chủ giữ.
    modAvXem [token] · modAvMua [token, mã món] · modAvLuu [token, {nen, ds, vt}] · modAvNhieu [token, [mã HS…]] */
 const HAM_AV = /^modAv(Xem|Mua|Luu|Nhieu)$/;
-/* mã món: [loại, độ hiếm (t thường, h hiếm, w đồ tuần), giá] */
+/* mã món: [loại, độ hiếm (t thường, h hiếm, w đồ tuần, k khoá: không bán, chỉ mở bằng thành tựu/quà), giá] */
 const AV_DO = {
   muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'h', 800], muNoel: ['mu', 'w', 400],
   kinhTron: ['kinh', 't', 60], kinhRam: ['kinh', 't', 100], kinhTim: ['kinh', 'h', 300], kinhSao: ['kinh', 'w', 350],
@@ -1196,7 +1196,7 @@ const AV_DO = {
   bongBay: ['tay', 't', 60], butChi: ['tay', 't', 80], traSua: ['tay', 't', 120], kiemGo: ['tay', 't', 150], dua: ['tay', 'h', 400], longDen: ['tay', 'w', 300],
   canhBuom: ['canh', 'h', 500], canhThien: ['canh', 'h', 700], canhDoi: ['canh', 'h', 600], aoChoang: ['canh', 't', 150],
   lapLanh: ['hu', 't', 150], timBay: ['hu', 't', 180], notNhac: ['hu', 'h', 300], lua: ['hu', 'h', 900], phaoHoa: ['hu', 'w', 500],
-  nTron: ['nen', 't', 0], nSan: ['nen', 't', 80], nLop: ['nen', 't', 100], nBien: ['nen', 't', 120], nDem: ['nen', 'h', 350], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400]
+  nTron: ['nen', 't', 0], nSan: ['nen', 'k', 0], nLop: ['nen', 't', 100], nBien: ['nen', 't', 120], nDem: ['nen', 'h', 350], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400]
 };
 const AV_MAX = { mu: 1, kinh: 1, canh: 1, hu: 2, tay: 6 };
 const AV_TUAN = Object.keys(AV_DO).filter(i => AV_DO[i][1] === 'w');
@@ -1260,6 +1260,7 @@ function taoAvatar({ kho, may }) {
     if (fn === 'modAvXem') { const h = await hsCua(token); return gui(h, await dong(h.ma)); }
     if (fn === 'modAvMua') {
       const id = String(a || ''), m = Object.prototype.hasOwnProperty.call(AV_DO, id) && AV_DO[id];
+      if (m && m[1] === 'k') throw new Error('Món này không bán. Em đạt thành tựu để mở nhé.');
       if (!m || !m[2]) throw new Error('Không có món này.');
       const h = await hsCua(token);
       if (m[1] === 'w' && !avTuan(h.homNay).ds.includes(id)) throw new Error('Tuần này cửa hàng không bán món này.');

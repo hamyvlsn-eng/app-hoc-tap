@@ -46,7 +46,7 @@ await Promise.all([1, 2, 3].map(() => goi('modQuaNhan', [hsTk, 2])));
 x = await v('modQuaNhan', [hsTk, 3]);
 that(x.moc.find(m => m.cap === 2).nhan && x.moc.find(m => m.cap === 3).nhan && x.ve.con === 1 && x.vua === 3, 'nhận quà cấp 2, 3; có 1 vé');
 const av = await v('modAvXem', [hsTk]);
-that(av.co.join() === 'luoiTrai' && av.vang === 200, 'quà cấp 2 vào tủ đồ, không trừ vàng ' + av.co + ' ' + av.vang);
+that(av.co.join() === 'nSan' && av.vang === 200, 'quà cấp 2 vào tủ đồ, không trừ vàng ' + av.co + ' ' + av.vang);
 const t4 = (await v('modQuaNhan', [hsTk, 5])).moc.find(m => m.cap === 5).nhan;
 that(!!t4 && (await v('modQuaNhan', [hsTk, 5])).moc.find(m => m.cap === 5).nhan === t4, 'bấm lại không đổi giờ nhận');
 /* vé pass */

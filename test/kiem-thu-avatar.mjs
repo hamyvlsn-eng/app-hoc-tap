@@ -34,11 +34,13 @@ that(x.vang === 200 && x.co.length === 0, 'tặng 200 vàng ' + x.vang);
 that((await v('modAvXem', [hsTk])).vang === 200, 'mở lại không tặng thêm');
 that(!(await goi('modAvMua', [hsTk, 'vuongMien'])).ok, 'thiếu vàng thì không mua được');
 that(!(await goi('modAvMua', [hsTk, 'constructor'])).ok && !(await goi('modAvMua', [hsTk, 'nTron'])).ok, 'mã lạ');
+const kh = await goi('modAvMua', [hsTk, 'nSan']);
+that(!kh.ok && /thành tựu/.test(JSON.stringify(kh)) && !(await v('modAvXem', [hsTk])).co.length, 'nền Sân trường khoá, không mua được');
 /* bấm liên tục + 2 máy cùng mua */
 await Promise.all([1, 2, 3, 4].map(() => goi('modAvMua', [hsTk, 'muLen'])));
 x = await v('modAvXem', [hsTk]);
 that(x.vang === 140 && x.co.join() === 'muLen', 'bấm 4 lần chỉ trừ 1 lần ' + x.vang + ' ' + x.co);
-const kq = await Promise.all(['kinhTron', 'nSan', 'bongBay', 'kinhRam'].map(i => goi('modAvMua', [hsTk, i])));
+const kq = await Promise.all(['kinhTron', 'nLop', 'bongBay', 'kinhRam'].map(i => goi('modAvMua', [hsTk, i])));
 x = await v('modAvXem', [hsTk]);
 const chi = x.co.reduce((s, i) => s + AV_DO[i][2], 0);
 that(x.vang === 200 - chi && x.vang >= 0 && kq.filter(k => k.ok).length === x.co.length - 1, 'mua cùng lúc không âm vàng, không mất món ' + x.vang + ' ' + x.co);

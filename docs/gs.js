@@ -7784,7 +7784,7 @@ function nvGopHocTap_(hs, thang, bai) {
  */
 /* Các mốc quà. do = món avatar trao luôn khi bấm nhận; ve = số vé pass BTVN; hienVat = quà cầm được, giáo viên gửi. */
 var QUA_MOC = [
-  { cap: 2, ma: 'avatar', ten: '1 món đồ avatar', mo: 'Mũ lưỡi trai cho linh vật của em.', do: ['luoiTrai'] },
+  { cap: 2, ma: 'avatar', ten: 'Nền Sân trường', mo: 'Phông nền Sân trường cho linh vật của em. Chỉ có ở quà này, cửa hàng không bán.', do: ['nSan'] },
   { cap: 3, ma: 've', ten: '1 vé pass BTVN', mo: 'Được nộp muộn tới trước buổi học sau nữa mà không bị trừ điểm.', ve: 1 },
   { cap: 4, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em.', do: ['vuongMien', 'notNhac'] },
   { cap: 5, ma: 'trasua', ten: '1 cốc trà sữa', mo: 'Cô/thầy gửi 35.000đ để em tự chọn quán em thích.', hienVat: true, tien: 35000 },
