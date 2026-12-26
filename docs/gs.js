@@ -6932,6 +6932,17 @@ function duaDe_(token, lop, chuong) {
   return { gv: a.ten, lop: lop, nhan: chuong || 'Các chương đã học', cau: cau, ds: ds };
 }
 
+/** Thủ thành một người chơi: câu trả lời nhanh trong các chương em đã học. */
+function thanhDe_(token) {
+  var hs = auth_(token);
+  var bank = nganHangHs_(hs).filter(duaHopLe_);
+  if (bank.length < 5) throw new Error('Lớp em chưa có đủ câu hỏi nhanh để chơi (cần ít nhất 5).');
+  var cau = chonCau_(bank, '', 40, Math.random).map(function (c) {
+    return { MaCau: String(c.MaCau), Loai: c.Loai, De: c.De, LuaChon: c.LuaChon || '', DapAn: String(c.DapAn), Anh: c.Anh || '' };
+  });
+  return { nhan: 'Thủ thành', cau: cau };
+}
+
 /** Học sinh vào phòng: kiểm vé đăng nhập, lấy tên + linh vật. */
 function duaHs_(token) {
   var hs = auth_(token), lv = '';
@@ -6954,12 +6965,12 @@ function duaLuu_(token, phong, ds) {
     if (!hs || !x.tl.length) return;
     var maLuot = 'LDX' + phong.id + '-' + x.ma;
     if (luotCuaHs_(x.ma).some(function (l) { return String(l.maLuot) === maLuot; })) return;
-    var diem = 0, diemExp = 0, luot = 0;
+    var diem = 0, diemExp = 0, luot = 0, tro = phong.kieu === 'ruong' ? 'Rương vàng' : 'Đua xe';
     x.tl.forEach(function (t) { diem += t[2]; if (t[3] < nguong) luot++; else diemExp += t[2]; });
     var daCo = luotCuaHs_(x.ma).filter(function (l) { return l.thoiGian.slice(0, 10) === hn; }).reduce(function (s, l) { return s + l.exp; }, 0);
     /* đua xe thi nhanh: chỉ xét lướt theo từng câu (ở trên), không áp mốc giây trung bình của luyện đề – kẻo em về đích sớm bị 0 EXP */
     var exp = luot * 2 > x.tl.length ? 0 : tinhExpLuot_(diemExp, x.tl.length, Math.max(x.giay, x.tl.length * soCH_(cfg, 'GIAY_TOI_THIEU_MOI_CAU')), daCo, cfg).exp;
-    themDong_(TAB.LUOT, [[maLuot, x.ma, gioNay_(), 'Đua xe · ' + phong.chuong, x.tl.length, Math.round(diem * 100) / 100, x.giay, exp,
+    themDong_(TAB.LUOT, [[maLuot, x.ma, gioNay_(), tro + ' · ' + phong.chuong, x.tl.length, Math.round(diem * 100) / 100, x.giay, exp,
       JSON.stringify(x.tl.map(function (t) { return [t[0], t[1], t[2]]; }))]]);
     capNhatExpSauLuot_(hs, exp, hn, cfg);
     if (typeof ttSauLuot_ === 'function') try { ttSauLuot_(hs); } catch (e) { Logger.log('ttSauLuot_: ' + e.message); }
@@ -6967,7 +6978,7 @@ function duaLuu_(token, phong, ds) {
   });
   if (phong.cong) {
     ds.filter(function (x) { return x.tl.some(function (t) { return t[2] > 0; }); }).slice(0, DUA_THUONG.length).forEach(function (x, i) {
-      try { gvCong(token, lop, [x.ma], '', DUA_THUONG[i], 'Đua xe – hạng ' + (i + 1)); ra.thuong.push({ ma: x.ma, diem: DUA_THUONG[i] }); }
+      try { gvCong(token, lop, [x.ma], '', DUA_THUONG[i], (phong.kieu === 'ruong' ? 'Rương vàng' : 'Đua xe') + ' – hạng ' + (i + 1)); ra.thuong.push({ ma: x.ma, diem: DUA_THUONG[i] }); }
       catch (e) { Logger.log('đua xe cộng điểm: ' + e.message); }
     });
   }
