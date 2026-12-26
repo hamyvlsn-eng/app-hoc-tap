@@ -1983,6 +1983,9 @@ html.gdm .nav button.on b svg{stroke-width:2.4}
 /* Máy tính: thanh chuyển trang thành menu dọc bên trái */
 @media (min-width:1100px){
   html.gdm body{padding-left:240px}
+  /* chưa có menu bên trái (màn chào, đăng nhập) thì không chừa lề, để hộp nằm giữa */
+  html.gdm body.cm-dang{padding-left:0}
+  html.gdm body:has(#nav.hide){padding-left:0}
   html.gdm .nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:240px;max-width:none;margin:0;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding:110px 14px 20px;z-index:20;box-sizing:border-box}
   html.gdm .nav::before{content:'Vật Lý Siêu Nhẩm';position:absolute;top:34px;left:24px;right:16px;font-size:17px;font-weight:800;color:var(--ink)}
   html.gdm .nav::after{content:'HỌC TẬP VLSN';position:absolute;top:16px;left:24px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--primary)}
