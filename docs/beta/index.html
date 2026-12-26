@@ -2093,6 +2093,14 @@ html.gdm .card>h3>.ic.ic2{width:32px;height:32px;border-radius:10px}
 html.gdm .card>h3>.ic.ic2 svg{width:19px;height:19px}
 html.gdm .thang .kchip>.e.ic2{width:30px;height:30px;border-radius:9px;flex:none}
 html.gdm .thang .kchip>.e.ic2 svg{width:17px;height:17px}
+/* mod_zzzthoat.css */
+/* Nút Đăng xuất cuối menu dọc: chỉ hiện ở máy tính (menu bên trái) */
+.nav-thoat{display:none}
+@media (min-width:1100px){
+  html.gdm #nav .nav-thoat{display:flex;position:absolute;left:14px;right:14px;bottom:20px;align-items:center;gap:12px;padding:12px 14px;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  html.gdm #nav .nav-thoat b{line-height:0;display:flex;align-items:center}
+  html.gdm #nav .nav-thoat:hover{background:#ffe3e3;color:#c92a2a}
+}
 </style>
 </head>
 <body>
@@ -10935,6 +10943,27 @@ function gdmLopTab_() {
   }
 }
 if (GDM_BAT) onHook('sau_ve', function () { gdmHocTap_(); gdmLopTab_(); setTimeout(function () { gdmHocTap_(); gdmLopTab_(); }, 0); setTimeout(gdmLopTab_, 600); });
+/* ===== Nút Đăng xuất ở cuối menu dọc bên trái (máy tính, giao diện mới) – cả học sinh và giáo viên ===== */
+function thoatGan_() {
+  var nav = document.getElementById('nav');
+  if (!nav || nav.querySelector('.nav-thoat')) return;
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'nav-thoat';
+  b.innerHTML = '<b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M10 16l-4-4 4-4"></path><path d="M6 12h10"></path></svg></b>Đăng xuất';
+  b.onclick = function () {
+    var laGv = window.GVS && GVS.tk;
+    if (!confirm(laGv ? 'Thoát trang giáo viên?' : 'Em muốn đăng xuất?')) return;
+    if (laGv && typeof gvThoat_ === 'function') gvThoat_();
+    else if (typeof dangXuat === 'function') dangXuat();
+  };
+  nav.appendChild(b);
+}
+onHook('sau_ve', thoatGan_);
+if (typeof gvVeNav_ === 'function') {
+  /* BỌC gvVeNav_: dựng lại menu giáo viên thì gắn lại nút Đăng xuất */
+  var thoatGvNavGoc_ = gvVeNav_;
+  gvVeNav_ = function () { var r = thoatGvNavGoc_.apply(this, arguments); thoatGan_(); return r; };
+}
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {
