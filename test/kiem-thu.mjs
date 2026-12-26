@@ -281,7 +281,7 @@ const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai
   tl.v.ti_le = 85;
   const n3 = await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [anh]]);
   eq([n3.v.tt, n3.v.tiLe], ['dat', 85], 'nộp vở: đạt');
-  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [anh]])).error, 'Bài này đã đạt rồi, em không cần nộp lại.', 'nộp vở: đạt rồi không nộp lại');
+  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [anh]])).v.tt, 'dat', 'nộp vở: AI đạt rồi em vẫn sửa / nộp lại được');
   eq((await g2('gvNopVoMoBuoi', [tkG, lopT, hn, 'btvn'])).ok, true, 'nộp BTVN: cô mở buổi không ảnh');
   tl = { status: 429, v: '' };
   const b1 = await g2('modNopVoTai', [tkH, lopT, hn, 'btvn', [anh]]);
@@ -300,9 +300,18 @@ const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai
   tl = { v: 'Đề phiếu: câu 1, câu 2' };
   const bp = await g2('gvNopVoBang', [tkG, lopT, hn, 'btvn', [pdf]]);
   eq(bp.ok && Object.keys(anhKho).some(k => /\.pdf$/.test(k)), true, 'cô gửi PDF bảng: lưu .pdf ' + JSON.stringify(bp).slice(0, 150));
-  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [pdf]])).error, 'Bài này đã đạt rồi, em không cần nộp lại.', 'học sinh: bài đạt rồi');
-  const ctP = (await g2('gvNopVoChiTiet', [tkG, lopT, hn, 'btvn'])).v;
+  const ctR = await g2('gvNopVoChiTiet', [tkG, lopT, hn, 'btvn']); if (!ctR.ok) console.log('ctR', JSON.stringify(ctR)); const ctP = ctR.v || {};
   eq(ctP.laPdf, [true], 'chi tiết đánh dấu PDF');
+  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [pdf]])).error, 'Chỉ gửi ảnh chụp.', 'học sinh không nộp PDF');
+  eq((await g2('gvNopVoDuyet', [tkG, em.nop.id, 'dat'])).v.tt, 'dat', 'cô duyệt đạt');
+  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [anh]])).error, 'Cô đã duyệt bài này rồi, em không sửa được nữa.', 'cô duyệt rồi thì em không sửa');
+  tl = { v: 'Bảng đọc lại' };
+  const dv3 = taoDichVu({ kho: kho2, gsCode: GS, excel: taoExcel(XLSX), matKhauQuanTri: 'x', khoaAi: 'K', goiAi });
+  const dl = await dv3.xuLy(JSON.stringify({ fn: 'gvNopVoDocLai', args: [tkG, lopT, hn, 'vo'] })); eq((dl.v && dl.v.noiDung) || dl.error, 'Bảng đọc lại', 'cô bấm đọc lại chữ bảng ' + JSON.stringify(dl).slice(0, 200));
+  eq((await g2('gvNopVoSuaBang', [tkG, lopT, hn, 'vo', { noiDung: 'Chữ cô sửa' }])).ok, true, 'cô sửa chữ bảng');
+  eq((await g2('gvNopVoChiTiet', [tkG, lopT, hn, 'vo'])).v.noiDung, 'Chữ cô sửa', 'chữ bảng đã sửa');
+  eq((await g2('gvNopVoSuaBang', [tkG, lopT, hn, 'vo', { xoaAnh: 0 }])).v.soAnh, 0, 'cô xoá ảnh bảng');
+  eq((await g2('gvNopVoXoaBuoi', [tkG, lopT, hn, 'btvn'])).ok, true, 'cô xoá buổi');
   eq((await g2('gvNopVoBuoi', ['GV:gia.abc', lopT])).error, 'Phiên đăng nhập giáo viên hết hạn.', 'chặn token GV giả');
 }
 console.log('supabase:', ok, 'đúng,', fail, 'sai');

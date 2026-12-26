@@ -101,12 +101,13 @@ export function taoNopVo({ kho, may, khoaAi, goiFetch }) {
 
   async function chepBang(moHinh, loai, anh) {
     const r = await hoiAi(moHinh, [{ text: 'Chép lại toàn bộ chữ và công thức trong ' + (loai === 'vo' ? 'ảnh bảng cô giáo viết' : 'ảnh phiếu bài tập') + ' theo đúng thứ tự, dạng văn bản thường, công thức viết gọn (vd v = s/t). Không giải thích thêm.' }].concat(anhPhan(anh)), null, 2500);
-    return r.chu ? String(r.chu).trim() : '';
+    if (!r.chu) return { chu: '', loi: r.het ? 'Hết lượt AI miễn phí' : (r.loi || 'AI không trả chữ') };
+    return { chu: String(r.chu).trim() };
   }
 
   async function taiAnhBangB64(duongDan) {
     const ra = [];
-    for (const p of (duongDan || []).slice(0, 3)) { try { ra.push('data:' + nvMime(p) + ';base64,' + await kho.docAnhVoB64(p)); } catch (e) { } }
+    for (const p of (duongDan || []).slice(0, 6)) { try { ra.push('data:' + nvMime(p) + ';base64,' + await kho.docAnhVoB64(p)); } catch (e) { } }
     return ra;
   }
 
@@ -126,8 +127,21 @@ export function taoNopVo({ kho, may, khoaAi, goiFetch }) {
       const k = (await may.chay(G => G.nvKiemBang_(token, lop, ngay, loai))).kq;
       const bytes = anhHopLe(anh, 6, true);   /* cô gửi được ảnh hoặc PDF bảng / phiếu */
       const duong = await luuAnh('bang/' + ngay.slice(0, 7), bytes);
-      const chu = await chepBang(k.moHinh, loai, anh);
-      return (await may.chay(G => G.nvGhiBang_(k.gv, k.lop, ngay, loai, duong, chu || null))).kq;
+      const cb = await chepBang(k.moHinh, loai, anh);
+      if (cb.loi) await kho.ghiNhatKy('nopVo đọc bảng', cb.loi);
+      const kq = (await may.chay(G => G.nvGhiBang_(k.gv, k.lop, ngay, loai, duong, cb.chu || null))).kq;
+      if (cb.loi) kq.loiAi = cb.loi.slice(0, 200);
+      return kq;
+    }
+    if (fn === 'gvNopVoDocLai') {   /* đọc lại chữ từ ảnh / PDF bảng đã lưu */
+      const [token, lop, ngay, loai] = args;
+      const k = (await may.chay(G => G.nvBangCua_(token, lop, ngay, loai))).kq;
+      if (!k.anh.length) throw new Error('Buổi này chưa có ảnh bảng.');
+      const b64 = await taiAnhBangB64(k.anh.slice(0, 6));
+      const cb = await chepBang(k.moHinh, loai, b64);
+      if (cb.loi) { await kho.ghiNhatKy('nopVo đọc bảng', cb.loi); throw new Error('Máy chưa đọc được chữ: ' + cb.loi.slice(0, 160)); }
+      await may.chay(G => G.gvNopVoSuaBang(token, lop, ngay, loai, { noiDung: cb.chu }));
+      return { coChu: true, noiDung: cb.chu };
     }
     if (fn === 'gvNopVoChiTiet') {
       const r = await may.goi(fn, args);

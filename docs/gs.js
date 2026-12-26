@@ -7247,7 +7247,7 @@ function nvCuaEm_(hs) {
   nvDoc_(NV_TAB).forEach(function (r) {
     if (String(r[1]) !== String(hs.ma)) return;
     var x = nvNopTuDong_(r);
-    nop[x.lop + '|' + x.ngay + '|' + x.loai] = { tt: x.tt, tiLe: x.tiLe, lyDo: x.lyDo, nopLuc: x.nopLuc, soAnh: x.anh.length };
+    nop[x.lop + '|' + x.ngay + '|' + x.loai] = { tt: x.tt, tiLe: x.tiLe, lyDo: x.lyDo, nopLuc: x.nopLuc, soAnh: x.anh.length, coDuyet: !!x.nguoiDuyet };
   });
   return {
     bat: true, toiDa: nvSo_(cfg, 'NOP_VO_SO_ANH', 6),
@@ -7266,7 +7266,7 @@ function nvKiemNop_(token, lop, ngay, loai) {
   var b = nvDoc_(NV_BANG).map(nvBuoiTuDong_).filter(function (x) { return lopBang_(x.lop, lop) && x.ngay === ngay && x.loai === loai; })[0];
   if (!b) throw new Error('Cô chưa mở buổi này.');
   var cu = nvDoc_(NV_TAB).map(nvNopTuDong_).filter(function (x) { return x.ma === String(hs.ma) && lopBang_(x.lop, lop) && x.ngay === ngay && x.loai === loai; })[0];
-  if (cu && cu.tt === 'dat') throw new Error('Bài này đã đạt rồi, em không cần nộp lại.');
+  if (cu && cu.tt === 'dat' && cu.nguoiDuyet) throw new Error('Cô đã duyệt bài này rồi, em không sửa được nữa.');
   return {
     ma: String(hs.ma), hoTen: String(hs.hoTen || ''), lop: b.lop, ngay: ngay, loai: loai,
     noiDung: b.noiDung, anhBang: b.anh, toiDa: nvSo_(cfg, 'NOP_VO_SO_ANH', 6),
@@ -7324,22 +7324,41 @@ function nvGhiBang_(gv, lop, ngay, loai, anh, noiDung) {
   } finally { lock.releaseLock(); }
 }
 
+/** Ảnh bảng của 1 buổi (dich-vu đọc lại chữ). */
+function nvBangCua_(token, lop, ngay, loai) {
+  var x = nvGvLop_(token, lop);
+  var b = nvDoc_(NV_BANG).map(nvBuoiTuDong_).filter(function (y) { return lopBang_(y.lop, x.lop) && y.ngay === ngay && y.loai === loai; })[0];
+  if (!b) throw new Error('Không thấy buổi này.');
+  return { gv: x.gv, lop: x.lop, anh: b.anh, moHinh: String(nvCfg_().NOP_VO_MO_HINH || 'gemini-flash-lite-latest') };
+}
+
+/** Cô sửa buổi: o = { xoaAnh: số thứ tự ảnh bảng cần xoá } hoặc { noiDung: chữ bảng đã sửa }. */
+function gvNopVoSuaBang(token, lop, ngay, loai, o) {
+  var x = nvGvLop_(token, lop); o = o || {};
+  var sh = nvTab_(NV_BANG, NV_BANG_HEAD), ds = nvDoc_(NV_BANG);
+  for (var i = 0; i < ds.length; i++) if (lopBang_(ds[i][0], x.lop) && String(ds[i][1]) === ngay && String(ds[i][2]) === loai) {
+    var b = nvBuoiTuDong_(ds[i]);
+    if (typeof o.xoaAnh === 'number') { b.anh.splice(o.xoaAnh, 1); sh.getRange(i + 2, 4).setValue(JSON.stringify(b.anh)); if (!b.anh.length) sh.getRange(i + 2, 5).setValue(''); }
+    if (typeof o.noiDung === 'string') sh.getRange(i + 2, 5).setValue(o.noiDung.slice(0, 8000));
+    return { ok: true, soAnh: b.anh.length };
+  }
+  throw new Error('Không thấy buổi này.');
+}
+
+/** Cô xoá buổi (bài em đã nộp vẫn giữ). */
+function gvNopVoXoaBuoi(token, lop, ngay, loai) {
+  var x = nvGvLop_(token, lop);
+  var sh = nvTab_(NV_BANG, NV_BANG_HEAD), ds = nvDoc_(NV_BANG);
+  for (var i = 0; i < ds.length; i++) if (lopBang_(ds[i][0], x.lop) && String(ds[i][1]) === ngay && String(ds[i][2]) === loai) { sh.deleteRow(i + 2); return { ok: true }; }
+  throw new Error('Không thấy buổi này.');
+}
+
 /** Mở buổi không cần ảnh bảng (AI chỉ kiểm ảnh rõ, đúng chiều). */
 function gvNopVoMoBuoi(token, lop, ngay, loai) {
   var x = nvGvLop_(token, lop);
   ngay = nvNgay_(ngay); loai = nvLoai_(loai);
   if (!ngay) throw new Error('Ngày không hợp lệ.');
   return nvGhiBang_(x.gv, x.lop, ngay, loai, null, null);
-}
-
-function gvNopVoXoaAnhBang(token, lop, ngay, loai) {
-  var x = nvGvLop_(token, lop);
-  var sh = nvTab_(NV_BANG, NV_BANG_HEAD), ds = nvDoc_(NV_BANG);
-  for (var i = 0; i < ds.length; i++) if (lopBang_(ds[i][0], x.lop) && String(ds[i][1]) === ngay && String(ds[i][2]) === loai) {
-    sh.getRange(i + 2, 4, 1, 2).setValues([['[]', '']]);
-    return { ok: true };
-  }
-  throw new Error('Không thấy buổi này.');
 }
 
 /** Danh sách học sinh đang học của lớp. */
