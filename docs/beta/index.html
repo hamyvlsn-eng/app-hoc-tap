@@ -2497,15 +2497,17 @@ function theoDoiRoiBai() {
     if (!dangDe()) return;
     if (Date.now() - sauVe < 2000) return;
     var st = S.de; st.roi = st.roi || { lan: 0, ms: 0, tu: 0 };
-    if (!st.roi.tu) st.roi.tu = Date.now();
+    if (!st.roi.tu) { st.roi.tu = Date.now(); st.roi.an = false; }
+    if (document.hidden) st.roi.an = true;
   };
   var ve = function () {
     if (!dangDe()) return;
     if (document.hidden) return;
     var st = S.de, r = st.roi;
     if (!r || !r.tu) return;
-    var ms = Date.now() - r.tu; r.tu = 0;
+    var ms = Date.now() - r.tu, an = r.an; r.tu = 0; r.an = false;
     if (ms < 400) return;   /* chớp nhanh (bàn phím ảo, hộp thoại của chính trang) không tính */
+    if (!an && ms < 2000) return;   /* chỉ mất tiêu điểm mà trang vẫn hiện (gõ phím nhanh, bộ gõ tiếng Việt, khung của chính trang): dưới 2 giây không tính */
     sauVe = Date.now();
     r.lan++; r.ms += ms;
     var max = Number(st.de.roiToiDa) || 0;
@@ -2513,7 +2515,10 @@ function theoDoiRoiBai() {
     moThongBaoRoi(r.lan, Math.round(r.ms / 1000), max ? max - r.lan : -1);
   };
   document.addEventListener('visibilitychange', function () { if (document.hidden) roi(); else ve(); });
-  window.addEventListener('blur', function () { if (!(S.de && S.de.dangThongBao)) roi(); });
+  window.addEventListener('blur', function () {
+    if (S.de && S.de.dangThongBao) return;
+    setTimeout(function () { var a = document.activeElement; if (a && a.tagName === 'IFRAME') return; if (!document.hasFocus() || document.hidden) roi(); }, 0);
+  });
   window.addEventListener('focus', ve);
   window.addEventListener('pageshow', ve);
   /* iPad / iPhone (web thêm vào màn hình chính): về màn hình chính thì trang bị "đóng băng", các tín hiệu rời bài
@@ -2525,6 +2530,7 @@ function theoDoiRoiBai() {
     if (n - sauVe < 2000) return;   /* tín hiệu thường đã tính lần này rồi */
     var st = S.de; st.roi = st.roi || { lan: 0, ms: 0, tu: 0 };
     if (!st.roi.tu || st.roi.tu > n - cach) st.roi.tu = n - cach;
+    st.roi.an = true;   /* trang bị đóng băng > 3 giây: coi như đã rời app */
     ve();
   }, 1000);
 }
@@ -2553,6 +2559,13 @@ function dongHoDe() {
   if (!S.dhDe) S.dhDe = setInterval(chay, 1000);
 }
 
+/* câu Đúng/Sai 4 ý chấm như thi THPT: đúng 1/2/3/4 ý = 0,1 / 0,25 / 0,5 / 1 điểm → ghi rõ số ý đúng và điểm */
+function soYDung_(d) {
+  d = Number(d) || 0;
+  var y = { 0.1: 1, 0.25: 2, 0.5: 3 }[d];
+  var diem = String(d).replace('.', ',');
+  return y ? y + '/4 ý đúng · được ' + diem + ' điểm' : 'được ' + diem + ' điểm';
+}
 function veKetQua() {
   var st = S.de, kq = st.kq, de = st.de, map = {};
   $('app').dataset.v = 'de';
@@ -2565,7 +2578,7 @@ function veKetQua() {
   h += de.cau.map(function (c, i) {
     var r = map[c.maCau] || {}, dung = r.diem === 1;
     var KK = CAU_KIEU[c.loai], dapAn = KK && KK.hien ? KK.hien(c, r.dapAn) : c.loai === 'TN' ? r.dapAn + '. ' + esc(c.luaChon['ABCD'.indexOf(r.dapAn)] || '') : esc(r.dapAn);
-    return '<div class="card kqc ' + (dung ? 'ok' : 'no') + '"><div class="row"><b class="sp">Câu ' + (i + 1) + '</b><span class="' + (dung ? 'res-ok' : 'res-bad') + '">' + (dung ? '✓ Đúng' : (r.diem ? '◐ ' + (KK ? Math.round(r.diem * 100) + '%' : so(r.diem * 4) + '/4 ý') : '✗ Sai')) + '</span></div>' +
+    return '<div class="card kqc ' + (dung ? 'ok' : 'no') + '"><div class="row"><b class="sp">Câu ' + (i + 1) + '</b><span class="' + (dung ? 'res-ok' : 'res-bad') + '">' + (dung ? '✓ Đúng' : (r.diem ? '◐ ' + (c.loai === 'DS' ? soYDung_(r.diem) : 'được ' + Math.round(r.diem * 100) + '% điểm') : '✗ Sai')) + '</span></div>' +
       '<div class="qde small" style="margin:6px 0">' + deHtml(c.de) + '</div>' +
       (r.traLoi ? '<div class="small">Em chọn: <b>' + (KK && KK.hien ? KK.hien(c, r.traLoi) : esc(r.traLoi)) + '</b> · Đáp án: <b>' + dapAn + '</b></div>' : '<div class="small muted">Em chưa làm câu này nên đáp án được ẩn. Lần sau làm hết các câu để xem đáp án nhé!</div>') +
       (r.loiGiai && r.traLoi ? '<div class="muted small" style="margin-top:6px">' + deHtml(r.loiGiai) + '</div>' : '') + '</div>';
@@ -5270,7 +5283,7 @@ function mdKnTraLoi(c, k) {
   else if (c.loai === 'DS') s = String(t).split('').map(function (x, i) { return 'abcd'.charAt(i) + ')' + x; }).join(' ');
   else if (c.loai === 'TN' && c.luaChon && /^[A-D]$/i.test(String(t))) { var i = 'ABCD'.indexOf(String(t).toUpperCase()); s = String(t).toUpperCase() + '. ' + String(c.luaChon[i] || '').slice(0, 80); }
   else s = String(t);
-  var d = Number(k.diem) || 0, nhan = d >= 1 ? '<span class="kd-kntl-d">✔ đúng</span>' : d > 0 ? '<span class="kd-kntl-n">◐ đúng ' + Math.round(d * 100) + '%</span>' : '<span class="kd-kntl-s">✘ sai</span>';
+  var d = Number(k.diem) || 0, nhan = d >= 1 ? '<span class="kd-kntl-d">✔ đúng</span>' : d > 0 ? '<span class="kd-kntl-n">◐ ' + (typeof soYDung_ === 'function' ? soYDung_(d) : 'đúng ' + Math.round(d * 100) + '%') + '</span>' : '<span class="kd-kntl-s">✘ sai</span>';
   return '<div class="kd-kntl">Em trả lời: <b>' + esc(s) + '</b> ' + nhan + '</div>';
 }
 function mdVeKhieuNai(el) {

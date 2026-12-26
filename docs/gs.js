@@ -1013,7 +1013,10 @@ if (typeof module !== 'undefined') {
 
 function soTLN_(s) {
   var t = String(s == null ? '' : s).trim().replace(/\s/g, '').replace(',', '.').replace(/[−–]/g, '-');
-  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+  if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+  /* em gõ kèm chữ / đơn vị ("có 3 lớp", "12 cm"): đúng một con số thì lấy số đó */
+  var so = String(s == null ? '' : s).replace(/[−–]/g, '-').match(/-?\d+(?:[.,]\d+)?/g);
+  return so && so.length === 1 ? Number(so[0].replace(',', '.')) : null;
 }
 
 /** Chấm 1 câu. cau: {Loai, DapAn}; tl: 'B' | 'ĐSĐS' | '1,8'. Trả 0..1 (ĐS: số ý đúng / 4). */
