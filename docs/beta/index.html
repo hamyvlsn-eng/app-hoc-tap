@@ -10999,13 +10999,13 @@ function hcDoan_(app, doan) {
   don.forEach(function (x, k) { if (k >= cat) x.ds.forEach(function (el) { phai.appendChild(el); }); });
 }
 
-function hcXep() {
+function hcXep(vuaVe) {
   var app = document.getElementById('app');
   if (!app || HC.dang) return;
   var bay = Date.now();
   HC.lan = (HC.lan || []).filter(function (t) { return bay - t < 2000; });
-  if (HC.lan.length >= 8) return;
-  HC.lan.push(bay);
+  if (vuaVe !== true && HC.lan.length >= 8) return;   /* chặn lặp chỉ áp cho lần chia lại tự động */
+  if (vuaVe !== true) HC.lan.push(bay);
   HC.dang = true;
   if (HC.mo) HC.mo.disconnect();
   try {
@@ -11047,7 +11047,7 @@ function hcHen_() { clearTimeout(HC.hen); HC.hen = setTimeout(hcXep, 60); }
 onHook('sau_ve', function () {
   var app = document.getElementById('app');
   if (app && !HC.mo && window.MutationObserver) HC.mo = new MutationObserver(function () { if (!HC.dang) hcHen_(); });
-  hcXep();
+  hcXep(true);
 });
 window.addEventListener('resize', hcHen_);
 window.addEventListener('orientationchange', function () { setTimeout(hcXep, 300); });
@@ -11767,6 +11767,21 @@ onHook('sau_ve', function () { huDoiTab_(); huDoiCau_(); });
   var app = document.getElementById('app'); if (!app || !window.MutationObserver) return;
   var hen = 0;
   new MutationObserver(function () { if (hen) return; hen = requestAnimationFrame(function () { hen = 0; huDoiTab_(); huDiem_(); }); }).observe(app, { childList: true, subtree: true });
+})();
+
+/* Tab Luyện đề: thêm thẻ, gộp thẻ và chia 2 cột xong NGAY trong lúc vẽ, để không lộ bố cục thô rồi mới nhảy.
+   (Các thẻ "Luyện nhiều phần" / "In đề" được chèn sau HOOK sau_ve nên phải làm ở đây, ngoài cùng.) */
+(function () {
+  if (typeof veLuyen !== 'function') return;
+  var goc = veLuyen;
+  veLuyen = function () {
+    var r = goc.apply(this, arguments);
+    try {
+      if (typeof GDM_BAT !== 'undefined' && GDM_BAT) gdmLuyen_();
+      if (typeof hcXep === 'function') { clearTimeout(HC.hen); hcXep(true); }
+    } catch (e) { if (window.console) console.error('veLuyen', e); }
+    return r;
+  };
 })();
 /* ===== Nút Đăng xuất ở cuối menu dọc bên trái (máy tính, giao diện mới) – cả học sinh và giáo viên ===== */
 function thoatGan_() {
