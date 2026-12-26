@@ -1002,6 +1002,9 @@ input,select,textarea{font-size:max(16px,1em)}
 .card.kd-thieu .kd-thieuc:hover{background:rgba(255,255,255,.55)}
 .card.kd-thieu .kd-thieuso{background:#fff;color:#a6420d}
 .kd-knloi{width:100%;margin:8px 0 6px;font-size:15px;resize:vertical}
+/* Gắn bài: nhóm câu chưa gắn bài theo lớp – môn – chương */
+.de-gbnhom { margin-top: 14px; }
+.de-gbnt { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -1867,6 +1870,10 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .ht-day{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .ht-day .sp{flex:1}
 .btn.ht-daynut{width:auto;margin:0;padding:7px 12px;font-size:13px;flex:none}
+/* mod_tlnso.css */
+/* ô đáp số gõ thêm chữ */
+#iTln.tln-loi { border-color: #fa5252 !important; box-shadow: 0 0 0 3px rgba(250, 82, 82, .18); }
+.tln-bao { color: #e03131; font-size: 13.5px; font-weight: 700; margin-top: 6px; }
 /* mod_vaihs.css */
 .vaihs-nut{display:inline-flex;align-items:center;gap:5px;margin:0 0 10px 6px;padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,#1971c2 40%,var(--line,#e3e7ea));background:color-mix(in srgb,#1971c2 8%,var(--card,#fff));color:var(--ink,#1b2b24);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;vertical-align:top}
 .vaihs-nut:hover{background:color-mix(in srgb,#1971c2 16%,var(--card,#fff))}
@@ -2096,7 +2103,7 @@ html.gdm .thang .kchip>.e.ic2 svg{width:17px;height:17px}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.17.1';
+var APP_VER_WEB = '1.17.2';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -5346,13 +5353,23 @@ function mdVeGanBai(el, KD) {
     '</ol>' +
     '<div class="de-hang" style="margin-top:10px">' + mdChonCT('kdG') + '</div></div><div id="kdGKq"></div>';
   var bai = $('kdGBai'); if (bai) bai.parentNode.style.display = 'none';
-  mdNoiCT('kdG', KD, function (v) { if (v.lop && v.mon && v.chuong) tai(v); else $('kdGKq').innerHTML = ''; });
+  mdNoiCT('kdG', KD, function (v) { if (v.lop && v.mon && v.chuong) tai(v); else taiChua(); });
+  /* chưa chọn chương: hiện luôn mọi câu chưa gắn bài, nhóm theo lớp – môn – chương */
+  function taiChua() {
+    $('kdGKq').innerHTML = '<div class="spin">Đang tìm câu chưa gắn bài…</div>';
+    call('gvCauChuaGanBai', [mdToken()]).then(function (r) {
+      if (!r.nhom.length) { $('kdGKq').innerHTML = '<div class="card">🎉 Mọi câu đã được gắn bài. Muốn xem / sửa câu của 1 chương thì chọn Lớp → Môn → Chương ở trên.</div>'; return; }
+      $('kdGKq').innerHTML = '<div class="card"><b>' + r.tong + ' câu chưa gắn bài</b> · ' + r.nhom.length + ' nhóm. Mỗi nhóm có nút 💾 Lưu riêng.</div>' +
+        r.nhom.map(function (n, i) { return '<div class="de-gbnhom"><h4 class="de-gbnt">Lớp ' + esc(n.lop) + ' · ' + esc(n.mon) + ' · ' + esc(n.chuong || '(chưa có chương)') + '</h4><div id="kdGN' + i + '"></div></div>'; }).join('');
+      r.nhom.forEach(function (n, i) { ve({ lop: n.lop, mon: n.mon, chuong: n.chuong }, { cau: n.cau }, $('kdGN' + i), taiChua); });
+    }).catch(function (e) { $('kdGKq').innerHTML = '<div class="card de-loi">⚠️ ' + esc(mdLoi(e)) + '</div>'; });
+  }
   function tai(v) {
     $('kdGKq').innerHTML = '<div class="spin">Đang tải câu…</div>';
-    call('gvCauTheoChuong', [mdToken(), v.lop, v.mon, v.chuong]).then(function (r) { ve(v, r); })
+    call('gvCauTheoChuong', [mdToken(), v.lop, v.mon, v.chuong]).then(function (r) { ve(v, r, $('kdGKq'), function () { tai(v); }); })
       .catch(function (e) { $('kdGKq').innerHTML = '<div class="card de-loi">⚠️ ' + esc(mdLoi(e)) + '</div>'; });
   }
-  function ve(v, r) {
+  function ve(v, r, box, sauLuu) {
     var chs = ((KD.cay || {})[v.lop] || {})[v.mon] || [];
     chs = chs.filter(function (c) { return c.chuong === v.chuong; }).concat(chs.filter(function (c) { return c.chuong !== v.chuong; }));
     var chon = function (c, i) {
@@ -5372,24 +5389,24 @@ function mdVeGanBai(el, KD) {
         '<div class="de-gbc">' + chon(c, i) + (c.baiGoiY ? '<span class="de-gbg">🔮 gợi ý</span>' : '') +
         '<span class="kd-cnut"><button type="button" class="kd-suanut" data-suacau="' + esc(c.maCau) + '">✏️ Sửa</button>' + mdNutBo(c) + mdNutPL(c) + '</span></div></div>';
     }).join('');
-    if (r.cau.length) h += '<div class="de-gbf"><span class="muted small" id="kdGDem"></span><button class="btn" id="kdGLuu">💾 Lưu</button></div>';
-    $('kdGKq').innerHTML = h;
+    if (r.cau.length) h += '<div class="de-gbf"><span class="muted small kdGDem"></span><button class="btn kdGLuu">💾 Lưu</button></div>';
+    box.innerHTML = h;
     var thayDoi = function () {
       var o = [];
-      Array.prototype.forEach.call($('kdGKq').querySelectorAll('.de-gb'), function (sel) {
+      Array.prototype.forEach.call(box.querySelectorAll('.de-gb'), function (sel) {
         var c = r.cau[+sel.dataset.i], opt = sel.options[sel.selectedIndex], ch = opt && opt.dataset.ch || '';
         if (sel.value !== (c.bai || '') || (ch && ch !== v.chuong)) o.push({ ma: c.maCau, bai: sel.value, chuong: ch && ch !== v.chuong ? ch : '' });
       });
       return o;
     };
-    var dem = function () { var n = thayDoi().length; if ($('kdGDem')) $('kdGDem').textContent = n ? n + ' câu sẽ được lưu' : 'Chưa có thay đổi'; };
-    Array.prototype.forEach.call($('kdGKq').querySelectorAll('.de-gb'), function (sel) { sel.onchange = function () { var g = sel.parentNode.querySelector('.de-gbg'); if (g) g.remove(); dem(); }; });
+    var dem = function () { var n = thayDoi().length; var de_ = box.querySelector('.kdGDem'); if (de_) de_.textContent = n ? n + ' câu sẽ được lưu' : 'Chưa có thay đổi'; };
+    Array.prototype.forEach.call(box.querySelectorAll('.de-gb'), function (sel) { sel.onchange = function () { var g = sel.parentNode.querySelector('.de-gbg'); if (g) g.remove(); dem(); }; });
     dem();
-    if ($('kdGLuu')) $('kdGLuu').onclick = function () {
+    if (box.querySelector('.kdGLuu')) box.querySelector('.kdGLuu').onclick = function () {
       var ds = thayDoi(); if (!ds.length) { toast('Chưa có thay đổi.'); return; }
       var b = this; b.disabled = true; b.textContent = 'Đang lưu…';
       call('gvDeGanBai', [mdToken(), v.lop, ds]).then(function (k) {
-        toast('✅ Đã gắn bài cho ' + k.so + ' câu' + (k.boQua ? ' (bỏ qua ' + k.boQua + ' câu của giáo viên khác)' : '')); tai(v);
+        toast('✅ Đã gắn bài cho ' + k.so + ' câu' + (k.boQua ? ' (bỏ qua ' + k.boQua + ' câu của giáo viên khác)' : '')); sauLuu();
       }).catch(function (e) { b.disabled = false; b.textContent = '💾 Lưu'; toast('⚠️ ' + mdLoi(e)); });
     };
   }
@@ -10261,6 +10278,36 @@ function htMo_() {
     }
   }).catch(function (e) { var o = $('htDs'); if (o) o.innerHTML = '<div class="ht-cho">⚠️ ' + esc((e && e.message) || e) + '</div>'; });
 }
+/* ===== Câu trả lời ngắn: chỉ được nhập số =====
+   Em gõ thêm chữ / đơn vị ("có 3 lớp", "12 cm") thì báo đỏ ngay dưới ô và chưa cho sang câu khác / nộp bài,
+   tới khi ô chỉ còn con số. (Máy chủ vẫn chấm theo số nếu lỡ lọt.) */
+var TLN_SO_RE = /^\s*-?\d+([.,]\d+)?\s*$/;
+function tlnSoLoi_() {
+  var o = document.getElementById('iTln');
+  return o && o.value.trim() && !TLN_SO_RE.test(o.value) ? o : null;
+}
+function tlnSoBao_() {
+  var o = document.getElementById('iTln'); if (!o) return;
+  var b = document.getElementById('tlnSoBao'), loi = tlnSoLoi_();
+  o.classList.toggle('tln-loi', !!loi);
+  if (!loi) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'tlnSoBao'; b.className = 'tln-bao'; o.insertAdjacentElement('afterend', b); }
+  b.textContent = '⚠️ Chỉ ghi con số, không ghi chữ hay đơn vị (VD: 3 hoặc 1,5).';
+}
+document.addEventListener('input', function (e) { if (e.target && e.target.id === 'iTln') tlnSoBao_(); }, true);
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('#bSau, #bTruoc, #bNop, [data-qi]') : null;
+  if (!t || !tlnSoLoi_()) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  tlnSoBao_(); var o = tlnSoLoi_(); if (o) o.focus();
+  toast('⚠️ Ô đáp số chỉ ghi con số thôi em nhé.');
+}, true);
+document.addEventListener('keydown', function (e) {
+  if ((e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target && e.target.id === 'iTln' && tlnSoLoi_()) {
+    e.preventDefault(); e.stopImmediatePropagation(); tlnSoBao_(); toast('⚠️ Ô đáp số chỉ ghi con số thôi em nhé.');
+  }
+}, true);
+onHook('sau_ve', function () { tlnSoBao_(); });
 /* ===== Giáo viên: nút nhỏ "📺 Đóng vai HS" cạnh nút Hướng dẫn ở tab Lớp → mở màn học sinh minh hoạ (demo, không lưu gì).
    Nhấp nháy tới khi thầy cô bấm lần đầu (nhớ trên máy: vaihs_da). ===== */
 function vaiHsMo_() {

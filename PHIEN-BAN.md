@@ -4,6 +4,12 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.17.2 – 26/12/2026 21:45
+- Câu trả lời ngắn: ô đáp số chỉ cho ghi con số; gõ thêm chữ / đơn vị thì báo đỏ ngay dưới ô và chưa cho sang câu hay nộp bài.
+- Kho đề › 🏷️ Gắn bài: mở ra là thấy luôn mọi câu chưa gắn bài, nhóm theo lớp – môn – chương (không cần tự chọn lớp, chương); mỗi nhóm có nút 💾 Lưu riêng.
+- (Máy chủ, đã chạy) Chấm lại các lượt cũ có câu trả lời ngắn ghi kèm đơn vị (26 em, 62 câu), cộng EXP trong giới hạn 30 EXP/ngày.
+- (Chỉ ở beta) Nộp vở ghi / BTVN bằng ảnh; Kiếm & Khiên.
+
 ## 1.17.1 – 26/12/2026 21:30
 - Kết quả câu Đúng/Sai 4 ý ghi rõ "3/4 ý đúng · được 0,5 điểm" (trước ghi nhầm "2/4 ý"); màn khiếu nại của thầy cô cũng ghi như vậy.
 - Rời bài: trang vẫn hiện trên màn hình mà chỉ mất tiêu điểm dưới 2 giây (gõ phím nhanh, bộ gõ tiếng Việt) thì không tính.

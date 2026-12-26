@@ -6124,6 +6124,23 @@ function gvCauTheoChuong(token, lop, mon, chuong) {
   return { lop: lop, mon: mon, chuong: chuong, cau: cau };
 }
 
+/** gvCauChuaGanBai(token) → { nhom: [{ lop, mon, chuong, cau: [...] }], tong }: mọi câu chưa gắn bài, nhóm theo lớp – môn – chương (màn Gắn bài mở là thấy ngay). */
+function gvCauChuaGanBai(token) {
+  gvAuth_(token);
+  var nhom = {}, thuTu = [], tong = 0;
+  nganHang_().forEach(function (c) {
+    if (String(c.Bai || '').trim()) return;
+    var lop = String(c.Lop || '').trim() || '?', mon = typeof monCau_ === 'function' ? monCau_(c) : (c.Mon || 'Vật lý'), ch = String(c.Chuong || '').trim();
+    var k = lop + '|' + mon + '|' + ch;
+    if (!nhom[k]) { nhom[k] = { lop: lop, mon: mon, chuong: ch, cau: [] }; thuTu.push(k); }
+    if (tong >= 400) return;
+    var o = kdTomCau_(c);
+    o.baiGoiY = cmDoanBai_({ Lop: lop, Chuong: ch, De: c.De, LuaChon: c.LuaChon, LoiGiai: c.LoiGiai });
+    nhom[k].cau.push(o); tong++;
+  });
+  return { tong: tong, nhom: thuTu.sort().map(function (k) { return nhom[k]; }).filter(function (n) { return n.cau.length; }) };
+}
+
 /** gvDeGanBai(token, lop, ds: [{ma, bai, chuong}]) → { so, boQua }: gắn bài (và chương SGK nếu bài thuộc chương khác). */
 function gvDeGanBai(token, lop, ds) {
   var gv = gvAuth_(token), tatCa = deQuyenTatCa_(gv), can = {};
