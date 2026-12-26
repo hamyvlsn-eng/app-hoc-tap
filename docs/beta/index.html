@@ -2103,6 +2103,37 @@ html.gdm .card>h3>.ic.ic2{width:32px;height:32px;border-radius:10px}
 html.gdm .card>h3>.ic.ic2 svg{width:19px;height:19px}
 html.gdm .thang .kchip>.e.ic2{width:30px;height:30px;border-radius:9px;flex:none}
 html.gdm .thang .kchip>.e.ic2 svg{width:17px;height:17px}
+/* mod_zzzgvmoi.css */
+/* Màn giáo viên kiểu mới: chỉ khi <html class="gvm"> (bản beta) */
+html.gvm #app[data-v=gv] .gv-top{background:linear-gradient(135deg,#0f766e,#0d9488);border-radius:22px;padding:14px 16px;margin:6px 0 12px;align-items:center;color:#fff;box-shadow:0 8px 24px rgba(15,118,110,.16)}
+html.gvm #app[data-v=gv] .gv-ten small{color:#ccfbf1;font-weight:600}
+html.gvm #app[data-v=gv] .gv-ten h2{color:#fff;font-size:22px;font-weight:800}
+html.gvm #app[data-v=gv] .gv-top .gv-sel{background:rgba(255,255,255,.95);color:#0f766e;border:0;border-radius:999px;padding:8px 14px;font-size:15px}
+html.gvm #app[data-v=gv] .gv-top .gv-lopten{background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:14px}
+/* nút công cụ: viên thuốc nhỏ */
+html.gvm .gv-bar{gap:8px}
+html.gvm .gv-bar .gv-nut{border-radius:999px;padding:8px 14px;min-height:38px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+html.gvm .gv-bar .gv-go .inp{border-radius:14px}
+html.gvm .gv-nut.gv-lui{border-radius:999px;padding:8px 14px;min-height:38px;font-size:14px}
+/* ô học sinh: thẻ trắng phẳng */
+html.gvm .gv-o{background:var(--card)!important;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding-top:12px}
+html.gvm .gv-o.chon{border:2px solid var(--primary);background:var(--primary-soft)!important}
+html.gvm .gv-o.gv-lop{border:2px dashed var(--primary);background:var(--primary-soft)!important}
+html.gvm .gv-o.gv-chua{border-style:dashed;opacity:.85}
+html.gvm .gv-o b{font-weight:700;font-size:14.5px}
+html.gvm .gv-bd{background:var(--primary);color:var(--primary-ink);font-size:14px;min-width:30px;height:30px;box-shadow:0 2px 6px rgba(15,118,110,.3)}
+html.gvm .gv-bd.neg{background:var(--bad);color:#fff}
+/* Công cụ khác: danh sách dòng */
+html.gvm .gv-them{grid-template-columns:1fr;gap:10px}
+html.gvm .gv-mb{display:grid;grid-template-columns:52px 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:14px;text-align:left;padding:14px 16px;border:1px solid var(--line);box-shadow:var(--shadow)}
+html.gvm .gv-mb span{grid-row:1 / 3;width:52px;height:52px;border-radius:16px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-size:28px}
+html.gvm .gv-mb b{font-size:16px;align-self:end}
+html.gvm .gv-mb small{grid-column:2;font-size:13px;color:var(--muted);font-weight:500;align-self:start}
+html.gvm .gv-mb i{grid-column:3;grid-row:1 / 3;font-style:normal;font-size:24px;color:var(--muted)}
+html.gvm .gv-mb:nth-child(3n+2) span{background:#fef3c7}
+html.gvm .gv-mb:nth-child(3n) span{background:#e0f2fe}
+html.gvm:not([data-theme=light]) .gv-mb span{background:var(--card2)!important}
+@media (min-width:760px){html.gvm .gv-them{grid-template-columns:repeat(2,1fr)}}
 /* mod_zzzhieuung.css */
 /* ===== Hiệu ứng mượt kiểu app (không đổi giao diện): bấm co nhẹ, hộp trượt lên, thông báo nảy, đổi tab trượt vào ===== */
 button,.btn,.chip,.gv-o{transition:transform .22s cubic-bezier(.3,1.5,.6,1),background-color .2s,box-shadow .2s}
@@ -2147,6 +2178,54 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
   html.gdm #nav .nav-thoat{display:flex;position:absolute;left:14px;right:14px;bottom:20px;align-items:center;gap:12px;padding:12px 14px;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   html.gdm #nav .nav-thoat b{line-height:0;display:flex;align-items:center}
   html.gdm #nav .nav-thoat:hover{background:#ffe3e3;color:#c92a2a}
+}
+/* mod_zzzxephang.css */
+/* Xếp hạng kiểu mới: chỉ khi <html class="xhm"> (bản beta) */
+html.xhm #app[data-v=hang] .xhm-hero{background:linear-gradient(135deg,#0f766e,#0d9488);border-radius:24px;padding:16px 18px;color:#fff;margin:0 0 12px;box-shadow:0 8px 24px rgba(15,118,110,.18)}
+html.xhm .xhm-h1{display:flex;align-items:center;gap:14px}
+html.xhm .xhm-hang{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.95);color:#0f766e;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+html.xhm .xhm-hang small{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.8;line-height:1}
+html.xhm .xhm-hang b{font-size:28px;font-weight:800;line-height:1.1}
+html.xhm .xhm-h1 .sp{display:flex;flex-direction:column;min-width:0}
+html.xhm .xhm-h1 .sp small{font-size:13px;color:#ccfbf1}
+html.xhm .xhm-h1 .sp b{font-size:30px;font-weight:800;line-height:1.15}
+html.xhm .xhm-h1 .sp b span{font-size:14px;font-weight:600;color:#ccfbf1}
+html.xhm .xhm-h2{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);font-size:14px;color:#f0fdfa}
+html.xhm .xhm-h2 b{color:#fde68a}
+html.xhm #app[data-v=hang] .seg{border-radius:14px;padding:4px;gap:4px}
+html.xhm #app[data-v=hang] .seg button{border-radius:10px;font-weight:700}
+html.xhm #app[data-v=hang] .seg.small{background:transparent;border:0;box-shadow:none;padding:0;margin:8px 0 4px;justify-content:flex-start;gap:8px}
+html.xhm #app[data-v=hang] .seg.small button{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px}
+html.xhm #app[data-v=hang] .seg.small button.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+html.xhm #xhGiai{margin:4px 2px 10px}
+html.xhm .xhm-giai summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:13px;list-style:none}
+html.xhm .xhm-giai summary::-webkit-details-marker{display:none}
+html.xhm .xhm-giai div{margin-top:6px;line-height:1.45}
+/* bục 3 bạn: bệ thấp, số hạng to, không cột cao */
+html.xhm #xhBody .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:18px 12px 0;overflow:hidden}
+html.xhm #xhBody .podium .pd{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer}
+html.xhm #xhBody .podium .pav{width:58px;height:58px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);display:flex;align-items:center;justify-content:center;overflow:visible}
+html.xhm #xhBody .podium .pd:nth-child(2) .pav{width:72px;height:72px;box-shadow:0 0 0 3px #f59e0b}
+html.xhm #xhBody .podium .pd.me .pav{box-shadow:0 0 0 3px var(--primary)}
+html.xhm #xhBody .podium .pn{margin-top:6px;font-size:13.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.xhm #xhBody .podium .pcol{width:100%;margin-top:8px;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:22px;background:var(--card2)!important}
+html.xhm #xhBody .podium .pd:nth-child(1) .pcol{height:48px!important;background:linear-gradient(180deg,#e0f2fe,#f0f9ff)!important}
+html.xhm #xhBody .podium .pd:nth-child(2) .pcol{height:66px!important;background:linear-gradient(180deg,#fef3c7,#fffbeb)!important}
+html.xhm #xhBody .podium .pd:nth-child(3) .pcol{height:36px!important;background:linear-gradient(180deg,#ffedd5,#fff7ed)!important}
+html.xhm:not([data-theme=light]) #xhBody .podium .pcol{background:var(--card2)!important}
+/* danh sách: mỗi bạn một thẻ */
+html.xhm #xhBody .card:not(.podium):not(.xh-an){background:transparent;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:8px}
+html.xhm #xhBody .card:not(.podium):not(.xh-an) > .rank,html.xhm #xhBody .card.rank.me{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:0;gap:12px;box-shadow:var(--shadow)}
+html.xhm #xhBody .card.rank.me{display:flex;flex-direction:row;align-items:center;text-align:left}
+html.xhm #xhBody .rank .n{min-width:26px;font-weight:800;color:var(--muted);text-align:center}
+html.xhm #xhBody .rank > b:last-child{font-size:16px;font-weight:800;color:var(--primary)}
+html.xhm #xhBody .rank.me{border-color:var(--primary)!important;background:var(--primary-soft)!important}
+html.xhm #xhBody .rank.me .n{color:var(--primary)}
+html.xhm #xhBody .xh-an{border-radius:16px}
+html.xhm #xhBody .xh-an .rank{opacity:.75}
+@media (prefers-reduced-motion:no-preference){
+  html.xhm #xhBody .card:not(.podium):not(.xh-an) > .rank{animation:xhmVao .28s ease-out both;animation-delay:calc(min(var(--k,0),12) * 30ms)}
+  @keyframes xhmVao{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 }
 </style>
 </head>
@@ -11089,6 +11168,38 @@ function gdmLopTab_() {
   }
 }
 if (GDM_BAT) onHook('sau_ve', function () { gdmHocTap_(); gdmLopTab_(); setTimeout(function () { gdmHocTap_(); gdmLopTab_(); }, 0); setTimeout(gdmLopTab_, 600); });
+/* ---------- Màn giáo viên kiểu mới (chỉ bản beta): thẻ đầu trang xanh, nút công cụ dạng viên thuốc, ô học sinh trắng gọn,
+   Công cụ khác thành danh sách có dòng mô tả, thanh chuyển trang biểu tượng nét. CSS: mod_zzzgvmoi.css */
+var GVM_BAT = LA_BETA;
+var GVM_ICON = {
+  lop: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  zoom: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  ls: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  them: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'
+};
+var GVM_MOTA = { de: 'Ngân hàng câu, bộ đề, giao đề, khiếu nại', exp: 'EXP từng em, thử thách tháng', nopvo: 'Duyệt ảnh vở ghi, BTVN, danh sách thiếu' };
+function gvmNav_() {
+  if (!GVM_BAT) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button[data-gv]'), function (b) {
+    var i = GVM_ICON[b.dataset.gv], o = b.querySelector('b');
+    if (!i || !o || o.dataset.gvm) return;
+    o.dataset.gvm = '1';
+    o.innerHTML = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + i + '</svg>';
+  });
+}
+function gvmThem_() {
+  if (!GVM_BAT) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#app .gv-mb'), function (b) {
+    if (b.querySelector('small')) return;
+    var m = GVM_MOTA[b.dataset.id];
+    b.insertAdjacentHTML('beforeend', (m ? '<small>' + esc(m) + '</small>' : '') + '<i aria-hidden="true">›</i>');
+  });
+}
+if (GVM_BAT) {
+  document.documentElement.classList.add('gvm');
+  if (typeof gvVeNav_ === 'function') { var gvmGocNav = gvVeNav_; gvVeNav_ = function () { var r = gvmGocNav.apply(this, arguments); gvmNav_(); return r; }; }
+  if (typeof gvVeThem_ === 'function') { var gvmGocThem = gvVeThem_; gvVeThem_ = function () { var r = gvmGocThem.apply(this, arguments); gvmThem_(); return r; }; }
+}
 /* ===== Hiệu ứng mượt kiểu app: đổi tab thì nội dung trượt nhẹ vào; điểm của em vừa được cộng thì nảy lên ===== */
 var HU = { tab: '', diem: {} };
 function huDoiTab_() {
@@ -11146,6 +11257,31 @@ if (typeof gvVeNav_ === 'function') {
   var thoatGvNavGoc_ = gvVeNav_;
   gvVeNav_ = function () { var r = thoatGvNavGoc_.apply(this, arguments); thoatGan_(); return r; };
 }
+/* ---------- Xếp hạng kiểu mới (chỉ bản beta): thẻ "Hạng của em" xanh, bục 3 bạn thấp gọn, mỗi bạn một dòng thẻ riêng ----------
+   Giữ nguyên cấu trúc .podium .pd .pav và .card > .rank để mod_hhdeo.js gắn huy hiệu và bấm tên xem hồ sơ vẫn chạy. CSS: mod_zzzxephang.css */
+var XHM_BAT = LA_BETA;
+if (XHM_BAT) document.documentElement.classList.add('xhm');
+function xhmTen_(t) { return String(t || '').trim().split(/\s+/).slice(-2).join(' '); }
+function xhmVe_(d) {
+  if (!XHM_BAT) return;
+  var slot = $('slot-hang-top'); if (!slot || !d || !d.r) return;
+  var b = d.r[d.pham] || {}, top = b.top || [], h = b.hangToi, dv = { tuan: 'EXP luyện đề tuần', thang: 'EXP tháng', tong: 'Tổng EXP' }[d.loai] || 'EXP';
+  var pv = d.pham === 'lop' ? 'trong lớp' : 'toàn trung tâm', tren = null, i;
+  for (i = 0; i < top.length; i++) if (h && top[i].hang === h - 1) tren = top[i];
+  var dong2 = !h ? 'Làm đề để có tên trên bảng nhé!' : h === 1 ? 'Em đang dẫn đầu, giữ vững nhé! 🏆'
+    : tren ? 'Thêm <b>' + Math.max(1, tren.diem - b.diemToi + 1) + ' EXP</b> để vượt ' + esc(xhmTen_(tren.hoTen)) : 'Cố lên, sắp chạm top rồi!';
+  var cu = slot.querySelector('.xhm-hero'); if (cu) cu.remove();
+  slot.insertAdjacentHTML('afterbegin', '<section class="xhm-hero"><div class="xhm-h1"><div class="xhm-hang"><small>Hạng</small><b>' + (h || '–') + '</b></div>' +
+    '<div class="sp"><small>Vị trí của em ' + pv + '</small><b>' + (h ? b.diemToi : 0) + ' <span>' + dv + '</span></b></div></div>' +
+    '<div class="xhm-h2">' + dong2 + '</div></section>');
+  var g = $('xhGiai');
+  if (g && !g.dataset.xhm) { g.dataset.xhm = '1'; g.innerHTML = '<details class="xhm-giai"><summary>ⓘ Bảng này tính thế nào?</summary><div>' + g.innerHTML + '</div></details>'; }
+  var bx = $('xhBody'); if (!bx) return;
+  var cuoi = bx.querySelector('.card.rank.me');
+  if (cuoi && top.some(function (t) { return t.laToi; })) cuoi.style.display = 'none';
+  Array.prototype.forEach.call(bx.querySelectorAll('.card:not(.podium):not(.xh-an) > .rank'), function (el, k) { el.style.setProperty('--k', k); });
+}
+onHook('xep_hang', xhmVe_);
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {
