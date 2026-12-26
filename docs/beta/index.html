@@ -13177,7 +13177,7 @@ function gtBuoc_(g, dt) {
     a.p += dt / 0.6;
     if (a.p < 1) return true;
     if (a.truot) return false;
-    if (q) { q.mau--; q.rung = 0.25; if (q.mau <= 0) { g.quai.splice(g.quai.indexOf(q), 1); g.chet.push({ x: q.x, loai: q.loai, t: 0.8 }); g.ha++; g.xp += GT_QUAI[q.loai].xp; g.bao.push('+' + GT_QUAI[q.loai].xp + ' XP'); } }
+    if (q) { q.mau--; q.rung = 0.25; if (q.loai <= 5) g.am = q.mau <= 0 ? 'chet' : (g.am || 'trung'); if (q.mau <= 0) { g.quai.splice(g.quai.indexOf(q), 1); g.chet.push({ x: q.x, loai: q.loai, t: 0.8 }); g.ha++; g.xp += GT_QUAI[q.loai].xp; g.bao.push('+' + GT_QUAI[q.loai].xp + ' XP'); } }
     return false;
   });
   g.chet = g.chet.filter(function (q) { q.t -= dt; return q.t > 0; });
@@ -13278,6 +13278,27 @@ function gtVe_(c, g, chop) {
   if (chop) { c.font = 'bold 34px sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(chop, 350, 110); c.fillStyle = '#1d2433'; c.fillText(chop, 350, 110); c.textAlign = 'left'; }
 }
 
+/* ---- tiếng slime (anh/nhot*.mp3, Pixabay floraphonic "goopy slime"), theo nút tắt tiếng chung ---- */
+var GT_AM = { buf: {}, dang: {} };
+function gtTaiAm_() {
+  if (typeof fxAc !== 'function' || !window.fetch) return;
+  var a = fxAc(); if (!a) return;
+  [1, 2, 4].forEach(function (n) {
+    if (GT_AM.buf[n] || GT_AM.dang[n]) return;
+    GT_AM.dang[n] = true;
+    fetch('/anh/nhot' + n + '.mp3').then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (ab) {
+      return new Promise(function (ok, loi) { a.decodeAudioData(ab, ok, loi); });
+    }).then(function (b) { GT_AM.buf[n] = b; GT_AM.dang[n] = false; }).catch(function () { GT_AM.dang[n] = false; });
+  });
+}
+/* slime chết: tiếng 1; trúng tên: tiếng 2 hoặc 4 */
+function gtKeu_(kieu) {
+  if (typeof FX === 'undefined' || !FX.on || typeof fxAc !== 'function') return;
+  var a = fxAc(), b = GT_AM.buf[kieu === 'chet' ? 1 : Math.random() < 0.5 ? 2 : 4];
+  if (!a || !b) return;
+  var s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start();
+}
+
 /* ---- màn chơi ---- */
 var GT = null;
 function gtMo_(r) {
@@ -13288,6 +13309,7 @@ function gtMo_(r) {
   document.body.appendChild(m);
   GT = { g: gtMoi_(), r: r, id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0 };
   $('gtThoat').onclick = gtDong_;
+  gtTaiAm_();
   gtCau_(r.cau);
   GT.raf = requestAnimationFrame(gtKhung_);
 }
@@ -13301,6 +13323,7 @@ function gtKhung_(nay) {
   var g = GT.g, dt = GT.luc ? Math.min(0.1, (nay - GT.luc) / 1000) : 0;
   GT.luc = nay;
   if (!document.hidden) gtBuoc_(g, dt);
+  if (g.am) { gtKeu_(g.am); g.am = ''; }
   if (g.bao.length && nay >= GT.chopHet) { GT.chop = g.bao.shift(); GT.chopHet = nay + 900; }
   var c = $('gtSan').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
   gtVe_(c, g, nay < GT.chopHet ? GT.chop : '');
