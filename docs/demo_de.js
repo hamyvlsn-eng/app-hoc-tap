@@ -32,6 +32,15 @@
 
   window.DEMO_CALL = function (fn, a) {
     var kq;
+    /* avatar & vàng (demo) */
+    if (/^modAv/.test(fn)) {
+      var AVD = window.__avDemo = window.__avDemo || { vang: 200, hom: 12, tran: 50, tang: 200, co: [], mac: {}, tuan: ['muNoel', 'kinhSao', 'longDen', 'phaoHoa', 'nTet'], hetTuan: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10),
+        gia: { muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'h', 800], muNoel: ['mu', 'w', 400], kinhTron: ['kinh', 't', 60], kinhRam: ['kinh', 't', 100], kinhTim: ['kinh', 'h', 300], kinhSao: ['kinh', 'w', 350], traSua: ['tay', 't', 120], dua: ['tay', 'h', 400], longDen: ['tay', 'w', 300], aoChoang: ['canh', 't', 150], canhBuom: ['canh', 'h', 500], lapLanh: ['hu', 't', 150], phaoHoa: ['hu', 'w', 500], nSan: ['nen', 't', 80], nBien: ['nen', 't', 120], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400] } };
+      if (fn === 'modAvMua') { if (AVD.co.indexOf(a[1]) < 0) { if (AVD.vang < AVD.gia[a[1]][2]) return Promise.reject(new Error('Em còn thiếu vàng.')); AVD.vang -= AVD.gia[a[1]][2]; AVD.co.push(a[1]); } }
+      if (fn === 'modAvLuu') { AVD.mac = a[1]; return Promise.resolve({ mac: a[1] }); }
+      if (fn === 'modAvNhieu') { var avo = {}, avm = [{ nen: 'nSan', ds: ['pet', 'luoiTrai', 'traSua'] }, { nen: 'nVuTru', ds: ['aoChoang', 'pet', 'kinhRam'] }, { nen: 'nTet', ds: ['canhBuom', 'pet', 'vuongMien', 'lapLanh'] }, null]; a[1].forEach(function (m, i) { if (avm[i % 4]) avo[m] = avm[i % 4]; }); return Promise.resolve(avo); }
+      return Promise.resolve(JSON.parse(JSON.stringify(AVD)));
+    }
     /* thách đấu (demo) */
     if (fn === 'modThuThachHoSo') return Promise.resolve({ ma: a[1], ten: 'Bảo Châu', lop: 'Lớp mẫu', cap: 3, exp: 820, chuoi: 4, soHuyHieu: 3, tongHuyHieu: 7, laToi: a[1] === 'HS0001', coVuConLai: 3, daCoVuHomNay: false,
       cungLop: true, tdDang: '', tdMa: '', tdExp: 25, canhBaoTd: a[1] === 'HS0003' ? 'Bạn này đã 9 ngày không vào app, có thể lâu mới thấy lời thách đấu.' : '' });

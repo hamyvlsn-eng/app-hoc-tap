@@ -1,0 +1,102 @@
+/* Avatar & Vàng: ví vàng, cửa hàng, lưu bộ đang mặc. Bảng avatar_hs (mỗi em 1 dòng). Giá do máy chủ giữ.
+   modAvXem [token] · modAvMua [token, mã món] · modAvLuu [token, {nen, ds, vt}] · modAvNhieu [token, [mã HS…]] */
+export const HAM_AV = /^modAv(Xem|Mua|Luu|Nhieu)$/;
+/* mã món: [loại, độ hiếm (t thường, h hiếm, w đồ tuần), giá] */
+export const AV_DO = {
+  muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'h', 800], muNoel: ['mu', 'w', 400],
+  kinhTron: ['kinh', 't', 60], kinhRam: ['kinh', 't', 100], kinhTim: ['kinh', 'h', 300], kinhSao: ['kinh', 'w', 350],
+  kinhBauDuc: ['kinh', 't', 90], kinhTrang: ['kinh', 't', 120], kinhLucGiac: ['kinh', 't', 130], kinhTronTim: ['kinh', 't', 130], kinhPhiCong: ['kinh', 't', 140], kinhVuong: ['kinh', 't', 150],
+  kinhMeoHong: ['kinh', 'h', 320], kinhMeoBao: ['kinh', 'h', 320], kinhTheThao: ['kinh', 'h', 450],
+  bongBay: ['tay', 't', 60], butChi: ['tay', 't', 80], traSua: ['tay', 't', 120], kiemGo: ['tay', 't', 150], dua: ['tay', 'h', 400], longDen: ['tay', 'w', 300],
+  canhBuom: ['canh', 'h', 500], canhThien: ['canh', 'h', 700], canhDoi: ['canh', 'h', 600], aoChoang: ['canh', 't', 150],
+  lapLanh: ['hu', 't', 150], timBay: ['hu', 't', 180], notNhac: ['hu', 'h', 300], lua: ['hu', 'h', 900], phaoHoa: ['hu', 'w', 500],
+  nTron: ['nen', 't', 0], nSan: ['nen', 't', 80], nLop: ['nen', 't', 100], nBien: ['nen', 't', 120], nDem: ['nen', 'h', 350], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400]
+};
+const AV_MAX = { mu: 1, kinh: 1, canh: 1, hu: 2, tay: 6 };
+const AV_TUAN = Object.keys(AV_DO).filter(i => AV_DO[i][1] === 'w');
+
+/* đồ bán trong tuần chứa ngày d (thứ Hai → Chủ nhật): tới hết 10/1/2027 bán cả bộ năm mới, sau đó mỗi tuần 3 món xoay vòng */
+export function avTuan(d) {
+  const t = Math.floor((Date.parse(d + 'T00:00:00Z') / 864e5 + 3) / 7), het = new Date((t * 7 - 3 + 7) * 864e5).toISOString().slice(0, 10);
+  if (d <= '2027-01-10') return { ds: AV_TUAN.slice(), het };
+  return { ds: [0, 1, 2].map(i => AV_TUAN[(t * 3 + i) % AV_TUAN.length]), het };
+}
+
+/* bộ đồ gửi lên: chỉ nhận món em có, đúng số lượng mỗi loại, toạ độ trong khung */
+export function avChuan(m, co) {
+  m = m && typeof m === 'object' ? m : {};
+  const la = i => typeof i === 'string' && Object.prototype.hasOwnProperty.call(AV_DO, i), cua = i => la(i) && (i === 'nTron' || co.includes(i)), dem = {}, ds = [];
+  (Array.isArray(m.ds) ? m.ds : []).slice(0, 40).forEach(i => {
+    if (ds.includes(i)) return;
+    if (i === 'pet') return ds.push(i);
+    if (!cua(i) || AV_DO[i][0] === 'nen') return;
+    const l = AV_DO[i][0]; dem[l] = (dem[l] || 0) + 1;
+    if (dem[l] <= AV_MAX[l]) ds.push(i);
+  });
+  if (!ds.includes('pet')) ds.unshift('pet');
+  const vt = {}, so = (v, a, b) => Math.round(Math.max(a, Math.min(b, Number(v))) * 10) / 10;
+  Object.keys(m.vt && typeof m.vt === 'object' ? m.vt : {}).filter(k => /^[a-z0-9_]{1,16}$/.test(k)).slice(-12).forEach(k => {
+    const o = {}, v = m.vt[k];
+    Object.keys(v && typeof v === 'object' ? v : {}).slice(0, 40).forEach(i => {
+      const p = v[i];
+      if (cua(i) && Array.isArray(p) && p.length === 5 && p.every(x => Number.isFinite(Number(x)))) o[i] = [so(p[0], 0, 100), so(p[1], 0, 100), so(p[2], 5, 120), so(p[3] % 360, -360, 360), Number(p[4]) < 0 ? -1 : 1];
+    });
+    if (Object.keys(o).length) vt[k] = o;
+  });
+  return { nen: cua(m.nen) && AV_DO[m.nen][0] === 'nen' ? m.nen : 'nTron', ds, vt };
+}
+
+export function taoAvatar({ kho, may }) {
+  const eq = v => 'eq.' + encodeURIComponent(v);
+  const dong = async ma => {
+    const doc = async () => (await kho.bang('avatar_hs?select=*&ma=' + eq(ma)))[0];
+    let r = await doc();
+    if (!r) { await kho.bang('avatar_hs?on_conflict=ma', { method: 'POST', headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: [{ ma }] }); r = await doc(); }
+    return r;
+  };
+  const sua = (duong, o) => kho.bang(duong, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: o });
+  const hsCua = async token => (await may.chay(G => G.avHs_(token))).kq;
+  /* vé đăng nhập đã kiểm: nhớ 10 phút cho lưu bộ đồ + xem bạn bè (không đụng vàng) */
+  const ve = new Map();
+  const maCua = async token => {
+    const k = String(token || ''), c = ve.get(k);
+    if (c && Date.now() - c.luc < 600e3) return c.ma;
+    const ma = (await may.chay(G => G.avMa_(token))).kq;
+    ve.set(k, { ma, luc: Date.now() }); if (ve.size > 800) ve.delete(ve.keys().next().value);
+    return ma;
+  };
+  const gui = (h, r) => {
+    const t = avTuan(h.homNay);
+    return { vang: Math.max(0, h.tang + h.kiem - r.tieu), hom: h.hom, tran: h.tran, tang: h.tang, co: r.co, mac: r.mac, tuan: t.ds, hetTuan: t.het, homNay: h.homNay, gia: AV_DO };
+  };
+  return async function (fn, args) {
+    const [token, a] = args;
+    if (fn === 'modAvXem') { const h = await hsCua(token); return gui(h, await dong(h.ma)); }
+    if (fn === 'modAvMua') {
+      const id = String(a || ''), m = Object.prototype.hasOwnProperty.call(AV_DO, id) && AV_DO[id];
+      if (!m || !m[2]) throw new Error('Không có món này.');
+      const h = await hsCua(token);
+      if (m[1] === 'w' && !avTuan(h.homNay).ds.includes(id)) throw new Error('Tuần này cửa hàng không bán món này.');
+      for (let lan = 0; lan < 5; lan++) {
+        const r = await dong(h.ma);
+        if (r.co.includes(id)) return gui(h, r);                         /* bấm 2 lần: chỉ trừ vàng 1 lần */
+        const con = h.tang + h.kiem - r.tieu;
+        if (con < m[2]) throw new Error('Em còn thiếu ' + (m[2] - Math.max(0, con)) + ' vàng.');
+        const ghi = await sua('avatar_hs?ma=' + eq(h.ma) + '&phien=eq.' + r.phien, { co: r.co.concat(id), tieu: r.tieu + m[2], phien: r.phien + 1 });
+        if (ghi && ghi.length) return gui(h, ghi[0]);
+      }
+      throw new Error('Máy chủ đang bận, em bấm lại nhé.');
+    }
+    if (fn === 'modAvLuu') {
+      const ma = await maCua(token), r = await dong(ma), mac = avChuan(a, r.co);
+      await sua('avatar_hs?ma=' + eq(ma), { mac, luc: new Date().toISOString() });
+      return { mac };
+    }
+    if (fn === 'modAvNhieu') {
+      await maCua(token);
+      const ds = (Array.isArray(a) ? a : []).map(String).filter(x => /^[A-Za-z0-9_-]{1,20}$/.test(x)).slice(0, 80), o = {};
+      if (ds.length) (await kho.bang('avatar_hs?select=ma,mac&ma=in.(' + ds.map(x => '"' + x + '"').join(',') + ')')).forEach(r => { if (r.mac && r.mac.ds) o[r.ma] = r.mac; });
+      return o;
+    }
+  };
+}
