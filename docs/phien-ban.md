@@ -4,6 +4,14 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.18.0 – 26/12/2026 23:50
+- ✨ Hiệu ứng mượt như app: bấm nút co nhẹ, hộp và thông báo trượt lên, đổi tab và đổi câu trượt sang, điểm bật lên khi xem kết quả.
+- Làm bài: ô đáp án chọn thì nảy nhẹ (chữ giữ nguyên); Sắp xếp – các thanh trượt về chỗ mới; Điền từ – từ bay vào ô trống; Ghép nối – ô nảy khi nối; Trả lời ngắn gõ chữ thì ô rung nhẹ.
+- Máy tính: nút 🚪 Đăng xuất ở cuối menu dọc (cả học sinh và giáo viên).
+- Máy để chế độ giảm chuyển động thì tắt hiệu ứng.
+- (Máy chủ, đã chạy) Điểm nộp vở +2/−2; vở có chữ Muộn chỉ 3 EXP từ 26/12.
+- (Chỉ ở beta) Nộp vở ghi / BTVN bằng ảnh; Kiếm & Khiên.
+
 ## 1.17.2 – 26/12/2026 21:45
 - Câu trả lời ngắn: ô đáp số chỉ cho ghi con số; gõ thêm chữ / đơn vị thì báo đỏ ngay dưới ô và chưa cho sang câu hay nộp bài.
 - Kho đề › 🏷️ Gắn bài: mở ra là thấy luôn mọi câu chưa gắn bài, nhóm theo lớp – môn – chương (không cần tự chọn lớp, chương); mỗi nhóm có nút 💾 Lưu riêng.
