@@ -2104,9 +2104,9 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
 .hu-vao>*{animation:hu-vao .36s cubic-bezier(.2,.9,.3,1) both}
 .hu-vao>*:nth-child(2){animation-delay:.03s}.hu-vao>*:nth-child(3){animation-delay:.06s}.hu-vao>*:nth-child(4){animation-delay:.09s}.hu-vao>*:nth-child(n+5){animation-delay:.12s}
 .hu-pop{animation:hu-pop .5s cubic-bezier(.3,1.8,.5,1)}
-/* chọn đáp án: khung đứng yên, chữ của đáp án được tô nổi và nảy lên khoảng 10% */
+/* chọn đáp án: khung đứng yên, chữ của đáp án nảy rất nhẹ (4%) */
 .q-opt:active:not(:disabled){transform:scale(.985)}
-.q-opt.on .hu-chu{display:inline-block;font-weight:700;padding:0 .15em;border-radius:4px;background:linear-gradient(transparent 52%,color-mix(in srgb,var(--primary) 32%,transparent) 0);animation:hu-chu .36s ease-out}
+.q-opt.on .hu-chu{display:inline-block;animation:hu-chu .32s ease-out}
 .de-ds1 [data-v].on,.ds .tf .on{animation:hu-chu .36s ease-out}
 .kqhero{animation:hu-phong .5s cubic-bezier(.2,1.4,.35,1)}
 @keyframes hu-mo{from{opacity:0}}
@@ -2115,7 +2115,7 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
 @keyframes hu-toast{from{transform:translate(-50%,40px) scale(.85);opacity:0}}
 @keyframes hu-vao{from{transform:translateY(14px);opacity:0}}
 @keyframes hu-pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
-@keyframes hu-chu{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes hu-chu{0%{transform:scale(1)}45%{transform:scale(1.04)}100%{transform:scale(1)}}
 @keyframes hu-nay{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){
   button,.btn,.chip,.gv-o{transition:none}
