@@ -1600,6 +1600,8 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .nv-han.nv-tre{color:#c92a2a !important}
 .nv-muon{font-weight:700;color:#c92a2a}
 .nv-muon.nv-ok{color:#2b8a3e}
+.nv-gv-nut .nv-sd{flex:0 0 44px;opacity:.45}
+.nv-gv-nut .nv-sd.on{opacity:1;background:#fff9db}
 /* mod_phimtat.css */
 .pt-goiy{display:none;text-align:center;font-size:12.5px;color:var(--muted,#64748b);margin:4px 0 0}
 .pt-goiy b{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--line,#dfe7e4);border-bottom-width:2px;border-radius:5px;background:var(--card,#fff);color:var(--ink);font-size:11.5px}
@@ -8659,6 +8661,7 @@ function nvGui_() {
     b.nop = { tt: r.tt, tiLe: r.tiLe, lyDo: r.lyDo, soAnh: NV.anh.length };
     var t = NV_TT[r.tt] || NV_TT.cho;
     $('nvKq').innerHTML = '<div class="nv-kq ' + t[2] + '"><b>' + t[0] + ' ' + (r.tt === 'dat' ? 'Đạt rồi!' : r.tt === 'cho' ? 'Đã nộp – chờ cô xem' : 'Chưa đạt') + '</b><p>' + esc(r.lyDo || '') + '</p>' +
+      (r.sachDep && r.tt === 'dat' ? '<p class="nv-muon nv-ok">🌟 Vở sạch đẹp – nhiều màu, trình bày kĩ!</p>' : '') +
       (r.muon && r.tt !== 'chuaDat' ? '<p class="nv-muon">⏰ Em nộp sau 23h59 ngày học nên không được cộng điểm đúng hạn. Lần sau nộp sớm hơn nhé!</p>' : (r.tt !== 'chuaDat' ? '<p class="nv-muon nv-ok">🎉 Nộp đúng hạn: +2 điểm lớp</p>' : '')) + '</div>';
     if (r.muon && window.toast) toast('⏰ Nộp muộn – không được cộng điểm');
     if (r.tt === 'chuaDat') { NV.anh = []; nvVeLuoi_(); }
@@ -8746,9 +8749,10 @@ function nvGvVeCt_() {
     var n = x.nop;
     return '<div class="nv-gv-o ' + (n ? (NV_TT[n.tt] || NV_TT.cho)[2] : 'nv-chua') + '">' +
       (n && n.anh[0] ? '<img src="' + esc(n.anh[0]) + '" data-em="' + i + '" alt="">' + (n.anh.length > 1 ? '<span class="nv-so">' + n.anh.length + ' ảnh</span>' : '') : '<div class="nv-gv-trong">Chưa nộp</div>') +
-      '<div class="nv-gv-ten"><b>' + esc(x.hoTen) + '</b>' + nvChip_(n) + (n && n.lyDo && n.tt !== 'dat' ? '<small>' + esc(n.lyDo) + '</small>' : '') +
+      '<div class="nv-gv-ten"><b>' + esc(x.hoTen) + (n && n.sachDep ? ' 🌟' : '') + '</b>' + nvChip_(n) + (n && n.lyDo && n.tt !== 'dat' ? '<small>' + esc(n.lyDo) + '</small>' : '') +
       (n && n.co && n.co.length ? '<div class="nv-co">' + n.co.map(function (c) { return '<span>' + (c.indexOf('ℹ️') === 0 ? '' : '⚠️ ') + esc(c) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
-      (n ? '<div class="nv-gv-nut"><button data-dat="' + i + '"' + (n.tt === 'dat' ? ' disabled' : '') + '>✅ Đạt</button><button data-tra="' + i + '"' + (n.tt === 'khongDat' ? ' disabled' : '') + '>↻ Trả lại</button></div>' : '') +
+      (n ? '<div class="nv-gv-nut"><button data-dat="' + i + '"' + (n.tt === 'dat' ? ' disabled' : '') + '>✅ Đạt</button><button data-tra="' + i + '"' + (n.tt === 'khongDat' ? ' disabled' : '') + '>↻ Trả lại</button>' +
+        (r.loai === 'vo' ? '<button data-sd="' + i + '" class="nv-sd' + (n.sachDep ? ' on' : '') + '" aria-pressed="' + (n.sachDep ? 'true' : 'false') + '" title="Vở sạch đẹp (15 EXP)">🌟</button>' : '') + '</div>' : '') +
       '</div>';
   }).join('') + '</div>';
   o.innerHTML = h;
@@ -8784,6 +8788,13 @@ function nvGvVeCt_() {
   };
   Array.prototype.forEach.call(o.querySelectorAll('[data-xem]'), function (im) { im.onclick = function () { nvXemAnh_([im.dataset.xem], 0); }; });
   Array.prototype.forEach.call(o.querySelectorAll('[data-em]'), function (im) { im.onclick = function () { nvXemAnh_(r.hs[Number(im.dataset.em)].nop.anh, 0); }; });
+  Array.prototype.forEach.call(o.querySelectorAll('[data-sd]'), function (b) {
+    b.onclick = function () {
+      var x = r.hs[Number(b.dataset.sd)], bat = !x.nop.sachDep;
+      b.disabled = true;
+      gvGoi_('gvNopVoSachDep', [x.nop.id, bat]).then(function () { x.nop.sachDep = bat; toast(bat ? '🌟 Đã chấm vở sạch đẹp' : 'Đã bỏ vở sạch đẹp'); nvGvVeCt_(); }, function (e) { b.disabled = false; gvLoi_(e); });
+    };
+  });
   Array.prototype.forEach.call(o.querySelectorAll('[data-dat],[data-tra]'), function (b) {
     b.onclick = function () {
       var dat = b.hasAttribute('data-dat'), x = r.hs[Number(dat ? b.dataset.dat : b.dataset.tra)], ly = '';

@@ -7214,7 +7214,7 @@ function modLoiNhanDaXem(token, ma) {
    Lớp bật: CauHinh NOP_VO_LOP (khớp đuôi tên lớp như LOP_BO_BTVN_VO; '*' = mọi lớp).
    EXP: khi đồng bộ, bài đạt / chờ cô được thêm vào vở ghi, BTVN của tháng (nvGopHocTap_) nếu Sheet lớp chưa ghi buổi đó. */
 
-var NV_TAB = 'NopVo', NV_HEAD = ['Id', 'MaHS', 'Lop', 'Ngay', 'Loai', 'Anh', 'TrangThai', 'TiLe', 'LyDo', 'NopLuc', 'DuyetLuc', 'NguoiDuyet', 'Co', 'MaAnh', 'NopDau'];
+var NV_TAB = 'NopVo', NV_HEAD = ['Id', 'MaHS', 'Lop', 'Ngay', 'Loai', 'Anh', 'TrangThai', 'TiLe', 'LyDo', 'NopLuc', 'DuyetLuc', 'NguoiDuyet', 'Co', 'MaAnh', 'NopDau', 'SachDep'];
 var NV_BANG = 'BangBuoi', NV_BANG_HEAD = ['Lop', 'Ngay', 'Loai', 'Anh', 'NoiDung', 'TaoLuc', 'GV'];
 var NV_LOAI = { vo: 'Vở ghi', btvn: 'BTVN' };
 if (typeof HEADERS !== 'undefined') { HEADERS[NV_TAB] = NV_HEAD; HEADERS[NV_BANG] = NV_BANG_HEAD; }
@@ -7253,7 +7253,7 @@ function nvNopTuDong_(r) {
   return { id: String(r[0]), ma: String(r[1]), lop: String(r[2]), ngay: String(r[3]), loai: String(r[4]), anh: nvJson_(r[5], []),
     tt: String(r[6] || ''), tiLe: r[7] === '' || r[7] == null ? null : Number(r[7]), lyDo: String(r[8] || ''),
     nopLuc: String(r[9] || ''), duyetLuc: String(r[10] || ''), nguoiDuyet: String(r[11] || ''),
-    co: nvJson_(r[12], []), maAnh: nvJson_(r[13], []), nopDau: String(r[14] || r[9] || '') };
+    co: nvJson_(r[12], []), maAnh: nvJson_(r[13], []), nopDau: String(r[14] || r[9] || ''), sachDep: String(r[15]) === '1' };
 }
 
 /** Các lớp đang bật của 1 em. */
@@ -7336,11 +7336,12 @@ function nvGhiNop_(ma, lop, ngay, loai, anh, kq) {
     var hang = [id, String(ma), lop, ngay, loai, JSON.stringify(anh || []), tt, tiLe, String((kq && kq.lyDo) || '').slice(0, 300), gioNay_(), '', '',
       kq && kq.co ? JSON.stringify(kq.co.slice(0, 6)) : (dong > 0 ? String(ds[dong - 2][12] || '') : '[]'),
       kq && kq.maAnh ? JSON.stringify(kq.maAnh.slice(0, 8)) : (dong > 0 ? String(ds[dong - 2][13] || '') : '[]'),
-      dong > 0 && (ds[dong - 2][14] || ds[dong - 2][9]) ? String(ds[dong - 2][14] || ds[dong - 2][9]) : gioNay_()];
+      dong > 0 && (ds[dong - 2][14] || ds[dong - 2][9]) ? String(ds[dong - 2][14] || ds[dong - 2][9]) : gioNay_(),
+      kq && typeof kq.sachDep === 'boolean' ? (kq.sachDep && loai === 'vo' ? '1' : '') : (dong > 0 ? String(ds[dong - 2][15] || '') : '')];
     if (dong > 0) sh.getRange(dong, 1, 1, NV_HEAD.length).setNumberFormat('@').setValues([hang]);
     else sh.getRange(sh.getLastRow() + 1, 1, 1, NV_HEAD.length).setNumberFormat('@').setValues([hang]);
     if (typeof tdSauNopBai_ === 'function') tdSauNopBai_(String(ma));   /* cộng / gỡ điểm lớp nộp vở */
-    return { id: id, tt: tt, tiLe: tiLe === '' ? null : tiLe, lyDo: hang[8], muon: String(hang[14]) > ngay + ' 23:59:59' };
+    return { id: id, tt: tt, tiLe: tiLe === '' ? null : tiLe, lyDo: hang[8], sachDep: hang[15] === '1', muon: String(hang[14]) > ngay + ' 23:59:59' };
   } finally { lock.releaseLock(); }
 }
 
@@ -7451,7 +7452,7 @@ function gvNopVoChiTiet(token, lop, ngay, loai) {
     lop: x.lop, ngay: ngay, loai: loai, anhBang: b.anh, noiDung: b.noiDung,
     hs: nvHsLop_(x.lop).map(function (h) {
       var y = nop[h.ma];
-      return { ma: h.ma, hoTen: h.hoTen, nop: y ? { id: y.id, tt: y.tt, tiLe: y.tiLe, lyDo: y.lyDo, nopLuc: y.nopLuc, anh: y.anh, nguoiDuyet: y.nguoiDuyet, co: y.co } : null };
+      return { ma: h.ma, hoTen: h.hoTen, nop: y ? { id: y.id, tt: y.tt, tiLe: y.tiLe, lyDo: y.lyDo, nopLuc: y.nopLuc, anh: y.anh, nguoiDuyet: y.nguoiDuyet, co: y.co, sachDep: y.sachDep } : null };
     })
   };
 }
@@ -7509,6 +7510,23 @@ function nvSuKienDiem_(chiMa) {
   return nvSuKienTuDuLieu_(buoi, nop, hsLop, homNay_());
 }
 
+/** Cô bật / tắt "Vở sạch đẹp" cho 1 bài vở ghi (15 EXP thay 10). */
+function gvNopVoSachDep(token, id, bat) {
+  var a = gvAuth_(token);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = nvTab_(NV_TAB, NV_HEAD), ds = nvDoc_(NV_TAB);
+    for (var i = 0; i < ds.length; i++) if (String(ds[i][0]) === String(id)) {
+      ddLopCuaGv_(a, String(ds[i][2]));
+      if (String(ds[i][4]) !== 'vo') throw new Error('Chỉ vở ghi mới chấm sạch đẹp.');
+      sh.getRange(i + 2, 16).setNumberFormat('@').setValues([[bat ? '1' : '']]);
+      return { id: String(id), sachDep: !!bat };
+    }
+    throw new Error('Không thấy bài nộp.');
+  } finally { lock.releaseLock(); }
+}
+
 /* ---------- Gộp vào dữ liệu học tập (EXP) khi đồng bộ ---------- */
 
 /** Bài nộp tính được (đạt / chờ cô) theo khoá ma|lớp gọn. */
@@ -7518,7 +7536,7 @@ function nvBaiTinh_() {
     var tt = String(r[6]);
     if (tt !== 'dat' && tt !== 'cho') return;
     var k = String(r[1]) + '|' + nvGon_(r[2]);
-    (o[k] = o[k] || []).push({ ngay: String(r[3]), loai: String(r[4]), tiLe: r[7] === '' || r[7] == null ? null : Number(r[7]), muon: String(r[14] || r[9] || '') > String(r[3]) + ' 23:59:59' });
+    (o[k] = o[k] || []).push({ ngay: String(r[3]), loai: String(r[4]), tiLe: r[7] === '' || r[7] == null ? null : Number(r[7]), muon: String(r[14] || r[9] || '') > String(r[3]) + ' 23:59:59', sachDep: String(r[15]) === '1' });
   });
   return o;
 }
@@ -7533,7 +7551,7 @@ function nvGopHocTap_(hs, thang, bai) {
   o.btvn.forEach(function (b) { var n = tdNgayBuoi_(thang, b.han); if (n) ngayBt[n] = 1; });
   bai.filter(function (b) { return b.ngay.slice(0, 7) === thang; }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : 1; }).forEach(function (b) {
     var ngan = Number(b.ngay.slice(8, 10)) + '/' + Number(b.ngay.slice(5, 7));
-    if (b.loai === 'vo' && !ngayVo[b.ngay]) { o.vo.push({ n: 'app', ngay: ngan, v: b.muon ? 'Đầy đủ, Muộn (app)' : 'Đầy đủ (app)' }); ngayVo[b.ngay] = 1; }
+    if (b.loai === 'vo' && !ngayVo[b.ngay]) { o.vo.push({ n: 'app', ngay: ngan, v: b.muon ? 'Đầy đủ, Muộn (app)' : b.sachDep ? 'Đầy đủ, Vở sạch chữ đẹp (app)' : 'Đầy đủ (app)' }); ngayVo[b.ngay] = 1; }
     if (b.loai === 'btvn' && !ngayBt[b.ngay]) {
       var pt = typeof b.tiLe === 'number' && isFinite(b.tiLe) ? b.tiLe : 100;
       o.btvn.push({ n: 'app' + b.ngay, pt: pt, ptRaw: pt + '%', han: ngan, nx: 'Nộp qua app' }); ngayBt[b.ngay] = 1;

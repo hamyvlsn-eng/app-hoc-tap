@@ -315,7 +315,7 @@ const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai
   eq((await g2('gvNopVoSuaBang', [tkG, lopT, hn, 'vo', { xoaAnh: 0 }])).v.soAnh, 0, 'cô xoá ảnh bảng');
   eq((await g2('gvNopVoXoaBuoi', [tkG, lopT, hn, 'btvn'])).ok, true, 'cô xoá buổi');
   { /* chống gian lận + Claude dự phòng */
-    const ok = { la_bai_viet_tay: true, nguoc_hoac_xoay: false, mo_toi_khong_doc_duoc: false, dung_bai: true, ti_le: 90, loi_nhan: 'Tốt', chup_man_hinh: false, nghi_anh_tao: false, khac_net_chu: false };
+    const ok = { la_bai_viet_tay: true, nguoc_hoac_xoay: false, mo_toi_khong_doc_duoc: false, dung_bai: true, ti_le: 90, loi_nhan: 'Tốt', chup_man_hinh: false, nghi_anh_tao: false, khac_net_chu: false, sach_dep: true };
     let goiC = 0;
     const goiAi4 = async (u) => {
       if (/anthropic/.test(u)) { goiC++; return { status: 200, ok: true, text: async () => JSON.stringify({ content: [{ type: 'text', text: 'Kết quả: ' + JSON.stringify(ok) }] }) }; }
@@ -324,8 +324,13 @@ const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai
     const dv4 = taoDichVu({ kho: kho2, gsCode: GS, excel: taoExcel(XLSX), matKhauQuanTri: 'x', khoaAi: 'K', khoaClaude: 'C', goiAi: goiAi4 });
     const g4 = (fn, args) => dv4.xuLy(JSON.stringify({ fn, args }));
     await g4('gvNopVoMoBuoi', [tkG, lopT, hn, 'btvn']);
+    await g4('gvNopVoMoBuoi', [tkG, lopT, '2026-12-01', 'vo']);
+    const sd = await g4('modNopVoTai', [tkH, lopT, '2026-12-01', 'vo', [anh], [{ may: 'iPhone', gio: new Date().toISOString() }]]);
+    eq(sd.v && [sd.v.tt, sd.v.sachDep, sd.v.muon], ['dat', true, true], 'vở sạch đẹp + nộp muộn ' + JSON.stringify(sd).slice(0, 150));
+    const ctS = (await g4('gvNopVoChiTiet', [tkG, lopT, '2026-12-01', 'vo'])).v.hs.find(h => h.nop);
+    eq((await g4('gvNopVoSachDep', [tkG, ctS.nop.id, false])).v.sachDep, false, 'cô tắt sạch đẹp');
     const c1 = await g4('modNopVoTai', [tkH, lopT, hn, 'btvn', [anh], [{ may: 'iPhone 15', gio: new Date().toISOString(), hash: '0f0f0f0f0f0f0f0f' }]]);
-    eq([c1.v && c1.v.tt, goiC], ['dat', 1], 'Gemini bận → Claude chấm ' + JSON.stringify(c1).slice(0, 160));
+    eq([c1.v && c1.v.tt, goiC], ['dat', 2], 'Gemini bận → Claude chấm ' + JSON.stringify(c1).slice(0, 160));
     const c2 = await g4('modNopVoTai', [tkH, lopT, hn, 'btvn', [anh], [{ may: '', gio: '', hash: '0f0f0f0f0f0f0f0f' }]]);
     eq(c2.v && c2.v.tt, 'dat', 'ảnh không có thông tin máy chụp: chỉ báo cô, vẫn đạt');
     const ctC = (await g4('gvNopVoChiTiet', [tkG, lopT, hn, 'btvn'])).v.hs.find(h => h.nop);

@@ -99,9 +99,9 @@ export function taoNopVo({ kho, may, khoaAi, khoaClaude, goiFetch }) {
     properties: {
       la_bai_viet_tay: { type: 'BOOLEAN' }, nguoc_hoac_xoay: { type: 'BOOLEAN' }, mo_toi_khong_doc_duoc: { type: 'BOOLEAN' },
       dung_bai: { type: 'BOOLEAN' }, ti_le: { type: 'INTEGER' }, loi_nhan: { type: 'STRING' },
-      chup_man_hinh: { type: 'BOOLEAN' }, nghi_anh_tao: { type: 'BOOLEAN' }, khac_net_chu: { type: 'BOOLEAN' }
+      chup_man_hinh: { type: 'BOOLEAN' }, nghi_anh_tao: { type: 'BOOLEAN' }, khac_net_chu: { type: 'BOOLEAN' }, sach_dep: { type: 'BOOLEAN' }
     },
-    required: ['la_bai_viet_tay', 'nguoc_hoac_xoay', 'mo_toi_khong_doc_duoc', 'dung_bai', 'ti_le', 'loi_nhan', 'chup_man_hinh', 'nghi_anh_tao', 'khac_net_chu']
+    required: ['la_bai_viet_tay', 'nguoc_hoac_xoay', 'mo_toi_khong_doc_duoc', 'dung_bai', 'ti_le', 'loi_nhan', 'chup_man_hinh', 'nghi_anh_tao', 'khac_net_chu', 'sach_dep']
   };
 
   function deBai(k) {
@@ -121,6 +121,8 @@ export function taoNopVo({ kho, may, khoaAi, khoaClaude, goiFetch }) {
       '- chup_man_hinh: ảnh có phải chụp lại màn hình điện thoại / máy tính (vân sọc moiré, điểm ảnh, viền màn hình, chói sáng của màn hình) thay vì chụp trang giấy thật không.',
       '- nghi_anh_tao: có dấu hiệu ảnh do AI tạo / chữ in giả viết tay không (nét chữ đều tăm tắp như phông chữ, các chữ cái lặp y hệt nhau, giấy và bóng đổ không tự nhiên, chữ méo vô nghĩa ở góc).',
       '- khac_net_chu: nếu có "ẢNH VỞ CŨ CỦA EM", nét chữ trong ảnh mới có rõ ràng là của người khác không (không có ảnh cũ thì trả false). Chỉ trả true khi khác hẳn.',
+      vo ? '- sach_dep: vở trình bày SẠCH ĐẸP không. Trả true khi vở có nhiều màu và trình bày kĩ: đầu đề / tên bài viết to, các mục I. II. III. tô màu hoặc viết màu khác, từ khoá và công thức được tô highlight hoặc viết bút đỏ / bút màu, chữ rõ, ít gạch xoá. Vở chỉ viết một màu, không tô gì, hoặc bẩn, nhiều gạch xoá thì false.'
+        : '- sach_dep: luôn trả false.',
       '- loi_nhan: 1–2 câu tiếng Việt ngắn gửi học sinh, xưng "cô" gọi "em", nói rõ cần chụp lại / chép thêm phần nào nếu chưa đạt; đạt thì khen ngắn.',
       'Chỉ trả JSON đúng mẫu.'
     ].join('\n');
@@ -147,7 +149,7 @@ export function taoNopVo({ kho, may, khoaAi, khoaClaude, goiFetch }) {
     if (j.chup_man_hinh) co.push('Máy nghi ảnh chụp lại màn hình');
     if (j.nghi_anh_tao) co.push('Máy nghi ảnh do AI tạo / chữ không phải viết tay');
     if (j.khac_net_chu) co.push('Nét chữ khác các lần trước của em');
-    return { tt: dat ? 'dat' : 'chuaDat', tiLe, lyDo: ly.slice(0, 300), co };
+    return { tt: dat ? 'dat' : 'chuaDat', tiLe, lyDo: ly.slice(0, 300), co, sachDep: k.loai === 'vo' && dat && !!j.sach_dep };
   }
 
   async function chepBang(moHinh, loai, anh) {
