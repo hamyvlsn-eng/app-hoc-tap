@@ -13098,16 +13098,16 @@ if (QUA_MO) {
    Mỗi câu đúng được thêm 1/3/5 vàng; đủ 30 vàng thì có 1 lính dưới chân thành, 15 giây bắn 1 lần (tối đa 5).
    Câu hỏi và chấm: phòng riêng một người (modThanhMo + modDuaTraLoi). Không có thắng: quái ra mãi cho tới khi thành bị phá, ai nhiều XP hơn đứng trên (bảng điểm của lớp).
    XP chỉ tính trong trò, chưa cộng vào EXP của app. */
-var GT_DI = 30, GT_LINH_NHIP = 30, GT_LINH_LEN = 30, GT_LINH_CAP = 3, GT_LINH_GIA = 30, GT_LINH_MAX = 5, GT_TIM = 3, GT_CACH = 30;
+var GT_DI = 30, GT_LINH_NHIP = 15, GT_LINH_LEN = 30, GT_LINH_CAP = 3, GT_LINH_GIA = 30, GT_LINH_MAX = 3, GT_TIM = 3, GT_CACH = 30;
 var GT_QUAI = { 3: { xp: 10, mau: '#6cc04a', r: 27 }, 5: { xp: 20, mau: '#4a9be0', r: 32 }, 7: { xp: 35, mau: '#a56ad9', r: 37 }, 10: { xp: 60, mau: '#e0564a', r: 44 } };
 var GT_DOT = [3, 3, 3, 5, 3, 5, 5, 7, 5, 7, 7, 10];
 
 function gtLoai_(i) { return i < GT_DOT.length ? GT_DOT[i] : [7, 5, 10, 7, 10][(i - GT_DOT.length) % 5]; }
 
 /* phần luật chơi (không đụng màn hình – để thử được bằng máy). x: 1 = chỗ quái xuất hiện, 0 = tới thành */
-/* lính phụ: cứ 30 giây lên 1 cấp, mỗi cấp đợi bớt 10 giây (30 → 20 → 10), cấp 3 là hết */
+/* lính phụ: cứ 30 giây lên 1 cấp, mỗi cấp đợi bớt 5 giây (15 → 10 → 5), cấp 3 là hết; tối đa 3 lính */
 function gtCap_(l) { return Math.min(GT_LINH_CAP, 1 + Math.floor((l.tuoi || 0) / GT_LINH_LEN)); }
-function gtNhip_(l) { return GT_LINH_NHIP - 10 * (gtCap_(l) - 1); }
+function gtNhip_(l) { return GT_LINH_NHIP - 5 * (gtCap_(l) - 1); }
 function gtMoi_() { return { dung: 0, timMax: GT_TIM, t: 0, chet: [], quai: [], ten: [], ra: 0, choRa: 4, tim: GT_TIM, vang: 0, linh: [], xp: 0, ha: 0, xong: '', bao: [], so: 0 }; }
 /* mũi tên nhắm con gần thành nhất mà số tên đang bay chưa đủ hạ */
 function gtNham_(g) {

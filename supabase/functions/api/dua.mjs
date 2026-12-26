@@ -200,7 +200,7 @@ export function taoDua({ kho, may }) {
     const p = await canPhong(id, true), h = await motHs(id, ma);
     if (p.kieu !== 'thanh' || !p.gv || !h) return { bang: null };   /* giáo viên chơi thử: không ghi */
     const giay = Math.max(0, (Date.now() - Date.parse(p.tao_luc)) / 1000);
-    xp = Math.max(0, Math.min(Math.round(Number(xp) || 0), Math.ceil((h.dung + Math.max(0, h.dung - 10) + Math.max(0, h.dung - 20) + 5 * giay / 10) * 6)));
+    xp = Math.max(0, Math.min(Math.round(Number(xp) || 0), Math.ceil((h.dung + Math.max(0, h.dung - 10) + Math.max(0, h.dung - 20) + 3 * giay / 5) * 6)));
     ha = Math.max(0, Math.min(Math.round(Number(ha) || 0), Math.floor(xp / 10)));
     const duong = 'tt_diem?lop=' + eq(p.gv) + '&ma=' + eq(ma);
     const cu = (await doc(duong + '&select=xp'))[0];
