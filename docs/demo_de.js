@@ -254,7 +254,7 @@
   window.DEMO_CALL = function (fn, a) {
     if (fn === 'modQuaXem') return kq();
     if (fn === 'modQuaNhan') { Q.nhan[a[1]] = Q.nhan[a[1]] || gio; return kq(); }
-    if (fn === 'modQuaDungVe') { if (hoc) return Promise.reject(new Error('Hôm nay là ngày học, nộp trong hôm nay vẫn đúng hạn. Vé mở từ ngày mai.')); Q.dung.push({ lop: a[1], buoi: '2027-01-12', luc: gio }); return kq(); }
+    if (fn === 'modQuaDungVe') { if (hoc) return Promise.reject(new Error('Hôm nay em có buổi học: từ 12 giờ trưa vé pass bị khoá, ngày mai mở lại.')); Q.dung.push({ lop: a[1], buoi: '2027-01-12', luc: gio }); return kq(); }
     if (fn === 'gvQuaDs' || fn === 'gvQuaGui') {
       if (fn === 'gvQuaGui') Q.gui[a[2]] = a[3] ? gio : '';
       return Promise.resolve({ tatCa: true, qua: [{ ma: 'HS0001', hoTen: 'Nguyễn Bảo Châu', lop: 'Lý 8ONL1', cap: 5, ten: '1 cốc trà sữa', tien: 35000, luc: gio, gui: Q.gui[5] || '', gv: Q.gui[5] ? 'Cô My' : '' },

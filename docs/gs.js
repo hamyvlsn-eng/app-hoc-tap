@@ -7784,8 +7784,9 @@ var QUA_MOC = [
 function quaThu_(ngay) { return new Date(ngay + 'T00:00:00Z').getUTCDay(); }
 
 /** Lịch học từng lớp của 1 em, đoán từ ngày điểm danh trên Sheet lớp (mỗi lớp 1 buổi/tuần). Hàm thuần.
- *  hocTap: [{lop, thang:'yyyy-MM', chiTiet:{dd:[{ngay:'8'}]}}] → [{lop, cuoi:'yyyy-MM-dd', thu, homNayHoc}] */
-function quaLich_(lops, hocTap, homNay) {
+ *  hocTap: [{lop, thang:'yyyy-MM', chiTiet:{dd:[{ngay:'8'}]}}], gio 'HH:mm' → [{lop, cuoi: buổi gần nhất TRƯỚC hôm nay, thu, homNayHoc: đúng thứ học và đã từ 12 giờ trưa (khoá vé)}] */
+var QUA_GIO_KHOA = '12:00';
+function quaLich_(lops, hocTap, homNay, gio) {
   return (lops || []).map(function (lop) {
     var cuoi = '';
     (hocTap || []).forEach(function (h) {
@@ -7794,19 +7795,19 @@ function quaLich_(lops, hocTap, homNay) {
         var d = Number(x && x.ngay);
         if (!(d >= 1 && d <= 31)) return;
         var ngay = h.thang + '-' + ('0' + d).slice(-2);
-        if (ngay <= homNay && ngay > cuoi) cuoi = ngay;
+        if (ngay < homNay && ngay > cuoi) cuoi = ngay;
       });
     });
     if (!cuoi) return { lop: lop, cuoi: '', thu: -1, homNayHoc: false };
     var thu = quaThu_(cuoi);
-    return { lop: lop, cuoi: cuoi, thu: thu, homNayHoc: quaThu_(homNay) === thu };
+    return { lop: lop, cuoi: cuoi, thu: thu, homNayHoc: quaThu_(homNay) === thu && String(gio || '') >= QUA_GIO_KHOA };
   });
 }
 
 function quaHs_(token) {
   var hs = auth_(token), hn = homNay_(), e = expCuaHs_(hs.ma), lops = hs.lops && hs.lops.length ? hs.lops : [hs.lop];
   return { ma: hs.ma, hoTen: hs.hoTen, lops: lops, tong: e.tong, cap: capTuExp_(e.tong).cap, homNay: hn, gio: gioNay_(),
-    lich: quaLich_(lops, hocTapCuaHs_(hs.ma), hn), moc: QUA_MOC };
+    lich: quaLich_(lops, hocTapCuaHs_(hs.ma), hn, gioNay_().slice(11, 16)), moc: QUA_MOC };
 }
 
 /** Học sinh giáo viên phụ trách → { ten, tatCa, hs: { ma: { hoTen, lop } } } */

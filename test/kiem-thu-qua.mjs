@@ -14,12 +14,14 @@ const { quaLich_, QUA_MOC } = mod.exports;
 const ht = [{ lop: 'Lý 6ONL1', thang: '2026-12', chiTiet: { dd: [{ ngay: '1' }, { ngay: '8' }, { ngay: '15' }, { ngay: '22' }, { ngay: '29' }] } },
   { lop: 'Lý 6ONL1', thang: '2026-11', chiTiet: { dd: [{ ngay: '24' }] } },
   { lop: 'Hoá Sinh 6ONL1', thang: '2026-12', chiTiet: { dd: [{ ngay: '5' }, { ngay: 'x' }, { ngay: '19' }] } }];
-let l = quaLich_(['Lý 6ONL1', 'Hoá Sinh 6ONL1', 'Lớp mới'], ht, '2026-12-27');
-that(l[0].cuoi === '2026-12-22' && l[0].thu === 2 && !l[0].homNayHoc, 'buổi gần nhất chưa tính ngày sau hôm nay ' + JSON.stringify(l[0]));
+let l = quaLich_(['Lý 6ONL1', 'Hoá Sinh 6ONL1', 'Lớp mới'], ht, '2026-12-27', '20:00');
+that(l[0].cuoi === "2026-12-22" && l[0].thu === 2 && !l[0].homNayHoc, 'buổi gần nhất chưa tính ngày sau hôm nay ' + JSON.stringify(l[0]));
 that(l[1].cuoi === '2026-12-19' && l[1].thu === 6, 'bỏ ngày lạ ' + JSON.stringify(l[1]));
 that(l[2].cuoi === '' && l[2].homNayHoc === false, 'lớp chưa có điểm danh thì không khoá');
-that(quaLich_(['Lý 6ONL1'], ht, '2026-12-29')[0].homNayHoc === true, 'đúng thứ học thì là ngày học');
-that(quaLich_(['Lý 6ONL1'], ht, '2026-12-30')[0].homNayHoc === false, 'hôm sau buổi học không khoá');
+that(quaLich_(['Lý 6ONL1'], ht, '2026-12-29', '12:00')[0].homNayHoc === true, 'ngày học từ 12 giờ trưa thì khoá');
+that(quaLich_(['Lý 6ONL1'], ht, '2026-12-29', '11:59')[0].homNayHoc === false, 'ngày học trước 12 giờ trưa vẫn dùng được');
+that(quaLich_(['Lý 6ONL1'], ht, '2026-12-29', '20:00')[0].cuoi === '2026-12-22', 'vé dùng cho buổi trước hôm nay, kể cả khi Sheet đã ghi buổi hôm nay');
+that(quaLich_(['Lý 6ONL1'], ht, '2026-12-30', '20:00')[0].homNayHoc === false && quaLich_(['Lý 6ONL1'], ht, '2026-12-30', '20:00')[0].cuoi === '2026-12-29', 'hôm sau buổi học không khoá, vé cho buổi hôm qua');
 that(quaVeCon(QUA_MOC, {}, []) === 0 && quaVeCon(QUA_MOC, { 3: 'x' }, []) === 1 && quaVeCon(QUA_MOC, { 3: 'x' }, [{}]) === 0, 'đếm vé');
 that(QUA_MOC.map(m => m.cap).join() === '2,3,4,5,7,9', 'các mốc quà');
 
@@ -50,7 +52,7 @@ that(!!t4 && (await v('modQuaNhan', [hsTk, 5])).moc.find(m => m.cap === 5).nhan 
 /* vé pass */
 const lop = x.lich[0] && x.lich[0].lop;
 const d1 = await goi('modQuaDungVe', [hsTk, lop]);
-if (x.lich[0] && x.lich[0].homNayHoc) that(!d1.ok && /ngày học/.test(d1.error), 'ngày học không dùng được vé');
+if (x.lich[0] && x.lich[0].homNayHoc) that(!d1.ok && /12 giờ trưa/.test(d1.error), 'ngày học không dùng được vé');
 else {
   that(d1.ok && d1.v.ve.con === 0 && d1.v.ve.dung.length === 1, 'dùng vé ' + JSON.stringify(d1));
   const d2 = await goi('modQuaDungVe', [hsTk, lop]);

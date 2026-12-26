@@ -2412,6 +2412,9 @@ html.av-mo{overflow:hidden}
 #avHop .av-the{width:min(340px,100%);text-align:center;box-sizing:border-box}#avHop p{margin:6px 0 0;font-size:13px;color:var(--muted)}
 #avBao{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;width:max-content;max-width:92%;box-sizing:border-box;text-align:center}#avBao.mo{opacity:1}
 /* thẻ ở tab Tôi, ảnh tròn ở Xếp hạng + ô lớp */
+#avThe{display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:12px}
+#avThe .av-anhnho{width:84px;height:84px;border-radius:20px;background:var(--primary-soft);flex:none;object-fit:cover}
+.av-di{width:38px;height:38px;border-radius:50%;border:0;background:var(--primary);color:var(--primary-ink);font-size:24px;line-height:1;padding:0 0 4px 2px;flex:none;cursor:pointer}
 .dl-lv.av-co{overflow:hidden;border-radius:50%}.dl-lv img.av-tron{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 /* hiệu ứng chuyển động nhẹ */
 .av-hx{transform-box:fill-box;transform-origin:50% 50%}
@@ -2428,16 +2431,6 @@ html.av-mo{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.av-hx,.av-vong,.av-dung{animation:none!important}}
 @media(max-width:759px){.av-cong:not([hidden]){display:flex;overflow-x:auto;scrollbar-width:none;margin:6px -16px 0;padding:0 16px 2px}.av-cong::-webkit-scrollbar{display:none}.av-cong button{flex:none;padding:8px 13px;min-height:40px}.av-duoi .av-hang{margin:6px 0 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.av-duoi .av-hang .av-chip{flex:none}}
 @media(min-width:760px){.av-cong button:last-child{grid-column:span 4}}
-
-/* linh vật ở tab Tôi mặc luôn đồ đang dùng */
-.lv-big.av-to{width:136px;height:136px}
-@media(min-width:760px){.lv-big.av-to{width:180px;height:180px}}
-.lv-big.av-nha>.evfx,.lv-big.av-nha>.sky,.lv-big.av-nha>.sphat{display:none}
-.lv-big .av-nhaS{height:100%;border-radius:22px}
-.evbig.jump .av-nhaS{animation:evJump .7s ease-out}
-@media(prefers-reduced-motion:reduce){.evbig.jump .av-nhaS{animation:none}}
-#avGd{color:var(--primary);border-color:var(--primary);font-weight:700}
-.av-so{white-space:nowrap;margin-left:4px;color:var(--ink)}.av-so .av-xu{margin-right:3px}
 /* mod_zzzzdua.css */
 /* ---------- Đua xe cả lớp (tiền tố dx-) ---------- */
 .dx-moi{display:flex;align-items:center;gap:12px;margin:0 0 12px;border:2px solid var(--gold)}
@@ -11982,7 +11975,7 @@ function xhmVe_(d) {
 }
 onHook('xep_hang', xhmVe_);
 /* ---------- Avatar & Vàng (tiền tố av-) — chỉ bản beta. Máy chủ: avatar.mjs + ModAvatar.gs. Ảnh: anh/av/*.webp ----------
-   Một màn "Chỉnh sửa giao diện" (linh vật + tủ đồ + cửa hàng chung một chỗ, cô chốt 27/12) mở từ nút cạnh Đổi linh vật ở tab Tôi, linh vật ở đó mặc luôn đồ đang dùng; ảnh nhỏ thay linh vật ở Xếp hạng và ô lớp.
+   Một màn "Chỉnh sửa giao diện" (linh vật + tủ đồ + cửa hàng chung một chỗ, cô chốt 27/12) mở từ thẻ ở tab Tôi; ảnh nhỏ thay linh vật ở Xếp hạng và ô lớp.
    Chạm món đồ = chỉ di chuyển; xoay + phóng to = nút xanh góc phải khung (cô chốt 27/12/2026). */
 var AV_MO = LA_BETA;
 var AV = (function () {
@@ -12111,20 +12104,20 @@ var AV = (function () {
   }
 
   /* ---------- Đồ cử động theo linh vật ---------- */
-  var TD = null, TN = null, KHUNG = 0;   /* TD: màn chỉnh, TN: linh vật ở tab Tôi */
+  var TD = null, KHUNG = 0;
   function san() { return $('avSan'); }
   function ma(g) { var m = g.getCTM(); return new DOMMatrix([m.a, m.b, m.c, m.d, m.e, m.f]); }
-  function ganTheo(s) {
-    var ev = s.querySelector('.av-lv .ev'), T; if (!ev) return null;
+  function ganTheo() {
+    var s = san(), ev = s.querySelector('.av-lv .ev'); TD = null; if (!ev) return;
     var than = ev.querySelector('.pt-all'), mat = ev.querySelector('.lv-mat'), dau = mat ? mat.parentNode : ev.querySelector('.lv-dau') || than, cc = [], g = dau, el, c0 = {};
     while (g && g !== than && g.classList) { if (g.classList.contains('lv-cc')) cc.push(g); g = g.parentNode; }
     if (cc.length > 1) than = cc[cc.length - 1];
     el = than ? { dau: dau, than: than } : null;
     if (el) { s.classList.add('av-yen'); c0 = { dau: ma(dau), than: ma(than) }; s.classList.remove('av-yen'); }
-    T = { s: s, ev: ev, el: el, c0: c0, lop: [].slice.call(s.querySelectorAll('.av-theo')) }; theo(T); return T;
+    TD = { ev: ev, el: el, c0: c0, lop: [].slice.call(s.querySelectorAll('.av-theo')) }; theo();
   }
-  function theo(TD) {
-    var s = TD && TD.s; if (!s || !TD.ev.isConnected || !s.offsetWidth) return;
+  function theo() {
+    var s = san(); if (!s || !TD || !TD.ev.isConnected || !s.offsetWidth) return;
     var w = s.clientWidth, x = w * .1, y = w * .14, k = {};
     try {
       if (TD.el) ['dau', 'than'].forEach(function (n) { k[n] = new DOMMatrix().translate(x, y).multiply(ma(TD.el[n])).multiply(TD.c0[n].inverse()).translate(-x, -y).toString(); });
@@ -12135,12 +12128,7 @@ var AV = (function () {
     } catch (e) { return; }
     TD.lop.forEach(function (l) { var n = l.dataset.theo; if (n) l.style.transform = k[n]; });
   }
-  function lap() {   /* mở màn chỉnh thì chỉ chạy màn chỉnh; ở tab Tôi thì chạy khi linh vật đang nằm trong màn hình */
-    if ($('avMan')) theo(TD);
-    else if (TN && TN.ev.isConnected) { var h = TN.s.getBoundingClientRect(); if (h.bottom > 0 && h.top < innerHeight) theo(TN); }
-    else { TN = null; KHUNG = 0; return; }
-    KHUNG = requestAnimationFrame(lap);
-  }
+  function lap() { if (!$('avMan')) { KHUNG = 0; return; } theo(); KHUNG = requestAnimationFrame(lap); }
 
   /* ---------- Màn chính ---------- */
   function khung() {
@@ -12148,8 +12136,8 @@ var AV = (function () {
     return '<div class="av-theo" data-theo="' + THEO[M[U.chon].loai] + '"><div id="avKhung" class="' + (v.x + v.w / 2 > 87 ? 'trai ' : '') + (v.y + v.w / 2 > 87 ? 'len' : '') + '" style="left:' + v.x + '%;top:' + v.y + '%;width:' + v.w + '%;height:' + v.w + '%;transform:translate(-50%,-50%) rotate(' + v.r + 'deg)"><b id="avKeo" aria-label="Xoay và phóng to">⤡</b></div></div>';
   }
   function coChon() { return U.chon && A.ds.indexOf(U.chon) >= 0; }
-  function capKhung() { var s = san(), c = $('avKhung'); if (c) c.parentNode.remove(); if (coChon()) s.insertAdjacentHTML('beforeend', khung()); if (TD) TD.lop = [].slice.call(s.querySelectorAll('.av-theo')); theo(TD); veCong(); }
-  function veSan() { san().innerHTML = canh(A, true); TD = ganTheo(san()); capKhung(); veNho(); }
+  function capKhung() { var s = san(), c = $('avKhung'); if (c) c.parentNode.remove(); if (coChon()) s.insertAdjacentHTML('beforeend', khung()); if (TD) TD.lop = [].slice.call(s.querySelectorAll('.av-theo')); theo(); veCong(); }
+  function veSan() { san().innerHTML = canh(A, true); ganTheo(); capKhung(); veNho(); }
   function veCong() {
     var co = coChon(); $('avCong').hidden = !co; $('avTen').textContent = co ? M[U.chon].ten : A.ds.length > 1 ? 'Chạm vào món đồ trên hình để di chuyển' : 'Chọn đồ bên dưới để mặc cho linh vật';
     $('avHoan').disabled = !U.ls.length; $('avLuu').disabled = U.ban || !U.doi; $('avLuu').textContent = U.ban ? 'Đang lưu…' : U.doi ? 'Lưu avatar' : 'Đã lưu ✓';
@@ -12315,29 +12303,21 @@ var AV = (function () {
       o.onclick = bam; ganKeo(); ve(); if (!KHUNG) lap();
     }).catch(function (e) { o.innerHTML = '<p class="av-cho">Chưa mở được: ' + esc(e.message || e) + '</p><p style="text-align:center"><button type="button" class="av-chip" data-thoat="1">Quay lại</button></p>'; o.onclick = function (ev) { if (ev.target.closest('[data-thoat]')) thoat(); }; });
   }
-  function thoat() { if (U.doi && A) { luu(true); D.mac = dongGoi(); } var o = $('avMan'); if (o) o.remove(); document.documentElement.classList.remove('av-mo'); if (U.lvMoi && S.tab === 'toi' && !S.de && typeof window.ve === 'function') { U.lvMoi = false; window.ve(); } else veThe(); }
+  function thoat() { if (U.doi && A) luu(true); var o = $('avMan'); if (o) o.remove(); document.documentElement.classList.remove('av-mo'); if (U.lvMoi && S.tab === 'toi' && !S.de && typeof window.ve === 'function') { U.lvMoi = false; window.ve(); } else veThe(); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('avMan')) { if ($('avHop') && $('avHop').classList.contains('mo')) dongHop(); else thoat(); } });
 
-  /* ---------- Thẻ linh vật ở tab Tôi: nút cạnh "Đổi linh vật", linh vật mặc luôn đồ đang dùng (cô chốt 27/12, bỏ thẻ riêng) ---------- */
+  /* ---------- Thẻ ở tab Tôi ---------- */
   function veThe() {
-    var dl = $('lvDoi'), big = $('lvBig'); if (!AV_MO || !dl || !big || !S.data || !lvCuaEm()) return;
-    dl.onclick = function () { mo('lv'); };
-    big.classList.add('av-to');
-    var n = $('avGd'); if (!n) { n = document.createElement('button'); n.type = 'button'; n.id = 'avGd'; n.className = 'lv-doi'; dl.insertAdjacentElement('afterend', n); dl.insertAdjacentText('afterend', ' '); }
-    n.onclick = function () { mo('mu'); };
-    var chu = function () { n.innerHTML = '🎨 Chỉnh sửa giao diện' + (D && D.cua === S.data.hs.ma ? ' <span class="av-so"><i class="av-xu"></i>' + D.vang + '</span>' : ''); };
-    var xong = function () { chu(); choLv().then(function () { if (big.isConnected && !$('avMan')) macNha(big); }).catch(function () { }); };
-    if (D && D.cua === S.data.hs.ma) xong(); else chu();
-    xem().then(function () { if (big.isConnected) xong(); }).catch(function () { });
-  }
-  function macNha(big) {
-    var b = bo(lvCuaEm(), lvMuc(S.data.cap.cap), D.mac), cu = big.querySelector('.av-nhaS'), key;
-    b.ds = b.ds.filter(function (i) { return i === 'pet' || co(i); }); if (!co(b.nen)) b.nen = 'nTron';
-    key = JSON.stringify(b); if (cu && cu.k === key) return;
-    if (cu) cu.remove(); TN = null;
-    var mac = b.ds.length > 1 || b.nen !== 'nTron'; big.classList.toggle('av-nha', mac); if (!mac) return;
-    var s = document.createElement('div'); s.className = 'av-san av-nhaS'; s.k = key; s.innerHTML = canh(b, true); big.insertBefore(s, big.firstChild);
-    TN = ganTheo(s); if (!KHUNG) lap();
+    var dl = $('lvDoi'); if (AV_MO && dl && lvCuaEm()) dl.onclick = function () { mo('lv'); };   /* nút Đổi linh vật cũ cũng mở màn này */
+    var o = $('slot-toi-top'); if (!AV_MO || !o || !S.data || !lvCuaEm()) return;
+    var t = $('avThe'); if (!t) { t = document.createElement('div'); t.id = 'avThe'; t.className = 'card'; o.appendChild(t); }
+    var xong = function () {
+      t.innerHTML = '<img alt="" class="av-anhnho"><div class="sp"><b>Chỉnh sửa giao diện</b><div class="muted small"><i class="av-xu"></i><b>' + D.vang + '</b> vàng · hôm nay +' + D.hom + '/' + D.tran + '</div><div class="muted small">Đổi linh vật, mặc đồ, mua đồ mới</div></div><button type="button" class="av-di" aria-label="Mở chỉnh sửa giao diện">›</button>';
+      t.onclick = function () { mo(); };
+      choLv().then(function () { return nho(lvCuaEm(), lvMuc(S.data.cap.cap), chuan(D.mac)); }).then(function (u) { var i = t.querySelector('img'); if (i) i.src = u; }).catch(function () { });
+    };
+    if (D && D.cua === S.data.hs.ma) xong();
+    xem().then(function () { if (t.isConnected) xong(); }).catch(function () { if (!D) t.remove(); });
   }
 
   /* ---------- Avatar các bạn: Xếp hạng + ô lớp ---------- */
@@ -12897,7 +12877,7 @@ var QUA = (function () {
       ve = '<div class="qua-vehop"><div class="qua-vehd"><span class="qua-veic">' + SVG.ve + '</span><div><b>Vé pass BTVN · ' + D.ve.con + '</b><small>Nộp BTVN muộn tới trước buổi học sau nữa mà không bị trừ điểm</small></div></div>' +
         (D.ve.con > 0 ? lich.map(function (l, i) {
           var ten = l.lop && lich.length > 1 ? ' · ' + esc(l.lop) : '';
-          return l.homNayHoc ? '<div class="qua-vedong"><button type="button" class="qua-nut nho" disabled>Đang khoá' + ten + '</button><small>Hôm nay là ngày học, nộp trong hôm nay vẫn đúng hạn. Vé mở từ ngày mai.</small></div>'
+          return l.homNayHoc ? '<div class="qua-vedong"><button type="button" class="qua-nut nho" disabled>Đang khoá' + ten + '</button><small>Hôm nay em có buổi học: từ 12 giờ trưa vé bị khoá, ngày mai mở lại.</small></div>'
             : '<button type="button" class="qua-nut nho vang" data-ve="' + i + '">Dùng vé' + ten + '</button>';
         }).join('') : '') +
         (D.ve.dung.length ? '<div class="qua-vecu">Đã dùng: ' + D.ve.dung.map(function (x) { return esc(x.lop) + (x.buoi ? ' (BTVN buổi ' + ngay(x.buoi) + ')' : ''); }).join('; ') + '</div>' : '') + '</div>';
