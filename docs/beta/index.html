@@ -2239,6 +2239,7 @@ html:not([data-theme=light]) .tq-ly span{background:rgba(251,191,36,.14);color:#
 .tq-hs-nd .do,.tq-so .do{color:#dc2626}
 .tq-hs-nd em.do{font-style:normal}
 .tq-mon{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.tq-nhac{margin-top:10px}
 /* mod_zzzhieuung.css */
 /* ===== Hiệu ứng mượt kiểu app (không đổi giao diện): bấm co nhẹ, hộp trượt lên, thông báo nảy, đổi tab trượt vào ===== */
 button,.btn,.chip,.gv-o{transition:transform .22s cubic-bezier(.3,1.5,.6,1),background-color .2s,box-shadow .2s}
@@ -7167,6 +7168,13 @@ function gvVeMan_(id) {
 
 
 /* ---------- Nhắc việc sau buổi học (đầu trang Lớp) ---------- */
+/** Mở màn nhập chat Zoom đúng lớp, đúng buổi (kể cả khi lần trước đang để ở Quiz). */
+function gvMoZoomBuoi_(lop, ngay) {
+  var gon = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ''); };
+  GVS.lop = (GVS.lops || []).filter(function (l) { return gon(l) === gon(lop); })[0] || lop;
+  luu('gvLopChon', GVS.lop); GVS.du = null; GVS.chon = {}; GVS.ls = null; GVS.zoom = null; GVS.zNgayNhac = ngay;
+  GVS.cdLoai = 'zoom'; luu('gvCdLoai', 'zoom'); gvVao_('zoom');
+}
 var GV_THU = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 function gvNapNhac_() {
   var o = $('gvNhac'); if (!o) return;
@@ -7201,7 +7209,7 @@ function gvVeNhac_(r0) {
     this.remove();
   };
   Array.prototype.forEach.call(o.querySelectorAll('[data-nv-zoom]'), function (b) {
-    b.onclick = function () { GVS.lop = b.getAttribute('data-nv-zoom'); GVS.zNgayNhac = b.getAttribute('data-ngay') || ''; GVS.zoom = null; gvVao_('zoom'); };
+    b.onclick = function () { gvMoZoomBuoi_(b.getAttribute('data-nv-zoom'), b.getAttribute('data-ngay') || ''); };
   });
   Array.prototype.forEach.call(o.querySelectorAll('[data-nv-bo]'), function (b) {
     b.onclick = function () {
@@ -11425,7 +11433,8 @@ function tqVe_() {
     var viec = [];
     if (r.viec.khieuNai) viec.push('<button class="tq-viec" data-di="man:de">⚑ <b>' + r.viec.khieuNai + '</b> khiếu nại chờ trả lời</button>');
     if (NV_MO && r.viec.voCho) viec.push('<button class="tq-viec" data-di="man:nopvo">📸 <b>' + r.viec.voCho + '</b> bài nộp chờ duyệt</button>');
-    h += '<div class="sec"><h3>Việc cần làm</h3></div>' + (viec.length ? '<div class="tq-viecs">' + viec.join('') + '</div>' : '<div class="card tq-ok">✅ Không có việc gì đang chờ.</div>');
+    h += '<div class="sec"><h3>Việc cần làm</h3></div>' + (viec.length ? '<div class="tq-viecs">' + viec.join('') + '</div>' : '') +
+      '<div id="tqNhac" data-co="' + (viec.length ? 1 : 0) + '"><div class="card muted small">Đang xem các buổi đã học…</div></div>';
     h += '<div class="sec"><h3>Tuần này</h3><span>từ ' + tqNgay_(r.dauTuan) + '</span></div><div class="tq-so">' +
       '<div><b>' + r.tuan.hsLuyen + '<small>/' + r.tuan.siSo + '</small></b><span>em đã luyện đề</span></div>' +
       '<div><b>' + tqSo_(r.tuan.luot) + '</b><span>lượt luyện đề</span></div>' +
@@ -11449,6 +11458,7 @@ function tqVe_() {
     }).join('') + (r.chuY.length > 12 ? '<button class="gv-nut tq-them" id="tqThem">Xem thêm ' + (r.chuY.length - 12) + ' em</button>' : '') + '</div>';
     h += '<p class="foot">Cần chú ý: quá ' + 3 + ' ngày chưa luyện đề, rời bài từ 3 lần trong 7 ngày, cảnh báo tháng này từ Sheet lớp (vắng, BTVN, vở…).</p>';
     $('tqNd').innerHTML = h;
+    tqNapNhac_();
     Array.prototype.forEach.call(app.querySelectorAll('[data-di]'), function (b) { b.onclick = function () { gvVao_(b.dataset.di); }; });
     Array.prototype.forEach.call(app.querySelectorAll('[data-lop]'), function (b) {
       b.onclick = function () { GVS.lop = b.dataset.lop; luu('gvLopChon', GVS.lop); GVS.du = null; GVS.chon = {}; GVS.zoom = null; GVS.ls = null; gvVao_('lop'); };
@@ -11456,6 +11466,42 @@ function tqVe_() {
     Array.prototype.forEach.call(app.querySelectorAll('#tqNd [data-hs]'), function (b) { b.onclick = function () { tqMoHoSo_(b.dataset.hs, b.querySelector('b').textContent); }; });
     if ($('tqThem')) $('tqThem').onclick = function () { Array.prototype.forEach.call(app.querySelectorAll('.tq-an'), function (x) { x.classList.remove('tq-an'); }); this.remove(); };
   }).catch(function (e) { if ($('tqNd')) $('tqNd').innerHTML = '<div class="warn">' + esc(e.message || e) + '</div>'; });
+}
+
+/* ===== Buổi đã học chưa nhập chat Zoom / BTVN (dùng lại gvNhacViec của màn Lớp) ===== */
+function tqNapNhac_() {
+  if (GVS.nhac && Date.now() - GVS.nhac.luc < 120000) { tqVeNhac_(); return; }
+  call('gvNhacViec', [tqTk_()]).then(function (r) { GVS.nhac = { r: r, luc: Date.now() }; tqVeNhac_(); })
+    .catch(function () { if ($('tqNhac')) $('tqNhac').innerHTML = '<div class="warn">Chưa tải được danh sách buổi còn thiếu. Mở lại Tổng quan để thử lại.</div>'; });
+}
+function tqVeNhac_() {
+  var o = $('tqNhac'); if (!o || !GVS.nhac) return;
+  var r = GVS.nhac.r, ds = r.viec || [], coKhac = o.getAttribute('data-co') === '1';
+  if (!ds.length) { o.innerHTML = coKhac ? '' : '<div class="card tq-ok">✅ Không có việc gì đang chờ.</div>'; return; }
+  o.innerHTML = '<div class="gv-nhac tq-nhac"><div class="gv-nhac-dau">🔔 <b>Buổi đã học còn thiếu</b><span>' + ds.length + '</span></div>' +
+    ds.map(function (v, i) {
+      var z = v.loai === 'zoom', chu = '<b>' + esc(v.lop) + ' · ' + GV_THU[v.thu] + ' ' + tqNgay_(v.ngay) + '</b><small>' + (z ? '💬 Chưa up đoạn chat Zoom' : '📚 Chưa up BTVN') + ' · buổi ' + v.buoi + '</small>';
+      var mo = z ? '<button class="gv-nut" data-tq-zoom="' + i + '">💬 Up chat</button>' : '<a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Up BTVN ↗</a>';
+      return '<div class="gv-nhac-dong' + (i >= 6 ? ' an' : '') + '"><div class="sp">' + chu + '</div><div class="gv-nhac-nut">' + mo +
+        '<button class="gv-nut phu" data-tq-bo="' + i + '">Không có ' + (z ? 'Zoom' : 'BTVN') + '</button></div></div>';
+    }).join('') + (ds.length > 6 ? '<button class="gv-nhac-them" id="tqNhacThem">Xem thêm ' + (ds.length - 6) + ' việc ▾</button>' : '') + '</div>';
+  if ($('tqNhacThem')) $('tqNhacThem').onclick = function () {
+    Array.prototype.forEach.call(o.querySelectorAll('.gv-nhac-dong.an'), function (x) { x.classList.remove('an'); }); this.remove();
+  };
+  Array.prototype.forEach.call(o.querySelectorAll('[data-tq-zoom]'), function (b) {
+    b.onclick = function () { var v = ds[Number(b.getAttribute('data-tq-zoom'))]; gvMoZoomBuoi_(v.lop, v.ngay); };
+  });
+  Array.prototype.forEach.call(o.querySelectorAll('[data-tq-bo]'), function (b) {
+    b.onclick = function () {
+      var v = ds[Number(b.getAttribute('data-tq-bo'))], gc = v.loai === 'zoom' ? 'Không có Zoom' : 'Không có BTVN';
+      if (!confirm('Tắt nhắc ' + v.lop + ' ngày ' + tqNgay_(v.ngay) + ' (' + gc + ')?')) return;
+      b.disabled = true;
+      call('gvNhacBo', [tqTk_(), v.khoa, gc]).then(function () {
+        if (GVS.nhac) GVS.nhac.r.viec = GVS.nhac.r.viec.filter(function (x) { return x.khoa !== v.khoa; });
+        tqVeNhac_(); toast('Đã ghi: ' + gc);
+      }).catch(function (e) { b.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
+    };
+  });
 }
 
 /* ===== Hồ sơ học sinh ===== */
