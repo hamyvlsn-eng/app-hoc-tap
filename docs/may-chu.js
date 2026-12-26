@@ -863,7 +863,7 @@ function taoNopVo({ kho, may, khoaAi, khoaClaude, goiFetch }) {
    - Học sinh ảo (chỉ phòng thử): modDuaAoVao [id, khoá GV, số thứ tự] */
 
 const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao))$/;
-const DUA_PHAT = 3000, DUA_TOI_THIEU = 700, DUA_COT = 'id,lop,gv,khoa_gv,trang_thai,chuong,phut,vach,het,con_lai,thu,cong,luu,tao_luc';
+const DUA_PHAT = 3000, DUA_TOI_THIEU = 700, DUA_COT = 'id,lop,gv,khoa_gv,trang_thai,chuong,phut,vach,het,con_lai,thu,cong,luu,tao_luc,muon,hien_da,ds,moi_ra';
 
 function taoDua({ kho, may }) {
   const eq = v => 'eq.' + encodeURIComponent(v);
@@ -907,6 +907,31 @@ function taoDua({ kho, may }) {
       hs: xep(await dsHs(p.id)).map(h => ({ ma: h.ma, ten: h.ten, lv: h.linh_vat, tien: h.tien, so: h.so, dung: h.dung, xong: h.xong == null ? null : Number(h.xong) })) };
   }
 
+  /* màn giáo viên có thêm: ai trong lớp chưa vào, câu nào đang sai nhiều (học sinh không nhận 2 mục này) */
+  const demSai = new Map();
+  async function cauSai(p) {
+    const tl = [];
+    for (let tu = 0; ; tu += 1000) { const r = await doc('dua_tl?select=ma_cau,diem&phong=' + eq(p.id) + '&order=ma.asc,stt.asc&limit=1000&offset=' + tu); tl.push(...r); if (r.length < 1000) break; }
+    if (!tl.length) return [];
+    const dem = {};
+    tl.forEach(t => { const x = dem[t.ma_cau] || (dem[t.ma_cau] = { sai: 0, tong: 0 }); x.tong++; if (t.diem < 1) x.sai++; });
+    const ds = await cauCua(p.id);
+    return Object.keys(dem).filter(k => dem[k].sai).sort((a, b) => (dem[b].sai - dem[a].sai) || (dem[b].sai / dem[b].tong - dem[a].sai / dem[a].tong)).slice(0, 5).map(k => {
+      const c = ds.find(x => x.MaCau === k) || {};
+      let dapAn = String(c.DapAn || '');
+      if (c.Loai === 'TN') try { const o = JSON.parse(c.LuaChon)['ABCD'.indexOf(dapAn)]; if (o != null) dapAn += '. ' + o; } catch (e) { }
+      return { de: c.De || k, dapAn, sai: dem[k].sai, tong: dem[k].tong };
+    });
+  }
+  async function cangGv(p) {
+    const o = await cang(p), co = new Set(o.hs.map(h => h.ma));
+    o.muon = p.muon;
+    o.vang = (p.ds || []).filter(x => !co.has(x.ma)).map(x => x.ten);
+    o.siSo = (p.ds || []).length;
+    o.sai = p.trang_thai === 'cho' ? [] : await nho(demSai, p.id + p.trang_thai, p.trang_thai === 'xong' ? 500 : 3000, () => cauSai(p));
+    return o;
+  }
+
   /* thứ tự câu riêng từng em (ngồi cạnh nhau không trùng câu), hết vòng thì xáo lại */
   function chiSo(hat, n, so) {
     let h = 2166136261;
@@ -928,7 +953,8 @@ function taoDua({ kho, may }) {
     const k = id + '|' + ma;
     if (demVe.get(k) !== String(ve)) {
       const h = await motHs(id, ma);
-      if (!h || h.ve !== String(ve)) throw new Error('Em vào lại phòng nhé.');
+      if (!h) throw new Error(MOI_RA);   /* dòng của em đã bị xoá khỏi phòng */
+      if (h.ve !== String(ve)) throw new Error('Em vào lại phòng nhé.');
       demVe.set(k, h.ve);
       if (demVe.size > 500) demVe.delete(demVe.keys().next().value);
     }
@@ -939,6 +965,7 @@ function taoDua({ kho, may }) {
   let demCo = null;
   const hsTuToken = token => nho(demToken, String(token || ''), 10 * 60e3, async () => (await may.chay(G => G.duaHs_(token))).kq);
 
+  const MOI_RA = 'Thầy cô đã mời em ra khỏi phòng này.';
   async function vaoPhong(id, h) {
     const cu = await motHs(id, h.ma);
     if (cu) return cu.ve;
@@ -953,6 +980,7 @@ function taoDua({ kho, may }) {
     let p = await canPhong(id);
     if (tt(p) !== 'chay') p = await canPhong(id, true);
     const h = await motHs(id, ma), nay = Date.now();
+    if (!h) throw new Error(MOI_RA);
     if (tt(p) !== 'chay' || h.xong != null || h.so !== Number(stt)) return choHs(p, h);
     if (nay < Number(h.khoa_den) || (!h.ao && h.moc && nay - Number(h.moc) < DUA_TOI_THIEU)) return Object.assign(await choHs(p, h), { nhanh: true });
     const ds = await cauCua(id), c = ds[chiSo(id + ma, ds.length, h.so)];
@@ -968,7 +996,7 @@ function taoDua({ kho, may }) {
     if (!ghi || !ghi.length) return choHs(p, await motHs(id, ma));
     await them('dua_tl', [{ phong: id, ma, stt: h.so, ma_cau: c.MaCau, tra_loi: tl, diem, ms: h.moc ? Math.max(0, Math.min(3600e3, nay - Number(h.moc))) : 5000 }], '?on_conflict=phong,ma,stt');
     demHs.delete(id);
-    return Object.assign(await choHs(p, ghi[0]), { ketQua: { dung, tang, dapAn: dung ? '' : c.DapAn } });
+    return Object.assign(await choHs(p, ghi[0]), { ketQua: { dung, tang, dapAn: dung || p.hien_da === false ? '' : c.DapAn } });
   }
 
   async function ketThuc(token, id) {
@@ -993,7 +1021,7 @@ function taoDua({ kho, may }) {
       }
       quen(id); p = await canPhong(id, true);
     }
-    return Object.assign(await cang(p), { daLuu: luu });
+    return Object.assign(await cangGv(p), { daLuu: luu });
   }
 
   return async function (fn, args) {
@@ -1014,11 +1042,11 @@ function taoDua({ kho, may }) {
       demPhong.clear();
       const phut = Math.min(15, Math.max(1, Math.round(Number(o.phut) || 5))), vach = Math.min(30, Math.max(5, Math.round(Number(o.vach) || 15)));
       const id = ngauNhien(8), khoa = ngauNhien(20);
-      await them('dua_phong', [{ id, lop: de.lop, gv: de.gv, khoa_gv: khoa, chuong: de.nhan, phut, vach, con_lai: phut * 60000, thu: !!o.thu, cong: o.cong !== false, cau: de.cau }]);
+      await them('dua_phong', [{ id, lop: de.lop, gv: de.gv, khoa_gv: khoa, chuong: de.nhan, phut, vach, con_lai: phut * 60000, thu: !!o.thu, cong: o.cong !== false, muon: o.muon !== false, hien_da: o.hienDa !== false, ds: o.thu ? [] : de.ds, cau: de.cau }]);
       demCo = null;
       return { id, khoa };
     }
-    if (fn === 'gvDuaXem') return cang(await canGv(a, b));
+    if (fn === 'gvDuaXem') return cangGv(await canGv(a, b));
     if (fn === 'gvDuaLenh') {
       const p = await canGv(a, b), nay = Date.now();
       if (c === 'batdau' || c === 'tiep') {
@@ -1026,6 +1054,12 @@ function taoDua({ kho, may }) {
         if (c === 'batdau') await sua('dua_hs?phong=' + eq(a), { moc: nay });
       } else if (c === 'tam') {
         if (p.trang_thai === 'chay') await sua('dua_phong?id=' + eq(a), { trang_thai: 'tam', con_lai: conLai(p), het: null });
+      } else if (c === 'moi') {
+        if (p.trang_thai === 'cho' && d) {
+          await sua('dua_phong?id=' + eq(a), { moi_ra: [...(p.moi_ra || []), String(d)] });
+          await kho.bang('dua_hs?phong=' + eq(a) + '&ma=' + eq(d), { method: 'DELETE' });
+          demVe.delete(a + '|' + d);
+        }
       } else if (c === 'huy') {
         if (p.thu) await kho.bang('dua_phong?id=' + eq(a), { method: 'DELETE' });
         else await sua('dua_phong?id=' + eq(a), { trang_thai: 'xong', luu: true, het: null });
@@ -1033,7 +1067,7 @@ function taoDua({ kho, may }) {
         return { huy: true };
       }
       quen(a); demCo = null;
-      return cang(await canPhong(a, true));
+      return cangGv(await canPhong(a, true));
     }
     if (fn === 'gvDuaKetThuc') return ketThuc(a, b);
     if (fn === 'modDuaCo') {
@@ -1047,6 +1081,8 @@ function taoDua({ kho, may }) {
     if (fn === 'modDuaVao') {
       const h = await hsTuToken(a), p = await canPhong(b, true);
       if (p.thu || p.trang_thai === 'xong' || !h.lops.some(l => may.G.boDau_(l) === may.G.boDau_(p.lop))) throw new Error('Phòng này không mở cho em.');
+      if ((p.moi_ra || []).includes(h.ma)) throw new Error(MOI_RA);
+      if (p.muon === false && p.trang_thai !== 'cho' && !(await motHs(p.id, h.ma))) throw new Error('Ván đã bắt đầu, em chờ ván sau nhé.');
       const ve = await vaoPhong(p.id, h);
       return Object.assign(await choHs(p, await motHs(p.id, h.ma)), { ma: h.ma, ve });
     }
@@ -1058,7 +1094,12 @@ function taoDua({ kho, may }) {
       const ve = await vaoPhong(p.id, { ma, ten: 'Bạn ảo ' + so, ao: true });
       return { ma, ve };
     }
-    if (fn === 'modDuaXem') { await veHs(a, b, c); return choHs(await canPhong(a), await motHs(a, b)); }
+    if (fn === 'modDuaXem') {
+      await veHs(a, b, c);
+      const h = await motHs(a, b);
+      if (!h) throw new Error(MOI_RA);
+      return choHs(await canPhong(a), h);
+    }
     if (fn === 'modDuaTraLoi') return traLoi(a, b, c, d, e);
     return undefined;
   };

@@ -6839,7 +6839,10 @@ function duaDe_(token, lop, chuong) {
   var cau = chonCau_(bank, '', 40, Math.random).map(function (c) {
     return { MaCau: String(c.MaCau), Loai: c.Loai, De: c.De, LuaChon: c.LuaChon || '', DapAn: String(c.DapAn), Anh: c.Anh || '' };
   });
-  return { gv: a.ten, lop: lop, nhan: chuong || 'Các chương đã học', cau: cau };
+  var hsLop = ddHsLop_(lop), ten = {};
+  try { ten = ddTenHienThi_(hsLop, ddTenGoi_()); } catch (e) { }
+  var ds = hsLop.map(function (h) { return { ma: h.ma, ten: ten[h.ma] || ddSoDuoi_(h.hoTen) }; });
+  return { gv: a.ten, lop: lop, nhan: chuong || 'Các chương đã học', cau: cau, ds: ds };
 }
 
 /** Học sinh vào phòng: kiểm vé đăng nhập, lấy tên + linh vật. */
