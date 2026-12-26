@@ -2104,7 +2104,10 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
 .hu-vao>*{animation:hu-vao .36s cubic-bezier(.2,.9,.3,1) both}
 .hu-vao>*:nth-child(2){animation-delay:.03s}.hu-vao>*:nth-child(3){animation-delay:.06s}.hu-vao>*:nth-child(4){animation-delay:.09s}.hu-vao>*:nth-child(n+5){animation-delay:.12s}
 .hu-pop{animation:hu-pop .5s cubic-bezier(.3,1.8,.5,1)}
-[data-tn].on,[data-tn].chon,.de-ds1 [data-v].on,.ds .tf .on{animation:hu-nay .34s cubic-bezier(.3,1.7,.5,1)}
+/* chọn đáp án: khung đứng yên, chữ của đáp án được tô nổi và nảy lên khoảng 10% */
+.q-opt:active:not(:disabled){transform:scale(.985)}
+.q-opt.on .hu-chu{display:inline-block;font-weight:700;padding:0 .15em;border-radius:4px;background:linear-gradient(transparent 52%,color-mix(in srgb,var(--primary) 32%,transparent) 0);animation:hu-chu .36s ease-out}
+.de-ds1 [data-v].on,.ds .tf .on{animation:hu-chu .36s ease-out}
 .kqhero{animation:hu-phong .5s cubic-bezier(.2,1.4,.35,1)}
 @keyframes hu-mo{from{opacity:0}}
 @keyframes hu-len{from{transform:translateY(60%);opacity:.4}}
@@ -2112,14 +2115,15 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
 @keyframes hu-toast{from{transform:translate(-50%,40px) scale(.85);opacity:0}}
 @keyframes hu-vao{from{transform:translateY(14px);opacity:0}}
 @keyframes hu-pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes hu-chu{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1)}}
 @keyframes hu-nay{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){
   button,.btn,.chip,.gv-o{transition:none}
-  .gv-bk,.kn-ov,.kd-sua-ov,.nv-phu,.tb-hop,.gv-bk>*,.kn-ov>*,.kd-sua-ov>*,.nv-phu>*,.tb-hop>*,.toast,.hu-vao>*,.hu-pop,[data-tn].on,[data-tn].chon,.de-ds1 [data-v].on,.ds .tf .on,.kqhero{animation:none}
+  .gv-bk,.kn-ov,.kd-sua-ov,.nv-phu,.tb-hop,.gv-bk>*,.kn-ov>*,.kd-sua-ov>*,.nv-phu>*,.tb-hop>*,.toast,.hu-vao>*,.hu-pop,.q-opt.on .hu-chu,.de-ds1 [data-v].on,.ds .tf .on,.kqhero{animation:none}
 }
 /* mod_zzzthoat.css */
 /* Nút Đăng xuất cuối menu dọc: chỉ hiện ở máy tính (menu bên trái) */
-.nav-thoat{display:none}
+#nav .nav-thoat{display:none}
 @media (min-width:1100px){
   html.gdm #nav .nav-thoat{display:flex;position:absolute;left:14px;right:14px;bottom:20px;align-items:center;gap:12px;padding:12px 14px;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   html.gdm #nav .nav-thoat b{line-height:0;display:flex;align-items:center}
@@ -10985,11 +10989,21 @@ function huDiem_() {
     HU.diem[ma] = v;
   });
 }
-onHook('sau_ve', function () { huDoiTab_(); });
+function huChuDapAn_() {
+  Array.prototype.forEach.call(document.querySelectorAll('.q-opt.on'), function (b) {
+    if (b.querySelector('.hu-chu')) return;
+    var chu = Array.prototype.filter.call(b.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+    if (!chu.length) return;
+    var sp = document.createElement('span'); sp.className = 'hu-chu';
+    b.insertBefore(sp, chu[0]);
+    chu.forEach(function (n) { sp.appendChild(n); });
+  });
+}
+onHook('sau_ve', function () { huDoiTab_(); huChuDapAn_(); });
 (function () {
   var app = document.getElementById('app'); if (!app || !window.MutationObserver) return;
   var hen = 0;
-  new MutationObserver(function () { if (hen) return; hen = requestAnimationFrame(function () { hen = 0; huDoiTab_(); huDiem_(); }); }).observe(app, { childList: true, subtree: true });
+  new MutationObserver(function () { if (hen) return; hen = requestAnimationFrame(function () { hen = 0; huDoiTab_(); huDiem_(); huChuDapAn_(); }); }).observe(app, { childList: true, subtree: true });
 })();
 /* ===== Nút Đăng xuất ở cuối menu dọc bên trái (máy tính, giao diện mới) – cả học sinh và giáo viên ===== */
 function thoatGan_() {
