@@ -173,6 +173,20 @@
         { ma: 'HS3', ten: 'Lê Thu Hà', lop: 'Lớp mẫu', soLanLam: 0, diemCao: null, lanCuoi: '' }] }); }
     if (fn === 'gvGiaoDeThu') { window.__giao = GIAO.filter(function (x) { return x.ma !== a[1]; }); return Promise.resolve({ ok: true }); }
     if (fn === 'gvDoKhoTuDong') return Promise.resolve({ toiThieu: 10, tat: false, du: 14, chua: 37, dem: { 1: 5, 2: 4, 3: 3, 4: 1, 5: 1 }, kq: a[1] ? { doi: 3, xet: 14 } : null });
+    if (fn === 'gvTongQuan') return Promise.resolve({ ten: 'Hà My', homNay: '2026-12-27', dauTuan: '2026-12-21',
+      lop: [{ lop: 'Lớp mẫu', siSo: 9, daVao: 7, luyenTuan: 5, expTB: 640, chuY: 3, voCho: 2 }, { lop: 'Lớp 12A', siSo: 3, daVao: 3, luyenTuan: 1, expTB: 410, chuY: 1, voCho: 0 }],
+      chuY: [{ ma: 'HS100', hoTen: 'Nguyễn Văn An', lop: 'Lớp mẫu', vaoCuoi: '2026-12-20', ly: ['7 ngày chưa luyện đề', 'Vắng 1 buổi'] }, { ma: 'HS103', hoTen: 'Phạm Gia Hân', lop: 'Lớp mẫu', vaoCuoi: '2026-12-26', ly: ['Rời bài 4 lần trong 7 ngày'] }, { ma: 'HS107', hoTen: 'Ngô Bảo Châu', lop: 'Lớp mẫu', vaoCuoi: '', ly: ['BTVN dưới 50%', 'Vở thiếu 2 buổi'] }, { ma: 'HS110', hoTen: 'Lý Hải Đăng', lop: 'Lớp 12A', vaoCuoi: '2026-12-22', ly: ['4 ngày chưa luyện đề'] }],
+      soChuY: 4, top: [{ ma: 'HS101', hoTen: 'Trần Minh Anh', lop: 'Lớp mẫu', exp: 180, luot: 9 }, { ma: 'HS105', hoTen: 'Vũ Đức Minh', lop: 'Lớp mẫu', exp: 150, luot: 7 }, { ma: 'HS102', hoTen: 'Lê Quốc Bảo', lop: 'Lớp mẫu', exp: 95, luot: 4 }],
+      tuan: { luot: 34, thachDau: 6, hsLuyen: 6, siSo: 12 }, viec: { khieuNai: 2, voCho: 2 } });
+    if (fn === 'gvHoSoHs') return Promise.resolve({ ma: a[1], hoTen: 'Nguyễn Văn An', lops: ['Lớp mẫu'], vaoCuoi: '2026-12-20',
+      exp: { tong: 1240, cap: 4, thang: 281, chuoi: 3, luyenCuoi: '2026-12-20', hocTap: 600, luyen: 420, diemLop: 220, taTu: 0 },
+      hoc: [{ lop: 'Lớp mẫu', tt: { soBuoi: 4, coMat: 3, muon: 0, vang: 1, btvnTB: 75, vo: { dayDu: 2, sachDep: 1, thieu: 1, chuaNop: 0 }, tdTongKet: 'Nói chuyện nhiều: 1 lần', exp: { tong: 135 } },
+        dd: [{ n: 1, ngay: '7', v: 'x' }, { n: 2, ngay: '14', v: 'x' }, { n: 3, ngay: '21', v: 'v' }, { n: 4, ngay: '26', v: 'x' }],
+        vo: [{ n: 1, ngay: '2', v: 'Đầy đủ' }, { n: 2, ngay: '9', v: 'Đầy đủ, Vở sạch chữ đẹp' }, { n: 3, ngay: '16', v: 'Thiếu' }, { n: 4, ngay: '23', v: 'Đầy đủ (app)' }],
+        btvn: [{ n: 1, pt: 100, nx: '' }, { n: 2, pt: 50, nx: 'Thiếu bài 3' }], kt15: [{ n: 1, d: 7.5, nx: 'Khá' }], kt50: [] }],
+      nop: [{ lop: 'Lớp mẫu', ngay: '2026-12-26', loai: 'vo', tt: 'cho', tiLe: '', luc: '2026-12-26 21:10:00' }],
+      luyen: { tong: 23, tuan: 2, roi7: 1, ds: [{ luc: '2026-12-20 20:15:00', de: 'Chương V. Ánh sáng', soCau: 10, soDung: 8, exp: 25, roi: 0, giay: 540 }, { luc: '2026-12-19 21:02:00', de: 'Luyện đề 10 câu', soCau: 10, soDung: 4.5, exp: 10, roi: 1, giay: 300 }] },
+      thachDau: { tong: { thang: 3, thua: 2, hoa: 0 }, ds: [{ luc: '2026-12-22 19:00:00', ban: 'Trần Minh Anh', laTu: true, tt: 'xong', kq: 'thang', toi: 8, ban2: 6.5 }] }, taTu: null, canhBao: ['Vắng 1 buổi'] });
     if (fn === 'gvExp') return Promise.resolve({ lop: a[1] && a[1] !== '*' ? a[1] : 'Lớp mẫu', tatCa: false, cacLop: ['Lớp mẫu', 'Lớp 12A'], capNhat: '14/12 17:00',
       ds: ['Nguyễn Minh Anh', 'Trần Gia Bảo', 'Lê Thu Hà', 'Phạm Quốc Huy', 'Đỗ Bảo Châu'].map(function (t, i) { return { ma: 'HS' + i, hoTen: t, lop: 'Lớp mẫu', cap: 5 - i, tong: 900 - i * 150, thang: 200 - i * 40, hocTap: 500 - i * 80, luyen: 300 - i * 60, diemLop: 100 - i * 10, chuoi: [12, 3, 0, 1, 0][i], luyenCuoi: '2026-12-14' }; }) });
     if (fn === 'tbKhoa' || /^(mod|gv)Tb[A-Z]/.test(fn)) return Promise.resolve({ ok: true, co: false, so: 1, pub: '' });

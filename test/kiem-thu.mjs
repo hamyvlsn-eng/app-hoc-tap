@@ -90,6 +90,12 @@ const cn = await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); that(cn.ok || /giây|
   that(ex.ok && ex.v.ds.length > 0 && ex.v.tatCa, 'gvExp toàn trung tâm ' + JSON.stringify(ex).slice(0, 150));
   const l1 = ex.v.cacLop[0], e1 = await goi('gvExp', [tk, l1]);
   that(e1.ok && e1.v.lop === l1 && e1.v.ds.every((h, i, a) => !i || a[i - 1].tong >= h.tong), 'gvExp 1 lớp, EXP cao trước');
+  const tq = await goi('gvTongQuan', [tk]);
+  that(tq.ok && Array.isArray(tq.v.lop) && tq.v.lop.length > 0 && Array.isArray(tq.v.chuY) && tq.v.tuan && tq.v.viec, 'gvTongQuan ' + JSON.stringify(tq).slice(0, 200));
+  const maHs = ex.v.ds[0].ma, hsf = await goi('gvHoSoHs', [tk, maHs]);
+  that(hsf.ok && hsf.v.ma === maHs && hsf.v.exp && Array.isArray(hsf.v.hoc) && hsf.v.luyen && hsf.v.thachDau, 'gvHoSoHs ' + JSON.stringify(hsf).slice(0, 200));
+  const hsx = await goi('gvHoSoHs', [tk, 'KHONGCO']);
+  that(!hsx.ok, 'gvHoSoHs mã sai báo lỗi');
   eq((await goi('gvExp', ['GV:gia.abc', l1])).error, 'Phiên đăng nhập giáo viên hết hạn.', 'gvExp chặn token giả');
 }
 { // đổi tên gọi
