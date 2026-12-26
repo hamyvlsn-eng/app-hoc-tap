@@ -13116,12 +13116,22 @@ function gtBan_(g, tu) {
   g.ten.push({ q: q.id, p: 0, tu: tu });
   return true;
 }
-/* trả lời sai: vẫn giương cung nhưng tên bay trượt */
-function gtTruot_(g) { var q = g.quai.slice().sort(function (a, b) { return a.x - b.x; })[0]; g.ten.push({ q: 0, truot: true, x: q ? q.x : 0.6, p: 0, tu: -1 }); }
-/* trả lời đúng: bắn 1 mũi tên (chưa có quái thì giữ lại), thêm vàng, đủ vàng thì tuyển lính */
-function gtDung_(g, rnd) {
+/* bấm đáp án là bắn ngay, không đợi máy chủ: tên bay lơ lửng (cho) tới khi biết đúng hay sai */
+function gtKeo_(g) {
+  var q = gtNham_(g), a = { q: q ? q.id : 0, x: q ? q.x : 0.8, p: 0, tu: -1, cho: true };
+  g.ten.push(a); return a;
+}
+function gtBo_(g, a) { var i = g.ten.indexOf(a); if (i >= 0) g.ten.splice(i, 1); }
+/* trả lời sai: tên đang bay lệch đi, cắm xuống đất */
+function gtTruot_(g, a) {
+  if (a && g.ten.indexOf(a) >= 0) { a.cho = false; a.truot = true; a.lech = 0; return; }
+  var q = g.quai.slice().sort(function (x, y) { return x.x - y.x; })[0]; g.ten.push({ q: 0, truot: true, x: q ? q.x : 0.6, p: 0, tu: -1 });
+}
+/* trả lời đúng: mũi tên trúng (chưa có quái thì giữ lại), thêm vàng, đủ vàng thì tuyển lính */
+function gtDung_(g, rnd, a) {
   var r = (rnd || Math.random)(), them = r < 0.5 ? 1 : r < 0.85 ? 3 : 5;
-  if (!gtBan_(g, -1)) g.so++;
+  if (a && g.ten.indexOf(a) >= 0 && g.quai.some(function (q) { return q.id === a.q; })) a.cho = false;
+  else { gtBo_(g, a); if (!gtBan_(g, -1)) g.so++; }
   g.vang += them;
   while (g.vang >= GT_LINH_GIA && g.linh.length < GT_LINH_MAX) { g.vang -= GT_LINH_GIA; g.linh.push({ cho: GT_LINH_NHIP }); g.bao.push('🏹 Thêm một lính thủ thành!'); }
   return them;
@@ -13140,10 +13150,13 @@ function gtBuoc_(g, dt) {
     if (l.cho <= 0) l.cho = gtBan_(g, i) ? GT_LINH_NHIP : 0;
   });
   g.ten = g.ten.filter(function (a) {
+    var q = g.quai.filter(function (x) { return x.id === a.q; })[0];
+    if (q) a.x = q.x;
+    if (a.cho) { a.p = Math.min(0.85, a.p + dt / 0.6 * (a.p < 0.45 ? 1 : 0.08)); return true; }
+    if (a.truot && a.lech < 1) a.lech = Math.min(1, a.lech + dt / 0.15);
     a.p += dt / 0.6;
     if (a.p < 1) return true;
     if (a.truot) return false;
-    var q = g.quai.filter(function (x) { return x.id === a.q; })[0];
     if (q) { q.mau--; q.rung = 0.25; if (q.mau <= 0) { g.quai.splice(g.quai.indexOf(q), 1); g.chet.push({ x: q.x, loai: q.loai, t: 0.8 }); g.ha++; g.xp += GT_QUAI[q.loai].xp; g.bao.push('+' + GT_QUAI[q.loai].xp + ' XP'); } }
     return false;
   });
@@ -13199,7 +13212,9 @@ function gtCung_(c, x, y, h, keo) { gtDan_(c, 'cung', x - (keo ? 3 : 0), y, h); 
 function gtQuaiX_(q) { return 140 + q.x * 468; }
 function gtVe_(c, g, chop) {
   c.drawImage(gtNen_(), 0, 0, 640, 340);
-  gtCung_(c, 66, 138, 66, g.ten.some(function (a) { return a.tu === -1 && a.p < 0.35; }));
+  c.save(); c.beginPath(); c.rect(0, 0, 640, 127); c.clip();
+  gtCung_(c, 66, 148, 68, g.ten.some(function (a) { return a.tu === -1 && a.p < 0.35; }));
+  c.restore();
   for (var n = 0; n < GT_TIM; n++) gtTim_(c, 42 + n * 20, 170, 8, n < g.tim);
   /* lính dưới chân thành */
   g.linh.forEach(function (l, k) {
@@ -13220,8 +13235,9 @@ function gtVe_(c, g, chop) {
   });
   /* mũi tên bay vòng cung; tên trượt cắm xuống đất */
   g.ten.forEach(function (a) {
-    var q = a.truot ? null : g.quai.filter(function (x) { return x.id === a.q; })[0]; if (!q && !a.truot) return;
-    var x0 = a.tu < 0 ? 92 : 140 + a.tu * 34, y0 = a.tu < 0 ? 106 : 296 + (a.tu % 2) * 12, x1 = q ? gtQuaiX_(q) : gtQuaiX_(a) + 62, y1 = q ? 306 - GT_QUAI[q.loai].r : 312, cong = a.tu < 0 ? 40 : 60;
+    var q = g.quai.filter(function (x) { return x.id === a.q; })[0]; if (!q && !a.truot && !a.cho) return;
+    var x0 = a.tu < 0 ? 92 : 140 + a.tu * 34, y0 = a.tu < 0 ? 112 : 296 + (a.tu % 2) * 12, x1 = q ? gtQuaiX_(q) : gtQuaiX_(a), y1 = q ? 306 - GT_QUAI[q.loai].r : 290, cong = a.tu < 0 ? 40 : 60;
+    if (a.truot) { var l = a.lech === undefined ? 1 : a.lech; x1 += 62 * l; y1 += (312 - y1) * l; }
     var vt = function (p) { return [x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - Math.sin(p * Math.PI) * cong]; };
     var d = vt(a.p), t = vt(Math.max(0, a.p - 0.07)), im = gtHinh_().ten;
     if (!im.complete) return;
@@ -13274,23 +13290,25 @@ function gtCau_(c) {
 function gtTra_(stt, v) {
   if (!GT || GT.gui || GT.khoa) return;
   var T = GT; T.gui = true; gtNutBat_();
+  var ten = gtKeo_(T.g);
+  $('gtBao').textContent = '🏹 …'; $('gtBao').className = 'dx-bao';
   dxGoi_('modDuaTraLoi', [T.id, T.ma, T.ve, stt, v]).then(function (r) {
     if (GT !== T) return;
     T.gui = false;
-    if (r.nhanh) { toast('Đọc kĩ rồi bấm nhé!'); T.khoa = Date.now() + 700; return gtNutBat_(); }
+    if (r.nhanh) { gtBo_(T.g, ten); $('gtBao').textContent = ''; toast('Đọc kĩ rồi bấm nhé!'); T.khoa = Date.now() + 700; return gtNutBat_(); }
     var bao = $('gtBao');
     if (r.ketQua) {
       var dung = r.ketQua.dung, chu;
-      if (dung) chu = '✅ Chính xác! +' + gtDung_(T.g) + ' vàng';
-      else { gtTruot_(T.g); chu = '❌ Trượt rồi!' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : ''); }
-      bao.textContent = '🏹 …'; bao.className = 'dx-bao';
+      if (dung) chu = '✅ Chính xác! +' + gtDung_(T.g, null, ten) + ' vàng';
+      else { gtTruot_(T.g, ten); chu = '❌ Trượt rồi!' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : ''); }
       clearTimeout(T.hen);
-      T.hen = setTimeout(function () { if (GT !== T) return; T.chop = dung ? 'Chính xác!' : 'Trượt rồi!'; T.chopHet = performance.now() + 900; bao.className = 'dx-bao ' + (dung ? 'dung' : 'sai'); bao.textContent = chu; }, 600);
+      T.hen = setTimeout(function () { if (GT !== T) return; T.chop = dung ? 'Chính xác!' : 'Trượt rồi!'; T.chopHet = performance.now() + 900; bao.className = 'dx-bao ' + (dung ? 'dung' : 'sai'); bao.textContent = chu; }, Math.max(80, (1 - ten.p) * 600 + 40));
     }
+    if (!r.ketQua) gtBo_(T.g, ten);
     gtCau_(r.cau);
   }).catch(function (e) {
     if (GT !== T) return;
-    T.gui = false; gtNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));
+    T.gui = false; gtBo_(T.g, ten); $('gtBao').textContent = ''; gtNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));
   });
 }
 function gtGhi_(T) { return dxGoi_('modThanhDiem', [T.id, T.ma, T.ve, T.g.xp, T.g.ha]); }
