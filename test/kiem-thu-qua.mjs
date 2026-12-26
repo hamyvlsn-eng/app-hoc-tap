@@ -36,17 +36,17 @@ let x = await v('modQuaXem', [hsTk]);
 that(x.cap === 1 && x.moc.length === 6 && x.moc.every(m => !m.nhan) && x.ve.con === 0, 'cấp 1 chưa có quà ' + x.cap);
 that(!(await goi('modQuaNhan', [hsTk, 2])).ok, 'chưa đủ cấp thì không nhận được');
 that(!(await goi('modQuaNhan', [hsTk, 6])).ok, 'mốc không có quà');
-await datExp(1700);   /* cấp 4 */
+await datExp(2600);   /* cấp 5 */
 x = await v('modQuaXem', [hsTk]);
-that(x.cap === 4, 'lên cấp 4 ' + x.cap);
+that(x.cap === 5, 'lên cấp 5 ' + x.cap);
 /* bấm liên tục / 2 máy cùng bấm: nhận 1 lần, đồ avatar vào tủ */
 await Promise.all([1, 2, 3].map(() => goi('modQuaNhan', [hsTk, 2])));
 x = await v('modQuaNhan', [hsTk, 3]);
 that(x.moc.find(m => m.cap === 2).nhan && x.moc.find(m => m.cap === 3).nhan && x.ve.con === 1 && x.vua === 3, 'nhận quà cấp 2, 3; có 1 vé');
 const av = await v('modAvXem', [hsTk]);
 that(av.co.join() === 'luoiTrai' && av.vang === 200, 'quà cấp 2 vào tủ đồ, không trừ vàng ' + av.co + ' ' + av.vang);
-const t4 = (await v('modQuaNhan', [hsTk, 4])).moc.find(m => m.cap === 4).nhan;
-that(!!t4 && (await v('modQuaNhan', [hsTk, 4])).moc.find(m => m.cap === 4).nhan === t4, 'bấm lại không đổi giờ nhận');
+const t4 = (await v('modQuaNhan', [hsTk, 5])).moc.find(m => m.cap === 5).nhan;
+that(!!t4 && (await v('modQuaNhan', [hsTk, 5])).moc.find(m => m.cap === 5).nhan === t4, 'bấm lại không đổi giờ nhận');
 /* vé pass */
 const lop = x.lich[0] && x.lich[0].lop;
 const d1 = await goi('modQuaDungVe', [hsTk, lop]);
@@ -59,14 +59,14 @@ else {
 that(!(await goi('modQuaDungVe', [hsTk, 'Lớp lạ'])).ok, 'lớp không phải của em');
 /* giáo viên */
 let g = await v('gvQuaDs', [tk]);
-that(g.qua.length === 1 && g.qua[0].cap === 4 && g.qua[0].tien === 35000 && !g.qua[0].gui, 'giáo viên thấy quà trà sữa chờ gửi ' + JSON.stringify(g.qua));
+that(g.qua.length === 1 && g.qua[0].cap === 5 && g.qua[0].tien === 35000 && !g.qua[0].gui, 'giáo viên thấy quà trà sữa chờ gửi ' + JSON.stringify(g.qua));
 that(!(await goi('gvQuaDs', [hsTk])).ok, 'học sinh không xem được danh sách');
 that(!(await goi('gvQuaGui', [tk, hsMa, 3, true])).ok, 'vé không phải quà gửi');
 that(!(await goi('gvQuaGui', [tk, hsMa, 7, true])).ok, 'em chưa nhận thì chưa gửi');
-g = await v('gvQuaGui', [tk, hsMa, 4, true]);
+g = await v('gvQuaGui', [tk, hsMa, 5, true]);
 that(g.qua[0].gui && g.qua[0].gv === 'Cô Test', 'đánh dấu đã gửi');
 x = await v('modQuaXem', [hsTk]);
-that(!!x.moc.find(m => m.cap === 4).gui, 'học sinh thấy đã gửi');
-g = await v('gvQuaGui', [tk, hsMa, 4, false]);
+that(!!x.moc.find(m => m.cap === 5).gui, 'học sinh thấy đã gửi');
+g = await v('gvQuaGui', [tk, hsMa, 5, false]);
 that(!g.qua[0].gui, 'bỏ đánh dấu');
 M.sv.close(); console.log(ok + ' đúng, ' + fail + ' sai'); process.exit(fail ? 1 : 0);

@@ -239,8 +239,8 @@
   var MOC = [
     { cap: 2, ma: 'avatar', ten: '1 món đồ avatar', mo: 'Mũ lưỡi trai cho linh vật của em.', do: ['luoiTrai'] },
     { cap: 3, ma: 've', ten: '1 vé pass BTVN', mo: 'Được nộp muộn tới trước buổi học sau nữa mà không bị trừ điểm.', ve: 1 },
-    { cap: 4, ma: 'trasua', ten: '1 cốc trà sữa', mo: 'Cô/thầy gửi 35.000đ để em tự chọn quán em thích.', hienVat: true, tien: 35000 },
-    { cap: 5, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em.', do: ['vuongMien', 'notNhac'] },
+    { cap: 4, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em.', do: ['vuongMien', 'notNhac'] },
+    { cap: 5, ma: 'trasua', ten: '1 cốc trà sữa', mo: 'Cô/thầy gửi 35.000đ để em tự chọn quán em thích.', hienVat: true, tien: 35000 },
     { cap: 7, ma: 'sach', ten: 'Sách "Vào đời thông minh"', mo: 'Sách của trung tâm, thầy Trần Quang Quý viết. Gửi bưu điện về nhà em.', hienVat: true },
     { cap: 10, ma: 'quato', ten: 'Quà to gửi về nhà', mo: 'Cô sẽ công bố sau.', hienVat: true }];
   var Q = { cap: Number((location.search.match(/qcap=(\d+)/) || [])[1] || 4), nhan: {}, gui: {}, dung: [] };
@@ -257,7 +257,7 @@
     if (fn === 'modQuaDungVe') { if (hoc) return Promise.reject(new Error('Hôm nay là ngày học, nộp trong hôm nay vẫn đúng hạn. Vé mở từ ngày mai.')); Q.dung.push({ lop: a[1], buoi: '2027-01-12', luc: gio }); return kq(); }
     if (fn === 'gvQuaDs' || fn === 'gvQuaGui') {
       if (fn === 'gvQuaGui') Q.gui[a[2]] = a[3] ? gio : '';
-      return Promise.resolve({ tatCa: true, qua: [{ ma: 'HS0001', hoTen: 'Nguyễn Bảo Châu', lop: 'Lý 8ONL1', cap: 4, ten: '1 cốc trà sữa', tien: 35000, luc: gio, gui: Q.gui[4] || '', gv: Q.gui[4] ? 'Cô My' : '' },
+      return Promise.resolve({ tatCa: true, qua: [{ ma: 'HS0001', hoTen: 'Nguyễn Bảo Châu', lop: 'Lý 8ONL1', cap: 5, ten: '1 cốc trà sữa', tien: 35000, luc: gio, gui: Q.gui[5] || '', gv: Q.gui[5] ? 'Cô My' : '' },
         { ma: 'HS0002', hoTen: 'Trần Minh Anh', lop: 'Hoá Sinh 7ONL3', cap: 7, ten: 'Sách "Vào đời thông minh"', tien: 0, luc: '2027-01-10 19:02:00', gui: '', gv: '' }],
         ve: [{ ma: 'HS0003', hoTen: 'Lê Gia Huy', lop: 'Lý 8ONL1', buoi: '2027-01-12', luc: '2027-01-13 21:40:00' }] });
     }
