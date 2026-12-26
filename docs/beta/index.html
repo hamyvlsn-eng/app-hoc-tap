@@ -2096,7 +2096,7 @@ html.gdm .thang .kchip>.e.ic2 svg{width:17px;height:17px}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.17.0';
+var APP_VER_WEB = '1.17.1';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -2577,7 +2577,7 @@ function veKetQua() {
     (kq.lyDo ? '<div class="muted small" style="margin-top:4px">' + esc(kq.lyDo) + '</div>' : '') + '</div></div><div id="slot-kq"></div>';
   h += de.cau.map(function (c, i) {
     var r = map[c.maCau] || {}, dung = r.diem === 1;
-    var KK = CAU_KIEU[c.loai], dapAn = KK && KK.hien ? KK.hien(c, r.dapAn) : c.loai === 'TN' ? r.dapAn + '. ' + esc(c.luaChon['ABCD'.indexOf(r.dapAn)] || '') : esc(r.dapAn);
+    var KK = CAU_KIEU[c.loai], dapAn = KK && KK.hien ? KK.hien(c, r.dapAn) : c.loai === 'TN' ? r.dapAn + '. ' + esc(c.luaChon['ABCD'.indexOf(r.dapAn)] || '') : esc(c.loai === 'TLN' ? String(r.dapAn || '').split(/[|;]/).join(' hoặc ') : r.dapAn);
     return '<div class="card kqc ' + (dung ? 'ok' : 'no') + '"><div class="row"><b class="sp">Câu ' + (i + 1) + '</b><span class="' + (dung ? 'res-ok' : 'res-bad') + '">' + (dung ? '✓ Đúng' : (r.diem ? '◐ ' + (c.loai === 'DS' ? soYDung_(r.diem) : 'được ' + Math.round(r.diem * 100) + '% điểm') : '✗ Sai')) + '</span></div>' +
       '<div class="qde small" style="margin:6px 0">' + deHtml(c.de) + '</div>' +
       (r.traLoi ? '<div class="small">Em chọn: <b>' + (KK && KK.hien ? KK.hien(c, r.traLoi) : esc(r.traLoi)) + '</b> · Đáp án: <b>' + dapAn + '</b></div>' : '<div class="small muted">Em chưa làm câu này nên đáp án được ẩn. Lần sau làm hết các câu để xem đáp án nhé!</div>') +
@@ -4586,7 +4586,7 @@ var MD_LENH_AI = [
   '',
   '4) Trả lời ngắn (đáp số): [TLN]',
   '[TLN] Một vật rơi tự do 2 s, g = 10 m/s². Quãng đường vật rơi là bao nhiêu mét? Đơn vị: m. Làm tròn tới hàng đơn vị. => 20',
-  '(Đáp số sau => chỉ là MỘT SỐ, không kèm đơn vị, dùng dấu chấm hoặc dấu phẩy thập phân. Cuối đề luôn ghi: Đơn vị: ... . Làm tròn tới hàng đơn vị / hàng phần mười / hàng phần trăm. Dùng chữ hàng phần mười, không dùng phần chục.)',
+  '(Đáp số sau => chỉ là SỐ, không kèm đơn vị; nhiều đáp án đúng thì cách nhau dấu |, vd => 3 | 3,0; dùng dấu chấm hoặc dấu phẩy thập phân. Cuối đề luôn ghi: Đơn vị: ... . Làm tròn tới hàng đơn vị / hàng phần mười / hàng phần trăm. Dùng chữ hàng phần mười, không dùng phần chục.)',
   '',
   '5) Ghép nối: [GHEP]',
   '[GHEP] Nối đại lượng với đơn vị',
@@ -4639,7 +4639,7 @@ function mdTrang(c) {
   } else if (l === 'DS' && mdMangPhu(lc)) {
     h = lc.map(function (o, i) { return '<div class="de-pv-op"><b>' + 'abcd'[i] + '</b>' + esc(o) + ' <span class="chip">' + (dapAn.charAt(i) === 'Đ' ? 'Đúng' : 'Sai') + '</span></div>'; }).join('');
   } else if (l === 'TLN') {
-    h = '<div class="de-pv-op ok">Đáp số: <b>' + esc(dapAn) + '</b></div>';
+    h = '<div class="de-pv-op ok">Đáp số: <b>' + esc(String(dapAn).split(/[|;]/).join(' hoặc ')) + '</b></div>';
   }
   return h;
 }
@@ -5497,7 +5497,7 @@ function mdSuaCau(maCau) {
       else if (l === 'DS') x += [0, 1, 2, 3].map(function (i) {
         return '<div class="ks-op"><b class="ks-ra">' + 'abcd'[i] + ')</b><input class="inp" data-op="' + i + '" value="' + esc(cau.luaChon[i] || '') + '"><select class="inp ks-ds" data-ds="' + i + '"><option value="Đ"' + (cau.dapAn.charAt(i) === 'Đ' ? ' selected' : '') + '>Đúng</option><option value="S"' + (cau.dapAn.charAt(i) !== 'Đ' ? ' selected' : '') + '>Sai</option></select></div>'; }).join('');
       else if (l === 'DS1') x += '<label class="de-lb">Đáp án<select class="inp" id="ksDap1"><option value="Đ"' + (cau.dapAn === 'Đ' ? ' selected' : '') + '>Đúng</option><option value="S"' + (cau.dapAn !== 'Đ' ? ' selected' : '') + '>Sai</option></select></label>';
-      else if (l === 'TLN') x += '<label class="de-lb">Đáp số<input class="inp" id="ksDap1" value="' + esc(cau.dapAn) + '"></label>';
+      else if (l === 'TLN') x += '<label class="de-lb">Đáp số <small class="muted">(nhiều đáp án đúng thì cách nhau dấu | , vd 3 | 3,0)</small><input class="inp" id="ksDap1" value="' + esc(cau.dapAn) + '"></label>';
       x += '<label class="de-lb"><span>Lời giải <span class="muted small">(không bắt buộc)</span></span><textarea class="inp" id="ksLG" rows="2">' + esc(cau.loiGiai) + '</textarea></label>' +
         '<div class="de-lb"><span>Hình ảnh <span class="muted small">(không bắt buộc)</span></span>' +
         '<div class="md-anh"><button type="button" class="btn ghost de-nho" data-anhcho="ksAnh">📷 Thêm ảnh</button><span class="muted small">hoặc dán ảnh (Ctrl+V) / dán link</span></div>' +

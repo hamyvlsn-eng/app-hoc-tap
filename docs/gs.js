@@ -1019,6 +1019,9 @@ function soTLN_(s) {
   return so && so.length === 1 ? Number(so[0].replace(',', '.')) : null;
 }
 
+/** Đáp án câu trả lời ngắn có thể có nhiều giá trị đúng: "3 | 3,0" hoặc "3; 3,0". Hàm thuần. */
+function dsDapTLN_(s) { return String(s == null ? '' : s).split(/[|;]/).map(function (x) { return x.trim(); }).filter(String); }
+
 /** Chấm 1 câu. cau: {Loai, DapAn}; tl: 'B' | 'ĐSĐS' | '1,8'. Trả 0..1 (ĐS: số ý đúng / 4). */
 function chamCau_(cau, tl) {
   tl = String(tl == null ? '' : tl).trim();
@@ -1031,9 +1034,12 @@ function chamCau_(cau, tl) {
     return da.length ? n / da.length : 0;
   }
   if (cau.Loai === 'TLN') {
-    var a = soTLN_(cau.DapAn), b = soTLN_(tl);
-    if (a !== null && b !== null) return Math.abs(a - b) < 1e-9 ? 1 : 0;
-    return chuanChu_(cau.DapAn).toLowerCase() === chuanChu_(tl).toLowerCase() ? 1 : 0;
+    var b = soTLN_(tl);
+    return dsDapTLN_(cau.DapAn).some(function (x) {   /* nhiều đáp án đúng: cách nhau dấu | hoặc ; */
+      var a = soTLN_(x);
+      if (a !== null && b !== null) return Math.abs(a - b) < 1e-9;
+      return chuanChu_(x).toLowerCase() === chuanChu_(tl).toLowerCase();
+    }) ? 1 : 0;
   }
   /* Kiểu câu mới (mô-đun Đề): CHAM_KIEU_[Loai](cau, traLoi) trả 0..1 */
   if (typeof CHAM_KIEU_ !== 'undefined' && CHAM_KIEU_[cau.Loai]) return CHAM_KIEU_[cau.Loai](cau, tl);
@@ -2172,7 +2178,7 @@ function deDocKhoi_(k) {
     if (!x3) bao(k.dong, 'Câu [TLN] cần "=> đáp số" ở cuối.');
     else {
       if (!x3.truoc) bao(k.dong, 'Thiếu nội dung câu hỏi.');
-      if (typeof soTLN_ === 'function' && soTLN_(x3.sau) === null) bao(k.dong, 'Đáp số phải là một số (đang là "' + x3.sau.slice(0, 20) + '").');
+      if (typeof soTLN_ === 'function') String(x3.sau).split(/[|;]/).forEach(function (p) { if (soTLN_(p) === null) bao(k.dong, 'Mỗi đáp số phải là một số, nhiều đáp án đúng thì cách nhau dấu | (đang là "' + x3.sau.slice(0, 20) + '").'); });
       out.De = x3.truoc; out.DapAn = x3.sau.replace(/\s/g, '');
     }
   } else if (tl === 'GHEP') {
