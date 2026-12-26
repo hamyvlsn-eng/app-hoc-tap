@@ -3,13 +3,16 @@
    Mỗi câu đúng được thêm 1/3/5 vàng; đủ 30 vàng thì có 1 lính dưới chân thành, 15 giây bắn 1 lần (tối đa 5).
    Câu hỏi và chấm: phòng riêng một người (modThanhMo + modDuaTraLoi). Không có thắng: quái ra mãi cho tới khi thành bị phá, ai nhiều XP hơn đứng trên (bảng điểm của lớp).
    XP chỉ tính trong trò, chưa cộng vào EXP của app. */
-var GT_DI = 30, GT_LINH_NHIP = 15, GT_LINH_GIA = 30, GT_LINH_MAX = 5, GT_TIM = 3, GT_CACH = 30;
+var GT_DI = 30, GT_LINH_NHIP = 30, GT_LINH_LEN = 30, GT_LINH_CAP = 3, GT_LINH_GIA = 30, GT_LINH_MAX = 5, GT_TIM = 3, GT_CACH = 30;
 var GT_QUAI = { 3: { xp: 10, mau: '#6cc04a', r: 27 }, 5: { xp: 20, mau: '#4a9be0', r: 32 }, 7: { xp: 35, mau: '#a56ad9', r: 37 }, 10: { xp: 60, mau: '#e0564a', r: 44 } };
 var GT_DOT = [3, 3, 3, 5, 3, 5, 5, 7, 5, 7, 7, 10];
 
 function gtLoai_(i) { return i < GT_DOT.length ? GT_DOT[i] : [7, 5, 10, 7, 10][(i - GT_DOT.length) % 5]; }
 
 /* phần luật chơi (không đụng màn hình – để thử được bằng máy). x: 1 = chỗ quái xuất hiện, 0 = tới thành */
+/* lính phụ: cứ 30 giây lên 1 cấp, mỗi cấp đợi bớt 10 giây (30 → 20 → 10), cấp 3 là hết */
+function gtCap_(l) { return Math.min(GT_LINH_CAP, 1 + Math.floor((l.tuoi || 0) / GT_LINH_LEN)); }
+function gtNhip_(l) { return GT_LINH_NHIP - 10 * (gtCap_(l) - 1); }
 function gtMoi_() { return { dung: 0, timMax: GT_TIM, t: 0, chet: [], quai: [], ten: [], ra: 0, choRa: 4, tim: GT_TIM, vang: 0, linh: [], xp: 0, ha: 0, xong: '', bao: [], so: 0 }; }
 /* mũi tên nhắm con gần thành nhất mà số tên đang bay chưa đủ hạ */
 function gtNham_(g) {
@@ -53,7 +56,7 @@ function gtDung_(g, rnd, a) {
   if (g.dung === 15) { g.timMax = 5; g.tim = 5; g.bao.push('❤️ Thành lên 5 tim!'); }
   if (g.dung === 20) g.bao.push('⚡ Từ giờ bắn 3 mũi tên!');
   g.vang += them;
-  while (g.vang >= GT_LINH_GIA && g.linh.length < GT_LINH_MAX) { g.vang -= GT_LINH_GIA; g.linh.push({ cho: GT_LINH_NHIP }); g.bao.push('🏹 Thêm một lính thủ thành!'); }
+  while (g.vang >= GT_LINH_GIA && g.linh.length < GT_LINH_MAX) { g.vang -= GT_LINH_GIA; g.linh.push({ cho: GT_LINH_NHIP, tuoi: 0, vua: 0 }); g.bao.push('🏹 Thêm một lính thủ thành!'); }
   return them;
 }
 function gtBuoc_(g, dt) {
@@ -66,8 +69,10 @@ function gtBuoc_(g, dt) {
   }
   while (g.so > 0 && gtNham_(g)) { g.so--; gtBan_(g, -1); }
   g.linh.forEach(function (l, i) {
-    l.cho -= dt;
-    if (l.cho <= 0) l.cho = gtBan_(g, i) ? GT_LINH_NHIP : 0;
+    var cu = gtCap_(l);
+    l.tuoi = (l.tuoi || 0) + dt; l.vua = Math.max(0, (l.vua || 0) - dt); l.cho -= dt;
+    if (gtCap_(l) > cu) { l.cho = Math.min(l.cho, gtNhip_(l)); g.bao.push('⬆️ Lính phụ lên cấp ' + gtCap_(l) + '!'); }
+    if (l.cho <= 0) { if (gtBan_(g, i)) { l.cho = gtNhip_(l); l.vua = 0.7; } else l.cho = 0; }
   });
   g.ten = g.ten.filter(function (a) {
     var q = g.quai.filter(function (x) { return x.id === a.q; })[0];
@@ -142,9 +147,11 @@ function gtVe_(c, g, chop) {
   for (var n = 0; n < g.timMax; n++) gtTim_(c, g.timMax > 3 ? 34 + n * 14 : 42 + n * 20, 170, g.timMax > 3 ? 6 : 8, n < g.tim);
   /* lính dưới chân thành */
   g.linh.forEach(function (l, k) {
-    var x = 132 + k * 34, y = 320 + (k % 2) * 12;
-    gtCung_(c, x, y, 46, l.cho > GT_LINH_NHIP - 0.3);
-    c.fillStyle = '#1d2433'; c.fillRect(x - 11, y + 1, 22, 5); c.fillStyle = '#ffd43b'; c.fillRect(x - 10, y + 2, 20 * (1 - Math.max(0, l.cho) / GT_LINH_NHIP), 3);
+    var x = 132 + k * 34, y = 320 + (k % 2) * 12, cap = gtCap_(l);
+    gtDan_(c, l.vua > 0 ? 'linh_ban' : l.cho < 1.5 ? 'linh_keo' : 'linh_cho', x, y + 2, 54);
+    c.fillStyle = '#1d2433'; c.fillRect(x - 11, y + 2, 22, 5); c.fillStyle = '#ffd43b'; c.fillRect(x - 10, y + 3, 20 * (1 - Math.max(0, l.cho) / gtNhip_(l)), 3);
+    c.beginPath(); c.arc(x - 17, y + 2, 7, 0, 7); c.fillStyle = ['#c98b4a', '#cfd6e0', '#ffd43b'][cap - 1]; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#1d2433'; c.stroke();
+    c.fillStyle = '#1d2433'; c.font = 'bold 10px sans-serif'; c.textAlign = 'center'; c.fillText(cap, x - 17, y + 5.5); c.textAlign = 'left';
   });
   g.chet.forEach(function (q) { c.globalAlpha = Math.min(1, q.t * 2); gtQuai_(c, 'q' + q.loai + '_chet', gtQuaiX_(q), 312, 1); c.globalAlpha = 1; });
   /* quái: con ở gần thành vẽ sau cùng; đi thì đổi 2 dáng, trúng tên thì nhăn mặt, sát thành thì gầm */
