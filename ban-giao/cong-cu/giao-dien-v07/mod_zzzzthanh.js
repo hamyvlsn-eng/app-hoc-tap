@@ -10,7 +10,7 @@ var GT_DOT = [3, 3, 3, 5, 3, 5, 5, 7, 5, 7, 7, 10];
 function gtLoai_(i) { return i < GT_DOT.length ? GT_DOT[i] : [7, 5, 10, 7, 10][(i - GT_DOT.length) % 5]; }
 
 /* phần luật chơi (không đụng màn hình – để thử được bằng máy). x: 1 = chỗ quái xuất hiện, 0 = tới thành */
-function gtMoi_() { return { t: 0, chet: [], quai: [], ten: [], ra: 0, choRa: 4, tim: GT_TIM, vang: 0, linh: [], xp: 0, ha: 0, xong: '', bao: [], so: 0 }; }
+function gtMoi_() { return { dung: 0, timMax: GT_TIM, t: 0, chet: [], quai: [], ten: [], ra: 0, choRa: 4, tim: GT_TIM, vang: 0, linh: [], xp: 0, ha: 0, xong: '', bao: [], so: 0 }; }
 /* mũi tên nhắm con gần thành nhất mà số tên đang bay chưa đủ hạ */
 function gtNham_(g) {
   return g.quai.slice().sort(function (a, b) { return a.x - b.x; }).filter(function (q) { return q.mau > g.ten.filter(function (m) { return !m.truot && m.q === q.id; }).length; })[0];
@@ -21,22 +21,37 @@ function gtBan_(g, tu) {
   g.ten.push({ q: q.id, p: 0, tu: tu });
   return true;
 }
+/* đã đúng 10 câu thì mỗi lần bắn 2 mũi, 20 câu thì 3 mũi */
+function gtSoTen_(g) { return g.dung >= 20 ? 3 : g.dung >= 10 ? 2 : 1; }
 /* bấm đáp án là bắn ngay, không đợi máy chủ: tên bay lơ lửng (cho) tới khi biết đúng hay sai */
 function gtKeo_(g) {
-  var q = gtNham_(g), a = { q: q ? q.id : 0, x: q ? q.x : 0.8, p: 0, tu: -1, cho: true };
-  g.ten.push(a); return a;
+  var ds = [];
+  for (var i = 0; i < gtSoTen_(g); i++) {
+    var q = gtNham_(g), m = { q: q ? q.id : 0, x: q ? q.x : 0.8, p: 0, tu: -1, cho: true, lan: i };
+    g.ten.push(m); ds.push(m);
+  }
+  ds[0].kem = ds.slice(1); return ds[0];
 }
-function gtBo_(g, a) { var i = g.ten.indexOf(a); if (i >= 0) g.ten.splice(i, 1); }
+function gtBo_(g, a) { [a].concat((a && a.kem) || []).forEach(function (m) { var i = g.ten.indexOf(m); if (i >= 0) g.ten.splice(i, 1); }); }
 /* trả lời sai: tên đang bay lệch đi, cắm xuống đất */
 function gtTruot_(g, a) {
-  if (a && g.ten.indexOf(a) >= 0) { a.cho = false; a.truot = true; a.lech = 0; return; }
+  if (a && g.ten.indexOf(a) >= 0) { [a].concat(a.kem || []).forEach(function (m) { m.cho = false; m.truot = true; m.lech = 0; }); return; }
   var q = g.quai.slice().sort(function (x, y) { return x.x - y.x; })[0]; g.ten.push({ q: 0, truot: true, x: q ? q.x : 0.6, p: 0, tu: -1 });
 }
-/* trả lời đúng: mũi tên trúng (chưa có quái thì giữ lại), thêm vàng, đủ vàng thì tuyển lính */
+/* trả lời đúng: tên trúng (chưa có quái thì giữ lại), thêm vàng, đủ vàng thì tuyển lính, đủ mốc câu đúng thì nâng cấp */
 function gtDung_(g, rnd, a) {
   var r = (rnd || Math.random)(), them = r < 0.5 ? 1 : r < 0.85 ? 3 : 5;
-  if (a && g.ten.indexOf(a) >= 0 && g.quai.some(function (q) { return q.id === a.q; })) a.cho = false;
-  else { gtBo_(g, a); if (!gtBan_(g, -1)) g.so++; }
+  var ds = a ? [a].concat(a.kem || []) : [], n = a ? ds.length : gtSoTen_(g);
+  for (var i = 0; i < n; i++) {
+    var m = ds[i];
+    if (m && g.ten.indexOf(m) >= 0 && g.quai.some(function (q) { return q.id === m.q; })) { m.cho = false; continue; }
+    var j = g.ten.indexOf(m); if (j >= 0) g.ten.splice(j, 1);
+    if (!gtBan_(g, -1)) g.so++;
+  }
+  g.dung++;
+  if (g.dung === 10) g.bao.push('⚡ Từ giờ bắn 2 mũi tên!');
+  if (g.dung === 15) { g.timMax = 5; g.tim = 5; g.bao.push('❤️ Thành lên 5 tim!'); }
+  if (g.dung === 20) g.bao.push('⚡ Từ giờ bắn 3 mũi tên!');
   g.vang += them;
   while (g.vang >= GT_LINH_GIA && g.linh.length < GT_LINH_MAX) { g.vang -= GT_LINH_GIA; g.linh.push({ cho: GT_LINH_NHIP }); g.bao.push('🏹 Thêm một lính thủ thành!'); }
   return them;
@@ -124,7 +139,7 @@ function gtVe_(c, g, chop) {
   c.save(); c.beginPath(); c.rect(0, 0, 640, 127); c.clip();
   gtCung_(c, 66, 148, 68, g.ten.some(function (a) { return a.tu === -1 && a.p < 0.35; }));
   c.restore();
-  for (var n = 0; n < GT_TIM; n++) gtTim_(c, 42 + n * 20, 170, 8, n < g.tim);
+  for (var n = 0; n < g.timMax; n++) gtTim_(c, g.timMax > 3 ? 34 + n * 14 : 42 + n * 20, 170, g.timMax > 3 ? 6 : 8, n < g.tim);
   /* lính dưới chân thành */
   g.linh.forEach(function (l, k) {
     var x = 132 + k * 34, y = 320 + (k % 2) * 12;
@@ -148,7 +163,8 @@ function gtVe_(c, g, chop) {
   g.ten.forEach(function (a) {
     var q = g.quai.filter(function (x) { return x.id === a.q; })[0]; if (!q && !a.truot && !a.cho) return;
     var x0 = a.tu < 0 ? 92 : 140 + a.tu * 34, y0 = a.tu < 0 ? 112 : 296 + (a.tu % 2) * 12, x1 = q ? gtQuaiX_(q) : gtQuaiX_(a), y1 = q ? 306 - GT_QUAI[q.loai].r : 290, cong = a.tu < 0 ? 40 : 60;
-    if (a.truot) { var l = a.lech === undefined ? 1 : a.lech; x1 += 62 * l; y1 += (312 - y1) * l; }
+    if (a.truot) { var l = a.lech === undefined ? 1 : a.lech; x1 += (62 + (a.lan || 0) * 18) * l; y1 += (312 - y1) * l; }
+    y0 += (a.lan || 0) * 9; cong += (a.lan || 0) * 16;
     var vt = function (p) { return [x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - Math.sin(p * Math.PI) * cong]; };
     var d = vt(a.p), t = vt(Math.max(0, a.p - 0.07)), im = gtHinh_().ten;
     if (!im.complete) return;
