@@ -498,7 +498,7 @@ function expTuDiemLop_(dong, heSo, homNay, tuThang, caTuDong, tuLuc) {
   dong.forEach(function (r) {
     var t = String(r.thoiGian || '').slice(0, 7);
     if (!r.ma || (tuThang && t < tuThang)) return;
-    if (!caTuDong && String(r.nguon || '') === 'tudong') return;
+    if (!caTuDong && String(r.nguon || '') === 'tudong' && !/^TD_NV_/.test(String(r.maLoai || ''))) return;   /* điểm nộp vở (+2/−2) đổi EXP như điểm cô cộng */
     if (tuLuc && String(r.thoiGian || '') < tuLuc) return;
     var o = out[r.ma] = out[r.ma] || { exp: 0, thang: 0 }, e = (Number(r.diem) || 0) * heSo;
     o.exp += e;
@@ -2678,7 +2678,7 @@ function ddSoNguyen_(v) {
 /** Dòng DiemLop còn hiệu lực (Xoa trống). */
 function ddDongDiem_() {
   var anTuDong = typeof diemTuDongBat_ === 'function' && !diemTuDongBat_();
-  return ddDoc_('DiemLop').filter(function (r) { return r[0] && String(r[9]).trim() === '' && !(anTuDong && String(r[7]) === 'tudong'); }).map(function (r) {
+  return ddDoc_('DiemLop').filter(function (r) { return r[0] && String(r[9]).trim() === '' && !(anTuDong && String(r[7]) === 'tudong' && !/^TD_NV_/.test(String(r[5]))); }).map(function (r) {
     return { maLan: String(r[0]), thoiGian: String(r[1]), lop: String(r[2]), ma: String(r[3]), diem: Number(r[4]) || 0,
       maLoai: String(r[5]), ghiChu: String(r[6]), nguon: String(r[7]), giaoVien: String(r[8]) };
   });
@@ -4461,13 +4461,15 @@ function tdLuotTheoHs_() {
  */
 function tdApDung_(hocTap, lopMoi, chiMa) {
   var cfg = docCauHinh_();
-  if (typeof diemTuDongBat_ === 'function' && !diemTuDongBat_(cfg)) return { moi: 0, go: 0, tat: true };
+  /* Điểm tự động tắt (DIEM_LOP_TU_DONG = FALSE): vẫn chạy riêng điểm nộp vở bằng ảnh nếu có lớp bật (cô yêu cầu +2 / −2) */
+  var chiNV = typeof diemTuDongBat_ === 'function' && !diemTuDongBat_(cfg);
+  if (chiNV && !String(cfg.NOP_VO_LOP || '').trim()) return { moi: 0, go: 0, tat: true };
   tdDamBaoTab_();
   var qt = tdQuyTac_(), tuNgay = tdTuNgay_();
   var dangHoc = {}, lopCua = {};
   hsDangHocKhongDem_().forEach(function (h) { dangHoc[h.ma] = 1; lopCua[h.ma] = h.lop; });
   var can = [], khoaSheet = {};
-  if (!chiMa) {
+  if (!chiMa && !chiNV) {
     hocTap.forEach(function (r) {
       var ma = String(r[0]);
       if (!dangHoc[ma]) return;
@@ -4482,7 +4484,7 @@ function tdApDung_(hocTap, lopMoi, chiMa) {
   }
   var luot = tdLuotTheoHs_(), giayMin = soCH_(cfg, 'GIAY_TOI_THIEU_MOI_CAU'), toiDa = soCH_(cfg, 'TUDONG_LUYEN_TOI_DA_NGAY');
   Object.keys(luot).forEach(function (ma) {
-    if (!dangHoc[ma] || (chiMa && ma !== chiMa)) return;
+    if (chiNV || !dangHoc[ma] || (chiMa && ma !== chiMa)) return;
     tdSuKienLuyen_(ma, lopCua[ma], luot[ma], qt, giayMin, toiDa).forEach(function (sk) { if (tdTinh_(sk, qt, tuNgay)) can.push(sk); });
   });
 
@@ -4519,6 +4521,7 @@ function tdApDung_(hocTap, lopMoi, chiMa) {
     cu.forEach(function (c) {
       if (c.xoa || khoaSheet[c.khoa] || !(qt[c.quyTac] && qt[c.quyTac].bat)) return;
       var khac = TD_TU_GO_KHAC.indexOf(c.quyTac) >= 0;
+      if (chiNV && !khac) return;
       if (khac) { if (chiMa && c.khoa.split('|')[1] !== chiMa) return; }
       else if (chiMa || TD_TU_SHEET.indexOf(c.quyTac) < 0 || lopOk.indexOf(boDau_(c.lop)) < 0) return;
       sh.getRange(c.hang, 10).setValues([['tự gỡ ' + gio]]);
