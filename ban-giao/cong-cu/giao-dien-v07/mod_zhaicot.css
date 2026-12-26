@@ -1,0 +1,7 @@
+/* chia 2 cột bằng lưới (xem mod_zhaicot.js) */
+@media (min-width:900px){
+  #app.hc[data-v]{column-count:auto;-webkit-column-count:auto;columns:auto}
+  .hc-luoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
+  .hc-cot{min-width:0;display:flow-root}
+  .hc-phai > .sec:first-child{margin-top:0}
+}

@@ -1,0 +1,25 @@
+.inde-l{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;margin:10px 0}
+.inde-l select{font:16px/1.3 inherit;padding:9px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card);color:var(--ink);font-weight:500}
+.kn-hop.cp-hop{max-width:640px;max-height:92vh;overflow:auto}
+.cp-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line,#e5e7eb);margin-top:6px;overflow-x:auto}
+.cp-tab{font:inherit;font-weight:800;text-transform:uppercase;letter-spacing:.02em;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.cp-tab:hover{background:var(--primary-soft,#eef6f4)}
+.cp-tab.on{border-bottom-color:#4aa3df}
+.cp-tab i{font-style:normal;background:var(--primary,#0f766e);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:2px}
+.cp-mui{font-size:11px}
+.cp-pane{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);border:1px solid var(--line,#e5e7eb);border-top:0;border-radius:0 0 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.08);max-height:46vh;overflow:hidden}
+.cp-trai{overflow:auto;border-right:1px solid var(--line,#e5e7eb);max-height:46vh}
+.cp-phai{overflow:auto;padding:8px 10px;max-height:46vh}
+.cp-ch{display:flex;align-items:center;gap:8px;padding:10px 10px;border-bottom:1px solid var(--line,#eef0f2);cursor:pointer;font-weight:700;font-size:14px}
+.cp-ch:hover{background:var(--primary-soft,#eef6f4)}
+.cp-ch.dang{background:var(--primary-soft,#eef6f4);color:#2b8fd0;box-shadow:inset 3px 0 0 #4aa3df}
+.cp-ch span{flex:1;min-width:0}.cp-sl{font-size:11px;color:var(--muted,#64748b);font-weight:600}
+.cp-tat{color:#2b8fd0}
+.cp-tieu{font-weight:800;font-size:14px;margin:2px 0 6px}
+.cp-bai{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:14px}
+.cp-bai:hover{background:var(--primary-soft,#eef6f4);font-weight:700}
+.cp-bai span{flex:1;min-width:0}.cp-bai small{color:var(--muted,#64748b);white-space:nowrap}
+.cp input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--primary,#0f766e);cursor:pointer}
+.cp-tom{margin:10px 0 2px;font-size:14px}
+.cp-xoa{font:inherit;font-size:13px;background:none;border:0;color:#2b8fd0;text-decoration:underline;cursor:pointer;margin-left:6px}
+@media (max-width:480px){.cp-pane{grid-template-columns:minmax(0,46%) minmax(0,1fr)}.cp-ch,.cp-bai{font-size:13px;padding:9px 7px}.cp-tab{padding:9px 9px;font-size:14px}}

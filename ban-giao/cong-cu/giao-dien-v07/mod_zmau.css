@@ -1,0 +1,11 @@
+/* Bảng màu Biển lặng (giống APP HABIT v14.11.104+). Tệp tên mod_zmau để ghép cuối cùng, đè các màu trước. */
+:root:not([data-theme=light]){--bg:#111A1F;--card:#1A252C;--card2:#22303A;--line:#2A3841;--ink:#E4ECEF;--muted:#9FB0B8;--primary:#5CC8B8;--primary-ink:#0B1A18;--primary-soft:color-mix(in srgb,#5CC8B8 14%,transparent);--gold:#F2A27C;--gold-soft:color-mix(in srgb,#F2A27C 16%,transparent);--peach:#EF6F6F;--peach-soft:color-mix(in srgb,#EF6F6F 14%,transparent);--edge:color-mix(in srgb,#5CC8B8 13%,transparent);--glow:color-mix(in srgb,#5CC8B8 7%,transparent)}
+:root[data-theme=light]{--bg:#F2F6F7;--card:#FFFFFF;--card2:#F2F6F7;--line:#DCE5E8;--ink:#16242B;--muted:#536671;--primary:#0E7C72;--primary-ink:#FFFFFF;--primary-soft:color-mix(in srgb,#0E7C72 9%,#fff);--gold:#B4532A;--gold-soft:color-mix(in srgb,#B4532A 12%,#fff);--peach:#C0392B;--peach-soft:color-mix(in srgb,#C0392B 10%,#fff);--mint:color-mix(in srgb,#0E7C72 80%,#000);--mint-soft:color-mix(in srgb,#0E7C72 9%,#fff);--edge:#DCE5E8;--glow:color-mix(in srgb,#0E7C72 6%,transparent)}
+.brand{background:linear-gradient(120deg,color-mix(in srgb,var(--primary) 30%,var(--card)) 0%,var(--card) 70%);border-color:var(--line);color:var(--ink)}
+.brand img,.themebtn{border-color:var(--line)}
+.themebtn{background:color-mix(in srgb,var(--card) 70%,transparent)}
+.brand .b2{color:var(--primary)}
+:root:not([data-theme=light]) .brand .bp{color:color-mix(in srgb,var(--primary) 70%,#fff);border-color:color-mix(in srgb,var(--primary) 40%,transparent);background:color-mix(in srgb,var(--bg) 45%,transparent)}
+:root[data-theme=light] .brand :is(.bp,.b2){color:color-mix(in srgb,var(--primary) 78%,#000)}
+:root[data-theme=light] .brand .bp{border-color:color-mix(in srgb,var(--primary) 40%,transparent);background:transparent}
+.over h2{color:var(--primary)}

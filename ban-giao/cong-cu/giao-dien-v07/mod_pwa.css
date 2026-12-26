@@ -1,0 +1,5 @@
+.pwa-the{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:var(--primary-soft)}
+.pwa-the>div:first-child{flex:1;min-width:200px}
+.pwa-the small{display:block;margin-top:4px;color:var(--muted);line-height:1.45}
+.pwa-nut{display:flex;gap:8px}
+.pwa-nut .btn{width:auto;padding:9px 14px}

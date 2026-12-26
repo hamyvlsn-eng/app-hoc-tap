@@ -1,0 +1,16 @@
+.fx-cv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
+#slot-brand{display:inline-flex;gap:8px;align-items:center}
+.fx-snd{margin-right:6px}
+.fx-hh{font-size:96px;line-height:1.1;animation:fxpop .7s cubic-bezier(.2,1.6,.4,1) both}
+.fx-nhan{letter-spacing:2px;font-weight:800;font-size:12px;margin-top:14px}
+.fx-thoai{color:#C9D8CE;margin:6px auto 0;max-width:300px}
+.fx-b{border:0;font:inherit;color:inherit}
+button.fx-b{cursor:pointer}
+.fx-an .badge .ic{font-size:30px}
+.fx-goi{margin:8px 2px 0}
+:root[data-theme=light] .fx-thoai{color:#C9D8CE}
+@keyframes fxpop{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .fx-hh{animation:none}
+  .fx-cv{display:none}
+}

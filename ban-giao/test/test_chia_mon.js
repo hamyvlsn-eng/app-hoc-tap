@@ -1,0 +1,21 @@
+// Kiểm thử đề gộp chia đều môn: node test/test_chia_mon.js <Code.js ghép>
+const fs = require('fs'), vm = require('vm');
+const ctx = { console, Math, JSON, String, Number, Object, Array, Date };
+vm.createContext(ctx); vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), ctx);
+let ok = 0, fail = 0;
+const eq = (a, b, m) => { if (JSON.stringify(a) === JSON.stringify(b)) ok++; else { fail++; console.log('SAI:', m, JSON.stringify(a), '!=', JSON.stringify(b)); } };
+const chon = vm.runInContext('chonCau_', ctx);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const bank = [];
+const add = (mon, chuong, n) => { for (let i = 0; i < n; i++) bank.push({ MaCau: mon[0] + i, Mon: mon, Chuong: chuong, Bat: 'TRUE' }); };
+add('Vật lý', 'Chương L', 6); add('Hoá học', 'Chương H', 60); add('Sinh học', 'Chương S', 20);
+const dem = ds => { const o = {}; ds.forEach(c => o[c.Mon] = (o[c.Mon] || 0) + 1); return [o['Vật lý'] || 0, o['Hoá học'] || 0, o['Sinh học'] || 0].sort().join(','); };
+eq(dem(chon(bank, '@nhieu:' + JSON.stringify(['@mon:Vật lý', '@mon:Hoá học', '@mon:Sinh học']), 10, rnd)), '3,3,4', 'đề gộp 3 môn: 3-3-4');
+eq(dem(chon(bank, '', 10, rnd)), '3,3,4', 'mọi chương: 3-3-4');
+eq(chon(bank, '', 10, rnd).length, 10, 'đủ 10 câu');
+eq(dem(chon(bank, '@nhieu:' + JSON.stringify(['@mon:Vật lý', '@mon:Hoá học']), 10, rnd)), '0,5,5', 'đề gộp 2 môn: 5-5');
+const it = bank.filter(c => c.Mon !== 'Vật lý').concat(bank.filter(c => c.Mon === 'Vật lý').slice(0, 2));
+eq(dem(chon(it, '', 10, rnd)), '2,4,4', 'môn ít câu thì môn khác bù: 2-4-4');
+eq(chon(bank, 'Chương H', 10, rnd).every(c => c.Mon === 'Hoá học'), true, 'một chương: không đổi');
+console.log('chia_mon: ' + ok + ' đúng, ' + fail + ' sai');
+if (fail) process.exit(1);

@@ -1,0 +1,104 @@
+/* Tà tu – CSS hình (trích gói, đổi .ev → .ttu-ev) */
+.ttu-ev{display:block;width:100%;height:100%;overflow:visible;--a:#4fc98a;--b:#2c9a63;--c:#b8f061;--g:#ffd34d}
+.ttu-ev .mn{fill:var(--m,#ff5a36)}
+.ttu-ev .wg{fill:var(--b)}
+.ttu-ev .a{fill:var(--a)}
+.ttu-ev .b{fill:var(--b)}
+.ttu-ev .c{fill:var(--c)}
+.ttu-ev .g{fill:var(--g)}
+.ttu-ev .w{fill:#fff}
+.ttu-ev .k{fill:#111a16}
+.ttu-ev .ey{fill:var(--g)}
+.ttu-ev .sh{fill:#000;opacity:.25}
+.ttu-ev .wd{fill:#8d5e34}
+.ttu-ev .tn{fill:#c9a678}
+.ttu-ev .sk{fill:#f6cfa6}
+.ttu-ev .hr{fill:#2b2230}
+.ttu-ev .hm{fill:#aab6c2}
+.ttu-ev .hm2{fill:#7d8a98}
+.ttu-ev .sw{fill:#e6edf3}
+.ttu-ev .bt{fill:#4a3222}
+.ttu-ev .cp{fill:#d9483b}
+.ttu-ev .cp2{fill:#a61f33}
+.ttu-ev .as{fill:#77837f}
+.ttu-ev .bk{fill:#ffb02e}
+.ttu-ev .fl{fill:#ffc9e3}
+.ttu-ev .cd{fill:#3a4252}
+.ttu-ev .bd :is(.mn,.wg,.a,.b,.c,.g,.w,.k,.wd,.tn,.sk,.hr,.hm,.hm2,.sw,.bt,.cp,.cp2,.as,.bk,.fl,.cd){stroke:#0e1814;stroke-width:1.7;stroke-linejoin:round;paint-order:stroke}
+.ttu-ev .bd .n{stroke:none}
+.ttu-ev .ol{fill:none;stroke:#0e1814;stroke-linecap:round;stroke-linejoin:round}
+.ttu-ev .sa,.ttu-ev .sb,.ttu-ev .sc,.ttu-ev .sg,.ttu-ev .swd,.ttu-ev .stn,.ttu-ev .shm{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ttu-ev .sa{stroke:var(--a)}
+.ttu-ev .sb{stroke:var(--b)}
+.ttu-ev .sc{stroke:var(--c)}
+.ttu-ev .sg{stroke:var(--g)}
+.ttu-ev .swd{stroke:#8d5e34}
+.ttu-ev .stn{stroke:#c9a678}
+.ttu-ev .shm{stroke:#aab6c2}
+.ttu-ev .ln{fill:none;stroke:#0e1814;stroke-width:1.5;stroke-linecap:round}
+.ttu-ev .wl{fill:none;stroke:#fff;stroke-width:1;opacity:.75}
+.ttu-ev .st{fill:none;stroke:var(--b);stroke-width:3.2;stroke-linecap:round}
+.ttu-ev .sc2{fill:none;stroke:var(--b);stroke-width:1.6;stroke-linecap:round}
+.ttu-ev .sa2{fill:none;stroke:var(--a);stroke-width:2.6;stroke-linecap:round}
+.ttu-ev .sg2{fill:none;stroke:var(--g);stroke-width:1.8;stroke-linecap:round}
+.ttu-ev .scl{fill:none;stroke:var(--b);stroke-dasharray:1.2 4.6;opacity:.75}
+.ttu-ev .fin{fill:none;stroke:var(--c);stroke-dasharray:2.2 5;opacity:.95}
+.ttu-ev .ft{fill:none;stroke:#ffb02e;stroke-width:2.2;stroke-linecap:round}
+.ttu-ev .qi{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;opacity:.8}
+.ttu-ev .au{fill:var(--c)}
+.ttu-ev .rg{fill:none;stroke:var(--g);stroke-width:1.2;stroke-dasharray:1.5 5;stroke-linecap:round}
+.ttu-ev .ta-bg{fill:#1a0f1c}
+.ttu-ev .ta-rg{fill:none;stroke:#e0344a;stroke-width:1.6;stroke-dasharray:2 4;stroke-linecap:round}
+.ttu-ev.l-fox.k1{--a:#f4a04a;--b:#9a4a1a;--c:#fff6ea;--g:#ffd34d;--m:#e86a7a}
+.ttu-ev.l-fox.k2{--a:#ec7a34;--b:#8a3a14;--c:#fff3e4;--g:#ffd34d;--m:#c8324a}
+.ttu-ev.l-fox.k3{--a:#f28ab8;--b:#8a2a5a;--c:#fff2f8;--g:#ffe2f0;--m:#b07aff}
+.ttu-ev.l-fox.k4{--a:#eef0ff;--b:#6a5ab8;--c:#ffffff;--g:#6ff0ff;--m:#4ad8ff}
+.ttu-ev.l-fox.k5{--a:#f6f3ff;--b:#9a1f3a;--c:#ffffff;--g:#ffcf4a;--m:#ff5a7a}
+.ttu-ev .ta-sd path{fill:#5a3a78;opacity:.55}
+.ttu-ev .m{fill:var(--m)}
+.ttu-ev .sm{fill:none;stroke:var(--m);stroke-linecap:round}
+.ttu-ev .red{fill:#ff2a3a}
+.ttu-ev .red-l{fill:none;stroke:#ff2a3a;stroke-width:1.4;stroke-linecap:round}
+.ttu-ev .mn-l{fill:none;stroke:var(--m);stroke-width:1.4;stroke-linecap:round}
+.ttu-ev .w-l{fill:none;stroke:#f2f2f2;stroke-width:1.3;stroke-linecap:round}
+.ttu-ev .ta-shd{filter:brightness(0) drop-shadow(0 0 1.2px #b06aff) drop-shadow(0 0 2.5px #7a3ad8);opacity:.95}
+.ttu-ev .rays{transform-origin:50px 52px}
+.ttu-ev.l-dragon_d.k1{--a:#ff8a3a;--b:#2a2238;--c:#fff1e0;--g:#ffd34d;--m:#c8323a}
+.ttu-ev.l-dragon_d.k2{--a:#2f4a52;--b:#132a33;--c:#8fb8b0;--g:#7ff0c8;--m:#3ad6a0}
+.ttu-ev.l-dragon_d.k3{--a:#34344e;--b:#1d1d33;--c:#9a9ac0;--g:#fff04a;--m:#b08aff}
+.ttu-ev.l-dragon_d.k4{--a:#2a2838;--b:#3a2a6a;--c:#6a6488;--g:#d8c8ff;--m:#8a5aff}
+.ttu-ev.l-dragon_d.k5{--a:#221e2c;--b:#3a1420;--c:#5a4a62;--g:#ffb02e;--m:#e2312b}
+.ttu-ev.l-satan.k1{--a:#ffffff;--b:#d9c8a0;--c:#ffffff;--g:#ffd34d;--m:#ff9aa8}
+.ttu-ev.l-satan.k2{--a:#f0ecf4;--b:#4a4256;--c:#ffffff;--g:#e8c35a;--m:#a06a7a}
+.ttu-ev.l-satan.k3{--a:#8a8296;--b:#3a2a46;--c:#c9c0d6;--g:#ff5a4a;--m:#c8323a}
+.ttu-ev.l-satan.k4{--a:#7a1f2a;--b:#2a1420;--c:#ff9a8a;--g:#ffb02e;--m:#ff4a2a}
+.ttu-ev.l-satan.k5{--a:#9a1f2a;--b:#26101a;--c:#ffb0a0;--g:#ffcf4a;--m:#ff3a2a}
+.ttu-ev.l-matu.k1{--a:#5f86a8;--b:#2c4a6a;--c:#efe2c4;--g:#ffd34d;--m:#b07aff}
+.ttu-ev.l-matu.k2{--a:#5f86a8;--b:#2c4a6a;--c:#efe2c4;--g:#ffd34d;--m:#b07aff}
+.ttu-ev.l-matu.k3{--a:#4a6a8a;--b:#26364a;--c:#d8ccb0;--g:#ff5a6a;--m:#9a5aff}
+.ttu-ev.l-matu.k4{--a:#3a4a6a;--b:#1d2638;--c:#b8ae98;--g:#ff3a4a;--m:#8a4aff}
+.ttu-ev.l-matu.k5{--a:#2a1a3a;--b:#4a1a5a;--c:#ffffff;--g:#ff2a3a;--m:#a04aff}
+.ttu-ev.l-blackhole.k1{--a:#ffe066;--b:#d9901c;--c:#fffbe0;--g:#ffd34d;--m:#ff9a3a}
+.ttu-ev.l-blackhole.k2{--a:#e8553a;--b:#8a2a1a;--c:#ffb08a;--g:#ffd34d;--m:#ff6a3a}
+.ttu-ev.l-blackhole.k3{--a:#ff8a3a;--b:#8a2a1a;--c:#ffffff;--g:#fff04a;--m:#e2312b}
+.ttu-ev.l-blackhole.k4{--a:#9fd8ff;--b:#2a5a9a;--c:#eaf8ff;--g:#7ff0ff;--m:#5ab0ff}
+.ttu-ev.l-blackhole.k5{--a:#ff6a2a;--b:#3a1010;--c:#ffd0a0;--g:#ffb02e;--m:#ff2a3a}
+.ttu-ev.l-jiang.k1{--a:#3a5a8a;--b:#1e2a44;--c:#d6e4cc;--g:#ffd34d;--m:#c8323a}
+.ttu-ev.l-jiang.k2{--a:#2a3a5a;--b:#3a4466;--c:#a8c8a0;--g:#ffd34d;--m:#c8323a}
+.ttu-ev.l-jiang.k3{--a:#3a2030;--b:#5a2a3a;--c:#b8c4ac;--g:#ffd34d;--m:#ff2a3a}
+.ttu-ev.l-jiang.k4{--a:#2a2440;--b:#4a3a72;--c:#9ab6a8;--g:#ffd34d;--m:#7a3ad8}
+.ttu-ev.l-jiang.k5{--a:#7a1a1a;--b:#2a0e0e;--c:#e2a882;--g:#ffb02e;--m:#ff3a2a}
+.ttu-ev.tafx :is(.pt-th,.pt-sw,.pt-qi,.pt-tal,.pt-ft,.ta-shd){transform-box:fill-box}
+.ttu-ev.tafx .ta-shd{transform-origin:50% 100%;animation:ptShd 3.2s ease-in-out infinite}
+.ttu-ev .ta-bg{fill:#1a0f1c}
+.ttu-ev .ta-rg{fill:none;stroke:#e0344a;stroke-width:1.6;stroke-dasharray:2 4;stroke-linecap:round}
+.ttu-ev .ta-sd path{fill:#5a3a78;opacity:.55}
+.ttu-ev .ta-shd{filter:brightness(0) drop-shadow(0 0 1.2px #b06aff) drop-shadow(0 0 2.5px #7a3ad8);opacity:.95}
+@keyframes taDrip{0%{height:0;opacity:1}55%{height:var(--h,.6em);opacity:1}85%{opacity:1}100%{height:var(--h,.6em);opacity:0}}
+@keyframes taFlash{50%{background:rgba(255,80,80,.32)}}
+@keyframes taPop{from{transform:scale(.94);opacity:.4}}
+@keyframes taJump{40%{transform:translateY(-10px) rotate(-3deg)}}
+@keyframes taBolt{0%,86%,100%{opacity:0}88%{opacity:1}90%{opacity:.2}92%{opacity:.9}}
+@keyframes taIn{from{opacity:0}}
+@keyframes taZap{0%{opacity:0}6%{opacity:.95}14%{opacity:.1}22%{opacity:.8}40%,100%{opacity:0}}
+@keyframes taShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}

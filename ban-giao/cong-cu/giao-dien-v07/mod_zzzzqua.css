@@ -1,0 +1,77 @@
+/* Quà theo cấp (mod_zzzzqua.js) – chỉ beta */
+.lv-thang.qua-bat{padding-top:9px}
+.lv-thang.qua-bat>div{position:relative;border-radius:12px;padding:6px 0 4px}
+.lv-thang>div.qua-o{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lv-thang>div.qua-o:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.lv-thang>div.qua-co{background:rgba(220,38,38,.07)}
+.qua-cham{position:absolute;top:-5px;right:4px;width:15px;height:15px;border-radius:50%;background:#DC2626;border:2.5px solid var(--card);box-sizing:border-box;animation:qua-nhip 1.4s infinite}
+@keyframes qua-nhip{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}100%{box-shadow:0 0 0 9px rgba(220,38,38,0)}}
+.qua-da{position:absolute;top:-3px;right:0;font-style:normal;font-size:8.5px;font-weight:900;color:#0F766E;background:#CCFBF1;border-radius:6px;padding:1px 4px;line-height:1.3}
+.qua-hopnho{position:absolute;top:-2px;right:5px;width:15px;height:15px;color:var(--muted);opacity:.85}
+.qua-hopnho svg,.qua-muc10 svg{width:100%;height:100%;display:block}
+.qua-hang{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.qua-muc10{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:2px dashed var(--line);border-radius:12px;padding:8px 14px;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.qua-muc10 svg{flex:none;width:18px;height:18px;color:var(--muted)}
+.qua-muc10 .qua-cham{top:-6px;right:-4px}
+.qua-muc10 .qua-da{top:50%;right:10px;transform:translateY(-50%);font-size:11px}
+.qua-cuaem{position:relative;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--primary);font:inherit;font-size:15.5px;font-weight:800;cursor:pointer}
+.qua-cuaem em{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:8px;padding:0 5px;border-radius:10px;background:#DC2626;color:#fff;font-size:12px;vertical-align:1px}
+
+.qua-nen{position:fixed;inset:0;z-index:25;background:rgba(15,23,42,.6);display:flex;align-items:flex-end;justify-content:center;animation:qua-mo .2s ease-out}
+@keyframes qua-mo{from{background:rgba(15,23,42,0)}}
+.qua-the:focus{outline:none}
+.qua-the{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:11px;animation:qua-len .25s ease-out}
+.qua-the.qua-rong{align-items:stretch;text-align:left}
+@keyframes qua-len{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.qua-nen,.qua-the,.qua-cham{animation:none}}
+.qua-the h3{margin:0;font-size:23px;font-weight:900;line-height:1.25}
+.qua-hinh{width:110px;height:110px}
+.qua-hinh.nho{width:80px;height:94px}
+.qua-hinh.sach{width:96px;height:130px}
+.qua-hinh.ve{width:120px;height:80px}
+.qua-hinh svg,.qua-tich svg,.qua-veic svg{width:100%;height:100%;display:block}
+.qua-tich{width:76px;height:76px}
+.qua-nho{font-size:13px;font-weight:800;color:#B45309;letter-spacing:.02em}
+.qua-hopchu{width:100%;box-sizing:border-box;background:var(--card2);border-radius:14px;padding:13px 14px;font-size:15px;line-height:1.55}
+.qua-gui{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-weight:800;color:#0F766E}
+.qua-gui svg{width:20px;height:20px}
+.qua-phieu{width:100%;box-sizing:border-box;border:2px dashed #B45309;background:#FFFBEB;color:#78350F;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:3px}
+.qua-phieu b{font-size:18px;font-weight:900;color:#0F172A}
+.qua-phieu span{font-size:13.5px}
+.qua-day{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.qua-nut{width:100%;min-height:52px;border:0;border-radius:16px;background:#0F766E;color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.qua-nut.phu,:root[data-theme=light] .qua-nut.phu{min-height:44px;background:none;color:var(--muted);font-size:15px;font-weight:700}
+.qua-nut:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.qua-nut.nho{width:auto;min-height:44px;padding:0 16px;border-radius:12px;font-size:14px}
+.qua-nut.vang{background:#B45309;width:100%;margin-top:8px}
+.qua-tieude{text-align:left}
+.qua-tien{background:#0F766E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.qua-tien small{font-size:12px;opacity:.9}
+.qua-thanh{height:9px;border-radius:9px;background:#115E59;overflow:hidden}
+.qua-thanh i{display:block;height:100%;border-radius:9px;background:#FDE68A}
+.qua-vehop{border:2px dashed #B45309;background:#FFFBEB;color:#78350F;border-radius:16px;padding:12px 14px}
+.qua-vehd{display:flex;align-items:center;gap:10px}
+.qua-vehd b{display:block;font-size:15.5px;font-weight:900;color:#0F172A}
+.qua-vehd small{display:block;font-size:12.5px;line-height:1.4}
+.qua-veic{flex:none;width:54px;height:36px}
+.qua-vedong{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.qua-vedong .qua-nut{width:100%;background:#CBD5E1;color:#475569}
+.qua-vedong small{font-size:12.5px}
+.qua-vecu{margin-top:8px;font-size:12.5px}
+.qua-ds{background:var(--card2);border-radius:16px;padding:2px 14px}
+.qua-dong{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.qua-dong:last-child{border-bottom:0}
+.qua-ok{color:#0F766E;font-weight:900}
+:root:not([data-theme=light]) .qua-ok{color:#5EEAD4}
+.qua-i{display:inline-grid;place-items:center;width:32px;height:32px;margin:-6px 0;padding:0;border:0;background:none;color:#0F766E;vertical-align:middle;cursor:pointer}
+.qua-i svg{width:20px;height:20px}
+.qua-gvdong{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.qua-gvdong.xong{opacity:.7}
+.qua-gvdong>div{flex:1;min-width:0}
+.qua-gvdong .qua-gvnut{flex:none;width:auto;margin:0;min-height:44px;padding:0 14px;white-space:nowrap}
+.qua-trong{padding:12px 0}
+.qua-chve{margin-bottom:8px;padding:8px 12px;border-radius:12px;background:#FEF3C7;color:#92400E;font-size:13.5px}
+.ch-c.qua-chmoc{outline:2px solid #F59E0B;outline-offset:-2px;font-size:10px;line-height:1}
+.qua-chhang{margin-top:10px}
+.qua-chnhan{position:relative;width:100%;min-height:44px;border:2px dashed #B45309;border-radius:12px;background:#FFFBEB;color:#78350F;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.qua-chnhan .qua-cham{top:-6px;right:-4px}

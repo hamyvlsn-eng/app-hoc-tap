@@ -1,0 +1,42 @@
+/* Sửa bố cục v0.7.3 */
+/* Thanh dưới: biểu tượng mục chưa chọn rõ hơn (🐾 bị chìm trên nền tối) */
+.nav button:not(.on) b{opacity:.8}
+/* Điện thoại hẹp: chữ "Vật Lý Siêu Nhẩm" bị nút âm thanh che → xếp 2 nút thành cột bên phải */
+@media (max-width:480px){
+  .brand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;row-gap:6px;align-items:center}
+  .brand img{grid-row:1/3;grid-column:1}
+  .brand .bt{grid-row:1/3;grid-column:2}
+  .brand #slot-brand{grid-row:1;grid-column:3;display:flex;justify-content:center}
+  .brand #themeBtn{grid-row:2;grid-column:3;justify-self:center}
+  .brand #slot-brand > *,.brand #themeBtn{width:34px;height:34px;font-size:15px}
+  .brand .b1{font-size:20px}
+}
+@media (max-width:360px){.brand img{width:48px;height:48px;border-radius:14px}.brand .b1{font-size:16px}.brand .bp{font-size:9px;padding:3px 7px}}
+@media (min-width:900px){
+  /* Màn Tôi: thẻ điểm, linh vật, bản đồ nhiệt trải hết chiều ngang; tiêu đề mục không tách khỏi nội dung */
+  #app[data-v=toi] > #slot-toi-dau,#app[data-v=toi] > #slot-toi-top{column-span:all}
+  #app[data-v=toi] > #slot-toi-dau:not(:empty),#app[data-v=toi] > #slot-toi-top:not(:empty){margin-bottom:18px}
+  #app[data-v=toi] > #slot-toi-dau .card,#app[data-v=toi] > #slot-toi-top .card{margin-bottom:0}
+  #app[data-v=toi] .sec{break-after:avoid}
+  /* Trang giáo viên: cùng bề rộng với thanh trên */
+  body #app[data-v=gv]{max-width:1100px}
+}
+button,input,select,textarea{font-family:inherit}
+.nv-the{cursor:pointer;transition:transform .14s ease-out,border-color .14s}
+.nv-the:active{transform:scale(.99)}
+@media (hover:hover){.nv-the:hover{border-color:var(--primary)}}
+.nv-di{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--primary);font-weight:800;font-size:14px}
+.nv-di b{font-size:18px;line-height:1}
+
+/* Màn rộng (iPad ngang, máy tính): cột trái = chuỗi + nhiệm vụ, cột phải bắt đầu bằng Huy hiệu (không để tụt xuống cuối cột trái khi danh sách huy hiệu bí mật dài ra) */
+@media (min-width:900px){
+  #app[data-v=toi] > .sec-hh{break-before:column;-webkit-column-break-before:always;margin-top:0}
+  #app[data-v=toi] .badges.fx-an{grid-template-columns:repeat(4,1fr)}
+}
+/* iPad ngang / máy tính (2 cột): khu Thách đấu và thẻ thử thách trải hết ngang; tiêu đề mục không tách khỏi thẻ của nó */
+@media (min-width:900px){
+  #app[data-v=luyen] > #tdKhung,#app[data-v=luyen] > #slot-luyen-top{column-span:all;-webkit-column-span:all}
+  #app[data-v=luyen] > #tdKhung{margin-bottom:6px}
+  #app[data-v] .sec{break-after:avoid;-webkit-column-break-after:avoid;break-inside:avoid}
+  #app[data-v] .ch-card,#app[data-v] .nv-the,#app[data-v] .tt-card,#app[data-v] .td-card{break-inside:avoid;-webkit-column-break-inside:avoid}
+}

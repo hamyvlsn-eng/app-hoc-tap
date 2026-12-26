@@ -1,0 +1,93 @@
+/* Avatar & Vàng (tiền tố av-) */
+html.av-mo{overflow:hidden}
+#avMan{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.4}
+#avMan [hidden]{display:none!important}
+#avMan button{font:inherit;color:inherit;cursor:pointer}#avMan button:disabled{opacity:.5;cursor:default}
+.av-cho{text-align:center;padding:30vh 20px 10px;color:var(--muted)}
+.av-khoi{max-width:920px;margin:0 auto;padding:env(safe-area-inset-top) 16px 0}
+.av-dau{display:flex;gap:8px;align-items:center}
+.av-dau h2{flex:1;min-width:0;margin:0;font-size:18px;line-height:1.2}
+.av-lui{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:24px!important;line-height:1!important;padding:0 2px 4px 0;flex:none}
+.av-tui{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px;white-space:nowrap}
+.av-xu{display:inline-block;width:14px;height:14px;border-radius:50%;background:#fbbf24;border:2px solid #b45309;vertical-align:-2px;margin-right:4px;box-sizing:border-box}
+.av-hom{margin:14px 2px 0;font-size:13px;color:var(--muted)}
+.av-dau{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0 8px}
+.av-hai{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.av-trai{display:contents}
+/* điện thoại: hình đứng yên trên đầu, danh sách đồ cuộn bên dưới để thấy ngay khi thay */
+.av-giua{position:sticky;top:52px;z-index:5;background:var(--bg);margin:0 -16px;padding:0 16px 6px}
+.av-giua .av-san{width:min(100%,38vh);min-width:min(100%,250px);margin:0 auto}
+.av-duoi{min-width:0}
+@media(min-width:760px){.av-hai{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:18px;align-items:start}.av-trai{display:block;position:sticky;top:56px}.av-giua{position:static;margin:0;padding:0}.av-giua .av-san{width:100%}}
+.av-ten2{display:flex;gap:8px;align-items:center}.av-ten2 #avTen{flex:1;margin:0;min-width:0;font-size:14px}
+.av-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px 8px}.av-tabs::-webkit-scrollbar{display:none}.av-tabs .av-chip{flex:none;padding:8px 13px}
+@media(min-width:760px){.av-tabs{flex-wrap:wrap;margin:0;padding:0 0 8px}}
+.av-ghi{margin:2px 2px 10px;font-size:13px;color:var(--muted)}
+.av-chan{position:sticky;bottom:0;z-index:6;background:linear-gradient(transparent,var(--bg) 30%);padding:14px 0 calc(10px + env(safe-area-inset-bottom));margin-top:8px}.av-chan .av-nut{margin:0}
+.av-the{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}
+.av-san{position:relative;width:100%;aspect-ratio:1;border-radius:18px;overflow:hidden;isolation:isolate}
+#avSan{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.av-nen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.av-nen.av-tron{background:#d9f5ee}
+.av-lv{position:absolute;z-index:0;isolation:isolate;left:10%;top:14%;width:80%;height:80%;pointer-events:none}
+.av-lv .ev{display:block;width:100%!important;height:100%!important;object-fit:contain}
+.av-theo{position:absolute;inset:0;transform-origin:0 0;pointer-events:none}
+.av-do{position:absolute;pointer-events:none}.av-do svg{display:block;width:100%;height:100%;overflow:visible}
+#avSan .av-do svg *{pointer-events:visiblePainted;cursor:grab}
+.av-yen .av-lv *,.av-tinh *{animation:none!important}
+.av-giu .av-lv *{animation-play-state:paused!important}
+#avKhung{position:absolute;border:2px dashed #fff;outline:1px dashed #0f172a;border-radius:8px;pointer-events:auto;cursor:move}
+#avKeo{position:absolute;right:-30px;bottom:-30px;width:34px;height:34px;border-radius:50%;background:#0f766e;color:#fff;display:grid;place-items:center;cursor:nwse-resize;border:2px solid #fff;box-sizing:border-box}
+#avKhung.trai #avKeo{right:0}#avKhung.len #avKeo{bottom:auto;top:-30px}
+#avTen{font-weight:800}
+.av-cong{margin-top:8px}
+.av-cong{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.av-cong button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 2px;font-size:13px!important;min-height:42px}
+.av-hang{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.av-chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px!important;color:var(--ink);cursor:pointer}
+.av-chip.on{background:var(--primary-soft);border-color:var(--primary);font-weight:800}
+.av-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.av-o{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:13px!important;text-align:center}
+
+.av-anh{position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:10px;overflow:hidden}
+.av-anh.lv{background:var(--primary-soft);padding:8px;box-sizing:border-box}.av-anh.lv>div{width:100%;height:100%}.av-anh.lv .ev{width:100%!important;height:100%!important;object-fit:contain}.av-anh svg{width:100%;height:100%}.av-anh.ke{background:#f1f5f9;padding:10px;box-sizing:border-box}
+.av-o em{font-style:normal;font-size:11px;font-weight:800;color:var(--muted)}
+.av-o.h-h{border-color:#a855f7}.av-o.h-h em{color:#a855f7}.av-o.h-w{border-color:#f59e0b}.av-o.h-w em{color:#d97706}
+.av-o strong{font-size:12.5px}.av-o strong.roi{color:var(--muted);font-weight:600}.av-o.on{border-color:var(--primary);background:var(--primary-soft)}.av-o.on strong.roi{color:var(--primary);font-weight:800}
+#avMan h3{margin:14px 0 8px;font-size:16px}#avMan .av-hai section>h3:first-child{margin-top:0}#avMan small{color:var(--muted);font-weight:400;font-size:13px}
+.av-nut{width:100%;background:var(--primary)!important;color:var(--primary-ink)!important;border:0;border-radius:14px;padding:12px;font-weight:800!important;margin-top:8px}
+.av-nut.phu{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)}
+.av-xh{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.av-xh b{margin-right:auto}.av-xh img{width:52px;height:52px;border-radius:50%;background:var(--primary-soft);flex:none}
+#avHop{position:fixed;inset:0;background:rgba(2,6,23,.6);display:none;place-items:center;padding:16px;z-index:9;overflow:auto}#avHop.mo{display:grid}
+#avHop .av-the{width:min(340px,100%);text-align:center;box-sizing:border-box}#avHop p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+#avBao{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;width:max-content;max-width:92%;box-sizing:border-box;text-align:center}#avBao.mo{opacity:1}
+/* thẻ ở tab Tôi, ảnh tròn ở Xếp hạng + ô lớp */
+.dl-lv.av-co{overflow:hidden;border-radius:50%}.dl-lv img.av-tron{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+/* hiệu ứng chuyển động nhẹ */
+.av-hx{transform-box:fill-box;transform-origin:50% 50%}
+.av-lap{animation:avLap 2.6s ease-in-out infinite}.av-bay{animation:avBay 3.6s ease-in-out infinite}.av-lac{animation:avLac 2.8s ease-in-out infinite}
+.av-lua{transform-origin:50% 100%;animation:avLua .9s ease-in-out infinite alternate}.av-no{animation:avNo 2.6s ease-out infinite}
+.av-vong{transform-origin:0 0;animation:avXoay 16s linear infinite}.av-dung{transform-origin:0 0;animation:avXoay 16s linear infinite reverse}
+@keyframes avLap{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.35) rotate(45deg);opacity:.3}}
+@keyframes avBay{0%{transform:translateY(12px) scale(.6);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateY(-16px) scale(1.05);opacity:0}}
+@keyframes avLac{0%,100%{transform:translateY(4px) rotate(-10deg)}50%{transform:translateY(-7px) rotate(10deg)}}
+@keyframes avLua{from{transform:scale(1.04,.92)}to{transform:scale(.94,1.18)}}
+@keyframes avNo{0%{transform:scale(.1);opacity:0}12%{opacity:1}55%{transform:scale(1.15);opacity:1}85%,100%{transform:scale(1.25);opacity:0}}
+@keyframes avXoay{to{transform:rotate(360deg)}}
+.no-fx .av-hx,.no-fx .av-vong,.no-fx .av-dung{animation:none}
+@media(prefers-reduced-motion:reduce){.av-hx,.av-vong,.av-dung{animation:none!important}}
+@media(max-width:759px){.av-cong:not([hidden]){display:flex;overflow-x:auto;scrollbar-width:none;margin:6px -16px 0;padding:0 16px 2px}.av-cong::-webkit-scrollbar{display:none}.av-cong button{flex:none;padding:8px 13px;min-height:40px}.av-duoi .av-hang{margin:6px 0 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.av-duoi .av-hang .av-chip{flex:none}}
+@media(min-width:760px){.av-cong button:last-child{grid-column:span 4}}
+
+/* linh vật ở tab Tôi mặc luôn đồ đang dùng */
+.lv-big.av-to{width:136px;height:136px}
+@media(min-width:760px){.lv-big.av-to{width:180px;height:180px}}
+.lv-big.av-nha>.evfx,.lv-big.av-nha>.sky,.lv-big.av-nha>.sphat{display:none}
+.lv-big .av-nhaS{height:100%;border-radius:22px}
+.evbig.jump .av-nhaS{animation:evJump .7s ease-out}
+@media(prefers-reduced-motion:reduce){.evbig.jump .av-nhaS{animation:none}}
+#avGd{color:var(--primary);border-color:var(--primary);font-weight:700}
+.av-so{white-space:nowrap;margin-left:4px;color:var(--ink)}.av-so .av-xu{margin-right:3px}
+/* món khoá: chỉ mở bằng thành tựu */
+.av-o.h-k em{color:var(--primary)}.av-o.h-k:not(.co){border-style:dashed}.av-o.h-k:not(.co) .av-anh{filter:grayscale(1);opacity:.55}.av-o.h-k:not(.co) strong{font-size:12px;line-height:1.25;color:var(--muted)}

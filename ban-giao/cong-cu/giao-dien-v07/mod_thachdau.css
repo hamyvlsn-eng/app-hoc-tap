@@ -1,0 +1,17 @@
+.td-nut{width:100%;margin-top:10px}
+.td-canh{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#f08c00 14%,transparent);color:var(--ink);font-size:13px;line-height:1.45;text-align:left}
+.td-card{padding:6px 14px 10px}
+.td-dong{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line)}
+.td-dong:last-of-type{border-bottom:0}
+.td-dong.td-moi .td-trai b{color:var(--primary)}
+.td-trai{min-width:0;flex:1}
+.td-trai b{display:block;font-size:14.5px}
+.td-phai{display:flex;gap:6px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.td-nho{padding:7px 12px;font-size:13.5px;min-height:0}
+.td-exp{font-weight:800;color:#2b8a3e;font-size:13.5px;white-space:nowrap}
+.td-treu{margin-top:3px;color:var(--ink)}
+.td-goiy{padding:8px 0 2px}
+.td-hop{text-align:center;max-width:380px;margin:auto}
+.td-to{font-size:52px;line-height:1.1}
+.td-ti{font-size:30px;font-weight:900;margin:4px 0}
+.td-mau{display:grid;gap:8px;margin:10px 0}

@@ -5,4 +5,4 @@
 - **Dữ liệu**: Postgres của Supabase (`supabase/migrations`). Không có dữ liệu học sinh trong kho này.
 - **Đồng bộ mỗi giờ**: GitHub Actions (`.github/workflows/dong-bo.yml`) – cần 2 secret của kho: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 
-Sửa tính năng: sửa mã ở bản Google (ma-nguon), chạy `node cong-cu/dung.mjs` để dựng lại `docs/`, rồi đẩy lên GitHub.
+Sửa tính năng: xem `CLAUDE.md` (mã nguồn ở `ban-giao/` và `supabase/`, đẩy bằng `bash cong-cu/day.sh`).

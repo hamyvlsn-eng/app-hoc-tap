@@ -1,0 +1,32 @@
+.tt-card{border-color:rgba(245,196,68,.35)}
+.tt-card.tt-xong{border-color:var(--mint)}
+.tt-dau{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tt-cup{font-size:30px;line-height:1}
+.tt-ten b{font-size:16px}
+.tt-bar{position:relative;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.tt-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--gold),var(--peach));border-radius:99px;transition:width .6s ease}
+.tt-em{position:absolute;left:0;top:0;bottom:0;background:var(--primary);border-radius:99px;transition:width .6s ease}
+.tt-so{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.tt-emso{color:var(--primary)}
+.tt-mt{margin-top:8px}
+.tt-chuc{margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--mint-soft);font-weight:700;font-size:14px}
+.tt-goiy{text-align:center;margin:8px 0}
+.tt-bam{cursor:pointer}
+.tt-bam:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.tt-ho,.tt-tb{width:min(340px,100%);margin:0;text-align:center}
+.tt-av{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:28px;font-weight:800;background:var(--sky-soft);color:var(--ink);border:2px solid var(--primary)}
+.tt-hten{margin:4px 0 0;font-size:20px}
+.tt-lv{margin:10px auto;max-width:160px}
+.tt-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+.tt-chips>div{background:var(--card2);border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center}
+.tt-chips b{font-size:16px}
+.tt-chips span{font-size:10px;color:var(--muted)}
+.tt-cv{width:100%}
+.tt-cv[disabled]{opacity:.5}
+.tt-dong{width:100%;margin-top:8px}
+.tt-tay{font-size:52px;line-height:1;animation:ttvay 1s ease-in-out 2}
+.tt-tb h3{margin:8px 0}
+.tt-ds{display:grid;gap:4px;font-size:14px}
+@keyframes ttvay{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.tt-tay{animation:none}.tt-fill,.tt-em{transition:none}}
+@media (min-width:900px){.tt-ho,.tt-tb{width:380px}}

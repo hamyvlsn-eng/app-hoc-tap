@@ -1,2 +1,13 @@
 node_modules/
-test/du-lieu/
+__pycache__/
+# KHÔNG đưa lên kho công khai: dữ liệu lớp để thử, đề có đáp án, nhật ký có email (bản lưu: Project, claude/app/rieng-tu.b64)
+du-lieu/
+ban-giao/ngan-hang/
+ban-giao/NHAT-KY.md
+# tệp dựng tạm
+ban-giao/phat-hanh/index.html
+ban-giao/phat-hanh/anh/
+ban-giao/HUONG-DAN.html
+_chk*.js
+package-lock.json
+rieng-tu.b64

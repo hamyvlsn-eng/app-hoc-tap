@@ -1,0 +1,85 @@
+.dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
+.dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.dl-the-lv{flex:none;display:grid;place-items:center}
+.dl-the-tx{flex:1;min-width:0}
+.dl-the-diem{font-size:16px;font-weight:700}
+.dl-the-diem b{font-size:30px;color:var(--gold);font-weight:800;line-height:1}
+.dl-the-diem.am b{color:var(--peach)}
+.dl-the-hang{margin-top:4px;font-size:14px}
+.dl-the-hang b{font-size:18px;color:var(--primary)}
+.dl-the-phu{margin-top:4px;font-size:12px;color:var(--muted)}
+.dl-the-mui{font-size:26px;color:var(--muted)}
+.dl-lv{display:block;position:relative;margin:0 auto}
+.dl-lv svg{display:block;width:100%;height:100%}
+.dl-trung{display:grid;place-items:center;line-height:1}
+.dl-luoi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.dl-luoi.cho,.dl-luoi.trong{display:block}
+.dl-o{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:112px;padding:14px 4px 8px;border:2px solid var(--edge);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font:inherit;cursor:pointer}
+.dl-o.toi{border-color:var(--primary);background:var(--primary-soft)}
+.dl-o:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.dl-ten{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600}
+.dl-hy{position:absolute;top:-7px;right:-4px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#10230F;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.dl-hy.duong{background:var(--mint)}
+.dl-hy.am{background:var(--pink);color:#fff}
+.dl-lop{cursor:default;background:var(--gold-soft);border-color:var(--gold);gap:2px}
+.dl-lop-ic{font-size:38px;line-height:1}
+.dl-lop-so{font-size:20px;font-weight:800;color:var(--gold)}
+.dl-lop-so.am{color:var(--pink)}
+.dl-rong{text-align:center;color:var(--muted)}
+.dl-tt{display:inline-block;width:auto;padding:9px 18px;font-size:13.5px}
+.dl-ov-ic{font-size:96px;line-height:1;animation:dlNay .6s ease-out}
+.dl-ov-so{font-size:30px;margin:14px 0 6px;color:var(--primary)}
+.dl-ov.am .dl-ov-so{color:var(--peach)}
+.dl-ov-gc{color:var(--ink);font-size:15px;margin:4px 0}
+.dl-ov-ph{color:var(--muted);font-size:14px;margin:6px 0 0}
+@keyframes dlNay{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.dl-ov-ic{animation:none}}
+@media (min-width:600px){.dl-luoi{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:900px){.dl-luoi{grid-template-columns:repeat(7,1fr);gap:12px}#app[data-v=lop]{max-width:1100px}.dl-o{min-height:130px}.dl-ten{font-size:14px}}
+@media (min-width:1200px){.dl-luoi{grid-template-columns:repeat(8,1fr)}}
+
+/* v0.8.1: chọn lớp khi em học nhiều lớp */
+.dl-cl{margin-bottom:10px}
+
+.dl-2o{display:grid;grid-template-columns:1fr;gap:12px}
+.dl-2o .card{margin:0}
+.dl-the-lop{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:2px}
+@media (min-width:640px){.dl-2o{grid-template-columns:1fr 1fr}}
+
+/* Thầy cô đã cộng điểm cho em */
+.dl-gd{margin-top:12px;padding:14px 16px}
+.dl-gd-dau{font-weight:800;font-size:15.5px;margin-bottom:8px}
+.dl-gd-buoi{padding:8px 0;border-top:1px dashed var(--line)}
+.dl-gd-buoi:first-of-type{border-top:0;padding-top:2px}
+.dl-gd-ngay{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.dl-gd-ngay b{color:#2b8a3e;font-size:14px}
+.dl-gd-ngay b.am{color:#c92a2a}
+.dl-gd-dong{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4;padding:3px 0}
+.dl-gd-ic{flex:none;width:22px;text-align:center}
+.dl-gd-ly b{color:#2b8a3e}
+.dl-gd-dong.am .dl-gd-ly b{color:#c92a2a}
+.dl-gd-them{display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;font-size:14px}
+
+/* bạn chưa từng vào app: không tên, không điểm, xếp cuối */
+.dl-o.dl-an{opacity:.85;cursor:default;border-style:dashed;box-shadow:none;background:transparent}
+.dl-an-ic{font-size:26px;line-height:1;margin:14px 0 6px;filter:grayscale(1)}
+.dl-o.dl-an .dl-ten{color:var(--muted);font-weight:600}
+
+/* bạn chưa đăng nhập: vẫn hiện tên, điểm khoá */
+.dl-o.dl-an .dl-ten{color:var(--ink);font-weight:700}
+.dl-hy.khoa{background:var(--line);color:var(--muted);font-size:12px}
+.dl-chua{display:block;font-size:11px;color:var(--muted);margin-top:2px;text-align:center;line-height:1.2}
+
+/* điểm trên nền xanh: chữ trắng */
+.dl-hy.duong{background:#1f8a5b;color:#fff}
+
+.dl-o.dl-an .dl-lv{margin:10px auto 4px}
+/* bảng xếp hạng: linh vật thay chữ cái đầu */
+.card.podium .pav{overflow:hidden;display:grid;place-items:center;width:54px;height:54px}
+.card.podium .pav .dl-lv{display:grid;place-items:center}
+.rank .xh-lv{flex:0 0 36px;display:grid;place-items:center;margin-right:8px}
+
+/* bảng xếp hạng: bạn chưa đăng nhập */
+.xh-an .rank{opacity:.7}
+.card.podium .pav .dl-lv{margin:auto}
+.xh-an summary{cursor:pointer;font-weight:700;color:var(--muted);padding:2px 0 6px}

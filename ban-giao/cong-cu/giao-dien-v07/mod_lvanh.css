@@ -1,0 +1,6 @@
+img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;-webkit-user-drag:none;user-select:none;image-rendering:auto}
+/* ảnh tự vẽ: chỉ nhún lên xuống (không co giãn, không đổ bóng động) để trình duyệt không vẽ lại ảnh ở độ phân giải thấp → giữ nét */
+.evfx img.ev-anh,img.ev-anh{animation:lvaNhun 3.4s ease-in-out infinite!important;filter:none!important;backface-visibility:hidden}
+@keyframes lvaNhun{0%,100%{translate:0 0}50%{translate:0 -4%}}
+@media (prefers-reduced-motion:reduce){.evfx img.ev-anh,img.ev-anh{animation:none!important}}
+.ev.ev-emo{display:grid;place-items:center;width:100%;aspect-ratio:1;font-size:clamp(28px,8vw,64px)}

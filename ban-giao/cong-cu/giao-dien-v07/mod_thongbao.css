@@ -1,0 +1,33 @@
+.tb-nut{position:relative}
+.tb-nut:not(.bat){opacity:.75}
+.tb-nut.bat::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#2b8a3e;box-shadow:0 0 0 2px var(--card)}
+.tb-h3{display:block;font-size:15.5px;margin-bottom:6px}
+.tb-may{border-top:1px solid var(--line);padding:8px 0}
+.tb-may:first-of-type{border-top:0}
+.tb-may summary{cursor:pointer;font-weight:700;list-style:none}
+.tb-may summary::-webkit-details-marker{display:none}
+.tb-may summary::before{content:'▸ ';display:inline-block;transition:transform .2s}
+.tb-may[open] summary::before{transform:rotate(90deg)}
+.tb-mayd{font-size:14px;line-height:1.55}
+.tb-mayd ol,.tb-mayd ul{margin:6px 0;padding-left:20px}
+.tb-mayd li{margin:3px 0}
+/* thêm nút 🔔: đầu trang chật hơn → chữ tên app được co / cắt, nút nhỏ lại trên điện thoại */
+.brand .bt{overflow:hidden}
+.brand .b1{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){
+  .brand .themebtn{width:34px;height:34px;font-size:15.5px;border-radius:10px}
+  .brand .b1{white-space:normal;font-size:19px;line-height:1.05}
+  .brand.co-thoat{column-gap:6px}
+}
+@media (max-width:360px){.brand .themebtn{width:31px;height:31px;font-size:14px}}
+@media (max-width:520px){.brand .b1 .b2{white-space:nowrap}}
+/* học sinh, điện thoại hẹp: cột nút bên phải thành 2 cột — 🔊 🔔 / 🌙 */
+@media (max-width:480px){
+  .brand:not(.co-thoat){grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px}
+  .brand:not(.co-thoat) #slot-brand{grid-row:1;grid-column:3}
+  .brand:not(.co-thoat) #tbBtn{grid-row:1;grid-column:4;justify-self:center;width:34px;height:34px;font-size:15px}
+  .brand:not(.co-thoat) #themeBtn{grid-row:2;grid-column:3/5;justify-self:center}
+}
+.tb-hop{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.tb-hopn{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 18px 14px;max-width:440px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.tb-hopn .btn{width:100%;margin-top:12px}

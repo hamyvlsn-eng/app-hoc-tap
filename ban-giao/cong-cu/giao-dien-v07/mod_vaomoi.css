@@ -1,0 +1,14 @@
+.vm-hop{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.vm-the{background:color-mix(in srgb,#ffd43b 18%,var(--card));border:1px solid color-mix(in srgb,#f59f00 45%,var(--line));border-radius:14px;padding:10px 12px}
+.vm-dong{display:flex;gap:10px;align-items:flex-start}
+.vm-ic{font-size:24px;line-height:1}
+.vm-an{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 6px;border-radius:8px}
+.vm-an:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+.vm-gui{display:flex;gap:8px;margin-top:8px}
+.vm-loi{flex:1;min-width:0;font-size:14px;font-style:italic;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;align-self:center}
+.vm-gui .btn{width:auto;white-space:nowrap;padding:8px 14px}
+.vm-them{align-self:flex-start;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+@media (max-width:560px){.vm-gui{flex-direction:column}.vm-gui .btn{width:100%}}
+.vm-xung{display:flex;gap:6px;align-items:center}
+.vm-xung button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 12px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.vm-xung button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}

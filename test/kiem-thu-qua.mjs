@@ -7,7 +7,7 @@ let ok = 0, fail = 0;
 const that = (c, m) => { if (c) ok++; else { fail++; console.log('SAI:', m); } };
 
 /* lịch học đoán từ ngày điểm danh (hàm thuần) */
-const gs = fs.readFileSync(new URL('../../APP HOC TAP - BAN GIAO/ma-nguon/ModQua.gs', import.meta.url), 'utf8');
+const gs = fs.readFileSync(new URL('../ban-giao/ma-nguon/ModQua.gs', import.meta.url), 'utf8');
 const mod = { exports: {} };
 new Function('module', 'lopBang_', gs)(mod, (a, b) => String(a).toLowerCase() === String(b).toLowerCase());
 const { quaLich_, QUA_MOC } = mod.exports;

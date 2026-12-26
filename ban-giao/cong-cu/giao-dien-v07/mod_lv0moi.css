@@ -1,0 +1,7 @@
+/* Linh vật mới: nút truyện trên thẻ linh vật */
+.lvt-hang{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lvt-nut{flex:1 1 auto;border:1px solid var(--line,#d9e1ea);background:var(--card,#fff);color:inherit;border-radius:12px;padding:9px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-align:left}
+.lvt-nut.moi{background:linear-gradient(135deg,#fff3d6,#ffe1a8);border-color:#f0b54a;color:#5a3500;animation:lvtNhay 2.4s ease-in-out infinite}
+html.dark .lvt-nut.moi,.dark .lvt-nut.moi{background:linear-gradient(135deg,#4a3410,#6b4810);color:#ffe7b0}
+@keyframes lvtNhay{0%,100%{box-shadow:0 0 0 0 rgba(240,181,74,.0)}50%{box-shadow:0 0 0 5px rgba(240,181,74,.25)}}
+@media (prefers-reduced-motion:reduce){.lvt-nut.moi{animation:none}}

@@ -1,0 +1,25 @@
+/* Hướng dẫn lần đầu, từng bước */
+#nav button{position:relative}
+.hd-dau{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:8px;background:#e8590c;color:#fff;font-style:normal;font-size:11px;font-weight:900;text-align:center;box-shadow:0 0 0 2px var(--card,#fff);animation:hdNay 1.6s ease-in-out infinite}
+@keyframes hdNay{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.hd-mo{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:5px 12px;border-radius:999px;border:1px solid color-mix(in srgb,#e8590c 40%,var(--line,#e3e7ea));background:color-mix(in srgb,#f08c00 8%,var(--card,#fff));color:var(--ink,#1d2b33);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.hd-lop{position:fixed;inset:0;z-index:9000;-webkit-tap-highlight-color:transparent}
+.hd-lo{position:fixed;border-radius:12px;box-shadow:0 0 0 3px #f08c00,0 0 0 9999px rgba(10,20,25,.58);transition:all .25s ease;pointer-events:none}
+.hd-o{position:fixed;z-index:9001;padding:14px 16px 12px;border-radius:14px;background:var(--card,#fff);color:var(--ink,#1d2b33);box-shadow:0 12px 36px rgba(0,0,0,.28);transition:top .25s ease,left .25s ease;font-size:14px;line-height:1.5}
+.hd-o[data-mui=tren]::before,.hd-o[data-mui=duoi]::before{content:'';position:absolute;left:calc(var(--mui-x,50%) - 8px);width:16px;height:16px;background:inherit;transform:rotate(45deg)}
+.hd-o[data-mui=tren]::before{top:-7px}
+.hd-o[data-mui=duoi]::before{bottom:-7px}
+.hd-dem{font-size:12px;font-weight:700;color:#e8590c;margin-bottom:2px}
+.hd-t{display:block;font-size:16px;margin-bottom:4px}
+.hd-d{color:var(--ink,#1d2b33)}
+.hd-nut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.hd-nut .btn{width:auto;min-height:40px;padding:6px 18px;margin:0}
+.hd-nut .btn:last-child{margin-left:auto}
+.hd-bo{border:0;background:none;color:var(--muted,#6b7780);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 2px}
+.hd-cham{display:flex;justify-content:center;gap:5px;margin-top:10px}
+.hd-cham i{width:6px;height:6px;border-radius:3px;background:var(--line,#d5dbe0);transition:width .2s}
+.hd-cham i.on{width:16px;background:#e8590c}
+@media (prefers-reduced-motion:reduce){.hd-dau{animation:none}.hd-lo,.hd-o{transition:none}}
+@media (min-width:900px){.hd-dau{position:static;display:inline-block;margin-left:6px;vertical-align:1px}}
+
+.hd-tb{display:block;width:100%;margin:10px 0 2px}

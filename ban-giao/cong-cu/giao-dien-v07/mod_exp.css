@@ -1,0 +1,32 @@
+.mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
+.mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
+.mx-tim .inp{flex:1;min-width:0}
+.mx-the{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.mx-the .card{margin:0;padding:12px 14px}
+.mx-the small{display:block;color:var(--muted);font-size:12px}
+.mx-the b{font-size:22px}
+.mx-ds{padding:6px 14px}
+.mx-hs{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.mx-hs:first-child{border-top:0}
+.mx-n{width:30px;text-align:center;font-weight:800;color:var(--muted);font-size:16px;flex:none}
+.mx-ten{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.mx-thanh{height:6px;border-radius:6px;background:var(--card2);margin:5px 0 4px;overflow:hidden}
+.mx-thanh i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--primary),var(--gold))}
+.mx-diem{text-align:right;flex:none}
+.mx-diem b{display:block;font-size:20px;color:var(--primary)}
+.mx-diem small{color:var(--muted);font-size:11px}
+@media (min-width:600px){.mx-loc{grid-template-columns:2fr 1fr}.mx-the{grid-template-columns:repeat(4,1fr)}}
+
+.mx-ttct{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.mx-ttct summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--primary);list-style:none}
+.mx-ttct summary::-webkit-details-marker{display:none}
+.mx-ttct summary::before{content:'▸ ';display:inline-block;transition:transform .2s}
+.mx-ttct[open] summary::before{transform:rotate(90deg)}
+.mx-ttds{display:grid;gap:6px;margin-top:8px}
+.mx-tth{display:grid;grid-template-columns:minmax(0,10em) 1fr auto;align-items:center;gap:8px;font-size:13.5px}
+.mx-ttten{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mx-ttthanh{height:8px;border-radius:5px;background:color-mix(in srgb,var(--primary) 12%,transparent);overflow:hidden}
+.mx-ttthanh i{display:block;height:100%;border-radius:5px;background:var(--primary)}
+.mx-ttthanh i.du{background:#2b8a3e}
+.mx-ttso{text-align:right;white-space:nowrap;min-width:5.5em}
+.mx-ttso small{color:var(--muted)}

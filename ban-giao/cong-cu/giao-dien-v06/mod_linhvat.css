@@ -1,0 +1,303 @@
+/* <DONG-BO-HABIT> Tự sinh từ APP HABIT/index.html, không sửa tay. */
+/* ---- Tạo hình tiến hóa ---- */
+.ev{display:block;width:100%;height:100%;overflow:visible;--a:#4fc98a;--b:#2c9a63;--c:#b8f061;--g:#ffd34d}
+.ev.l-dragon{--a:#27a8c4;--b:#126d92;--c:#ffe9a8;--g:#ffc83a;--m:#ff4d3a}
+.ev.l-dragon.k1{--a:#7a9a3a;--b:#4a6320;--c:#e8e2a0;--g:#ffd34d;--m:#d63a3a}
+.ev.l-dragon.k2{--a:#2aa9c2;--b:#12657f;--c:#cdf3f5;--g:#8ff0ff;--m:#5cd0e0}
+.ev.l-dragon.k3{--a:#8cbf8f;--b:#477a58;--c:#f1e6b8;--g:#e8c35a;--m:#c9583a}
+.ev.l-dragon.k4{--a:#2fbf8e;--b:#12755a;--c:#e4ffe9;--g:#ffd34d;--m:#ff6a4a}
+.ev.l-dragon.k5{--a:#c8603c;--b:#8a3320;--c:#ffe3b8;--g:#ffd34d;--m:#7a1f1a}
+.ev.l-dragon.k6{--a:#e8a53a;--b:#2f64c8;--c:#fff1b8;--g:#ffe066;--m:#d9392a}
+.ev.l-dragon.k7{--a:#2aa6d4;--b:#13679a;--c:#ffe9a8;--g:#ffc83a;--m:#ff4d3a}
+.ev.l-dragon.k8{--a:#ffc83a;--b:#d9901c;--c:#fff4c4;--g:#ffe27a;--m:#e2312b}
+.ev.l-dragon.k9{--a:#27c4c0;--b:#126d92;--c:#ffe9a8;--g:#ffd34d;--m:#ff4d3a}
+.ev.l-phoenix{--a:#ff6a3d;--b:#d6312b;--c:#ffd9a0;--g:#ffd34d}
+/* mèo */
+/* thần mộc: xanh trầm tự nhiên */
+.ev.l-tree{--a:#6bb37a;--b:#3f8556;--c:#c4e4a0;--g:#e8d27a;--m:#d9663f}
+.ev.l-tree.k7,.ev.l-tree.k8,.ev.l-tree.k9{--a:#5fa86e;--b:#336f4a;--c:#cfe6a6}
+/* tên lửa */
+/* bác học */
+/* robot */
+/* sói */
+.ev.l-wolf.k0{--a:#b8bec8;--b:#6a7380;--c:#f4f6fa;--g:#7fd0ff;--m:#ff9aa8}
+.ev.l-wolf.k1{--a:#8a94a3;--b:#4a5260;--c:#e6eaf0;--g:#ffd34d;--m:#e88a9a}
+.ev.l-wolf.k2{--a:#8a8070;--b:#3f5a3a;--c:#efe6d6;--g:#ffd34d;--m:#e88a9a}
+.ev.l-wolf.k3{--a:#7a828e;--b:#4a3a2a;--c:#e6eaf0;--g:#ffd34d;--m:#e88a9a}
+.ev.l-wolf.k4{--a:#9aa6c8;--b:#2a2f5a;--c:#fff6d8;--g:#ffe27a;--m:#c8b8ff}
+.ev.l-wolf.k5{--a:#e6f2ff;--b:#6f9fd8;--c:#bfe9ff;--g:#6fd3ff;--m:#c9d8f0}
+.ev.l-wolf.k6{--a:#3a4a8a;--b:#1a2250;--c:#cfe0ff;--g:#ffe03a;--m:#8a9aff}
+.ev.l-wolf.k7{--a:#5a7ad8;--b:#1a2a6a;--c:#dfe8ff;--g:#ffe27a;--m:#9ab8ff}
+.ev.l-wolf.k8{--a:#d8dce4;--b:#5a6070;--c:#ffffff;--g:#ffd34d;--m:#e88a9a}
+.ev.l-wolf.k9{--a:#8a6aff;--b:#1a1450;--c:#7ff0ff;--g:#ffd34d;--m:#ff9ad0}
+/* lâu đài */
+.ev.l-cat{--a:#f4c27a;--b:#c98a45;--c:#fff2da;--g:#6fd3ff;--m:#ff9aa8}
+.ev.l-cat.k1{--a:#e8913a;--b:#8a4a1a;--c:#ffe8c8;--g:#9be04a;--m:#ff8a96}
+.ev.l-cat.k2{--a:#2e2c3e;--b:#16141f;--c:#6a6690;--g:#ffe03a;--m:#8a6aff}
+.ev.l-cat.k3{--a:#d9a066;--b:#7a4a22;--c:#fff3e0;--g:#9be04a;--m:#e8a07a}
+.ev.l-cat.k4{--a:#7a5cc8;--b:#3d2a7a;--c:#d9c8ff;--g:#7fffe0;--m:#46e8ff}
+.ev.l-cat.k5{--a:#ffe25c;--b:#2a3b8f;--c:#fffbe0;--g:#7fe8ff;--m:#ff9a3a}
+.ev.l-cat.k6{--a:#f4f8ff;--b:#8fb6e8;--c:#ffffff;--g:#ffd34d;--m:#7fc4ff}
+.ev.l-cat.k7{--a:#ffd24a;--b:#c8901a;--c:#fff6d0;--g:#fff3a0;--m:#ff8a5a}
+.ev.l-cat.k8{--a:#f6b25a;--b:#9a1f35;--c:#fff6e0;--g:#ffd34d;--m:#ff8aa0}
+.ev.l-cat.k9{--a:#343b62;--b:#161a30;--c:#8e9bd0;--g:#ffd34d;--m:#3ee0ff}
+.ev .wk{fill:none;stroke:#0e1814;stroke-width:.8;opacity:.6}
+/* chiến thần */
+.ev.l-hero.k0{--a:#e8eef5;--b:#2f6f8a;--c:#ffffff;--g:#d9a23a;--m:#c8323a}
+.ev.l-hero.k1{--a:#dfe8f0;--b:#3a6fb0;--c:#ffffff;--g:#e8c25a;--m:#3a6fb0}
+.ev.l-hero.k2{--a:#7a3aa0;--b:#2a1a4a;--c:#ffe8c0;--g:#ffc83a;--m:#c8323a}
+.ev.l-hero.k3{--a:#2f8a5a;--b:#1a4a3a;--c:#e8ffe8;--g:#ffd34d;--m:#c8483a}
+.ev.l-hero.k4{--a:#e8b84a;--b:#8a1f1f;--c:#fff0c0;--g:#ffd34d;--m:#c8323a}
+.ev.l-hero.k5{--a:#2f5f9a;--b:#1a2e52;--c:#e8eef8;--g:#ffd34d;--m:#c8323a}
+.ev.l-hero.k6{--a:#3e3e4c;--b:#16161e;--c:#ffe0c0;--g:#d9a23a;--m:#c8323a}
+.ev.l-hero.k7{--a:#e8402a;--b:#a8281a;--c:#fff0d8;--g:#ffd34d;--m:#ff7a2a}
+.ev.l-hero.k8{--a:#c8d0dc;--b:#3a4a6a;--c:#f0f6ff;--g:#ffd34d;--m:#6a4aa0}
+.ev.l-hero.k9{--a:#ffc83a;--b:#c8321f;--c:#fff3d0;--g:#ffd34d;--m:#e8a070}
+.ev.l-hero{--a:#4f86f7;--b:#2c50b0;--c:#cfe0ff;--g:#ffd34d}
+/* tu tiên */
+.ev.l-sage.k0{--a:#e6c58f;--b:#a8763e;--c:#9fe8ff;--g:#ffd34d}
+.ev.l-sage.k1{--a:#3fc79a;--b:#1f8a6a;--c:#bff5dc;--g:#ffd34d}
+.ev.l-sage.k2{--a:#ffc83a;--b:#d9901c;--c:#fff1b8;--g:#ffe27a}
+.ev.l-sage.k3{--a:#ffe9f0;--b:#f08aa8;--c:#fff6fa;--g:#ffd34d;--m:#ff9aa8}
+.ev.l-sage.k4{--a:#b88aff;--b:#6a3fc9;--c:#e6d6ff;--g:#7ff0ff}
+.ev.l-sage.k5{--a:#6a5fe0;--b:#1c1a4a;--c:#b3a8ff;--g:#e0d8ff}
+.ev.l-sage.k6{--a:#6fc0ff;--b:#2f6fb0;--c:#d9f0ff;--g:#ffe066}
+.ev.l-sage.k7{--a:#f4f8ff;--b:#7aa0d8;--c:#ffffff;--g:#ffd34d}
+.ev.l-sage.k8{--a:#8a6aff;--b:#3a2590;--c:#d0c4ff;--g:#fff04a}
+.ev.l-sage.k9{--a:#fff7da;--b:#e8b84a;--c:#ffffff;--g:#ffd34d}
+.ev.l-sage{--a:#f2f5fa;--b:#8fb2e8;--c:#d7e6ff;--g:#ffd34d}
+.ev.l-star{--a:#9b7bff;--b:#5a4fd6;--c:#d9d0ff;--g:#ffe066}
+.ev.s-wind{--a:#9fc4c0;--b:#5d8d8a;--c:#e4f3ef;--g:#d8fff4}
+.ev.s-ice{--a:#a9e2ff;--b:#5aa9e6;--c:#f2fbff;--g:#ffffff}
+.ev.s-blue{--a:#3d7bff;--b:#1c3fae;--c:#b9d2ff;--g:#7ff0ff}
+.ev.s-jade{--a:#18b98a;--b:#0b6f6a;--c:#9df0c8;--g:#39d0ff}
+.ev.s-thunder{--a:#7a54e8;--b:#3a2590;--c:#c9b8ff;--g:#fff04a}
+.ev.s-garuda{--a:#d8572a;--b:#8a2a17;--c:#ffc98a;--g:#ffb300}
+.ev.s-gold{--a:#ffcf4a;--b:#d99a1c;--c:#fff3c2;--g:#fffbe6}
+.ev.s-rb{animation:evhue 6s linear infinite}
+@keyframes evhue{to{filter:hue-rotate(360deg)}}
+.ev .mn{fill:var(--m,#ff5a36)}.ev .wg{fill:var(--b)}.ev .a{fill:var(--a)}.ev .b{fill:var(--b)}.ev .c{fill:var(--c)}.ev .g{fill:var(--g)}
+.ev .w{fill:#fff}.ev .k{fill:#111a16}.ev .ey{fill:var(--g)}.ev .sh{fill:#000;opacity:.25}
+.ev .wd{fill:#8d5e34}.ev .tn{fill:#c9a678}.ev .sk{fill:#f6cfa6}.ev .hr{fill:#2b2230}.ev .hm{fill:#aab6c2}.ev .hm2{fill:#7d8a98}.ev .sw{fill:#e6edf3}
+.ev .bt{fill:#4a3222}.ev .cp{fill:#d9483b}.ev .cp2{fill:#a61f33}.ev .as{fill:#77837f}.ev .bk{fill:#ffb02e}.ev .fl{fill:#ffc9e3}.ev .cd{fill:#3a4252}
+.ev .bd :is(.mn,.wg,.a,.b,.c,.g,.w,.k,.wd,.tn,.sk,.hr,.hm,.hm2,.sw,.bt,.cp,.cp2,.as,.bk,.fl,.cd){stroke:#0e1814;stroke-width:1.7;stroke-linejoin:round;paint-order:stroke}
+.ev .bd .n{stroke:none}
+.ev .ol{fill:none;stroke:#0e1814;stroke-linecap:round;stroke-linejoin:round}
+.ev .sa,.ev .sb,.ev .sc,.ev .sg,.ev .swd,.ev .stn,.ev .shm{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ev .sa{stroke:var(--a)}.ev .sb{stroke:var(--b)}.ev .sc{stroke:var(--c)}.ev .sg{stroke:var(--g)}.ev .swd{stroke:#8d5e34}.ev .stn{stroke:#c9a678}.ev .shm{stroke:#aab6c2}
+.ev .ln{fill:none;stroke:#0e1814;stroke-width:1.5;stroke-linecap:round}
+.ev .wl{fill:none;stroke:#fff;stroke-width:1;opacity:.75}
+.ev .st{fill:none;stroke:var(--b);stroke-width:3.2;stroke-linecap:round}
+.ev .sc2{fill:none;stroke:var(--b);stroke-width:1.6;stroke-linecap:round}
+.ev .sa2{fill:none;stroke:var(--a);stroke-width:2.6;stroke-linecap:round}
+.ev .sg2{fill:none;stroke:var(--g);stroke-width:1.8;stroke-linecap:round}
+.ev .scl{fill:none;stroke:var(--b);stroke-dasharray:1.2 4.6;opacity:.75}
+.ev .fin{fill:none;stroke:var(--c);stroke-dasharray:2.2 5;opacity:.95}
+.ev .ft{fill:none;stroke:#ffb02e;stroke-width:2.2;stroke-linecap:round}
+.ev .qi{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;opacity:.8}
+.ev .lt{fill:none;stroke:var(--g);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ev .orb{fill:none;stroke:var(--c);stroke-width:1.4;opacity:.6}
+.ev .cl{fill:none;stroke:var(--c);stroke-width:1.2;stroke-dasharray:2 2.5;opacity:.8}
+.ev .ga{fill:none;stroke:var(--c);stroke-width:6;stroke-linecap:round;opacity:.9}.ev .gb{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;opacity:.7}
+.ev .hl{fill:none;stroke:var(--g);stroke-width:2.2}
+.ev .au{fill:var(--c)}.ev .rg{fill:none;stroke:var(--g);stroke-width:1.2;stroke-dasharray:1.5 5;stroke-linecap:round}
+.ev .rays{transform-origin:50px 52px;animation:evspin 24s linear infinite;opacity:.8}
+.ev.big .bd{animation:evfloat 3.6s ease-in-out infinite}
+.ev.big .fla{transform-origin:50px 95px;animation:evflk 1.1s ease-in-out infinite alternate}
+@keyframes evspin{to{transform:rotate(360deg)}}
+@keyframes evfloat{50%{transform:translateY(-2.5px)}}
+@keyframes evflk{to{transform:scale(1.04,1.1)}}
+@media (prefers-reduced-motion:reduce){.ev,.ev *{animation:none!important}}
+/* ---- Hiệu ứng pixel + xem trước ---- */
+.evfx{position:relative;display:block;width:100%;height:100%}
+.evfx .ev{position:relative;z-index:1}
+.evfx .ev.big{width:100%;height:100%;background:none;border-radius:0;font-size:inherit;display:block}
+.evfx .ev .au,.evfx .ev .rg,.evfx .ev .rays,.evfx .ev .fla{display:none}
+.fxc{position:absolute;left:-14%;top:-14%;width:128%;height:128%;image-rendering:pixelated;pointer-events:none}
+.fxb{z-index:0}.fxf{z-index:2}
+/* ---- Nhân vật sống + ánh sáng ---- */
+@keyframes evBreath{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1.6px) scale(1.012,.988)}}
+@keyframes evHop{0%,88%,100%{transform:translateY(0) scale(1,1)}91%{transform:translateY(0) scale(1.05,.94)}95%{transform:translateY(-6%) scale(.97,1.04)}}
+@keyframes evGlow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 6px var(--fx))}}
+@keyframes evShine{0%,55%{background-position:160% 0}100%{background-position:-60% 0}}
+@keyframes evSpin{to{transform:rotate(360deg)}}
+.evfx .ev .bd{transform-box:view-box;transform-origin:50px 92px;animation:evBreath 3.2s ease-in-out infinite}
+.evfx .ev{animation:evHop 7s ease-in-out infinite,evGlow 2.6s ease-in-out infinite}
+.evfx.lv0 .ev,.evfx.lv1 .ev,.evfx.lv2 .ev{animation:evHop 7s ease-in-out infinite}
+.evfx.lv4::after,.evfx.lv5::after,.evfx.lv6::after,.evfx.lv7::after,.evfx.lv8::after,.evfx.lv9::after{content:"";position:absolute;inset:8%;border-radius:50%;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.38) 50%,transparent 58%);background-size:260% 100%;animation:evShine 5s ease-in-out infinite;mix-blend-mode:screen}
+.evfx.lv9::before{content:"";position:absolute;inset:-3%;border-radius:50%;z-index:0;pointer-events:none;background:conic-gradient(#ff6a6a,#ffc83a,#b8f061,#4fe0ff,#8a6aff,#ff6ac8,#ff6a6a);-webkit-mask:radial-gradient(circle,transparent 63%,#000 64.5%,#000 68.5%,transparent 70%);mask:radial-gradient(circle,transparent 63%,#000 64.5%,#000 68.5%,transparent 70%);animation:evSpin 5s linear infinite;opacity:.9}
+/* ---- Chuyển động từng bộ phận (mọi nhánh chính đạo, 19/11) ---- */
+:is(.evfx .ev,.ev.tafx) .pt-tl,:is(.evfx .ev,.ev.tafx) .pt-ear,:is(.evfx .ev,.ev.tafx) .pt-eye,:is(.evfx .ev,.ev.tafx) .pt-sp,:is(.evfx .ev,.ev.tafx) .pt-fl,.evfx .ev:is(.l-cat,.l-hero) .pt-wg{transform-box:fill-box}
+:is(.evfx .ev,.ev.tafx) .pt-tl{transform-origin:0% 100%;animation:ptWag 2.6s ease-in-out infinite}
+:is(.evfx .ev,.ev.tafx) .pt-tl.r{transform-origin:100% 100%;animation-name:ptWagR;animation-delay:-1.3s}
+:is(.evfx .ev,.ev.tafx) .pt-eye{transform-origin:50% 50%;animation:ptBlink 4.8s infinite}
+.evfx.lv3 .ev .pt-ear,.evfx.lv4 .ev .pt-ear,.evfx.lv5 .ev .pt-ear,.evfx.lv6 .ev .pt-ear,.evfx.lv7 .ev .pt-ear,.evfx.lv8 .ev .pt-ear,.evfx.lv9 .ev .pt-ear{transform-origin:50% 100%;animation:ptEar 5.4s ease-in-out infinite}
+:is(.evfx .ev,.ev.tafx) .pt-ear.r{animation-duration:7s;animation-delay:1.6s}
+:is(.evfx .ev,.ev.tafx) .pt-sp{transform-origin:50% 50%;animation:ptTw 1.9s ease-in-out infinite}
+:is(.evfx .ev,.ev.tafx) .pt-sp:nth-of-type(2n){animation-delay:-.7s;animation-duration:2.3s}
+:is(.evfx .ev,.ev.tafx) .pt-sp:nth-of-type(3n){animation-delay:-1.4s;animation-duration:2.8s}
+:is(.evfx .ev,.ev.tafx) .pt-fl{transform-origin:50% 100%;animation:ptFl .55s ease-in-out infinite alternate}
+:is(.evfx .ev,.ev.tafx) .pt-fl:nth-of-type(2n){animation-duration:.7s;animation-delay:-.3s}
+:is(.evfx .ev,.ev.tafx) .pt-cl{animation:ptDrift 5s ease-in-out infinite alternate}
+:is(.evfx .ev,.ev.tafx) .pt-cl:nth-of-type(2n){animation-duration:6.5s;animation-direction:alternate-reverse}
+.evfx .ev:is(.l-cat,.l-hero) .pt-wg{transform-origin:0% 70%;animation:ptFlap 1.6s ease-in-out infinite}
+@keyframes ptWag{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}65%{transform:rotate(5deg)}}
+@keyframes ptWagR{0%,100%{transform:rotate(0)}30%{transform:rotate(8deg)}65%{transform:rotate(-5deg)}}
+@keyframes ptBlink{0%,92%,98%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes ptEar{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-16deg)}94%{transform:rotate(5deg)}97%{transform:rotate(-7deg)}}
+@keyframes ptTw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.4) rotate(45deg);opacity:.45}}
+@keyframes ptFl{to{transform:scale(.86,1.14) skewX(5deg)}}
+@keyframes ptDrift{to{transform:translateX(5px)}}
+@keyframes ptFlap{0%,100%{transform:scaleX(1) rotate(0)}50%{transform:scaleX(.82) rotate(-6deg)}}
+.evfx .ev.l-hero :is(.pt-cp,.pt-pl,.pt-ts,.pt-bd,.pt-fg,.pt-wp,.pt-rb,.pt-wh){transform-box:fill-box}
+.evfx .ev.l-hero .pt-cp{transform-origin:50% 0%;animation:ptCape 3.4s ease-in-out infinite}
+.evfx .ev.l-hero .pt-pl{transform-origin:50% 100%;animation:ptPl 2.4s ease-in-out infinite}
+.evfx .ev.l-hero .pt-ts{transform-origin:50% 0%;animation:ptTs 1.7s ease-in-out infinite}
+.evfx .ev.l-hero .pt-bd{transform-origin:50% 0%;animation:ptBd 3.6s ease-in-out infinite}
+.evfx .ev.l-hero .pt-fg{transform-origin:100% 50%;animation:ptFlag 1.5s ease-in-out infinite}
+.evfx .ev.l-hero .pt-fg.r{transform-origin:0% 50%;animation-name:ptFlagR}
+.evfx .ev.l-hero .pt-wp{transform-origin:50% 85%;animation:ptWp 4s ease-in-out infinite}
+.evfx .ev.l-hero .pt-rb{transform-origin:50% 50%;animation:ptRb 2.8s ease-in-out infinite}
+.evfx .ev.l-hero .pt-wh{transform-origin:50% 50%;animation:evSpin .9s linear infinite}
+@keyframes ptCape{0%,100%{transform:skewX(0) scaleX(1)}50%{transform:skewX(-7deg) scaleX(1.06)}}
+@keyframes ptPl{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}
+@keyframes ptTs{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+@keyframes ptBd{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
+@keyframes ptFlag{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(5deg) scaleX(.93)}}
+@keyframes ptFlagR{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-5deg) scaleX(.93)}}
+@keyframes ptWp{0%,100%{transform:rotate(0)}50%{transform:rotate(2.4deg)}}
+@keyframes ptRb{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(3deg)}}
+:is(.evfx .ev.l-cat,.ev.tafx.l-fox) :is(.pt-hd,.pt-pu,.pt-wk,.pt-paw,.pt-all){transform-box:fill-box}
+:is(.evfx .ev.l-cat,.ev.tafx.l-fox) .pt-hd{transform-origin:50% 95%;animation:ptTilt 8s ease-in-out infinite}
+:is(.evfx .ev.l-cat,.ev.tafx.l-fox) .pt-pu{animation:ptLook 6s ease-in-out infinite}
+:is(.evfx .ev.l-cat,.ev.tafx.l-fox) .pt-wk{transform-origin:50% 50%;animation:ptWk 4.4s ease-in-out infinite}
+:is(.evfx .ev.l-cat,.ev.tafx.l-fox) .pt-paw{transform-origin:50% 100%;animation:ptLick 15s ease-in-out 5s infinite}
+:is(.evfx .ev.l-cat,.ev.tafx.l-fox) .pt-all{transform-origin:50% 100%;animation:ptStretch 13s ease-in-out 2s infinite}
+@keyframes ptTilt{0%,55%,88%,100%{transform:rotate(0)}62%,80%{transform:rotate(-9deg)}}
+@keyframes ptLook{0%,25%,92%,100%{transform:translateX(0)}32%,50%{transform:translateX(-1.3px)}58%,82%{transform:translateX(1.3px)}}
+@keyframes ptWk{0%,86%,100%{transform:translateY(0) scaleY(1)}89%{transform:translateY(-.7px) scaleY(1.25)}92%{transform:translateY(.3px) scaleY(.85)}95%{transform:translateY(-.4px) scaleY(1.12)}}
+@keyframes ptLick{0%,68%,90%,100%{transform:translate(0,0) rotate(0)}73%,77%,81%,85%{transform:translate(-3px,-15px) rotate(-18deg)}75%,79%,83%{transform:translate(-3px,-13px) rotate(-12deg)}}
+@keyframes ptStretch{0%,78%,96%,100%{transform:scale(1,1)}82%{transform:scale(1.05,.9)}88%{transform:scale(.96,1.08)}92%{transform:scale(1.02,.97)}}
+:is(.evfx .ev,.ev.tafx) :is(.pt-hd,.pt-bw,.pt-tf,.pt-dh,.pt-mk,.pt-lf,.pt-st,.pt-all){transform-box:fill-box}
+.evfx .ev.l-wolf .pt-hd{transform-origin:50% 95%;animation:ptTilt 9s ease-in-out 1s infinite}
+.evfx .ev.l-phoenix .pt-hd{transform-origin:60% 60%;animation:ptBob 2.6s ease-in-out infinite}
+:is(.evfx .ev,.ev.tafx) .pt-bw{transform-origin:50% 100%;animation:ptBw 1.4s ease-in-out infinite}
+:is(.evfx .ev,.ev.tafx) .pt-tf{transform-origin:0% 50%;animation:ptTf 2.8s ease-in-out infinite}
+:is(.evfx .ev,.ev.tafx) .pt-tf:nth-of-type(2n){animation-delay:-1.1s}
+:is(.evfx .ev,.ev.tafx) .pt-dh{transform-origin:100% 50%;animation:ptDh 3.4s ease-in-out infinite}
+:is(.evfx .ev,.ev.tafx) .pt-mk{animation:ptFloat 3.6s ease-in-out infinite}
+:is(.evfx .ev,.ev.tafx) .pt-lf{transform-origin:50% 50%;animation:ptLf 2.6s ease-in-out infinite}
+:is(.evfx .ev,.ev.tafx) .pt-lf:nth-of-type(2n){animation-delay:-.9s;animation-duration:3.2s}
+:is(.evfx .ev,.ev.tafx) .pt-lf:nth-of-type(3n){animation-delay:-1.7s}
+:is(.evfx .ev,.ev.tafx) .pt-st{transform-origin:50% 50%;animation:ptSt 3s ease-in-out infinite}
+.evfx .ev:is(.l-phoenix,.l-dragon,.l-star) .pt-all{animation:ptFloat 3.8s ease-in-out infinite}
+.evfx .ev.l-tree .pt-all{transform-origin:50% 100%;animation:ptSway 5s ease-in-out infinite}
+@keyframes ptBob{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes ptBw{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.9,.84) rotate(-5deg)}}
+@keyframes ptTf{0%,100%{transform:rotate(0)}50%{transform:rotate(3.5deg)}}
+@keyframes ptDh{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(4deg) translateY(-1px)}}
+@keyframes ptFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.6px)}}
+@keyframes ptLf{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(6deg) scale(1.06)}}
+@keyframes ptSt{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.06) rotate(4deg)}}
+@keyframes ptSway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.4deg)}}
+.ev.tafx .pt-ear{transform-origin:50% 100%;animation:ptEar 5.4s ease-in-out infinite}
+.ev.tafx :is(.pt-th,.pt-sw,.pt-qi,.pt-tal,.pt-ft,.ta-shd){transform-box:fill-box}
+.ev.tafx .pt-th{transform-origin:50% 100%;animation:ptTilt 8s ease-in-out 1s infinite}
+.ev.tafx .pt-sw{transform-origin:0% 100%;animation:ptSw 1.8s ease-in-out infinite}
+.ev.tafx .pt-qi{transform-origin:50% 50%;animation:evSpin 5s linear infinite}
+.ev.tafx .pt-qi:nth-of-type(2n){animation-direction:reverse;animation-duration:6.5s}
+.ev.tafx .pt-tal{transform-origin:50% 0%;animation:ptTal 1.3s ease-in-out infinite}
+.ev.tafx .pt-ft{transform-origin:50% 100%;animation:ptFt 2.4s ease-in-out infinite}
+.ev.tafx .pt-ft:nth-of-type(2n){animation-delay:-.8s;animation-duration:2.9s}
+.ev.tafx .pt-ft:nth-of-type(3n){animation-delay:-1.6s}
+.ev.tafx .ta-shd{transform-origin:50% 100%;animation:ptShd 3.2s ease-in-out infinite}
+.ev.tafx:is(.l-dragon_d,.l-satan,.l-matu) .pt-all{animation:ptFloat 3.6s ease-in-out infinite}
+.ev.tafx.l-blackhole .pt-all{transform-origin:50% 50%;animation:ptPulse 3s ease-in-out infinite}
+.ev.tafx.l-jiang .pt-all{transform-origin:50% 100%;animation:ptHop 1.6s ease-in-out infinite}
+.ev.tafx.l-jiang.k1 .pt-all{animation:ptFloat 4s ease-in-out infinite}
+@keyframes ptSw{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(-10deg) scale(1.04,.92)}}
+@keyframes ptTal{0%,100%{transform:skewX(0) rotate(0)}50%{transform:skewX(-8deg) rotate(5deg)}}
+@keyframes ptFt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes ptShd{0%,100%{transform:skewX(0) scale(1);opacity:1}50%{transform:skewX(4deg) scale(1.03);opacity:.8}}
+@keyframes ptPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes ptHop{0%,100%{transform:translateY(0) scale(1,1)}12%{transform:translateY(0) scale(1.05,.94)}40%{transform:translateY(-7px) scale(.97,1.04)}68%{transform:translateY(0) scale(1.04,.95)}80%{transform:translateY(0) scale(1,1)}}
+@keyframes evJump{0%{transform:translateY(0)}30%{transform:translateY(-16px) scale(1.04)}55%{transform:translateY(0) scale(1.06,.94)}75%{transform:translateY(-4px)}100%{transform:none}}
+.evbig.jump .evfx{animation:evJump .7s ease-out}
+.evbig{transition:transform .15s}
+.evbig.tilt{transition:none}
+.evbig .bub{position:absolute;left:50%;bottom:100%;transform:translate(-50%,6px);white-space:nowrap;background:var(--primary,#b8f061);color:#0e1814;font-weight:800;font-size:13px;padding:6px 11px;border-radius:14px;opacity:0;pointer-events:none;z-index:5;transition:opacity .2s,transform .2s}
+.evbig .bub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--primary,#b8f061)}
+
+/* ---- Linh vật góc màn hình ---- */
+@media (min-width:900px){.masc{bottom:24px;right:24px;width:96px;height:96px}}
+@keyframes mHop{0%{transform:none}35%{transform:translateY(-22px) scale(1.06)}60%{transform:translateY(0) scale(1.08,.92)}80%{transform:translateY(-5px)}100%{transform:none}}
+/* thời tiết theo giờ */
+.evbig .sky{position:absolute;inset:7%;border-radius:50%;z-index:2;pointer-events:none}
+.tod-night .sky{background:radial-gradient(circle at 50% 40%,rgba(20,30,80,.05),rgba(10,16,48,.42));mix-blend-mode:multiply}
+.tod-night .sky::after{content:"";position:absolute;width:2px;height:2px;border-radius:50%;left:22%;top:22%;background:#fff;box-shadow:30px 6px #fff,48px -2px #fffbe0,12px 20px #dfe8ff,58px 18px #fff,40px 30px rgba(255,255,255,.6);animation:twk 2.4s ease-in-out infinite}
+@keyframes twk{50%{opacity:.35}}
+.tod-dawn .sky{background:linear-gradient(to bottom,rgba(255,196,90,.42),rgba(255,160,90,.08) 60%,transparent);mix-blend-mode:screen}
+.tod-dusk .sky{background:linear-gradient(to bottom,rgba(255,120,60,.35),rgba(140,60,140,.12) 70%,transparent);mix-blend-mode:soft-light}
+/* tâm trạng */
+@keyframes evNod{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg) translateY(2%)}}
+@keyframes evDance{0%,100%{transform:rotate(-7deg) translateY(0)}25%{transform:translateY(-8%)}50%{transform:rotate(7deg) translateY(0)}75%{transform:translateY(-8%)}}
+.mood-sleep .evfx .ev{animation:evNod 3.6s ease-in-out infinite!important;filter:saturate(.75) brightness(.9)}
+.mood-happy .evfx .ev{animation:evHop 2.6s ease-in-out infinite,evGlow 2s ease-in-out infinite!important}
+.mood-dance .evfx .ev{animation:evDance 1s ease-in-out infinite,evGlow 1.4s ease-in-out infinite!important}
+.zz,.notes{position:absolute;right:6%;top:2%;z-index:4;font-weight:900;color:#dfe8f0;font-size:13px;pointer-events:none}
+.zz i,.zz b,.notes i,.notes b{font-style:normal;position:absolute}
+.zz{animation:zzF 2.6s ease-in-out infinite}.zz i{left:8px;top:-9px;font-size:.85em;animation:zzF 2.6s .5s ease-in-out infinite}.zz b{left:15px;top:-17px;font-size:.7em;animation:zzF 2.6s 1s ease-in-out infinite}
+@keyframes zzF{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(6px,-8px)}}
+.notes{color:#ffe27a;left:2%;right:auto}.notes i{left:14px;top:-10px}.notes b{left:-6px;top:-18px}
+.notes,.notes i,.notes b{animation:zzF 1.6s ease-in-out infinite}.notes i{animation-delay:.4s}.notes b{animation-delay:.8s}
+/* ngày đặc biệt */
+.sphat{position:absolute;left:50%;top:-12%;transform:translateX(-50%) rotate(-12deg);font-size:28%;z-index:4;pointer-events:none;animation:hatB 2s ease-in-out infinite}
+@keyframes hatB{50%{transform:translateX(-50%) rotate(-4deg) translateY(-3px)}}
+.fw{position:absolute;z-index:4;pointer-events:none;font-size:17px;opacity:0;animation:fwP 2.2s ease-out infinite}
+.fw.f1{left:-6%;top:6%}.fw.f2{right:-4%;top:20%;animation-delay:1.1s}
+@keyframes fwP{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.15)}70%{opacity:.8}100%{opacity:0;transform:scale(.9) translateY(-6px)}}
+/* bạn đồng hành */
+.pet{position:absolute;left:-10%;bottom:-2%;z-index:4;font-size:17px;pointer-events:auto;animation:petF 2.8s ease-in-out infinite}
+.pet.fly{filter:drop-shadow(0 0 4px #ffe27a);animation:petFly 4s ease-in-out infinite}
+@keyframes petF{50%{transform:translateY(-5px) rotate(-6deg)}}
+@keyframes petFly{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-14px)}50%{transform:translate(-4px,-24px)}75%{transform:translate(-10px,-8px)}}
+@media (prefers-reduced-motion:reduce){.mood-sleep .evfx .ev,.mood-happy .evfx .ev,.mood-dance .evfx .ev,.pet,.sphat,.fw,.zz,.notes,.masc.hop .evfx{animation:none!important}}
+.evbig .bub{width:max-content;max-width:210px;white-space:normal;text-align:center;line-height:1.35}
+.evbig .bub.show{opacity:1;transform:translate(-50%,-4px)}
+@media (prefers-reduced-motion:reduce){.evfx .ev,.evfx .ev .bd,.evfx::after,.evfx::before,.rk .ava.evava::before,.wcrown,.evbig.jump .evfx{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.fxc{display:none}}
+/* </DONG-BO-HABIT> */
+/* ---- Mô-đun A: Linh vật (riêng App Học Tập, tiền tố lv-) ---- */
+#app[data-v=hoc] #slot-hoc-top{column-span:all}
+.lv-card{padding-top:20px}
+.lv-h{margin:0 0 4px;font-size:16px}
+.lv-chon{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px}
+.lv-chon button{background:var(--bg,transparent);border:2px solid var(--line);border-radius:14px;padding:8px 4px;color:var(--ink);cursor:pointer;font:inherit;font-size:12px}
+.lv-chon button:hover{border-color:var(--mint)}
+.lv-anh{display:block;width:58px;height:58px;margin:0 auto 4px}
+.lv-hang{display:flex;align-items:center;gap:16px;margin-top:26px}
+.lv-big{position:relative;width:110px;height:110px;flex:none;cursor:pointer}
+.lv-tt{min-width:0}
+.lv-ten{font-size:20px;font-weight:800;margin:2px 0}
+.lv-sau{margin-top:6px;font-size:13px}
+.lv-thang{display:flex;gap:4px;margin-top:14px;overflow-x:auto;padding-bottom:4px}
+.lv-thang div{flex:none;width:62px;text-align:center;font-size:10.5px;color:var(--muted)}
+.lv-thang span{display:block;width:44px;height:44px;margin:0 auto 2px}
+.lv-thang small{display:block;font-size:9.5px;opacity:.75}
+.lv-thang .lock span{filter:grayscale(.85) brightness(.7);opacity:.6}
+.lv-thang .cur{color:var(--primary);font-weight:700}
+.lv-chao{display:flex;align-items:center;gap:12px;margin:12px 0;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.lv-nho{position:relative;width:60px;height:60px;flex:none;cursor:pointer}
+.lv-nho .bub{display:none}
+.lv-loi{position:relative;background:var(--primary-soft);color:var(--ink);padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4}
+.lv-moi{width:100%;cursor:pointer;color:var(--ink);font:inherit;font-weight:700;text-align:left}
+.lv-trung{font-size:26px}
+.lv-hoi{text-align:center;max-width:360px}
+.lv-xem{position:relative;width:170px;height:170px;margin:0 auto 10px}
+.lv-hoi .btn{margin-top:10px}
+.lv-big .bub,.lv-xem .bub{color:var(--primary-ink)}
+.lv-hs{display:block;position:relative;width:84px;height:84px;margin:8px auto}
+.lv-big .bub{left:0;transform:translate(0,6px)}
+.lv-big .bub.show{transform:translate(0,-4px)}
+.lv-big .bub::after{left:44px}
+.lv-doi{margin-top:8px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}.lv-doi:hover{color:var(--ink);border-color:var(--primary)}

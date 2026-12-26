@@ -1,0 +1,57 @@
+/* Xếp hạng kiểu mới: chỉ khi <html class="xhm"> (bản beta) */
+html.xhm #app[data-v=hang] .xhm-hero{background:linear-gradient(135deg,#0f766e,#0d9488);border-radius:24px;padding:16px 18px;color:#fff;margin:0 0 12px;box-shadow:0 8px 24px rgba(15,118,110,.18)}
+html.xhm .xhm-h1{display:flex;align-items:center;gap:14px}
+html.xhm .xhm-hang{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.95);color:#0f766e;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+html.xhm .xhm-hang small{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.8;line-height:1}
+html.xhm .xhm-hang b{font-size:28px;font-weight:800;line-height:1.1}
+html.xhm .xhm-h1 .sp{display:flex;flex-direction:column;min-width:0}
+html.xhm .xhm-h1 .sp small{font-size:13px;color:#ccfbf1}
+html.xhm .xhm-h1 .sp b{font-size:30px;font-weight:800;line-height:1.15}
+html.xhm .xhm-h1 .sp b span{font-size:14px;font-weight:600;color:#ccfbf1}
+html.xhm .xhm-h2{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);font-size:14px;color:#f0fdfa}
+html.xhm .xhm-h2 b{color:#fde68a}
+html.xhm #app[data-v=hang] .seg{border-radius:14px;padding:4px;gap:4px}
+html.xhm #app[data-v=hang] .seg button{border-radius:10px;font-weight:700}
+html.xhm #app[data-v=hang] .seg.small{background:transparent;border:0;box-shadow:none;padding:0;margin:8px 0 4px;justify-content:flex-start;gap:8px}
+html.xhm #app[data-v=hang] .seg.small button{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px}
+html.xhm #app[data-v=hang] .seg.small button.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+html.xhm #xhGiai{margin:4px 2px 10px}
+html.xhm .xhm-giai summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:13px;list-style:none}
+html.xhm .xhm-giai summary::-webkit-details-marker{display:none}
+html.xhm .xhm-giai div{margin-top:6px;line-height:1.45}
+/* bục 3 bạn: bệ thấp, số hạng to, không cột cao */
+html.xhm #xhBody .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:18px 12px 0;overflow:hidden}
+html.xhm #xhBody .podium .pd{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer}
+html.xhm #xhBody .podium .pav{width:58px;height:58px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);display:flex;align-items:center;justify-content:center;overflow:visible}
+html.xhm #xhBody .podium .pd:nth-child(2) .pav{width:72px;height:72px;box-shadow:0 0 0 3px #f59e0b}
+html.xhm #xhBody .podium .pd.me .pav{box-shadow:0 0 0 3px var(--primary)}
+html.xhm #xhBody .podium .pn{margin-top:6px;font-size:13.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.xhm #xhBody .podium .pcol{width:100%;margin-top:8px;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:22px;background:var(--card2)!important}
+html.xhm #xhBody .podium .pd:nth-child(1) .pcol{height:48px!important;background:linear-gradient(180deg,#e0f2fe,#f0f9ff)!important}
+html.xhm #xhBody .podium .pd:nth-child(2) .pcol{height:66px!important;background:linear-gradient(180deg,#fef3c7,#fffbeb)!important}
+html.xhm #xhBody .podium .pd:nth-child(3) .pcol{height:36px!important;background:linear-gradient(180deg,#ffedd5,#fff7ed)!important}
+html.xhm:not([data-theme=light]) #xhBody .podium .pcol{background:var(--card2)!important}
+/* danh sách: mỗi bạn một thẻ */
+html.xhm #xhBody .card:not(.podium):not(.xh-an){background:transparent;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:8px}
+html.xhm #xhBody .card:not(.podium):not(.xh-an) > .rank,html.xhm #xhBody .card.rank.me{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:0;gap:12px;box-shadow:var(--shadow)}
+html.xhm #xhBody .card.rank.me{display:flex;flex-direction:row;align-items:center;text-align:left}
+html.xhm #xhBody .rank .n{min-width:26px;font-weight:800;color:var(--muted);text-align:center}
+html.xhm #xhBody .rank > b:last-child{font-size:16px;font-weight:800;color:var(--primary)}
+html.xhm #xhBody .rank.me{border-color:var(--primary)!important;background:var(--primary-soft)!important}
+html.xhm #xhBody .rank.me .n{color:var(--primary)}
+html.xhm #xhBody .xh-an{border-radius:16px}
+html.xhm #xhBody .xh-an .rank{opacity:.75}
+@media (prefers-reduced-motion:no-preference){
+  html.xhm #xhBody .card:not(.podium):not(.xh-an) > .rank{animation:xhmVao .28s ease-out both;animation-delay:calc(min(var(--k,0),12) * 30ms)}
+  @keyframes xhmVao{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+html.xhm .xhm-giai summary{color:var(--primary)}
+html.xhm .xhm-cach{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px 10px}
+html.xhm .xhm-cach h4{margin:12px 0 4px;font-size:14px}
+html.xhm .xhm-cach p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+html.xhm .xhm-cach h4+p{border-top:0}
+html.xhm .xhm-cach p b{flex:0 0 42%;font-weight:700}
+html.xhm .xhm-cach p span{flex:1;text-align:right;color:var(--muted)}
+html.xhm .xhm-cach p.xhm-tru b{color:#dc2626}
+html.xhm .xhm-cach p.xhm-chu{display:block;border-top:1px dashed var(--line);margin-top:6px;color:var(--muted)}
+html.xhm .xhm-cach p b small{display:block;font-weight:500;color:var(--muted);font-size:12px}

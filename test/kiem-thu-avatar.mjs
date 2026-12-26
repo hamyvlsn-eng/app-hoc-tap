@@ -6,7 +6,7 @@ import { AV_DO, avTuan, avChuan } from '../supabase/functions/api/avatar.mjs';
 let ok = 0, fail = 0;
 const that = (c, m) => { if (c) ok++; else { fail++; console.log('SAI:', m); } };
 /* đếm vàng (hàm thuần) */
-const gs = fs.readFileSync(new URL('../../APP HOC TAP - BAN GIAO/ma-nguon/ModAvatar.gs', import.meta.url), 'utf8');
+const gs = fs.readFileSync(new URL('../ban-giao/ma-nguon/ModAvatar.gs', import.meta.url), 'utf8');
 const mod = { exports: {} }; new Function('module', gs)(mod);
 const ct = (d, s) => JSON.stringify([...Array(d).fill(['C', 'A', 1]), ...Array(s).fill(['C', 'B', 0.5])]);
 const R = (ma, luc, dung, sai, giay) => ['L', ma, luc, 'Đề', dung + sai, dung, giay, 0, ct(dung, sai)];

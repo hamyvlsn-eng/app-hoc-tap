@@ -1,4 +1,4 @@
-/* Dựng bản Supabase từ mã nguồn bản Google (thư mục APP HOC TAP - BAN GIAO):
+/* Dựng bản Supabase từ mã nguồn bản Google (thư mục ban-giao):
    - supabase/functions/api/gs.mjs : ghép ma-nguon/*.gs
    - docs/ : trang học sinh/giáo viên (index.html gọi Edge Function) + trang quản trị, ảnh, PWA
    node cong-cu/dung.mjs [đường dẫn BAN GIAO]      (đọc cau-hinh.json: { "supabaseUrl": "https://xxxx.supabase.co" }) */
@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BG = path.resolve(process.argv[2] || path.join(GOC, '..', 'APP HOC TAP - BAN GIAO'));
+const BG = path.resolve(process.argv[2] || path.join(GOC, 'ban-giao'));
 const CH = JSON.parse(fs.readFileSync(path.join(GOC, 'cau-hinh.json'), 'utf8'));
 const THU_TU = ['Code', 'Api', 'QuanLy', 'ModChuoi', 'ModDe', 'ModDiem', 'ModHuyHieuAn', 'ModLinhVat', 'ModThuThach', 'ModTuDong', 'ModKhoDe', 'ModTaTu', 'ModChuongMo', 'ModNhacViec'];
 const MN = path.join(BG, 'ma-nguon');
@@ -28,7 +28,8 @@ if (process.env.UP === '1' || !fs.existsSync(path.join(DOCS, 'index.html'))) fs.
 /* nhật ký phiên bản cho trang quản trị: chỉ thay khi up bản chính thức */
 if (process.env.UP === '1' || !fs.existsSync(path.join(DOCS, 'phien-ban.md'))) fs.copyFileSync(path.join(GOC, 'PHIEN-BAN.md'), path.join(DOCS, 'phien-ban.md'));
 for (const f of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(BG, 'phat-hanh', f), path.join(DOCS, f));
-fs.cpSync(path.join(BG, 'phat-hanh', 'anh'), path.join(DOCS, 'anh'), { recursive: true });
+/* ảnh: để thẳng trong docs/anh (phat-hanh/anh chỉ còn ở bản cũ) */
+if (fs.existsSync(path.join(BG, 'phat-hanh', 'anh'))) fs.cpSync(path.join(BG, 'phat-hanh', 'anh'), path.join(DOCS, 'anh'), { recursive: true });
 for (const f of ['demo.js', 'demo_diem.js', 'demo_gv.js', 'demo_de.js']) fs.copyFileSync(path.join(BG, f), path.join(DOCS, f));   /* chế độ minh hoạ – Đóng vai học sinh */
 let qt = fs.readFileSync(path.join(GOC, 'cong-cu', 'quan-tri.html'), 'utf8').replace('__API__', api);
 fs.writeFileSync(path.join(DOCS, 'quan-tri.html'), qt);

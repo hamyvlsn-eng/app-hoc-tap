@@ -1,0 +1,8 @@
+.ln-the{border:2px solid #f2b66d;background:color-mix(in srgb,#f2b66d 12%,var(--card))}
+.ln-dau{font-weight:800;margin-bottom:8px}
+.ln-dong{padding:10px 0;border-top:1px dashed var(--line);transition:opacity .25s}
+.ln-dong:first-of-type{border-top:0;padding-top:0}
+.ln-dong.ln-xong{opacity:0}
+.ln-nd{font-size:15px;line-height:1.45}
+.ln-cuoi{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.ln-ok{padding:6px 12px;font-size:13px}
