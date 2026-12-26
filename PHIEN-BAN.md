@@ -4,6 +4,13 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.19.0 – 27/12/2026 01:20
+- 🏆 Xếp hạng kiểu mới: thẻ "Hạng của em", bục top gọn hơn, mỗi bạn một dòng thẻ; phần "Bảng này tính thế nào?" bấm mới mở.
+- Giáo viên: 📊 Tổng quan đứng đầu menu (việc cần làm, tuần này, thẻ từng lớp, chăm nhất tuần, em cần chú ý).
+- Giáo viên: 📋 Hồ sơ học sinh (EXP, học tập tháng, luyện đề, thách đấu, Tà tu) – chạm tên em ở Tổng quan hoặc tab Hồ sơ khi cộng điểm.
+- Giáo viên: màn hình kiểu mới; "Công cụ khác" bấm thì xổ xuống ngay trong menu.
+- (Chỉ ở beta) Nộp vở ghi / BTVN bằng ảnh.
+
 ## 1.18.0 – 26/12/2026 23:50
 - ✨ Hiệu ứng mượt như app: bấm nút co nhẹ, hộp và thông báo trượt lên, đổi tab và đổi câu trượt sang, điểm bật lên khi xem kết quả.
 - Làm bài: ô đáp án chọn thì nảy nhẹ (chữ giữ nguyên); Sắp xếp – các thanh trượt về chỗ mới; Điền từ – từ bay vào ô trống; Ghép nối – ô nảy khi nối; Trả lời ngắn gõ chữ thì ô rung nhẹ.

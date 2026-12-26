@@ -2347,7 +2347,7 @@ html.xhm #xhBody .xh-an .rank{opacity:.75}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.18.0';
+var APP_VER_WEB = '1.19.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -6409,7 +6409,7 @@ GV.batDau = function () {
 
 function gvVeNav_() {
   var h = '<button data-gv="lop"><b>🐾</b>Lớp</button><button data-gv="zoom"><b>➕</b>Cộng điểm</button><button data-gv="ls"><b>🕘</b>Lịch sử</button>';
-  if (GV.man.length > 2) h += '<button data-gv="them"><b>➕</b>Thêm</button>';
+  if (GV.man.length > (GVM_BAT ? 1 : 2)) h += '<button data-gv="them"><b>➕</b>Thêm</button>';
   else GV.man.forEach(function (m) { h += '<button data-gv="man:' + esc(m.id) + '"><b>' + esc(m.icon) + '</b>' + esc(m.ten) + '</button>'; });
   $('nav').innerHTML = '<div>' + h + '</div>';
   gvNutThoatTren_();
@@ -11275,7 +11275,7 @@ function gdmLopTab_() {
 if (GDM_BAT) onHook('sau_ve', function () { gdmHocTap_(); gdmLopTab_(); setTimeout(function () { gdmHocTap_(); gdmLopTab_(); }, 0); setTimeout(gdmLopTab_, 600); });
 /* ---------- Màn giáo viên kiểu mới (chỉ bản beta): thẻ đầu trang xanh, nút công cụ dạng viên thuốc, ô học sinh trắng gọn,
    Công cụ khác thành danh sách có dòng mô tả, thanh chuyển trang biểu tượng nét. CSS: mod_zzzgvmoi.css */
-var GVM_BAT = LA_BETA;
+var GVM_BAT = true;
 var GVM_ICON = {
   lop: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
   zoom: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
@@ -11301,7 +11301,7 @@ function gvmNav_() {
 }
 /* Công cụ khác thành thư mục: bấm thì xổ danh sách công cụ ngay trong menu (máy tính) hoặc bật lên trên thanh dưới (điện thoại), không mở màn riêng */
 function gvmThuMuc_() {
-  if (!GVM_BAT || !window.GV || !GV.man || GV.man.length < 3) return;
+  if (!GVM_BAT || !window.GV || !GV.man || GV.man.length < 2) return;
   var nav = $('nav'), nut = nav && nav.querySelector('button[data-gv="them"]'); if (!nut || nut.dataset.gvmTm) return;
   nut.dataset.gvmTm = '1';
   nut.classList.add('gvm-tm');
@@ -11345,7 +11345,7 @@ if (GVM_BAT) {
    Mục 📊 Tổng quan đứng đầu menu giáo viên: thẻ từng lớp, việc cần làm, tuần này, danh sách cần chú ý.
    Hồ sơ học sinh: tab 📋 Hồ sơ trong bảng cộng điểm của 1 em (màn Lớp), hoặc chạm tên em ở Tổng quan.
    Máy chủ: ModTongQuan.gs (gvTongQuan, gvHoSoHs). CSS: mod_zzzgvtq.css */
-var GVTQ_BAT = LA_BETA;
+var GVTQ_BAT = true;
 var GVTQ_ICON = '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>';
 function tqTk_() { return (window.GVS && GVS.tk) || doc('gvToken') || ''; }
 function tqNgay_(s) { s = String(s || ''); return s.length >= 10 ? s.slice(8, 10) + '/' + s.slice(5, 7) : s; }
@@ -11374,7 +11374,7 @@ function tqVe_() {
     var h = '';
     var viec = [];
     if (r.viec.khieuNai) viec.push('<button class="tq-viec" data-di="man:de">⚑ <b>' + r.viec.khieuNai + '</b> khiếu nại chờ trả lời</button>');
-    if (r.viec.voCho) viec.push('<button class="tq-viec" data-di="man:nopvo">📸 <b>' + r.viec.voCho + '</b> bài nộp chờ duyệt</button>');
+    if (NV_MO && r.viec.voCho) viec.push('<button class="tq-viec" data-di="man:nopvo">📸 <b>' + r.viec.voCho + '</b> bài nộp chờ duyệt</button>');
     h += '<div class="sec"><h3>Việc cần làm</h3></div>' + (viec.length ? '<div class="tq-viecs">' + viec.join('') + '</div>' : '<div class="card tq-ok">✅ Không có việc gì đang chờ.</div>');
     h += '<div class="sec"><h3>Tuần này</h3><span>từ ' + tqNgay_(r.dauTuan) + '</span></div><div class="tq-so">' +
       '<div><b>' + r.tuan.hsLuyen + '<small>/' + r.tuan.siSo + '</small></b><span>em đã luyện đề</span></div>' +
@@ -11386,7 +11386,7 @@ function tqVe_() {
       return '<button class="tq-lop" data-lop="' + esc(l.lop) + '"><div class="tq-lt"><b>' + esc(l.lop) + '</b><span>' + l.siSo + ' em</span></div>' +
         '<div class="tq-dong"><span>Đã vào app</span><b>' + l.daVao + '/' + l.siSo + '</b></div><div class="tq-thanh"><i style="width:' + pv + '%"></i></div>' +
         '<div class="tq-dong"><span>Luyện đề tuần này</span><b>' + l.luyenTuan + '/' + l.siSo + '</b></div><div class="tq-thanh xanh"><i style="width:' + pl + '%"></i></div>' +
-        '<div class="tq-chan"><span>⭐ TB ' + tqSo_(l.expTB) + ' EXP</span>' + (l.chuY ? '<span class="do">⚠️ ' + l.chuY + ' cần chú ý</span>' : '<span class="tot">👍 Ổn</span>') + (l.voCho ? '<span>📸 ' + l.voCho + ' chờ duyệt</span>' : '') + '</div></button>';
+        '<div class="tq-chan"><span>⭐ TB ' + tqSo_(l.expTB) + ' EXP</span>' + (l.chuY ? '<span class="do">⚠️ ' + l.chuY + ' cần chú ý</span>' : '<span class="tot">👍 Ổn</span>') + (NV_MO && l.voCho ? '<span>📸 ' + l.voCho + ' chờ duyệt</span>' : '') + '</div></button>';
     }).join('') + '</div>';
     if (r.top.length) h += '<div class="sec"><h3>Chăm nhất tuần</h3><span>EXP luyện đề</span></div><div class="card tq-top">' + r.top.map(function (t, i) {
       return '<button class="tq-em" data-hs="' + esc(t.ma) + '"><span class="tq-n">' + ['🥇', '🥈', '🥉', '4', '5'][i] + '</span><div class="sp"><b>' + esc(t.hoTen) + '</b><small>' + esc(t.lop) + ' · ' + t.luot + ' lượt</small></div><b class="tq-exp">+' + tqSo_(t.exp) + '</b></button>';
@@ -11452,7 +11452,7 @@ function tqVeHoSo_(el, ma) {
       if (t.tdTongKet) hoc += '<div class="tq-tom muted">' + esc(t.tdTongKet) + '</div>';
       hoc += '</div>';
     });
-    if (r.nop.length) hoc += '<div class="card"><b>📸 Nộp bằng ảnh</b>' + r.nop.map(function (n) {
+    if (NV_MO && r.nop.length) hoc += '<div class="card"><b>📸 Nộp bằng ảnh</b>' + r.nop.map(function (n) {
       var tt = { dat: ['✅ Đạt', 'tot'], cho: ['⏳ Chờ cô xem', 'vua'], chuaDat: ['↻ Chưa đạt', 'do'], khongDat: ['✕ Không đạt', 'do'] }[n.tt] || [n.tt, ''];
       return '<div class="tq-dong2"><span>' + (n.loai === 'vo' ? 'Vở ghi' : 'BTVN') + ' buổi ' + tqNgay_(n.ngay) + '<small> · nộp ' + tqGio_(n.luc) + '</small></span><b class="' + tt[1] + '">' + tt[0] + (n.tiLe ? ' ' + n.tiLe + '%' : '') + '</b></div>';
     }).join('') + '</div>';
@@ -11583,7 +11583,7 @@ if (typeof gvVeNav_ === 'function') {
 }
 /* ---------- Xếp hạng kiểu mới (chỉ bản beta): thẻ "Hạng của em" xanh, bục 3 bạn thấp gọn, mỗi bạn một dòng thẻ riêng ----------
    Giữ nguyên cấu trúc .podium .pd .pav và .card > .rank để mod_hhdeo.js gắn huy hiệu và bấm tên xem hồ sơ vẫn chạy. CSS: mod_zzzxephang.css */
-var XHM_BAT = LA_BETA;
+var XHM_BAT = true;
 if (XHM_BAT) document.documentElement.classList.add('xhm');
 function xhmTen_(t) { return String(t || '').trim().split(/\s+/).slice(-2).join(' '); }
 function xhmVe_(d) {
