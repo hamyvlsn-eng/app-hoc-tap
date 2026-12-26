@@ -2093,6 +2093,30 @@ html.gdm .card>h3>.ic.ic2{width:32px;height:32px;border-radius:10px}
 html.gdm .card>h3>.ic.ic2 svg{width:19px;height:19px}
 html.gdm .thang .kchip>.e.ic2{width:30px;height:30px;border-radius:9px;flex:none}
 html.gdm .thang .kchip>.e.ic2 svg{width:17px;height:17px}
+/* mod_zzzhieuung.css */
+/* ===== Hiệu ứng mượt kiểu app (không đổi giao diện): bấm co nhẹ, hộp trượt lên, thông báo nảy, đổi tab trượt vào ===== */
+button,.btn,.chip,.gv-o{transition:transform .22s cubic-bezier(.3,1.5,.6,1),background-color .2s,box-shadow .2s}
+button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:scale(.95)}
+.gv-bk,.kn-ov,.kd-sua-ov,.nv-phu,.tb-hop{animation:hu-mo .25s ease-out}
+.gv-bk>*,.kn-ov>*,.kd-sua-ov>*,.nv-phu>*,.tb-hop>*{animation:hu-len .42s cubic-bezier(.2,.95,.25,1.06)}
+@media (min-width:700px){.gv-bk>*,.kn-ov>*,.kd-sua-ov>*,.nv-phu>*,.tb-hop>*{animation:hu-phong .32s cubic-bezier(.2,1.2,.35,1)}}
+.toast{animation:hu-toast .48s cubic-bezier(.2,1.4,.4,1)}
+.hu-vao>*{animation:hu-vao .36s cubic-bezier(.2,.9,.3,1) both}
+.hu-vao>*:nth-child(2){animation-delay:.03s}.hu-vao>*:nth-child(3){animation-delay:.06s}.hu-vao>*:nth-child(4){animation-delay:.09s}.hu-vao>*:nth-child(n+5){animation-delay:.12s}
+.hu-pop{animation:hu-pop .5s cubic-bezier(.3,1.8,.5,1)}
+[data-tn].on,[data-tn].chon,.de-ds1 [data-v].on,.ds .tf .on{animation:hu-nay .34s cubic-bezier(.3,1.7,.5,1)}
+.kqhero{animation:hu-phong .5s cubic-bezier(.2,1.4,.35,1)}
+@keyframes hu-mo{from{opacity:0}}
+@keyframes hu-len{from{transform:translateY(60%);opacity:.4}}
+@keyframes hu-phong{from{transform:scale(.9);opacity:0}}
+@keyframes hu-toast{from{transform:translate(-50%,40px) scale(.85);opacity:0}}
+@keyframes hu-vao{from{transform:translateY(14px);opacity:0}}
+@keyframes hu-pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes hu-nay{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  button,.btn,.chip,.gv-o{transition:none}
+  .gv-bk,.kn-ov,.kd-sua-ov,.nv-phu,.tb-hop,.gv-bk>*,.kn-ov>*,.kd-sua-ov>*,.nv-phu>*,.tb-hop>*,.toast,.hu-vao>*,.hu-pop,[data-tn].on,[data-tn].chon,.de-ds1 [data-v].on,.ds .tf .on,.kqhero{animation:none}
+}
 /* mod_zzzthoat.css */
 /* Nút Đăng xuất cuối menu dọc: chỉ hiện ở máy tính (menu bên trái) */
 .nav-thoat{display:none}
@@ -10943,6 +10967,30 @@ function gdmLopTab_() {
   }
 }
 if (GDM_BAT) onHook('sau_ve', function () { gdmHocTap_(); gdmLopTab_(); setTimeout(function () { gdmHocTap_(); gdmLopTab_(); }, 0); setTimeout(gdmLopTab_, 600); });
+/* ===== Hiệu ứng mượt kiểu app: đổi tab thì nội dung trượt nhẹ vào; điểm của em vừa được cộng thì nảy lên ===== */
+var HU = { tab: '', diem: {} };
+function huDoiTab_() {
+  var app = document.getElementById('app'); if (!app) return;
+  var k = (app.dataset.v || '') + '|' + ((window.GVS && GVS.tk && GVS.tab) || '');
+  if (k === HU.tab) return;
+  HU.tab = k;
+  app.classList.remove('hu-vao'); void app.offsetWidth; app.classList.add('hu-vao');
+  clearTimeout(HU.t); HU.t = setTimeout(function () { app.classList.remove('hu-vao'); }, 700);
+}
+function huDiem_() {
+  Array.prototype.forEach.call(document.querySelectorAll('.gv-o[data-ma] .gv-bd'), function (b) {
+    var ma = b.parentNode.dataset.ma, v = parseFloat(b.textContent);
+    if (isNaN(v)) return;
+    if (HU.diem[ma] !== undefined && v > HU.diem[ma]) { b.classList.remove('hu-pop'); void b.offsetWidth; b.classList.add('hu-pop'); }
+    HU.diem[ma] = v;
+  });
+}
+onHook('sau_ve', function () { huDoiTab_(); });
+(function () {
+  var app = document.getElementById('app'); if (!app || !window.MutationObserver) return;
+  var hen = 0;
+  new MutationObserver(function () { if (hen) return; hen = requestAnimationFrame(function () { hen = 0; huDoiTab_(); huDiem_(); }); }).observe(app, { childList: true, subtree: true });
+})();
 /* ===== Nút Đăng xuất ở cuối menu dọc bên trái (máy tính, giao diện mới) – cả học sinh và giáo viên ===== */
 function thoatGan_() {
   var nav = document.getElementById('nav');
