@@ -467,6 +467,7 @@ function taoKho(url, khoa) {
   }
   const trong = ds => 'in.(' + ds.map(x => '"' + String(x).replace(/["\\]/g, '\\$&') + '"').join(',') + ')';
   return {
+    bang: goi,   /* bảng riêng từng dòng (đua xe) */
     docPhien: () => goi('bang_tab?select=ten,phien,thu_tu'),
     docTab: async tens => { const ra = []; for (let i = 0; i < tens.length; i += 40) ra.push(...await goi('bang_tab?select=ten,thu_tu,phien,du_lieu&ten=' + encodeURIComponent(trong(tens.slice(i, i + 40))))); return ra; },
     docKv: async () => { const o = {}; (await goi('kv?select=k,v')).forEach(r => { o[r.k] = r.v; }); return o; },
@@ -852,6 +853,217 @@ function taoNopVo({ kho, may, khoaAi, khoaClaude, goiFetch }) {
   };
 }
 
+/* ===== dua.mjs ===== */
+/* Đua xe cả lớp – phần chạy trực tiếp. Bảng riêng dua_phong / dua_hs / dua_tl: mỗi em chỉ sửa dòng của mình nên
+   cả lớp bấm cùng giây không đè nhau. Trình duyệt hỏi lại mỗi 1–3 giây; phần này không đọc dữ liệu app (nhanh, nhẹ).
+   Hàm gọi từ app:
+   - Giáo viên (vé đăng nhập GV): gvDuaChuong [token, lớp] · gvDuaCu [token, lớp] · gvDuaMo [token, lớp, {chuong,phut,vach,thu,cong}] · gvDuaKetThuc [token, id]
+   - Giáo viên (khoá phòng): gvDuaXem / gvDuaLenh [id, khoá, lệnh: batdau|tam|tiep|huy]
+   - Học sinh: modDuaCo [token] · modDuaVao [token, id] → vé · modDuaXem [id, mã, vé] · modDuaTraLoi [id, mã, vé, stt, trả lời]
+   - Học sinh ảo (chỉ phòng thử): modDuaAoVao [id, khoá GV, số thứ tự] */
+
+const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao))$/;
+const DUA_PHAT = 3000, DUA_TOI_THIEU = 700, DUA_COT = 'id,lop,gv,khoa_gv,trang_thai,chuong,phut,vach,het,con_lai,thu,cong,luu,tao_luc';
+
+function taoDua({ kho, may }) {
+  const eq = v => 'eq.' + encodeURIComponent(v);
+  const doc = duong => kho.bang(duong);
+  const them = (bang, hang, tuy) => kho.bang(bang + (tuy || ''), { method: 'POST', headers: { Prefer: 'return=minimal' + (tuy ? ',resolution=ignore-duplicates' : '') }, body: hang });
+  const sua = (duong, o) => kho.bang(duong, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: o });
+  const ngauNhien = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+
+  /* đệm ngắn để 30 máy hỏi cùng lúc chỉ đọc cơ sở dữ liệu 1–2 lần mỗi giây */
+  const demPhong = new Map(), demCau = new Map(), demHs = new Map(), demVe = new Map();
+  async function nho(m, k, ms, lay) {
+    const c = m.get(k);
+    if (c && Date.now() - c.luc < ms) return c.v;
+    const v = lay(); m.set(k, { luc: Date.now(), v });
+    if (m.size > 500) m.delete(m.keys().next().value);
+    try { return await v; } catch (e) { m.delete(k); throw e; }
+  }
+  const quen = id => { demPhong.delete(id); demHs.delete(id); };
+  const phong = (id, moi) => { if (moi) demPhong.delete(id); return nho(demPhong, String(id), 700, async () => (await doc('dua_phong?select=' + DUA_COT + '&id=' + eq(id)))[0] || null); };
+  const cauCua = id => nho(demCau, id, 3600e3, async () => ((await doc('dua_phong?select=cau&id=' + eq(id)))[0] || { cau: [] }).cau);
+  const dsHs = id => nho(demHs, id, 600, () => doc('dua_hs?select=ma,ten,linh_vat,ao,so,dung,tien,xong,toi&phong=' + eq(id)));
+  const motHs = async (id, ma) => (await doc('dua_hs?select=*&phong=' + eq(id) + '&ma=' + eq(ma)))[0] || null;
+
+  async function canPhong(id, moi) { const p = await phong(String(id || ''), moi); if (!p) throw new Error('Phòng đua đã đóng.'); return p; }
+  async function canGv(id, khoa) { const p = await canPhong(id, true); if (p.khoa_gv !== String(khoa || '')) throw new Error('Không phải phòng của thầy cô.'); return p; }
+
+  const conLai = p => p.trang_thai === 'chay' ? Math.max(0, Number(p.het) - Date.now()) : Number(p.con_lai) || 0;
+  const daChay = p => p.phut * 60000 - conLai(p);
+  const tt = p => p.trang_thai === 'chay' && conLai(p) <= 0 ? 'hetgio' : p.trang_thai;
+
+  /* hạng: về đích trước đứng trên; chưa về thì ai đi xa hơn, cùng nấc thì ai tới trước */
+  function xep(ds) {
+    return ds.slice().sort((a, b) => {
+      const xa = a.xong == null ? Infinity : Number(a.xong), xb = b.xong == null ? Infinity : Number(b.xong);
+      if (xa !== xb) return xa < xb ? -1 : 1;
+      return (b.tien - a.tien) || (Number(a.toi) - Number(b.toi)) || String(a.ma).localeCompare(String(b.ma));
+    });
+  }
+  async function cang(p) {
+    return { id: p.id, lop: p.lop, chuong: p.chuong, phut: p.phut, vach: p.vach, thu: p.thu, cong: p.cong, luu: p.luu, tt: tt(p), conLai: conLai(p),
+      hs: xep(await dsHs(p.id)).map(h => ({ ma: h.ma, ten: h.ten, lv: h.linh_vat, tien: h.tien, so: h.so, dung: h.dung, xong: h.xong == null ? null : Number(h.xong) })) };
+  }
+
+  /* thứ tự câu riêng từng em (ngồi cạnh nhau không trùng câu), hết vòng thì xáo lại */
+  function chiSo(hat, n, so) {
+    let h = 2166136261;
+    const s = hat + '|' + Math.floor(so / n);
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+    const a = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; const j = Math.floor(h / 4294967296 * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a[so % n];
+  }
+  async function cauDang(p, h) {
+    if (tt(p) !== 'chay' || h.xong != null) return null;
+    const ds = await cauCua(p.id), c = ds[chiSo(p.id + h.ma, ds.length, h.so)];
+    let lc = []; try { lc = c.LuaChon ? JSON.parse(c.LuaChon) : []; } catch (e) { }
+    return { stt: h.so, loai: c.Loai, de: c.De, luaChon: c.Loai === 'TN' ? lc : [], anh: c.Anh ? String(c.Anh).split(';') : [], cho: Math.max(0, Number(h.khoa_den) - Date.now()) };
+  }
+  async function choHs(p, h) { return { phong: await cang(p), toi: { ma: h.ma, tien: h.tien, chuoi: h.chuoi, dung: h.dung, so: h.so, xong: h.xong }, cau: await cauDang(p, h) }; }
+
+  async function veHs(id, ma, ve) {
+    const k = id + '|' + ma;
+    if (demVe.get(k) !== String(ve)) {
+      const h = await motHs(id, ma);
+      if (!h || h.ve !== String(ve)) throw new Error('Em vào lại phòng nhé.');
+      demVe.set(k, h.ve);
+      if (demVe.size > 500) demVe.delete(demVe.keys().next().value);
+    }
+  }
+
+  /* kiểm vé đăng nhập bằng dữ liệu app – chỉ làm khi vào phòng, nhớ 10 phút */
+  const demToken = new Map();
+  let demCo = null;
+  const hsTuToken = token => nho(demToken, String(token || ''), 10 * 60e3, async () => (await may.chay(G => G.duaHs_(token))).kq);
+
+  async function vaoPhong(id, h) {
+    const cu = await motHs(id, h.ma);
+    if (cu) return cu.ve;
+    const ve = ngauNhien(16);
+    await them('dua_hs', [{ phong: id, ma: h.ma, ve, ten: h.ten, linh_vat: h.linhVat || '', ao: !!h.ao }], '?on_conflict=phong,ma');
+    demHs.delete(id);
+    return (await motHs(id, h.ma)).ve;
+  }
+
+  async function traLoi(id, ma, ve, stt, tl) {
+    await veHs(id, ma, ve);
+    let p = await canPhong(id);
+    if (tt(p) !== 'chay') p = await canPhong(id, true);
+    const h = await motHs(id, ma), nay = Date.now();
+    if (tt(p) !== 'chay' || h.xong != null || h.so !== Number(stt)) return choHs(p, h);
+    if (nay < Number(h.khoa_den) || (!h.ao && h.moc && nay - Number(h.moc) < DUA_TOI_THIEU)) return Object.assign(await choHs(p, h), { nhanh: true });
+    const ds = await cauCua(id), c = ds[chiSo(id + ma, ds.length, h.so)];
+    tl = String(tl == null ? '' : tl).slice(0, 100);
+    const diem = h.ao && p.thu ? (Math.random() < 0.7 ? 1 : 0) : may.G.chamCau_(c, tl);
+    const dung = diem >= 1, chuoi = dung ? h.chuoi + 1 : 0, tang = dung && chuoi % 3 === 0;   /* đúng 3 câu liền: tăng tốc thêm 1 nấc */
+    const tien = Math.min(p.vach, h.tien + (dung ? (tang ? 2 : 1) : 0)), chay = daChay(p);
+    const moi = { so: h.so + 1, dung: h.dung + (dung ? 1 : 0), chuoi, tien, moc: dung ? nay : nay + DUA_PHAT, khoa_den: dung ? 0 : nay + DUA_PHAT };
+    if (dung) moi.toi = chay;
+    if (tien >= p.vach) moi.xong = chay;
+    /* chỉ ghi nếu chưa ai ghi câu này (bấm 2 lần / mạng gửi lại) */
+    const ghi = await sua('dua_hs?phong=' + eq(id) + '&ma=' + eq(ma) + '&so=eq.' + h.so, moi);
+    if (!ghi || !ghi.length) return choHs(p, await motHs(id, ma));
+    await them('dua_tl', [{ phong: id, ma, stt: h.so, ma_cau: c.MaCau, tra_loi: tl, diem, ms: h.moc ? Math.max(0, Math.min(3600e3, nay - Number(h.moc))) : 5000 }], '?on_conflict=phong,ma,stt');
+    demHs.delete(id);
+    return Object.assign(await choHs(p, ghi[0]), { ketQua: { dung, tang, dapAn: dung ? '' : c.DapAn } });
+  }
+
+  async function ketThuc(token, id) {
+    await may.chay(G => G.gvAuth_(token));
+    let p = await canPhong(id, true);
+    await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(token), p.lop));
+    if (p.trang_thai !== 'xong') {
+      await sua('dua_phong?id=' + eq(id), { trang_thai: 'xong', con_lai: conLai(p), het: null });
+      quen(id); p = await canPhong(id, true);
+    }
+    let luu = null;
+    if (!p.thu) {
+      const giu = await sua('dua_phong?id=' + eq(id) + '&luu=eq.false', { luu: true });   /* giành quyền lưu: bấm 2 lần không cộng 2 lần */
+      if (giu && giu.length) {
+        try {
+          const hs = xep(await doc('dua_hs?select=ma,xong,tien,toi&phong=' + eq(id))), tl = [];
+          for (let tu = 0; ; tu += 1000) { const r = await doc('dua_tl?select=ma,stt,ma_cau,tra_loi,diem,ms&phong=' + eq(id) + '&order=ma.asc,stt.asc&limit=1000&offset=' + tu); tl.push(...r); if (r.length < 1000) break; }
+          const giay = Math.round(daChay(p) / 1000);
+          const ds = hs.map((h, i) => ({ ma: h.ma, hang: i + 1, giay: h.xong == null ? giay : Math.round(Number(h.xong) / 1000), tl: tl.filter(x => x.ma === h.ma).map(x => [x.ma_cau, x.tra_loi, x.diem, x.ms]) }));
+          luu = (await may.chay(G => G.duaLuu_(token, { id: p.id, lop: p.lop, chuong: p.chuong, cong: p.cong }, ds))).kq;
+        } catch (e) { await sua('dua_phong?id=' + eq(id), { luu: false }); throw e; }
+      }
+      quen(id); p = await canPhong(id, true);
+    }
+    return Object.assign(await cang(p), { daLuu: luu });
+  }
+
+  return async function (fn, args) {
+    const [a, b, c, d, e] = args;
+    if (fn === 'gvDuaChuong') return (await may.chay(G => G.duaChuong_(a, b))).kq;
+    if (fn === 'gvDuaCu') {
+      const lop = (await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq;
+      const p = (await doc('dua_phong?select=id,khoa_gv,trang_thai,thu,luu,tao_luc&lop=' + eq(lop) + '&order=tao_luc.desc&limit=1'))[0];
+      const con = p && !p.thu && !p.luu && Date.now() - Date.parse(p.tao_luc) < 24 * 3600e3;
+      return con ? { id: p.id, khoa: p.khoa_gv } : null;
+    }
+    if (fn === 'gvDuaMo') {
+      const o = c || {};
+      const de = (await may.chay(G => G.duaDe_(a, b, o.chuong))).kq;
+      /* đóng phòng chờ cũ của lớp; xoá phòng thử cũ (chỉ có dữ liệu ảo) */
+      await kho.bang('dua_phong?lop=' + eq(de.lop) + '&thu=eq.true', { method: 'DELETE' });
+      await sua('dua_phong?lop=' + eq(de.lop) + '&trang_thai=eq.cho', { trang_thai: 'xong', luu: true });
+      demPhong.clear();
+      const phut = Math.min(15, Math.max(1, Math.round(Number(o.phut) || 5))), vach = Math.min(30, Math.max(5, Math.round(Number(o.vach) || 15)));
+      const id = ngauNhien(8), khoa = ngauNhien(20);
+      await them('dua_phong', [{ id, lop: de.lop, gv: de.gv, khoa_gv: khoa, chuong: de.nhan, phut, vach, con_lai: phut * 60000, thu: !!o.thu, cong: o.cong !== false, cau: de.cau }]);
+      demCo = null;
+      return { id, khoa };
+    }
+    if (fn === 'gvDuaXem') return cang(await canGv(a, b));
+    if (fn === 'gvDuaLenh') {
+      const p = await canGv(a, b), nay = Date.now();
+      if (c === 'batdau' || c === 'tiep') {
+        if (p.trang_thai === (c === 'batdau' ? 'cho' : 'tam')) await sua('dua_phong?id=' + eq(a), { trang_thai: 'chay', het: nay + Number(p.con_lai), con_lai: null });
+        if (c === 'batdau') await sua('dua_hs?phong=' + eq(a), { moc: nay });
+      } else if (c === 'tam') {
+        if (p.trang_thai === 'chay') await sua('dua_phong?id=' + eq(a), { trang_thai: 'tam', con_lai: conLai(p), het: null });
+      } else if (c === 'huy') {
+        if (p.thu) await kho.bang('dua_phong?id=' + eq(a), { method: 'DELETE' });
+        else await sua('dua_phong?id=' + eq(a), { trang_thai: 'xong', luu: true, het: null });
+        quen(a); demCo = null;
+        return { huy: true };
+      }
+      quen(a); demCo = null;
+      return cang(await canPhong(a, true));
+    }
+    if (fn === 'gvDuaKetThuc') return ketThuc(a, b);
+    if (fn === 'modDuaCo') {
+      const h = await hsTuToken(a);
+      if (!demCo || Date.now() - demCo.luc > 3000) demCo = { luc: Date.now(), v: doc('dua_phong?select=id,lop,trang_thai,chuong,tao_luc&thu=eq.false&trang_thai=neq.xong&order=tao_luc.desc&limit=20') };
+      const ds = await demCo.v;
+      const lops = h.lops.map(may.G.boDau_);
+      const p = ds.find(x => lops.includes(may.G.boDau_(x.lop)) && Date.now() - Date.parse(x.tao_luc) < 3 * 3600e3);
+      return p ? { id: p.id, lop: p.lop, chuong: p.chuong, tt: p.trang_thai } : null;
+    }
+    if (fn === 'modDuaVao') {
+      const h = await hsTuToken(a), p = await canPhong(b, true);
+      if (p.thu || p.trang_thai === 'xong' || !h.lops.some(l => may.G.boDau_(l) === may.G.boDau_(p.lop))) throw new Error('Phòng này không mở cho em.');
+      const ve = await vaoPhong(p.id, h);
+      return Object.assign(await choHs(p, await motHs(p.id, h.ma)), { ma: h.ma, ve });
+    }
+    if (fn === 'modDuaAoVao') {
+      const p = await canGv(a, b);
+      if (!p.thu) throw new Error('Chỉ phòng thử tải mới có học sinh ảo.');
+      await may.dongBo();   /* tốn thời gian như lúc kiểm tra đăng nhập của học sinh thật */
+      const so = Math.max(1, Math.min(40, Number(c) || 1)), ma = 'AO' + String(so).padStart(2, '0');
+      const ve = await vaoPhong(p.id, { ma, ten: 'Bạn ảo ' + so, ao: true });
+      return { ma, ve };
+    }
+    if (fn === 'modDuaXem') { await veHs(a, b, c); return choHs(await canPhong(a), await motHs(a, b)); }
+    if (fn === 'modDuaTraLoi') return traLoi(a, b, c, d, e);
+    return undefined;
+  };
+}
+
 /* ===== dich-vu.mjs ===== */
 /* Xử lý yêu cầu của trang học sinh/giáo viên và trang quản trị. Dùng chung cho Edge Function và kiểm thử.
    Yêu cầu: POST, thân là chữ JSON.
@@ -882,7 +1094,7 @@ const b64 = u8 => { let s = ''; const b = new Uint8Array(u8); for (let i = 0; i 
 const tuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
 
 function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, khoaClaude, goiAi }) {
-  let nopVo = null;
+  let nopVo = null, dua = null;
   const may = new May(kho, gsCode);
   const tai = taiSheet || taiGoogle;
   let khoaSai = 0;
@@ -913,6 +1125,7 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, khoaC
 
   async function app(fn, args) {
     await damBao();
+    if (HAM_DUA.test(fn)) { dua = dua || taoDua({ kho, may }); return dua(fn, args); }   /* đua xe cả lớp (dua.mjs) */
     if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet' || fn === 'gvNopVoDocLai' || fn === 'gvNopVoChamLai') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
       nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : String((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || '').trim().replace(/^["']|["']$/g, ''), khoaClaude: khoaClaude !== undefined ? khoaClaude : String((globalThis.Deno && globalThis.Deno.env.get('ANTHROPIC_API_KEY')) || '').trim(), goiFetch: goiAi });
       return nopVo(fn, args);

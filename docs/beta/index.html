@@ -2332,6 +2332,56 @@ html.xhm #xhBody .xh-an .rank{opacity:.75}
   html.xhm #xhBody .card:not(.podium):not(.xh-an) > .rank{animation:xhmVao .28s ease-out both;animation-delay:calc(min(var(--k,0),12) * 30ms)}
   @keyframes xhmVao{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 }
+/* mod_zzzzdua.css */
+/* ---------- Đua xe cả lớp (tiền tố dx-) ---------- */
+.dx-moi{display:flex;align-items:center;gap:12px;margin:0 0 12px;border:2px solid var(--gold)}
+.dx-moi .sp{flex:1;min-width:0}
+.dx-moi .btn{width:auto;margin:0;padding:10px 16px;white-space:nowrap}
+.dx-man{position:fixed;inset:0;z-index:2000;background:var(--bg);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch}
+.dx-trong{max-width:620px;margin:0 auto;padding:12px 14px 40px}
+.dx-dau{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-weight:800}
+.dx-thoat{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer}
+.dx-gio{font-variant-numeric:tabular-nums;font-size:20px;color:var(--gold)}
+.dx-duong{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:12px}
+.dx-lan{display:grid;grid-template-columns:22px 92px 1fr;align-items:center;gap:6px;height:25px;font-size:13px}
+.dx-lan.toi .dx-ten{color:var(--primary);font-weight:800}
+.dx-hang{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.dx-ten{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-ray{position:relative;height:20px;margin-right:30px;border-bottom:2px dashed var(--line)}
+.dx-ray:after{content:'🏁';position:absolute;right:-28px;top:0;font-size:14px}
+.dx-xe{position:absolute;top:-1px;font-size:18px;line-height:20px;transition:left .8s ease-out;transform:scaleX(-1)}
+.dx-cau{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.dx-de{font-size:18px;font-weight:700;margin-bottom:12px;line-height:1.45}
+.dx-cau img{max-width:100%;border-radius:10px;margin-bottom:10px}
+.dx-chon{display:grid;gap:8px}
+.dx-chon button{text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:13px 14px;font:inherit;font-size:16px;cursor:pointer}
+.dx-chon button:disabled{opacity:.5;cursor:default}
+.dx-tln{display:flex;gap:8px}
+.dx-tln .inp{flex:1;margin:0}
+.dx-tln .btn{width:auto;margin:0;padding:0 18px}
+.dx-bao{min-height:30px;margin:10px 0;text-align:center;font-weight:800}
+.dx-bao.dung{color:var(--primary)}
+.dx-bao.sai{color:var(--peach)}
+.dx-to{text-align:center;padding:30px 10px}
+.dx-to b{display:block;font-size:44px;margin-bottom:8px}
+.dx-bucxe{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:18px 0}
+.dx-buc{background:var(--card);border:1px solid var(--line);border-radius:12px 12px 4px 4px;padding:10px 8px;width:31%;max-width:170px;text-align:center;font-weight:800;overflow:hidden}
+.dx-buc span{display:block;font-size:30px}
+.dx-buc.h1{padding-top:30px;border-color:var(--gold)}
+.dx-buc.h2{padding-top:18px}
+/* màn giáo viên */
+.dx-form{display:grid;gap:12px;max-width:560px}
+.dx-form label{display:grid;gap:5px;font-weight:700;font-size:14px}
+.dx-form label.ngang{display:flex;align-items:center;gap:8px}
+.dx-form select{width:100%}
+.dx-nut{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.dx-nut .btn{width:auto;margin:0;padding:12px 20px}
+.dx-gvlan{columns:2 380px;column-gap:18px}
+.dx-gvlan .dx-lan{break-inside:avoid;grid-template-columns:24px 120px 1fr}
+.dx-so{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.dx-so div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--muted)}
+.dx-so b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.dx-xe{transition:none}}
 </style>
 </head>
 <body>
@@ -11606,6 +11656,319 @@ function xhmVe_(d) {
   Array.prototype.forEach.call(bx.querySelectorAll('.card:not(.podium):not(.xh-an) > .rank'), function (el, k) { el.style.setProperty('--k', k); });
 }
 onHook('xep_hang', xhmVe_);
+/* ---------- Đua xe cả lớp (tiền tố dx-) — chỉ bản beta. Máy chủ: dua.mjs + ModDua.gs ----------
+   Giáo viên: Công cụ khác → 🏎️ Đua xe (mở phòng, ▶ ⏸ ⏹, chiếu đường đua, thử tải 30 học sinh ảo).
+   Học sinh: thẻ "Phòng đua xe đang mở" ở tab Tôi / Luyện đề. */
+var DX_BAT = LA_BETA;
+var DX = { p: null, ve: '', ma: '', tm: 0, gui: false, nhan: 0, coLuc: 0, co: null, luot: 0, khoa: 0, veCau: '', bao: null };
+var DXG = { p: null, tm: 0, tai: null, dangKt: false, lenh: false, luot: 0, loi: '' };
+
+function dxGio_(ms) { var s = Math.ceil(Math.max(0, ms) / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function dxLan_(hs, vach, toi, toiDa) {
+  var ds = hs.map(function (h, i) { return { h: h, i: i }; });
+  if (toiDa && ds.length > toiDa) {
+    var minh = ds.filter(function (x) { return x.h.ma === toi; })[0];
+    ds = ds.slice(0, toiDa);
+    if (minh && minh.i >= toiDa) ds[toiDa - 1] = minh;
+  }
+  return ds.map(function (x) {
+    var h = x.h;
+    return '<div class="dx-lan' + (h.ma === toi ? ' toi' : '') + '" data-ma="' + esc(h.ma) + '"><span class="dx-hang">' + (x.i + 1) + '</span><span class="dx-ten">' + esc(h.ten) + '</span>' +
+      '<span class="dx-ray"><i class="dx-xe" style="left:calc(' + Math.min(100, h.tien / vach * 100) + '% - ' + Math.round(Math.min(1, h.tien / vach) * 18) + 'px)">' + (h.xong != null ? '🏆' : '🏎️') + '</i></span></div>';
+  }).join('');
+}
+/* vẽ lại đường đua nhưng xe vẫn trượt mượt từ vị trí cũ */
+function dxVeDuong_(el, hs, vach, toi, toiDa) {
+  if (!el) return;
+  var cu = {};
+  Array.prototype.forEach.call(el.querySelectorAll('.dx-lan'), function (d) { cu[d.dataset.ma] = d.querySelector('.dx-xe').style.left; });
+  el.innerHTML = dxLan_(hs, vach, toi, toiDa);
+  Array.prototype.forEach.call(el.querySelectorAll('.dx-lan'), function (d) {
+    var x = d.querySelector('.dx-xe'), moi = x.style.left, c = cu[d.dataset.ma];
+    if (c && c !== moi) { x.style.left = c; void x.offsetWidth; x.style.left = moi; }
+  });
+}
+function dxBuc_(hs) {
+  var top = hs.filter(function (h) { return h.dung > 0; }).slice(0, 3);
+  if (!top.length) return '';
+  return '<div class="dx-bucxe">' + [1, 0, 2].filter(function (i) { return top[i]; }).map(function (i) {
+    return '<div class="dx-buc h' + (i + 1) + '"><span>' + ['🥇', '🥈', '🥉'][i] + '</span>' + esc(top[i].ten) + '<div class="muted small">' + top[i].dung + ' câu đúng</div></div>';
+  }).join('') + '</div>';
+}
+
+/* ================= Học sinh ================= */
+function dxHoi_() {
+  if (!DX_BAT || !S.token || !S.data || DX.p || document.hidden) return;
+  if (Date.now() - DX.coLuc < 20000) return dxThe_();
+  DX.coLuc = Date.now();
+  call('modDuaCo', [S.token]).then(function (p) { DX.co = p; dxThe_(); }).catch(function () { });
+}
+function dxThe_() {
+  var app = $('app'), cu = $('dxMoi'), man = app && app.dataset.v;
+  if (!app || !DX.co || DX.p || (S.tab !== 'toi' && S.tab !== 'luyen') || man === 'gv' || man === 'dn' || (S.de && !S.de.kq)) { if (cu) cu.remove(); return; }
+  if (cu) return;
+  var d = document.createElement('div');
+  d.id = 'dxMoi'; d.className = 'card dx-moi';
+  d.innerHTML = '<div class="sp"><b>🏎️ Phòng đua xe đang mở</b><div class="muted small">' + esc(DX.co.lop) + ' · ' + esc(DX.co.chuong) + '</div></div><button class="btn" type="button">Vào phòng</button>';
+  app.insertBefore(d, app.firstChild);
+  d.querySelector('button').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'Đang vào…';
+    call('modDuaVao', [S.token, DX.co.id]).then(dxMo_).catch(function (e) {
+      toast('⚠️ ' + ((e && e.message) || e)); DX.coLuc = 0; DX.co = null; d.remove();
+    });
+  };
+}
+function dxMo_(r) {
+  DX.p = r.phong.id; DX.ve = r.ve; DX.ma = r.ma; DX.gui = false; DX.veCau = ''; DX.bao = null;
+  var m = document.createElement('div'); m.id = 'dxMan'; m.className = 'dx-man';
+  m.innerHTML = '<div class="dx-trong"><div class="dx-dau"><span>🏎️ Đua xe</span><span class="dx-gio" id="dxGio"></span><button type="button" class="dx-thoat" id="dxThoat">Thoát</button></div>' +
+    '<div class="dx-duong" id="dxDuong"></div><div class="dx-bao" id="dxBao"></div><div id="dxNoi"></div></div>';
+  document.body.appendChild(m);
+  $('dxThoat').onclick = dxDong_;
+  dxNhan_(r);
+  if (DX.tm) clearInterval(DX.tm);
+  DX.tm = setInterval(dxNhip_, 500);
+}
+function dxDong_() {
+  if (DX.tm) { clearInterval(DX.tm); DX.tm = 0; }
+  var m = $('dxMan'); if (m) m.remove();
+  DX.p = null; DX.co = null; DX.coLuc = 0; dxHoi_();
+}
+function dxNhan_(r) {
+  if (!DX.p || r.phong.id !== DX.p) return;
+  DX.luc = Date.now(); DX.r = r; DX.nhan = Date.now();
+  if (r.cau && r.cau.cho) DX.khoa = Date.now() + r.cau.cho;
+  if (r.ketQua) DX.bao = r.ketQua.dung
+    ? { c: 'dung', t: r.ketQua.tang ? '🔥 Đúng 3 câu liền – tăng tốc!' : '✅ Đúng – xe tiến lên!', het: Date.now() + 2000 }
+    : { c: 'sai', t: '❌ Sai rồi. Đáp án: ' + r.ketQua.dapAn + ' · chờ 3 giây', het: Date.now() + 3200 };
+  dxVe_();
+}
+function dxVe_() {
+  var r = DX.r, p = r.phong, noi = $('dxNoi'); if (!noi) return;
+  dxVeDuong_($('dxDuong'), p.hs, p.vach, DX.ma, 7);
+  var hang = 0; p.hs.forEach(function (h, i) { if (h.ma === DX.ma) hang = i + 1; });
+  var khung = p.tt === 'cho' ? 'cho' : p.tt === 'tam' ? 'tam' : p.tt === 'xong' || p.tt === 'hetgio' ? 'xong' : r.toi.xong != null ? 've' : r.cau ? 'c' + r.cau.stt : '';
+  if (khung === DX.veCau && khung !== 'cho' && khung !== 've' && khung !== 'xong') return;
+  DX.veCau = khung;
+  if (khung === 'cho') noi.innerHTML = '<div class="dx-to"><b>🚦</b>Em đã vào phòng. Chờ thầy cô bấm Bắt đầu nhé!<div class="muted small">' + p.hs.length + ' bạn đã vào</div></div>';
+  else if (khung === 'tam') noi.innerHTML = '<div class="dx-to"><b>⏸</b>Đang tạm dừng</div>';
+  else if (khung === 've') noi.innerHTML = '<div class="dx-to"><b>🏁</b>Em đã về đích, hạng ' + hang + '!<div class="muted small">Chờ các bạn về nốt…</div></div>';
+  else if (khung === 'xong') noi.innerHTML = '<div class="dx-to"><b>🏆</b>Hết ván · em đứng hạng ' + hang + '/' + p.hs.length + '<div class="muted small">Đúng ' + r.toi.dung + '/' + r.toi.so + ' câu</div></div>' + dxBuc_(p.hs);
+  else if (r.cau) dxVeCau_(noi, r.cau);
+}
+function dxVeCau_(noi, c) {
+  var h = '<div class="dx-cau"><div class="dx-de">' + deHtml(c.de) + '</div>' +
+    (c.anh || []).map(function (u) { return '<img src="' + esc(u) + '" alt="">'; }).join('');
+  if (c.loai === 'TLN') h += '<div class="dx-tln"><input class="inp" id="dxTln" inputmode="decimal" autocomplete="off" placeholder="Đáp số"><button type="button" class="btn" id="dxGui">Trả lời</button></div>';
+  else {
+    var ds = c.loai === 'DS1' ? [['Đ', '✔️ Đúng'], ['S', '✖️ Sai']] : c.luaChon.map(function (o, i) { return ['ABCD'[i], 'ABCD'[i] + '. ' + o]; });
+    h += '<div class="dx-chon">' + ds.map(function (o) { return '<button type="button" data-v="' + o[0] + '">' + deHtml(o[1]) + '</button>'; }).join('') + '</div>';
+  }
+  noi.innerHTML = h + '</div>';
+  Array.prototype.forEach.call(noi.querySelectorAll('[data-v]'), function (b) { b.onclick = function () { dxTra_(c.stt, b.dataset.v); }; });
+  var g = $('dxGui');
+  if (g) {
+    var gui = function () { var v = $('dxTln').value.trim(); if (v) dxTra_(c.stt, v); };
+    g.onclick = gui; $('dxTln').onkeydown = function (e) { if (e.key === 'Enter') gui(); };
+  }
+  dxKhoa_();
+}
+function dxKhoa_() {
+  var noi = $('dxNoi'); if (!noi) return;
+  var k = DX.gui || Date.now() < DX.khoa;
+  Array.prototype.forEach.call(noi.querySelectorAll('.dx-cau button'), function (b) { b.disabled = k; });
+}
+function dxTra_(stt, v) {
+  if (DX.gui || Date.now() < DX.khoa) return;
+  DX.gui = true; dxKhoa_();
+  var id = DX.p;
+  call('modDuaTraLoi', [id, DX.ma, DX.ve, stt, v]).then(function (r) {
+    DX.gui = false;
+    if (r.nhanh) { toast('Đọc kĩ rồi bấm nhé!'); DX.khoa = Math.max(DX.khoa, Date.now() + 700); }
+    if (DX.p === id) dxNhan_(r);
+    dxKhoa_();
+  }).catch(function (e) { DX.gui = false; dxKhoa_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || '')); });
+}
+function dxNhip_() {
+  var r = DX.r; if (!r || !$('dxMan')) return;
+  var p = r.phong, con = p.tt === 'chay' ? p.conLai - (Date.now() - DX.luc) : p.conLai;
+  if ($('dxGio')) $('dxGio').textContent = p.tt === 'xong' ? '' : dxGio_(con);
+  var bao = $('dxBao'); if (bao) { var b = DX.bao && Date.now() < DX.bao.het ? DX.bao : null; bao.className = 'dx-bao' + (b ? ' ' + b.c : ''); bao.textContent = b ? b.t : ''; }
+  dxKhoa_();
+  if (p.tt === 'xong' || document.hidden || DX.gui || DX.dangXem) return;
+  var cho = p.tt === 'chay' && con > 0 ? 3000 : 2500;
+  if (Date.now() - DX.nhan < cho) return;
+  DX.dangXem = true;
+  call('modDuaXem', [DX.p, DX.ma, DX.ve]).then(function (x) { DX.dangXem = false; if (!DX.gui) dxNhan_(x); })
+    .catch(function (e) {
+      DX.dangXem = false; DX.nhan = Date.now();
+      if (/đóng/.test((e && e.message) || '')) { toast('Thầy cô đã đóng phòng.'); dxDong_(); }
+    });
+}
+if (DX_BAT) {
+  onHook('sau_ve', function () { setTimeout(dxHoi_, 0); });
+  setInterval(function () { if ((S.tab === 'toi' || S.tab === 'luyen') && !(window.GVS && GVS.tk)) dxHoi_(); }, 20000);
+}
+
+/* ================= Giáo viên ================= */
+function dxGvDung_() { if (DXG.tm) { clearTimeout(DXG.tm); DXG.tm = 0; } DXG.luot++; DXG.tai = null; }
+function dxGvVe_(el) {
+  dxGvDung_(); DXG.el = el; DXG.p = null; DXG.dangKt = false; DXG.lenh = false;
+  el.innerHTML = gvTop_('🏎️ Đua xe', 'gvSelDx') + '<div id="dxGv"><div class="spin">Đang tải…</div></div>';
+  gvGanLop_('gvSelDx', function () { dxGvVe_(el); });
+  var luot = DXG.luot;
+  gvGoi_('gvDuaCu', [GVS.lop]).then(function (cu) {
+    if (luot !== DXG.luot || !$('dxGv')) return;
+    if (cu) { DXG.id = cu.id; DXG.khoa = cu.khoa; return dxGvPhong_(); }
+    dxGvTao_();
+  }).catch(dxGvLoi_);
+}
+function dxGvLoi_(e) { var o = $('dxGv'); if (o) o.innerHTML = '<div class="warn">' + esc((e && e.message) || String(e)) + '</div>'; }
+function dxGvTao_() {
+  var luot = DXG.luot;
+  gvGoi_('gvDuaChuong', [GVS.lop]).then(function (r) {
+    var o = $('dxGv'); if (!o || luot !== DXG.luot) return;
+    var chon = function (id, ds, macDinh, don) { return '<select class="gv-sel" id="' + id + '">' + ds.map(function (x) { return '<option value="' + x + '"' + (x === macDinh ? ' selected' : '') + '>' + x + don + '</option>'; }).join('') + '</select>'; };
+    o.innerHTML = '<div class="card dx-form"><label>Câu hỏi lấy từ<select class="gv-sel" id="dxCh"><option value="">Các chương lớp đã học (' + r.daHoc + ' câu)</option>' +
+      r.ds.map(function (c) { return '<option value="' + esc(c.ten) + '">' + esc(c.mon + ' · ' + c.ten) + ' (' + c.so + ' câu)</option>'; }).join('') + '</select></label>' +
+      '<label>Thời gian' + chon('dxPhut', [3, 5, 7, 10], 5, ' phút') + '</label>' +
+      '<label>Độ dài đường đua' + chon('dxVach', [10, 15, 20], 15, ' nấc') + '</label>' +
+      '<label class="ngang"><input type="checkbox" id="dxCong" checked> Cộng điểm lớp cho top 3 (+3 / +2 / +1)</label>' +
+      '<div class="dx-nut"><button type="button" class="btn" id="dxMoPhong">Mở phòng</button><button type="button" class="btn ghost" id="dxThu">🤖 Thử tải 30 học sinh ảo</button></div>' +
+      '<div class="muted small">Mỗi câu đúng tiến 1 nấc, đúng 3 câu liền được thêm 1 nấc; sai phải chờ 3 giây. Thử tải không cộng điểm và học sinh thật không thấy.</div></div>';
+    var mo = function (thu) {
+      $('dxMoPhong').disabled = $('dxThu').disabled = true;
+      var o2 = { chuong: $('dxCh').value, phut: thu ? 2 : Number($('dxPhut').value), vach: thu ? 10 : Number($('dxVach').value), thu: thu, cong: $('dxCong').checked };
+      gvGoi_('gvDuaMo', [GVS.lop, o2]).then(function (p) {
+        if (luot !== DXG.luot) return;
+        DXG.id = p.id; DXG.khoa = p.khoa; dxGvPhong_();
+        if (thu) dxThuTai_();
+      }).catch(function (e) { gvLoi_(e); if ($('dxMoPhong')) $('dxMoPhong').disabled = $('dxThu').disabled = false; });
+    };
+    $('dxMoPhong').onclick = function () { mo(false); };
+    $('dxThu').onclick = function () { mo(true); };
+  }).catch(dxGvLoi_);
+}
+function dxGvPhong_() {
+  var o = $('dxGv'); if (!o) return;
+  o.innerHTML = '<div class="card"><div class="dx-dau"><span id="dxTt"></span><span class="dx-gio" id="dxGvGio"></span></div><div class="dx-nut" id="dxLenh"></div></div>' +
+    '<div id="dxTai"></div><div id="dxBucGv"></div><div class="dx-duong dx-gvlan" id="dxGvDuong"></div>';
+  dxGvHoi_();
+}
+function dxGvHoi_() {
+  clearTimeout(DXG.tm);
+  var luot = DXG.luot;
+  if (!$('dxGvDuong')) return;
+  call('gvDuaXem', [DXG.id, DXG.khoa]).then(function (p) {
+    if (luot !== DXG.luot || !$('dxGvDuong')) return;
+    dxGvCapNhat_(p);
+    if (p.tt === 'hetgio' || (p.tt === 'chay' && p.hs.length && p.hs.every(function (h) { return h.xong != null; }))) dxGvKetThuc_();
+    else if (p.tt !== 'xong') DXG.tm = setTimeout(dxGvHoi_, 1200);
+  }).catch(function (e) {
+    if (luot !== DXG.luot) return;
+    if (/đóng/.test((e && e.message) || '')) return dxGvVe_(DXG.el);
+    DXG.tm = setTimeout(dxGvHoi_, 3000);
+  });
+}
+function dxGvCapNhat_(p) {
+  DXG.p = p;
+  $('dxTt').textContent = p.lop + ' · ' + ({ cho: 'Đang chờ vào phòng', chay: 'Đang đua', tam: 'Tạm dừng', hetgio: 'Hết giờ', xong: 'Đã kết thúc' })[p.tt] + ' · ' + p.hs.length + ' bạn' + (p.thu ? ' (thử tải)' : '');
+  $('dxGvGio').textContent = p.tt === 'xong' ? '' : dxGio_(p.conLai);
+  var nut = p.tt === 'cho' ? [['batdau', '▶ Bắt đầu'], ['huy', 'Đóng phòng']] : p.tt === 'chay' ? [['tam', '⏸ Tạm dừng'], ['kt', '⏹ Kết thúc']]
+    : p.tt === 'tam' ? [['tiep', '▶ Tiếp tục'], ['kt', '⏹ Kết thúc']] : p.tt === 'hetgio' ? [['kt', p.thu ? '⏹ Kết thúc' : '💾 Lưu kết quả']]
+      : [p.thu ? ['huy', 'Đóng, làm ván mới'] : p.luu ? ['moi', 'Ván mới'] : ['kt', '💾 Lưu kết quả']];
+  var box = $('dxLenh'), khoa = nut.map(function (n) { return n[0]; }).join() + DXG.dangKt;
+  if (box.dataset.k !== khoa) {
+    box.dataset.k = khoa;
+    box.innerHTML = nut.map(function (n, i) { return '<button type="button" class="btn' + (i ? ' ghost' : '') + '" data-l="' + n[0] + '"' + (DXG.dangKt ? ' disabled' : '') + '>' + n[1] + '</button>'; }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { b.onclick = function () { dxGvLenh_(b.dataset.l); }; });
+  }
+  dxVeDuong_($('dxGvDuong'), p.hs, p.vach, '', 0);
+  if (p.tt === 'xong') $('dxBucGv').innerHTML = dxBuc_(p.hs) + (DXG.ketQua ? '<div class="card">' + DXG.ketQua + '</div>' : '');
+}
+function dxGvLenh_(l) {
+  if (l === 'kt') { if (DXG.p.tt !== 'hetgio' && DXG.p.tt !== 'xong' && !confirm('Kết thúc ván đua?')) return; return dxGvKetThuc_(); }
+  if (l === 'moi') return dxGvVe_(DXG.el);
+  if (l === 'batdau' && !DXG.p.hs.length) return toast('Chưa có bạn nào vào phòng.');
+  if (DXG.lenh) return;
+  DXG.lenh = true;
+  call('gvDuaLenh', [DXG.id, DXG.khoa, l]).then(function (r) {
+    DXG.lenh = false;
+    if (r.huy) { DXG.ketQua = ''; return dxGvVe_(DXG.el); }
+    if ($('dxGvDuong')) { dxGvCapNhat_(r); dxGvHoi_(); }
+  }).catch(function (e) { DXG.lenh = false; gvLoi_(e); });
+}
+function dxGvKetThuc_() {
+  if (DXG.dangKt) return;
+  DXG.dangKt = true; clearTimeout(DXG.tm);
+  var luot = DXG.luot;
+  if ($('dxTt')) $('dxTt').textContent = 'Đang kết thúc và lưu kết quả…';
+  gvGoi_('gvDuaKetThuc', [DXG.id]).then(function (p) {
+    DXG.dangKt = false;
+    if (luot !== DXG.luot || !$('dxGvDuong')) return;
+    DXG.ketQua = p.daLuu ? '✅ Đã lưu lượt luyện cho ' + p.daLuu.em + ' em (+' + p.daLuu.exp + ' EXP)' + (p.daLuu.thuong.length ? ', cộng điểm lớp cho top ' + p.daLuu.thuong.length : '') + '.' : '';
+    dxGvCapNhat_(p);
+  }).catch(function (e) {
+    DXG.dangKt = false; gvLoi_(e);
+    if (luot === DXG.luot && $('dxGvDuong')) DXG.tm = setTimeout(dxGvHoi_, 4000);
+  });
+}
+
+/* ---- Thử tải: 30 học sinh ảo gửi yêu cầu thật tới máy chủ, đo thời gian phản hồi ---- */
+function dxThuTai_() {
+  var T = DXG.tai = { ms: [], loi: 0, vao: 0, loiCuoi: '' }, id = DXG.id, khoa = DXG.khoa, so = 30;
+  function song() { return DXG.tai === T && $('dxTai'); }
+  function do_(fn, args) {
+    var t0 = Date.now();
+    return call(fn, args).then(function (r) { T.ms.push(Date.now() - t0); ve(); return r; }, function (e) { T.loi++; T.loiCuoi = (e && e.message) || String(e); ve(); throw e; });
+  }
+  function ve(xong) {
+    if (!song()) return;
+    var a = T.ms.slice().sort(function (x, y) { return x - y; }), q = function (f) { return a.length ? (a[Math.min(a.length - 1, Math.floor(a.length * f))] / 1000).toFixed(1).replace('.', ',') + 's' : '–'; };
+    var tot = !T.loi && a.length && a[Math.floor(a.length * 0.95)] < 4000 && T.vao === so;
+    $('dxTai').innerHTML = '<div class="card"><b>🤖 Thử tải ' + so + ' học sinh ảo</b><div class="dx-so"><div><b>' + T.vao + '/' + so + '</b>đã vào phòng</div><div><b>' + a.length + '</b>yêu cầu xong</div><div><b>' + T.loi + '</b>lỗi</div>' +
+      '<div><b>' + q(0.5) + '</b>phản hồi thường gặp</div><div><b>' + q(0.95) + '</b>95% nhanh hơn</div><div><b>' + q(1) + '</b>chậm nhất</div></div>' +
+      (T.xong ? '<div class="' + (tot ? 'muted' : 'warn') + '">' + (tot ? '✅ Ổn: cả 30 bạn vào được, không lỗi.' : '⚠️ Chưa ổn: ' + (T.loi ? 'có ' + T.loi + ' lỗi (' + esc(T.loiCuoi) + ')' : 'phản hồi chậm') + '.') + '</div>' : '') + '</div>';
+  }
+  var ds = [];
+  for (var i = 1; i <= so; i++) ds.push(i);
+  ve();
+  Promise.all(ds.map(function (n) {
+    return do_('modDuaAoVao', [id, khoa, n]).then(function (r) { T.vao++; ve(); return r; }, function () { return null; });
+  })).then(function (ao) {
+    ao = ao.filter(Boolean);
+    if (!song() || !ao.length) { T.xong = true; return ve(); }
+    return do_('gvDuaLenh', [id, khoa, 'batdau']).then(function (r) {
+      if (!song()) return;
+      dxGvCapNhat_(r); dxGvHoi_();
+      return Promise.all(ao.map(function (b) {
+        return new Promise(function (xong) {
+          var stt = 0, lan = 0;
+          (function buoc() {
+            if (!song() || lan++ > 40 || (DXG.p && (DXG.p.tt === 'xong' || DXG.p.tt === 'hetgio'))) return xong();
+            setTimeout(function () {
+              do_('modDuaTraLoi', [id, b.ma, b.ve, stt, 'A']).then(function (r) {
+                stt = r.toi.so;
+                if (r.toi.xong != null || r.phong.tt !== 'chay' && r.phong.tt !== 'tam') return xong();
+                buoc();
+              }, buoc);
+            }, 3200 + Math.random() * 3000);
+          })();
+        });
+      }));
+    }).then(function () { T.xong = true; ve(); });
+  }).catch(function () { T.xong = true; ve(); });
+}
+
+if (DX_BAT && window.GV && GV.man) {
+  GV.man.push({ id: 'dua', icon: '🏎️', ten: 'Đua xe', ve: dxGvVe_ });
+  if (typeof GVM_ICON_CU !== 'undefined') {
+    GVM_ICON_CU.dua = '<path d="M3 16v-4l2-5h12l3 5 1 1v3h-2"/><path d="M9 16h6"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/>';
+    GVM_MOTA.dua = 'Cả lớp cùng đua, trả lời đúng thì xe chạy';
+  }
+}
+/* rời màn Đua xe thì ngừng hỏi máy chủ */
+if (DX_BAT && typeof gvVao_ === 'function') { var dxGocVao = gvVao_; gvVao_ = function (tab) { if (tab !== 'man:dua') dxGvDung_(); return dxGocVao.apply(this, arguments); }; }
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {

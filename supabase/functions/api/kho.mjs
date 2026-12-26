@@ -20,6 +20,7 @@ export function taoKho(url, khoa) {
   }
   const trong = ds => 'in.(' + ds.map(x => '"' + String(x).replace(/["\\]/g, '\\$&') + '"').join(',') + ')';
   return {
+    bang: goi,   /* bảng riêng từng dòng (đua xe) */
     docPhien: () => goi('bang_tab?select=ten,phien,thu_tu'),
     docTab: async tens => { const ra = []; for (let i = 0; i < tens.length; i += 40) ra.push(...await goi('bang_tab?select=ten,thu_tu,phien,du_lieu&ten=' + encodeURIComponent(trong(tens.slice(i, i + 40))))); return ra; },
     docKv: async () => { const o = {}; (await goi('kv?select=k,v')).forEach(r => { o[r.k] = r.v; }); return o; },

@@ -6792,6 +6792,98 @@ function qtDacQuyen_() {
   });
 }
 
+/* ===== ModDua.gs ===== */
+/**
+ * Đua xe cả lớp – phần dùng dữ liệu app (câu hỏi, học sinh, lưu kết quả).
+ * Phần chạy trực tiếp ở supabase/functions/api/dua.mjs (bảng riêng dua_*).
+ * Các hàm đều kết thúc bằng "_" nên trình duyệt không gọi thẳng được.
+ */
+var DUA_KIEU = ['TN', 'DS1', 'TLN'];   /* chỉ kiểu câu trả lời nhanh */
+var DUA_THUONG = [3, 2, 1];
+
+function duaHopLe_(c) { return String(c.Bat).toUpperCase() !== 'FALSE' && DUA_KIEU.indexOf(c.Loai) >= 0; }
+
+/** Câu thuộc khối + môn của lớp. */
+function duaKhoCuaLop_(lop, bank) {
+  var khoi = cmKhoiLop_(lop), mons = cmMonLop_(lop);
+  return bank.filter(function (c) {
+    var l = String(c.Lop || '').trim();
+    return duaHopLe_(c) && (!khoi || !l || l === khoi) && mons.indexOf(monCau_(c)) >= 0;
+  });
+}
+
+function duaChuong_(token, lop) {
+  var a = gvAuth_(token);
+  lop = ddLopCuaGv_(a, lop);
+  var dem = {}, ds = [];
+  duaKhoCuaLop_(lop, nganHang_()).forEach(function (c) {
+    if (!c.Chuong) return;
+    var k = monCau_(c) + '|' + c.Chuong;
+    if (!dem[k]) { dem[k] = { mon: monCau_(c), ten: String(c.Chuong), so: 0 }; ds.push(dem[k]); }
+    dem[k].so++;
+  });
+  ds.sort(function (x, y) { return x.mon.localeCompare(y.mon, 'vi') || x.ten.localeCompare(y.ten, 'vi'); });
+  var daHoc = duaKhoCuaLop_(lop, nganHangHs_({ lop: lop, lops: [lop] })).length;
+  return { lop: lop, daHoc: daHoc, ds: ds };
+}
+
+/** Chọn câu cho 1 ván. chuong '' = các chương lớp đã học; ngược lại đúng chương thầy cô chọn. */
+function duaDe_(token, lop, chuong) {
+  var a = gvAuth_(token);
+  lop = ddLopCuaGv_(a, lop);
+  chuong = String(chuong || '');
+  var bank = chuong
+    ? duaKhoCuaLop_(lop, nganHang_()).filter(function (c) { return String(c.Chuong) === chuong; })
+    : duaKhoCuaLop_(lop, nganHangHs_({ lop: lop, lops: [lop] }));
+  if (bank.length < 5) throw new Error('Phần này mới có ' + bank.length + ' câu trả lời nhanh (cần ít nhất 5). Chọn chương khác nhé.');
+  var cau = chonCau_(bank, '', 40, Math.random).map(function (c) {
+    return { MaCau: String(c.MaCau), Loai: c.Loai, De: c.De, LuaChon: c.LuaChon || '', DapAn: String(c.DapAn), Anh: c.Anh || '' };
+  });
+  return { gv: a.ten, lop: lop, nhan: chuong || 'Các chương đã học', cau: cau };
+}
+
+/** Học sinh vào phòng: kiểm vé đăng nhập, lấy tên + linh vật. */
+function duaHs_(token) {
+  var hs = auth_(token), lv = '';
+  try { lv = modLinhVatCongKhai_(hs.ma) || ''; } catch (e) { }
+  var ten = '';
+  try { ten = ddTenHienThi_(ddHsLop_(hs.lop), ddTenGoi_())[hs.ma] || ''; } catch (e) { }
+  return { ma: hs.ma, ten: ten || ddSoDuoi_(hs.hoTen), lops: hs.lops && hs.lops.length ? hs.lops : [hs.lop], linhVat: lv };
+}
+
+/**
+ * Lưu kết quả 1 ván: mỗi em = 1 lượt luyện (EXP trong trần ngày, câu trả lời lướt không tính), top 3 được điểm lớp.
+ * ds: [{ ma, hang, giay, tl: [[maCau, traLoi, diem, ms]] }] đã xếp theo hạng.
+ */
+function duaLuu_(token, phong, ds) {
+  var a = gvAuth_(token);
+  var lop = ddLopCuaGv_(a, phong.lop);
+  var cfg = docCauHinh_(), hn = homNay_(), nguong = (soCH_(cfg, 'GIAY_LUOT_CAU') || 2) * 1000, ra = { em: 0, exp: 0, thuong: [] };
+  ds.forEach(function (x) {
+    var hs = timHs_(x.ma);
+    if (!hs || !x.tl.length) return;
+    var maLuot = 'LDX' + phong.id + '-' + x.ma;
+    if (luotCuaHs_(x.ma).some(function (l) { return String(l.maLuot) === maLuot; })) return;
+    var diem = 0, diemExp = 0, luot = 0;
+    x.tl.forEach(function (t) { diem += t[2]; if (t[3] < nguong) luot++; else diemExp += t[2]; });
+    var daCo = luotCuaHs_(x.ma).filter(function (l) { return l.thoiGian.slice(0, 10) === hn; }).reduce(function (s, l) { return s + l.exp; }, 0);
+    /* đua xe thi nhanh: chỉ xét lướt theo từng câu (ở trên), không áp mốc giây trung bình của luyện đề – kẻo em về đích sớm bị 0 EXP */
+    var exp = luot * 2 > x.tl.length ? 0 : tinhExpLuot_(diemExp, x.tl.length, Math.max(x.giay, x.tl.length * soCH_(cfg, 'GIAY_TOI_THIEU_MOI_CAU')), daCo, cfg).exp;
+    themDong_(TAB.LUOT, [[maLuot, x.ma, gioNay_(), 'Đua xe · ' + phong.chuong, x.tl.length, Math.round(diem * 100) / 100, x.giay, exp,
+      JSON.stringify(x.tl.map(function (t) { return [t[0], t[1], t[2]]; }))]]);
+    capNhatExpSauLuot_(hs, exp, hn, cfg);
+    if (typeof ttSauLuot_ === 'function') try { ttSauLuot_(hs); } catch (e) { Logger.log('ttSauLuot_: ' + e.message); }
+    ra.em++; ra.exp += exp;
+  });
+  if (phong.cong) {
+    ds.filter(function (x) { return x.tl.some(function (t) { return t[2] > 0; }); }).slice(0, DUA_THUONG.length).forEach(function (x, i) {
+      try { gvCong(token, lop, [x.ma], '', DUA_THUONG[i], 'Đua xe – hạng ' + (i + 1)); ra.thuong.push({ ma: x.ma, diem: DUA_THUONG[i] }); }
+      catch (e) { Logger.log('đua xe cộng điểm: ' + e.message); }
+    });
+  }
+  return ra;
+}
+
 /* ===== ModHopThu.gs ===== */
 /** Hộp thông báo trong app (bấm 🔔 ở đầu trang): mọi tin gửi qua tbThem_ đều được lưu vào tab HopThu cho từng người
     (mã HS hoặc 'GV:<tên>'), kể cả người chưa bật thông báo đẩy. Bỏ qua tin nhắc lặp lại hằng ngày (nhắc chuỗi, nhắc hạn, tin thử).
