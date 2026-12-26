@@ -7709,6 +7709,63 @@ function nvGopHocTap_(hs, thang, bai) {
   return o;
 }
 
+/* ===== ModQua.gs ===== */
+/**
+ * Quà theo cấp – phần dùng dữ liệu app (kiểm vé, tính cấp, lịch học từng lớp, học sinh của giáo viên).
+ * Quà đã nhận, vé đã dùng, quà đã gửi nằm ở bảng riêng qua_hs (supabase/functions/api/qua.mjs): mỗi em 1 dòng.
+ * Hàm kết thúc bằng "_" nên trình duyệt không gọi thẳng được.
+ */
+/* Các mốc quà. do = món avatar trao luôn khi bấm nhận; ve = số vé pass BTVN; hienVat = quà cầm được, giáo viên gửi. */
+var QUA_MOC = [
+  { cap: 2, ma: 'avatar', ten: '1 món đồ avatar', mo: 'Mũ lưỡi trai cho linh vật của em.', do: ['luoiTrai'] },
+  { cap: 3, ma: 've', ten: '1 vé pass BTVN', mo: 'Được nộp muộn tới trước buổi học sau nữa mà không bị trừ điểm.', ve: 1 },
+  { cap: 4, ma: 'trasua', ten: '1 cốc trà sữa', mo: 'Cô/thầy gửi 35.000đ để em tự chọn quán em thích.', hienVat: true, tien: 35000 },
+  { cap: 5, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em.', do: ['vuongMien', 'notNhac'] },
+  { cap: 7, ma: 'sach', ten: 'Sách "Vào đời thông minh"', mo: 'Sách của trung tâm, thầy Trần Quang Quý viết. Gửi bưu điện về nhà em.', hienVat: true },
+  { cap: 10, ma: 'quato', ten: 'Quà to gửi về nhà', mo: 'Cô sẽ công bố sau.', hienVat: true }
+];
+
+function quaThu_(ngay) { return new Date(ngay + 'T00:00:00Z').getUTCDay(); }
+
+/** Lịch học từng lớp của 1 em, đoán từ ngày điểm danh trên Sheet lớp (mỗi lớp 1 buổi/tuần). Hàm thuần.
+ *  hocTap: [{lop, thang:'yyyy-MM', chiTiet:{dd:[{ngay:'8'}]}}] → [{lop, cuoi:'yyyy-MM-dd', thu, homNayHoc}] */
+function quaLich_(lops, hocTap, homNay) {
+  return (lops || []).map(function (lop) {
+    var cuoi = '';
+    (hocTap || []).forEach(function (h) {
+      if (!lopBang_(h.lop, lop) || !/^\d{4}-\d{2}$/.test(String(h.thang))) return;
+      ((h.chiTiet && h.chiTiet.dd) || []).forEach(function (x) {
+        var d = Number(x && x.ngay);
+        if (!(d >= 1 && d <= 31)) return;
+        var ngay = h.thang + '-' + ('0' + d).slice(-2);
+        if (ngay <= homNay && ngay > cuoi) cuoi = ngay;
+      });
+    });
+    if (!cuoi) return { lop: lop, cuoi: '', thu: -1, homNayHoc: false };
+    var thu = quaThu_(cuoi);
+    return { lop: lop, cuoi: cuoi, thu: thu, homNayHoc: quaThu_(homNay) === thu };
+  });
+}
+
+function quaHs_(token) {
+  var hs = auth_(token), hn = homNay_(), e = expCuaHs_(hs.ma), lops = hs.lops && hs.lops.length ? hs.lops : [hs.lop];
+  return { ma: hs.ma, hoTen: hs.hoTen, lops: lops, tong: e.tong, cap: capTuExp_(e.tong).cap, homNay: hn, gio: gioNay_(),
+    lich: quaLich_(lops, hocTapCuaHs_(hs.ma), hn), moc: QUA_MOC };
+}
+
+/** Học sinh giáo viên phụ trách → { ten, tatCa, hs: { ma: { hoTen, lop } } } */
+function quaGv_(token) {
+  var a = gvAuth_(token), o = {};
+  hsConHoc_().forEach(function (h) {
+    var lops = h.lops && h.lops.length ? h.lops : [h.lop];
+    var l = a.tatCa ? lops[0] : lops.filter(function (x) { return a.lop.some(function (y) { return lopBang_(x, y); }); })[0];
+    if (l) o[h.ma] = { hoTen: h.hoTen, lop: l, lops: lops };
+  });
+  return { ten: a.ten, tatCa: !!a.tatCa, hs: o, gio: gioNay_(), moc: QUA_MOC };
+}
+
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { quaLich_: quaLich_, QUA_MOC: QUA_MOC });
+
 /* ===== ModQuiz.gs ===== */
 /* ================= Cộng điểm từ kết quả quiz trên lớp (quiz.com, Playground…) =================
    Giao diện đọc ảnh / PDF / Excel kết quả trên máy thầy cô (mod_quiz.js), gửi lên danh sách { ten, diem, toiDa }.
