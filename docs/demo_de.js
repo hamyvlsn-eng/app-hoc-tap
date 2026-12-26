@@ -242,7 +242,7 @@
     { cap: 4, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em.', do: ['vuongMien', 'notNhac'] },
     { cap: 5, ma: 'trasua', ten: '1 cốc trà sữa', mo: 'Cô/thầy gửi 35.000đ để em tự chọn quán em thích.', hienVat: true, tien: 35000 },
     { cap: 7, ma: 'sach', ten: 'Sách "Vào đời thông minh"', mo: 'Sách của trung tâm, thầy Trần Quang Quý viết. Gửi bưu điện về nhà em.', hienVat: true },
-    { cap: 10, ma: 'quato', ten: 'Quà to gửi về nhà', mo: 'Cô sẽ công bố sau.', hienVat: true }];
+    { cap: 9, ma: 'quato', ten: 'Quà to gửi về nhà', mo: 'Cô sẽ công bố sau.', hienVat: true }];
   var Q = { cap: Number((location.search.match(/qcap=(\d+)/) || [])[1] || 4), nhan: {}, gui: {}, dung: [] };
   if (/qnhan=1/.test(location.search)) { Q.nhan = { 2: gio, 3: gio }; }
   var hoc = /qhoc=1/.test(location.search);

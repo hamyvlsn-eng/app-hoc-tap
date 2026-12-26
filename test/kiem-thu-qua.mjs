@@ -21,7 +21,7 @@ that(l[2].cuoi === '' && l[2].homNayHoc === false, 'lớp chưa có điểm danh
 that(quaLich_(['Lý 6ONL1'], ht, '2026-12-29')[0].homNayHoc === true, 'đúng thứ học thì là ngày học');
 that(quaLich_(['Lý 6ONL1'], ht, '2026-12-30')[0].homNayHoc === false, 'hôm sau buổi học không khoá');
 that(quaVeCon(QUA_MOC, {}, []) === 0 && quaVeCon(QUA_MOC, { 3: 'x' }, []) === 1 && quaVeCon(QUA_MOC, { 3: 'x' }, [{}]) === 0, 'đếm vé');
-that(QUA_MOC.map(m => m.cap).join() === '2,3,4,5,7,10', 'các mốc quà');
+that(QUA_MOC.map(m => m.cap).join() === '2,3,4,5,7,9', 'các mốc quà');
 
 const M = await duaMoiTruong(18794), { goi, qt, hsTk, hsMa, tk } = M;
 const v = async (fn, a) => { const r = await goi(fn, a); if (!r.ok) throw new Error(fn + ': ' + r.error); return r.v; };

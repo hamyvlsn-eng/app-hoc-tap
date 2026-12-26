@@ -2597,6 +2597,11 @@ html.av-mo{overflow:hidden}
 .qua-gvdong>div{flex:1;min-width:0}
 .qua-gvdong .qua-gvnut{flex:none;width:auto;margin:0;min-height:44px;padding:0 14px;white-space:nowrap}
 .qua-trong{padding:12px 0}
+.qua-chve{margin-bottom:8px;padding:8px 12px;border-radius:12px;background:#FEF3C7;color:#92400E;font-size:13.5px}
+.ch-c.qua-chmoc{outline:2px solid #F59E0B;outline-offset:-2px;font-size:10px;line-height:1}
+.qua-chhang{margin-top:10px}
+.qua-chnhan{position:relative;width:100%;min-height:44px;border:2px dashed #B45309;border-radius:12px;background:#FFFBEB;color:#78350F;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.qua-chnhan .qua-cham{top:-6px;right:-4px}
 </style>
 </head>
 <body>
@@ -12931,7 +12936,33 @@ var QUA = (function () {
   return { veToi: veToi, veGv: veGv, cuaEm: cuaEm, quen: function () { D = null; }, _: { trangThai: function () { return D; } } };
 })();
 
+/* ---------- Vé giữ chuỗi trên bản đồ nhiệt (chuỗi 10, 20, 30… ngày được 1 vé; hết thẻ tuần thì tự dùng vé) ---------- */
+function quaChuoi_() {
+  var the = document.querySelector('#slot-toi-giua .ch-card'), m = S.data && S.data.mod && S.data.mod.Chuoi, v = m && !m.loi && m.veChuoi;
+  if (!the || !v || the.querySelector('.qua-chhang')) return;
+  (v.moc || []).forEach(function (ng) {
+    var o = the.querySelector('[data-ng="' + ng + '"]');
+    if (o) { o.classList.add('qua-chmoc'); if (!o.textContent) o.textContent = '🎟️'; o.setAttribute('aria-label', o.getAttribute('aria-label') + ': chuỗi chạm mốc 10 ngày'); }
+  });
+  var leg = the.querySelector('.ch-leg'); if (leg) leg.insertAdjacentHTML('beforeend', '<span class="ch-nhe"> · 🎟️ mốc 10 ngày</span>');
+  var h = document.createElement('div'); h.className = 'qua-chhang';
+  h.innerHTML = (v.con > 0 ? '<div class="qua-chve">🎟️ Em có <b>' + v.con + '</b> vé giữ chuỗi · hết thẻ tuần, vé tự giữ chuỗi cho em</div>' : '') + (v.choNhan && v.choNhan.length
+    ? '<button type="button" class="qua-chnhan">🎟️ Nhận vé giữ chuỗi' + (v.choNhan.length > 1 ? ' (' + v.choNhan.length + ')' : '') + '<i class="qua-cham"></i></button>'
+    : v.con > 0 ? '' : '<div class="muted small">Chuỗi đạt 10, 20, 30… ngày được 1 vé giữ chuỗi. Hết thẻ tuần, vé tự giữ chuỗi cho em.</div>');
+  (leg || the.lastChild).insertAdjacentElement('afterend', h);
+  var b = h.querySelector('.qua-chnhan'); if (!b) return;
+  b.onclick = function () {
+    b.disabled = true;
+    call('modChuoiNhanVe', [S.token]).then(function (kq) {
+      if (S.data && S.data.mod) S.data.mod.Chuoi = kq;
+      toast('🎟️ Em nhận được ' + (kq.vuaNhan || 1) + ' vé giữ chuỗi!');
+      if (typeof chVe_ === 'function') chVe_();
+    }).catch(function (e) { b.disabled = false; toast(e.message || e); });
+  };
+}
+
 if (QUA_MO) {
+  if (typeof chVe_ === 'function') (function () { var cu = chVe_; window.chVe_ = function () { var r = cu.apply(this, arguments); try { quaChuoi_(); } catch (e) { } return r; }; })();
   onHook('sau_ve', function (man) { if (man === 'toi') QUA.veToi(); });
   onHook('nop_bai', function () { QUA.quen(); });
   if (window.GV && GV.man) {

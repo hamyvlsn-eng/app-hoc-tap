@@ -1849,9 +1849,11 @@ function chuoiLech_(ngay, n) {
   return t.toISOString().slice(0, 10);
 }
 
-/** Thuần: hd = {ngày: 1} những ngày có luyện; dongBang = [ngày đã đóng băng]. Trả {chuoi, cuu:[ngày cần dùng thẻ], theConTuan}. */
-function chuoiTinh_(hd, dongBang, homNay, soThe) {
+/** Thuần: hd = {ngày: 1} những ngày có luyện; dongBang = [ngày đã đóng băng]; thuong = số vé giữ chuỗi (thưởng chuỗi 10 ngày) còn dùng được.
+ *  Hết thẻ tuần thì dùng vé thưởng. Trả {chuoi, cuu:[ngày cần dùng thẻ], theConTuan, theThuong}. */
+function chuoiTinh_(hd, dongBang, homNay, soThe, thuong) {
   soThe = soThe == null ? CHUOI_THE_TUAN : soThe;
+  var thuongCon = Math.max(0, Number(thuong) || 0);
   var db = {}, dung = {};
   dongBang.forEach(function (d) { if (!db[d]) { db[d] = 1; var w = dauTuan_(d); dung[w] = (dung[w] || 0) + 1; } });
   function co(d) { return !!(hd[d] || db[d]); }
@@ -1860,12 +1862,41 @@ function chuoiTinh_(hd, dongBang, homNay, soThe) {
     if (hd[c]) { chuoi++; c = chuoiLech_(c, -1); continue; }
     if (db[c]) { c = chuoiLech_(c, -1); continue; }
     var w = dauTuan_(c);
-    if (co(chuoiLech_(c, -1)) && (dung[w] || 0) < soThe) {
+    if (co(chuoiLech_(c, -1)) && ((dung[w] || 0) < soThe || thuongCon > 0)) {
+      if ((dung[w] || 0) >= soThe) thuongCon--;
       cuu.push(c); db[c] = 1; dung[w] = (dung[w] || 0) + 1; c = chuoiLech_(c, -1); continue;
     }
     break;
   }
-  return { chuoi: chuoi, cuu: cuu.reverse(), theConTuan: Math.max(0, soThe - (dung[dauTuan_(homNay)] || 0)) };
+  return { chuoi: chuoi, cuu: cuu.reverse(), theConTuan: Math.max(0, soThe - (dung[dauTuan_(homNay)] || 0)), theThuong: thuongCon };
+}
+
+/* ---------- Vé giữ chuỗi: chuỗi đạt 10, 20, 30… ngày được 1 vé (bấm nhận ở bản đồ nhiệt). Tab VeChuoi (MaHS, Moc, NhanLuc). ---------- */
+var CHUOI_VE_TAB = 'VeChuoi', CHUOI_VE_HEAD = ['MaHS', 'Moc', 'NhanLuc'], CHUOI_VE_MOI = 10;
+if (typeof HEADERS !== 'undefined') HEADERS[CHUOI_VE_TAB] = CHUOI_VE_HEAD;
+
+/** Thuần: các ngày chuỗi chạm 10, 20, 30… (tính như chuỗi: ngày đóng băng giữ chuỗi nhưng không cộng ngày). */
+function chuoiMoc10_(hd, dongBang, homNay) {
+  var db = {}, ds = Object.keys(hd).concat(dongBang).filter(function (d) { return d && d <= homNay; }).sort(), out = [];
+  dongBang.forEach(function (d) { db[d] = 1; });
+  if (!ds.length) return out;
+  for (var d = ds[0], s = 0, g = 0; d <= homNay && g < 4000; d = chuoiLech_(d, 1), g++) {
+    if (hd[d]) { s++; if (s % CHUOI_VE_MOI === 0) out.push(d); }
+    else if (!db[d] && d !== homNay) s = 0;
+  }
+  return out;
+}
+/** Thuần: vé thưởng đã dùng = số ngày đóng băng vượt thẻ tuần, cộng mọi tuần. */
+function chuoiVeDaDung_(dongBang, soThe) {
+  var dem = {}, n = 0;
+  dongBang.forEach(function (d) { var w = dauTuan_(d); dem[w] = (dem[w] || 0) + 1; });
+  Object.keys(dem).forEach(function (w) { n += Math.max(0, dem[w] - soThe); });
+  return n;
+}
+function chuoiDocVe_(ma) {
+  var sh = SpreadsheetApp.getActive().getSheetByName(CHUOI_VE_TAB);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().filter(function (r) { return String(r[0]) === ma; }).map(function (r) { return chuoiNgayChu_(r[1]); });
 }
 
 function chuoiNgayChu_(v) {
@@ -1890,9 +1921,11 @@ function chuoiPhanTich_(ma) {
     o.de++; o.dung += Number(l.soDung) || 0;
     if (!l.tuNopRoi) hd[k] = 1;   /* lượt bị tự nộp vì rời bài quá số lần: không giữ chuỗi */
   });
-  var dongBang = chuoiDocDongBang_(ma);
-  var t = chuoiTinh_(hd, dongBang, hn);
-  return { hn: hn, ngay: ngay, hd: hd, dongBang: dongBang, kq: t };
+  var dongBang = chuoiDocDongBang_(ma), veNhan = chuoiDocVe_(ma);
+  var thuong = Math.max(0, veNhan.length - chuoiVeDaDung_(dongBang, CHUOI_THE_TUAN));
+  var t = chuoiTinh_(hd, dongBang, hn, CHUOI_THE_TUAN, thuong);
+  var moc = chuoiMoc10_(hd, dongBang, hn);
+  return { hn: hn, ngay: ngay, hd: hd, dongBang: dongBang, kq: t, moc: moc, veNhan: veNhan };
 }
 
 /** Gắn vào d.mod.Chuoi. Không ghi Sheet. canCuu = ngày sẽ được dùng thẻ (giao diện gọi modChuoiGiu). chuoi đã tính cả các ngày canCuu. */
@@ -1907,7 +1940,8 @@ function modDuLieuChuoi_(hs, d) {
     chuoi: p.kq.chuoi,
     theConTuan: p.kq.theConTuan,
     canCuu: p.kq.cuu,
-    homNay: p.hn
+    homNay: p.hn,
+    veChuoi: { con: p.kq.theThuong, moc: p.moc.filter(function (x) { return x >= tu; }), choNhan: p.moc.filter(function (x) { return p.veNhan.indexOf(x) < 0; }) }
   };
 }
 
@@ -1915,6 +1949,26 @@ function chuoiTaoTab_() {
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(CHUOI_TAB) || ss.insertSheet(CHUOI_TAB);
   if (sh.getLastRow() < 1) sh.getRange(1, 1, 1, 4).setValues([CHUOI_TIEUDE]);
   return sh;
+}
+
+/** Học sinh bấm nhận vé giữ chuỗi (mọi mốc 10 ngày chưa nhận). Gọi lặp không ghi trùng. */
+function modChuoiNhanVe(token) {
+  var hs = auth_(token), lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var moi = [];
+  try {
+    var p = chuoiPhanTich_(hs.ma), ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(CHUOI_VE_TAB);
+    p.moc.forEach(function (m) { if (p.veNhan.indexOf(m) < 0) moi.push(m); });
+    if (moi.length) {
+      if (!sh) { sh = ss.insertSheet(CHUOI_VE_TAB); sh.getRange(1, 1, 1, 3).setValues([CHUOI_VE_HEAD]); }
+      moi.forEach(function (m) { sh.getRange(Math.max(sh.getLastRow(), 1) + 1, 1, 1, 3).setNumberFormat('@').setValues([[hs.ma, m, gioNay_()]]); });
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  var out = modDuLieuChuoi_(hs, null);
+  out.vuaNhan = moi.length;
+  return out;
 }
 
 /** Tự dùng thẻ đóng băng để giữ chuỗi. Tính lại trong khoá nên gọi lặp không ghi trùng. */
@@ -7628,21 +7682,23 @@ function gvNopVoDuyet(token, id, tt, lyDo) {
 /* ---------- Điểm lớp: đúng hạn +2, không nộp −2 (quy tắc NV_DUNGHAN / NV_KHONGNOP ở ModTuDong) ---------- */
 
 /** Thuần: sự kiện điểm từ buổi + bài nộp. buoi: [{lop, ngay, loai}], nop: [{ma, lop, ngay, loai, tt, nopDau}], hsLop: {lop: [{ma}]}, homNay. */
-function nvSuKienTuDuLieu_(buoi, nop, hsLop, homNay) {
+function nvSuKienTuDuLieu_(buoi, nop, hsLop, homNay, ve) {
   var out = [], theoLop = {};
   buoi.forEach(function (b) { (theoLop[nvGon_(b.lop)] = theoLop[nvGon_(b.lop)] || []).push(b.ngay); });
   var bai = {};
   nop.forEach(function (x) { bai[x.ma + '|' + nvGon_(x.lop) + '|' + x.ngay + '|' + x.loai] = x; });
   buoi.forEach(function (b) {
-    var k = nvGon_(b.lop), sau = (theoLop[k] || []).filter(function (n) { return n > b.ngay; }).sort()[0] || '';
+    var k = nvGon_(b.lop), cacSau = (theoLop[k] || []).filter(function (n) { return n > b.ngay; }).sort(), sau = cacSau[0] || '';
     var nhan = (b.loai === 'vo' ? 'Vở ghi ' : 'BTVN ') + Number(b.ngay.slice(8)) + '/' + Number(b.ngay.slice(5, 7));
     (hsLop[k] || []).forEach(function (h) {
       var x = bai[h.ma + '|' + k + '|' + b.ngay + '|' + b.loai], co = x && (x.tt === 'dat' || x.tt === 'cho');
       var phan = b.loai + b.ngay + '@' + tdKhoaLop_(b.lop);
       if (co && x.nopDau && x.nopDau <= b.ngay + ' 23:59:59')
         out.push({ khoa: 'NV_DUNGHAN|' + h.ma + '|' + b.ngay.slice(0, 7) + '|' + phan, quyTac: 'NV_DUNGHAN', ma: h.ma, lop: b.lop, ngay: b.ngay, ghiChu: nhan + ' nộp đúng hạn' });
-      if (!(co && x.nopDau && x.nopDau.slice(0, 10) < sau) && sau && sau <= homNay)
-        out.push({ khoa: 'NV_KHONGNOP|' + h.ma + '|' + b.ngay.slice(0, 7) + '|' + phan, quyTac: 'NV_KHONGNOP', ma: h.ma, lop: b.lop, ngay: sau, ghiChu: nhan + ' chưa nộp tới buổi sau' });
+      /* em dùng vé pass BTVN cho buổi này: hạn lùi tới buổi sau nữa */
+      var dungVe = b.loai === 'btvn' && ve && ve[h.ma + '|' + k + '|' + b.ngay], han = dungVe ? (cacSau[1] || '') : sau;
+      if (!(co && x.nopDau && x.nopDau.slice(0, 10) < han) && han && han <= homNay)
+        out.push({ khoa: 'NV_KHONGNOP|' + h.ma + '|' + b.ngay.slice(0, 7) + '|' + phan, quyTac: 'NV_KHONGNOP', ma: h.ma, lop: b.lop, ngay: han, ghiChu: nhan + (dungVe ? ' chưa nộp tới buổi sau nữa (đã dùng vé pass)' : ' chưa nộp tới buổi sau') });
     });
   });
   return out;
@@ -7656,7 +7712,7 @@ function nvSuKienDiem_(chiMa) {
   var hsLop = {};
   buoi.forEach(function (b) { var k = nvGon_(b.lop); if (!hsLop[k]) hsLop[k] = nvHsLop_(b.lop).filter(function (h) { return !chiMa || h.ma === chiMa; }); });
   var nop = nvDoc_(NV_TAB).map(nvNopTuDong_).filter(function (x) { return !chiMa || x.ma === chiMa; });
-  return nvSuKienTuDuLieu_(buoi, nop, hsLop, homNay_());
+  return nvSuKienTuDuLieu_(buoi, nop, hsLop, homNay_(), typeof quaDocVePass_ === 'function' ? quaDocVePass_() : {});
 }
 
 /** Cô bật / tắt "Vở sạch đẹp" cho 1 bài vở ghi (15 EXP thay 10). */
@@ -7722,7 +7778,7 @@ var QUA_MOC = [
   { cap: 4, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em.', do: ['vuongMien', 'notNhac'] },
   { cap: 5, ma: 'trasua', ten: '1 cốc trà sữa', mo: 'Cô/thầy gửi 35.000đ để em tự chọn quán em thích.', hienVat: true, tien: 35000 },
   { cap: 7, ma: 'sach', ten: 'Sách "Vào đời thông minh"', mo: 'Sách của trung tâm, thầy Trần Quang Quý viết. Gửi bưu điện về nhà em.', hienVat: true },
-  { cap: 10, ma: 'quato', ten: 'Quà to gửi về nhà', mo: 'Cô sẽ công bố sau.', hienVat: true }
+  { cap: 9, ma: 'quato', ten: 'Quà to gửi về nhà', mo: 'Cô sẽ công bố sau.', hienVat: true }
 ];
 
 function quaThu_(ngay) { return new Date(ngay + 'T00:00:00Z').getUTCDay(); }
@@ -7762,6 +7818,24 @@ function quaGv_(token) {
     if (l) o[h.ma] = { hoTen: h.hoTen, lop: l, lops: lops };
   });
   return { ten: a.ten, tatCa: !!a.tatCa, hs: o, gio: gioNay_(), moc: QUA_MOC };
+}
+
+/* Vé pass BTVN đã dùng → tab VePass (MaHS, Lop, Buoi, Luc) để ModNopVo không trừ điểm "chưa nộp tới buổi sau" của buổi đó. */
+var QUA_VE_TAB = 'VePass', QUA_VE_HEAD = ['MaHS', 'Lop', 'Buoi', 'Luc'];
+if (typeof HEADERS !== 'undefined') HEADERS[QUA_VE_TAB] = QUA_VE_HEAD;
+function quaGhiVePass_(ma, lop, buoi, luc) {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(QUA_VE_TAB);
+  if (!sh) { sh = ss.insertSheet(QUA_VE_TAB); sh.getRange(1, 1, 1, QUA_VE_HEAD.length).setValues([QUA_VE_HEAD]); }
+  var co = sh.getLastRow() > 1 && sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().some(function (r) { return String(r[0]) === ma && lopBang_(r[1], lop) && String(r[2]) === buoi; });
+  if (!co) sh.getRange(Math.max(sh.getLastRow(), 1) + 1, 1, 1, 4).setNumberFormat('@').setValues([[ma, lop, buoi, luc]]);
+  return true;
+}
+/** { 'ma|lớp gọn|ngày buổi': 1 } các buổi đã dùng vé */
+function quaDocVePass_() {
+  var sh = SpreadsheetApp.getActive().getSheetByName(QUA_VE_TAB), o = {};
+  if (!sh || sh.getLastRow() < 2) return o;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(function (r) { if (r[0]) o[String(r[0]) + '|' + boDau_(r[1]).replace(/\s+/g, '') + '|' + String(r[2]).slice(0, 10)] = 1; });
+  return o;
 }
 
 if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { quaLich_: quaLich_, QUA_MOC: QUA_MOC });

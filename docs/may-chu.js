@@ -1279,6 +1279,7 @@ function taoQua({ kho, may }) {
         if (quaVeCon(h.moc, r.nhan, r.ve_dung) < 1) throw new Error('Em chưa có vé pass BTVN.');
         return { ve_dung: r.ve_dung.concat({ lop: l.lop, buoi: l.cuoi, luc: h.gio }) };
       });
+      await may.chay(G => G.quaGhiVePass_(h.ma, l.lop, l.cuoi, h.gio));   /* để Nộp vở không trừ điểm buổi này */
       return Object.assign(gui(h, r), { vuaDung: l.lop });
     }
     if (fn === 'gvQuaDs' || fn === 'gvQuaGui') {
