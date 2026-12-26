@@ -1005,6 +1005,8 @@ input,select,textarea{font-size:max(16px,1em)}
 /* Gắn bài: nhóm câu chưa gắn bài theo lớp – môn – chương */
 .de-gbnhom { margin-top: 14px; }
 .de-gbnt { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+/* từ đang bay lên chỗ trống */
+.de-bay{display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:999px;border:1px solid var(--primary);background:var(--primary-soft);color:var(--ink);font-size:16px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.15)}
 /* mod_exp.css */
 .mx-loc{display:grid;grid-template-columns:1fr;gap:10px}
 .mx-tim{display:flex;gap:8px;margin-top:10px;align-items:center}
@@ -4453,6 +4455,18 @@ CAU_KIEU.GHEP = {
 };
 
 /* ---------- Điền từ ---------- */
+/* Điền chỗ trống: từ bay từ hàng từ lên chỗ trống (và bay về khi bỏ) */
+function mdBay(tu, den, chu) {
+  if (!tu || !den || !den.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var r = den.getBoundingClientRect(), c = document.createElement('div');
+  c.className = 'de-bay'; c.textContent = chu;
+  c.style.cssText = 'position:fixed;left:' + tu.left + 'px;top:' + tu.top + 'px;width:' + tu.width + 'px;height:' + tu.height + 'px;z-index:9999;pointer-events:none';
+  document.body.appendChild(c);
+  den.style.visibility = 'hidden';
+  var a = c.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + (r.left - tu.left + (r.width - tu.width) / 2) + 'px,' + (r.top - tu.top + (r.height - tu.height) / 2) + 'px)' }],
+    { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  a.onfinish = a.oncancel = function () { c.remove(); den.style.visibility = ''; };
+}
 CAU_KIEU.DIEN = {
   ten: 'Điền vào chỗ trống',
   ve: function (el, cau, tl, ghi) {
@@ -4487,17 +4501,21 @@ CAU_KIEU.DIEN = {
       Array.prototype.forEach.call(el.querySelectorAll('[data-b]'), function (b) {
         b.onclick = function () {
           var n = Number(b.dataset.b);
+          var bo = fill[n], tuR = bo >= 0 ? b.getBoundingClientRect() : null;
           if (fill[n] >= 0) { fill[n] = -1; act = -1; ghiLai(); } else act = act === n ? -1 : n;
           ve();
+          if (tuR) mdBay(tuR, el.querySelector('[data-w="' + bo + '"]'), tu[bo]);
         };
       });
       Array.prototype.forEach.call(el.querySelectorAll('[data-w]'), function (b) {
         b.onclick = function () {
           var j2 = Number(b.dataset.w), vt = (act >= 0 && fill[act] < 0) ? act : trongDau();
           if (vt < 0) { toast('Hết chỗ trống. Bấm chỗ đã điền để bỏ từ trước.'); return; }
+          var tuR = b.getBoundingClientRect();
           fill[vt] = j2; act = -1;
           var nx = trongDau(); if (nx >= 0) act = nx;
           ghiLai(); ve();
+          mdBay(tuR, el.querySelector('[data-b="' + vt + '"]'), tu[j2]);
         };
       });
     }
