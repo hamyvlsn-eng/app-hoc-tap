@@ -308,6 +308,8 @@ const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai
   tl = { v: 'Bảng đọc lại' };
   const dv3 = taoDichVu({ kho: kho2, gsCode: GS, excel: taoExcel(XLSX), matKhauQuanTri: 'x', khoaAi: 'K', goiAi });
   const dl = await dv3.xuLy(JSON.stringify({ fn: 'gvNopVoDocLai', args: [tkG, lopT, hn, 'vo'] })); eq((dl.v && dl.v.noiDung) || dl.error, 'Bảng đọc lại', 'cô bấm đọc lại chữ bảng ' + JSON.stringify(dl).slice(0, 200));
+  const cl = await dv3.xuLy(JSON.stringify({ fn: 'gvNopVoChamLai', args: [tkG, lopT, hn, 'vo'] }));
+  eq(cl.v || cl.error, { so: 0, conCho: 0 }, 'cô bấm máy chấm lại (không có bài chờ)');
   eq((await g2('gvNopVoSuaBang', [tkG, lopT, hn, 'vo', { noiDung: 'Chữ cô sửa' }])).ok, true, 'cô sửa chữ bảng');
   eq((await g2('gvNopVoChiTiet', [tkG, lopT, hn, 'vo'])).v.noiDung, 'Chữ cô sửa', 'chữ bảng đã sửa');
   eq((await g2('gvNopVoSuaBang', [tkG, lopT, hn, 'vo', { xoaAnh: 0 }])).v.soAnh, 0, 'cô xoá ảnh bảng');

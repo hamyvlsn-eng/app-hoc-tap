@@ -619,6 +619,7 @@ async function guiHangCho(may) {
    - gvNopVoBang   [token GV, lớp, ngày, loại, [ảnh base64…]]  → { soAnh, coChu }
    - gvNopVoChiTiet: như máy chủ, đổi đường dẫn ảnh thành link xem có hạn 2 giờ. */
 
+const NV_DU_PHONG = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
 const NV_AI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const nvTuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
 const nvLaPdf = s => /^data:application\/pdf/i.test(String(s || ''));
@@ -626,7 +627,6 @@ const nvMime = p => /\.pdf$/i.test(String(p)) ? 'application/pdf' : 'image/jpeg'
 
 function taoNopVo({ kho, may, khoaAi, goiFetch }) {
   const f = goiFetch || ((u, o) => fetch(u, o));
-  let hetLuotDen = 0;   /* hết lượt miễn phí: nghỉ gọi AI tới mốc này */
 
   function anhHopLe(ds, toiDa, choPdf) {
     if (!Array.isArray(ds) || !ds.length) throw new Error('Em chưa chọn ảnh nào.');
@@ -646,23 +646,38 @@ function taoNopVo({ kho, may, khoaAi, goiFetch }) {
     return ra;
   }
 
-  /* Gọi Gemini. Trả { json } hoặc { het: true } (hết lượt) hoặc { loi } */
-  async function hoiAi(moHinh, phan, schema, maxTok) {
-    if (!khoaAi) return { loi: 'Chưa có khoá AI' };
-    if (Date.now() < hetLuotDen) return { het: true };
-    const body = { contents: [{ role: 'user', parts: phan }], generationConfig: { temperature: 0, maxOutputTokens: maxTok || 600 } };
-    if (schema) { body.generationConfig.responseMimeType = 'application/json'; body.generationConfig.responseSchema = schema; }
+  /* Gọi Gemini. Trả { json } hoặc { het: true } (hết lượt) hoặc { loi }.
+     Mô hình bận (503/500) thì đợi rồi thử lại; vẫn bận hoặc hết lượt thì chuyển sang mô hình dự phòng (lượt miễn phí tính riêng từng mô hình). */
+  const hetLuot = {};
+  const ngu = ms => new Promise(r => setTimeout(r, ms));
+  async function goiMot(moHinh, body) {
     let r;
     try {
       r = await f(NV_AI_URL + encodeURIComponent(moHinh) + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': khoaAi }, body: JSON.stringify(body) });
-    } catch (e) { return { loi: e.message }; }
-    if (r.status === 429) { hetLuotDen = Date.now() + 30 * 60 * 1000; return { het: true }; }
+    } catch (e) { return { loi: e.message, banh: true }; }
+    if (r.status === 429) { hetLuot[moHinh] = Date.now() + 30 * 60 * 1000; return { het: true }; }
     const t = await r.text();
-    if (!r.ok) return { loi: 'AI ' + r.status + ': ' + t.slice(0, 200) };
+    if (!r.ok) return { loi: 'AI ' + r.status + ': ' + t.slice(0, 200), ban: r.status >= 500 };
     try {
       const j = JSON.parse(t), chu = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
-      return { chu, json: schema ? JSON.parse(chu) : null };
+      return { chu, json: body.generationConfig.responseSchema ? JSON.parse(chu) : null };
     } catch (e) { return { loi: 'AI trả lời không đọc được' }; }
+  }
+  async function hoiAi(moHinh, phan, schema, maxTok) {
+    if (!khoaAi) return { loi: 'Chưa có khoá AI' };
+    const body = { contents: [{ role: 'user', parts: phan }], generationConfig: { temperature: 0, maxOutputTokens: maxTok || 600 } };
+    if (schema) { body.generationConfig.responseMimeType = 'application/json'; body.generationConfig.responseSchema = schema; }
+    const ds = [moHinh].concat(NV_DU_PHONG.filter(m => m !== moHinh));
+    let cuoi = { het: true };
+    for (const m of ds) {
+      if (Date.now() < (hetLuot[m] || 0)) continue;
+      let r = await goiMot(m, body);
+      if (r.ban) { await ngu(1500); r = await goiMot(m, body); }
+      if (r.chu !== undefined && !r.loi) return r;
+      cuoi = r;
+      if (!r.het && !r.ban) return r;   /* lỗi khác (khoá sai, ảnh hỏng…): không thử mô hình khác */
+    }
+    return cuoi;
   }
   const anhPhan = ds => ds.map(b => ({ inline_data: { mime_type: nvLaPdf(b) ? 'application/pdf' : 'image/jpeg', data: String(b).replace(/^data:[^,]*,/, '') } }));
 
@@ -701,7 +716,7 @@ function taoNopVo({ kho, may, khoaAi, goiFetch }) {
     phan.push({ text: 'ẢNH HỌC SINH:' }); phan.push(...anhPhan(anhHs));
     const r = await hoiAi(k.moHinh, phan, SCHEMA_KIEM, 400);
     if (r.het) return { tt: 'cho', lyDo: 'Hôm nay máy chấm đã hết lượt, cô sẽ xem bài của em.' };
-    if (!r.json) return { tt: 'cho', lyDo: 'Cô sẽ xem bài của em.', loiAi: r.loi };
+    if (!r.json) return { tt: 'cho', lyDo: r.ban ? 'Máy chấm đang quá tải. Bài đã nộp, cô sẽ xem; em cũng có thể bấm Sửa bài để gửi lại sau ít phút.' : 'Cô sẽ xem bài của em.', loiAi: r.loi };
     const j = r.json, tiLe = Math.max(0, Math.min(100, Math.round(Number(j.ti_le) || 0)));
     let ly = String(j.loi_nhan || '').trim();
     let dat = !!j.la_bai_viet_tay && !j.nguoc_hoac_xoay && !j.mo_toi_khong_doc_duoc && j.dung_bai !== false && tiLe >= k.nguong;
@@ -756,6 +771,24 @@ function taoNopVo({ kho, may, khoaAi, goiFetch }) {
       if (cb.loi) { await kho.ghiNhatKy('nopVo đọc bảng', cb.loi); throw new Error('Máy chưa đọc được chữ: ' + cb.loi.slice(0, 160)); }
       await may.chay(G => G.gvNopVoSuaBang(token, lop, ngay, loai, { noiDung: cb.chu }));
       return { coChu: true, noiDung: cb.chu };
+    }
+    if (fn === 'gvNopVoChamLai') {   /* cô bấm: máy chấm lại các bài đang "chờ cô xem" của 1 buổi */
+      const [token, lop, ngay, loai] = args;
+      const ct = await may.goi('gvNopVoChiTiet', [token, lop, ngay, loai]);
+      const k = (await may.chay(G => { const b = G.nvBangCua_(token, lop, ngay, loai), cfg = G.nvCfg_(); return { lop: b.lop, ngay, loai, noiDung: ct.noiDung, moHinh: b.moHinh, nguong: loai === 'vo' ? G.nvSo_(cfg, 'NOP_VO_NGUONG_VO', 70) : G.nvSo_(cfg, 'NOP_VO_NGUONG_BTVN', 80), anhBang: b.anh }; })).kq;
+      if (!k.noiDung && k.anhBang.length) k.anhBangB64 = await taiAnhBangB64(k.anhBang);
+      let so = 0, con = 0;
+      for (const h of ct.hs) {
+        if (!h.nop || h.nop.tt !== 'cho') continue;
+        const anh = [];
+        for (const p of h.nop.anh) { try { anh.push(await kho.docAnhVoB64(p)); } catch (e) { } }
+        if (!anh.length) continue;
+        const kq = await chamAi(k, anh);
+        if (kq.tt === 'cho') { con++; if (kq.loiAi) await kho.ghiNhatKy('nopVo AI', kq.loiAi); break; }
+        await may.chay(G => G.nvGhiNop_(h.ma, k.lop, ngay, loai, h.nop.anh, kq));
+        so++;
+      }
+      return { so, conCho: con };
     }
     if (fn === 'gvNopVoChiTiet') {
       const r = await may.goi(fn, args);
@@ -831,7 +864,7 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, goiAi
 
   async function app(fn, args) {
     await damBao();
-    if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet' || fn === 'gvNopVoDocLai') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
+    if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet' || fn === 'gvNopVoDocLai' || fn === 'gvNopVoChamLai') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
       nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : String((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || '').trim().replace(/^["']|["']$/g, ''), goiFetch: goiAi });
       return nopVo(fn, args);
     }

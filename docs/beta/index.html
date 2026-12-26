@@ -8598,7 +8598,7 @@ function nvGvVeCt_() {
     '<div class="nv-mo-h"><button class="nv-nut" id="nvLuuChu">💾 Lưu chữ</button>' + (r.anhBang.length ? '<button class="nv-nut nv-nut-c" id="nvDocLai">🔄 Máy đọc lại từ ảnh</button>' : '') + '</div></details>';
   h += '<div class="nv-thieu"><b>Chưa nộp / phải chụp lại (' + chua.length + '):</b> ' + (chua.length ? chua.map(function (x) { return esc(x.hoTen); }).join(', ') : 'không có') +
     (chua.length ? ' <button class="nv-nut" id="nvChep">📋 Chép danh sách</button>' : '') + '</div>';
-  if (cho.length) h += '<div class="nv-thieu nv-cho-n"><b>⏳ Chờ cô duyệt: ' + cho.length + ' bài</b></div>';
+  if (cho.length) h += '<div class="nv-thieu nv-cho-n"><b>⏳ Chờ cô duyệt: ' + cho.length + ' bài</b> <button class="nv-nut nv-nut-c" id="nvChamLai">🤖 Máy chấm lại các bài này</button></div>';
   h += '<div class="nv-mo-h" style="margin-top:10px"><button class="nv-nut nv-nut-p" id="nvXoaBuoi">🗑 Xoá buổi này</button></div>';
   h += '</div><div class="nv-gv-luoi">' + r.hs.map(function (x, i) {
     var n = x.nop;
@@ -8622,6 +8622,13 @@ function nvGvVeCt_() {
   if ($('nvDocLai')) $('nvDocLai').onclick = function () {
     var b = this; b.disabled = true; b.textContent = '⏳ Máy đang đọc…';
     gvGoi_('gvNopVoDocLai', [r.lop, r.ngay, r.loai]).then(function (k) { r.noiDung = k.noiDung; toast('✅ Máy đã đọc chữ'); nvGvVeCt_(); }, function (e) { b.disabled = false; b.textContent = '🔄 Máy đọc lại từ ảnh'; gvLoi_(e); });
+  };
+  if ($('nvChamLai')) $('nvChamLai').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = '⏳ Máy đang chấm…';
+    gvGoi_('gvNopVoChamLai', [r.lop, r.ngay, r.loai]).then(function (k) {
+      toast(k.conCho ? '🤖 Đã chấm ' + k.so + ' bài, máy đang bận nên còn bài chờ – thử lại sau ít phút' : '🤖 Đã chấm lại ' + k.so + ' bài');
+      nvGvChiTiet_(r.ngay, r.loai);
+    }, function (e) { b.disabled = false; b.textContent = '🤖 Máy chấm lại các bài này'; gvLoi_(e); });
   };
   if ($('nvXoaBuoi')) $('nvXoaBuoi').onclick = function () {
     if (!confirm('Xoá buổi ' + NV_TEN[r.loai] + ' ' + nvNgayNgan_(r.ngay) + '? Học sinh sẽ không nộp buổi này được nữa (bài đã nộp vẫn giữ).')) return;
