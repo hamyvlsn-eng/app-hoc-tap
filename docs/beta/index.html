@@ -2109,7 +2109,15 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
 /* chọn đáp án: cả ô nảy rất nhẹ (4%), chữ giữ nguyên */
 .q-opt:active:not(:disabled){transform:scale(.985)}
 .q-opt.on{animation:hu-chu .32s ease-out}
-.de-ds1 [data-v].on,.ds .tf .on{animation:hu-chu .36s ease-out}
+.de-ds1 [data-v].on,.ds .tf .on,.hu-ghep{animation:hu-chu .36s ease-out}
+.de-gi{transition:transform .2s ease,box-shadow .2s ease}
+.de-gi.sel{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.hu-cau-sau>*{animation:hu-sau .3s cubic-bezier(.2,.9,.3,1) both}
+.hu-cau-truoc>*{animation:hu-truoc .3s cubic-bezier(.2,.9,.3,1) both}
+.hu-lac{animation:hu-lac .35s ease}
+@keyframes hu-sau{from{transform:translateX(28px);opacity:0}}
+@keyframes hu-truoc{from{transform:translateX(-28px);opacity:0}}
+@keyframes hu-lac{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .kqhero{animation:hu-phong .5s cubic-bezier(.2,1.4,.35,1)}
 @keyframes hu-mo{from{opacity:0}}
 @keyframes hu-len{from{transform:translateY(60%);opacity:.4}}
@@ -2121,7 +2129,8 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
 @keyframes hu-nay{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){
   button,.btn,.chip,.gv-o{transition:none}
-  .gv-bk,.kn-ov,.kd-sua-ov,.nv-phu,.tb-hop,.gv-bk>*,.kn-ov>*,.kd-sua-ov>*,.nv-phu>*,.tb-hop>*,.toast,.hu-vao>*,.hu-pop,.q-opt.on,.de-ds1 [data-v].on,.ds .tf .on,.kqhero{animation:none}
+  .gv-bk,.kn-ov,.kd-sua-ov,.nv-phu,.tb-hop,.gv-bk>*,.kn-ov>*,.kd-sua-ov>*,.nv-phu>*,.tb-hop>*,.toast,.hu-vao>*,.hu-pop,.q-opt.on,.de-ds1 [data-v].on,.ds .tf .on,.hu-ghep,.hu-cau-sau>*,.hu-cau-truoc>*,.hu-lac,.kqhero{animation:none}
+  .de-gi,.de-gi.sel{transition:none;transform:none}
 }
 /* mod_zzzthoat.css */
 /* Nút Đăng xuất cuối menu dọc: chỉ hiện ở máy tính (menu bên trái) */
@@ -4430,6 +4439,7 @@ CAU_KIEU.GHEP = {
       var cu = viTriTrai(b); if (cu >= 0) delete gt[cu];
       gt[a] = b; sel = null;
       ghiLai(); ve();
+      Array.prototype.forEach.call(el.querySelectorAll('[data-t="' + a + '"],[data-p="' + b + '"]'), function (o) { o.classList.add('hu-ghep'); });
     }
     ve();
   },
@@ -10418,7 +10428,7 @@ document.addEventListener('click', function (e) {
   var t = e.target && e.target.closest ? e.target.closest('#bSau, #bTruoc, #bNop, [data-qi]') : null;
   if (!t || !tlnSoLoi_()) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  tlnSoBao_(); var o = tlnSoLoi_(); if (o) o.focus();
+  tlnSoBao_(); var o = tlnSoLoi_(); if (o) { o.focus(); o.classList.remove('hu-lac'); void o.offsetWidth; o.classList.add('hu-lac'); }
   toast('⚠️ Ô đáp số chỉ ghi con số thôi em nhé.');
 }, true);
 document.addEventListener('keydown', function (e) {
@@ -11024,7 +11034,19 @@ function huDiem_() {
     HU.diem[ma] = v;
   });
 }
-onHook('sau_ve', function () { huDoiTab_(); });
+/* làm đề: sang câu sau thì câu mới trượt từ phải vào, lùi câu trước thì trượt từ trái */
+function huDoiCau_() {
+  var app = document.getElementById('app'), st = window.S && S.de;
+  if (!app || app.dataset.v !== 'de' || !st || !st.de || st.kq) { HU.cau = null; return; }
+  var k = String(st.de.maLuot || '') + '#' + st.i;
+  if (HU.cau && HU.cau !== k && HU.cau.split('#')[0] === k.split('#')[0]) {
+    var lui = Number(HU.cau.split('#')[1]) > st.i, c = lui ? 'hu-cau-truoc' : 'hu-cau-sau';
+    app.classList.remove('hu-cau-sau', 'hu-cau-truoc'); void app.offsetWidth; app.classList.add(c);
+    clearTimeout(HU.tc); HU.tc = setTimeout(function () { app.classList.remove(c); }, 500);
+  }
+  HU.cau = k;
+}
+onHook('sau_ve', function () { huDoiTab_(); huDoiCau_(); });
 (function () {
   var app = document.getElementById('app'); if (!app || !window.MutationObserver) return;
   var hen = 0;
