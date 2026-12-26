@@ -38,6 +38,7 @@ var CAUHINH_MAC_DINH = [
   ['EXP_VO_DAY_DU', 10, 'Vở ghi Đầy đủ'],
   ['EXP_VO_SACH_DEP', 15, 'Vở sạch chữ đẹp'],
   ['EXP_VO_MUON', 3, 'Vở ghi nộp muộn'],
+  ['EXP_VO_MUON_TU', '2026-12-26', 'Từ ngày này (yyyy-mm-dd): vở có chữ Muộn chỉ được EXP_VO_MUON, kể cả đầy đủ / sạch đẹp'],
   ['EXP_QUIZ_HE_SO', 2, 'Mỗi bài quiz: điểm × hệ số'],
   ['EXP_KT15_HE_SO', 5, 'KT 15 phút: điểm (lấy điểm cao hơn nếu kiểm tra lại) × hệ số'],
   ['EXP_KT50_HE_SO', 10, 'KT 50 phút: (điểm − mốc) × hệ số'],
@@ -401,8 +402,12 @@ function tinhExpThang_(hs, cfg) {
     else if (v === 'v') { e.dd += soCH_(cfg, 'EXP_VANG'); vang++; }
   });
   hs.btvn.forEach(function (b) { if (typeof b.pt === 'number') e.btvn += Math.max(0, Math.min(100, b.pt)) * soCH_(cfg, 'EXP_BTVN_HE_SO'); });
+  var mocMuon = String(cfg.EXP_VO_MUON_TU || '').trim();
   hs.vo.forEach(function (d) {
     var v = chuanTieuDe_(d.v);
+    /* từ mốc EXP_VO_MUON_TU: có chữ "Muộn" thì chỉ được mức muộn, kể cả đầy đủ / sạch đẹp (trước mốc giữ cách tính cũ) */
+    var ngay = mocMuon && hs.thang && typeof tdNgayBuoi_ === 'function' ? tdNgayBuoi_(hs.thang, d.ngay) : '';
+    if (mocMuon && v.indexOf('MUON') >= 0 && ngay && ngay >= mocMuon) { e.vo += soCH_(cfg, 'EXP_VO_MUON'); return; }
     if (v.indexOf('SACH') >= 0) e.vo += soCH_(cfg, 'EXP_VO_SACH_DEP');
     else if (v.indexOf('DAY DU') >= 0) e.vo += soCH_(cfg, 'EXP_VO_DAY_DU');
     else if (v.indexOf('MUON') >= 0) e.vo += soCH_(cfg, 'EXP_VO_MUON');
@@ -7513,7 +7518,7 @@ function nvBaiTinh_() {
     var tt = String(r[6]);
     if (tt !== 'dat' && tt !== 'cho') return;
     var k = String(r[1]) + '|' + nvGon_(r[2]);
-    (o[k] = o[k] || []).push({ ngay: String(r[3]), loai: String(r[4]), tiLe: r[7] === '' || r[7] == null ? null : Number(r[7]) });
+    (o[k] = o[k] || []).push({ ngay: String(r[3]), loai: String(r[4]), tiLe: r[7] === '' || r[7] == null ? null : Number(r[7]), muon: String(r[14] || r[9] || '') > String(r[3]) + ' 23:59:59' });
   });
   return o;
 }
@@ -7528,7 +7533,7 @@ function nvGopHocTap_(hs, thang, bai) {
   o.btvn.forEach(function (b) { var n = tdNgayBuoi_(thang, b.han); if (n) ngayBt[n] = 1; });
   bai.filter(function (b) { return b.ngay.slice(0, 7) === thang; }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : 1; }).forEach(function (b) {
     var ngan = Number(b.ngay.slice(8, 10)) + '/' + Number(b.ngay.slice(5, 7));
-    if (b.loai === 'vo' && !ngayVo[b.ngay]) { o.vo.push({ n: 'app', ngay: ngan, v: 'Đầy đủ (app)' }); ngayVo[b.ngay] = 1; }
+    if (b.loai === 'vo' && !ngayVo[b.ngay]) { o.vo.push({ n: 'app', ngay: ngan, v: b.muon ? 'Đầy đủ, Muộn (app)' : 'Đầy đủ (app)' }); ngayVo[b.ngay] = 1; }
     if (b.loai === 'btvn' && !ngayBt[b.ngay]) {
       var pt = typeof b.tiLe === 'number' && isFinite(b.tiLe) ? b.tiLe : 100;
       o.btvn.push({ n: 'app' + b.ngay, pt: pt, ptRaw: pt + '%', han: ngan, nx: 'Nộp qua app' }); ngayBt[b.ngay] = 1;
