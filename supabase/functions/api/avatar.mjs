@@ -3,13 +3,13 @@
 export const HAM_AV = /^modAv(Xem|Mua|Luu|Nhieu)$/;
 /* mã món: [loại, độ hiếm (t thường, h hiếm, w đồ tuần, k khoá: không bán, chỉ mở bằng thành tựu/quà), giá] */
 export const AV_DO = {
-  muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'h', 800], muNoel: ['mu', 'w', 400],
+  muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'k', 0], muNoel: ['mu', 'w', 400],
   kinhTron: ['kinh', 't', 60], kinhRam: ['kinh', 't', 100], kinhTim: ['kinh', 'h', 300], kinhSao: ['kinh', 'w', 350],
   kinhBauDuc: ['kinh', 't', 90], kinhTrang: ['kinh', 't', 120], kinhLucGiac: ['kinh', 't', 130], kinhTronTim: ['kinh', 't', 130], kinhPhiCong: ['kinh', 't', 140], kinhVuong: ['kinh', 't', 150],
   kinhMeoHong: ['kinh', 'h', 320], kinhMeoBao: ['kinh', 'h', 320], kinhTheThao: ['kinh', 'h', 450],
   bongBay: ['tay', 't', 60], butChi: ['tay', 't', 80], traSua: ['tay', 't', 120], kiemGo: ['tay', 't', 150], dua: ['tay', 'h', 400], longDen: ['tay', 'w', 300],
   canhBuom: ['canh', 'h', 500], canhThien: ['canh', 'h', 700], canhDoi: ['canh', 'h', 600], aoChoang: ['canh', 't', 150],
-  lapLanh: ['hu', 't', 150], timBay: ['hu', 't', 180], notNhac: ['hu', 'h', 300], lua: ['hu', 'h', 900], phaoHoa: ['hu', 'w', 500],
+  lapLanh: ['hu', 't', 150], timBay: ['hu', 't', 180], notNhac: ['hu', 'k', 0], lua: ['hu', 'h', 900], phaoHoa: ['hu', 'w', 500],
   nTron: ['nen', 't', 0], nSan: ['nen', 'k', 0], nLop: ['nen', 't', 100], nBien: ['nen', 't', 120], nDem: ['nen', 'h', 350], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400]
 };
 const AV_MAX = { mu: 1, kinh: 1, canh: 1, hu: 2, tay: 6 };

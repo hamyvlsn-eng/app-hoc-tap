@@ -35,7 +35,7 @@
     /* avatar & vàng (demo) */
     if (/^modAv/.test(fn)) {
       var AVD = window.__avDemo = window.__avDemo || { vang: 200, hom: 12, tran: 50, tang: 200, co: [], mac: {}, tuan: ['muNoel', 'kinhSao', 'longDen', 'phaoHoa', 'nTet'], hetTuan: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10),
-        gia: { muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'h', 800], muNoel: ['mu', 'w', 400], kinhTron: ['kinh', 't', 60], kinhRam: ['kinh', 't', 100], kinhTim: ['kinh', 'h', 300], kinhSao: ['kinh', 'w', 350], traSua: ['tay', 't', 120], dua: ['tay', 'h', 400], longDen: ['tay', 'w', 300], aoChoang: ['canh', 't', 150], canhBuom: ['canh', 'h', 500], lapLanh: ['hu', 't', 150], phaoHoa: ['hu', 'w', 500], nSan: ['nen', 'k', 0], nBien: ['nen', 't', 120], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400] } };
+        gia: { muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'k', 0], muNoel: ['mu', 'w', 400], kinhTron: ['kinh', 't', 60], kinhRam: ['kinh', 't', 100], kinhTim: ['kinh', 'h', 300], kinhSao: ['kinh', 'w', 350], traSua: ['tay', 't', 120], dua: ['tay', 'h', 400], longDen: ['tay', 'w', 300], aoChoang: ['canh', 't', 150], canhBuom: ['canh', 'h', 500], lapLanh: ['hu', 't', 150], phaoHoa: ['hu', 'w', 500], notNhac: ['hu', 'k', 0], nSan: ['nen', 'k', 0], nBien: ['nen', 't', 120], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400] } };
       if (fn === 'modAvMua') { if (AVD.co.indexOf(a[1]) < 0) { if (AVD.vang < AVD.gia[a[1]][2]) return Promise.reject(new Error('Em còn thiếu vàng.')); AVD.vang -= AVD.gia[a[1]][2]; AVD.co.push(a[1]); } }
       if (fn === 'modAvLuu') { AVD.mac = a[1]; return Promise.resolve({ mac: a[1] }); }
       if (fn === 'modAvNhieu') { var avo = {}, avm = [{ nen: 'nSan', ds: ['pet', 'luoiTrai', 'traSua'] }, { nen: 'nVuTru', ds: ['aoChoang', 'pet', 'kinhRam'] }, { nen: 'nTet', ds: ['canhBuom', 'pet', 'vuongMien', 'lapLanh'] }, null]; a[1].forEach(function (m, i) { if (avm[i % 4]) avo[m] = avm[i % 4]; }); return Promise.resolve(avo); }
@@ -239,7 +239,7 @@
   var MOC = [
     { cap: 2, ma: 'avatar', ten: 'Nền Sân trường', mo: 'Phông nền Sân trường cho linh vật của em. Chỉ có ở quà này, cửa hàng không bán.', do: ['nSan'] },
     { cap: 3, ma: 've', ten: '1 vé pass BTVN', mo: 'Được nộp muộn tới trước buổi học sau nữa mà không bị trừ điểm.', ve: 1 },
-    { cap: 4, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em.', do: ['vuongMien', 'notNhac'] },
+    { cap: 4, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em. Chỉ có ở quà này, cửa hàng không bán.', do: ['vuongMien', 'notNhac'] },
     { cap: 5, ma: 'trasua', ten: '1 cốc trà sữa', mo: 'Cô/thầy gửi 35.000đ để em tự chọn quán em thích.', hienVat: true, tien: 35000 },
     { cap: 7, ma: 'sach', ten: 'Sách "Vào đời thông minh"', mo: 'Sách của trung tâm, thầy Trần Quang Quý viết. Gửi bưu điện về nhà em.', hienVat: true },
     { cap: 9, ma: 'quato', ten: 'Quà to gửi về nhà', mo: 'Cô sẽ công bố sau.', hienVat: true }];
