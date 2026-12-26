@@ -7775,7 +7775,7 @@ function knMo_(maCau, nut) {
    Máy chủ: ModKiemKhien.gs (modKkChon, modKkTanCong, modKkDsBan, modKkDaXem, d.mod.KiemKhien). */
 var KKX = { dangBao: false };
 /* chưa mở cho học sinh: chỉ hiện ở bản beta (và tệp thử trên máy) */
-var KK_MO = LA_BETA;   /* cờ chung ở index.pre06.html */
+var KK_MO = false;   /* 27/12/2026: cất Kiếm & Khiên (lấy EXP của bạn dễ bị lạm dụng); phần cướp vàng sẽ ghép vào trò Rương vàng */
 function kkDuLieu_() { return KK_MO && S.data && S.data.mod && S.data.mod.KiemKhien && !S.data.mod.KiemKhien.loi ? S.data.mod.KiemKhien : null; }
 function kkNgay_(s) { return String(s || '').slice(11, 16) + ' ' + String(s || '').slice(8, 10) + '/' + String(s || '').slice(5, 7); }
 
