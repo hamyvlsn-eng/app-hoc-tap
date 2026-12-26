@@ -7,7 +7,7 @@ Số phiên bản hiện ở cuối màn Tôi của học sinh.
 ## 1.17.2 – 26/12/2026 21:45
 - Câu trả lời ngắn: ô đáp số chỉ cho ghi con số; gõ thêm chữ / đơn vị thì báo đỏ ngay dưới ô và chưa cho sang câu hay nộp bài.
 - Kho đề › 🏷️ Gắn bài: mở ra là thấy luôn mọi câu chưa gắn bài, nhóm theo lớp – môn – chương (không cần tự chọn lớp, chương); mỗi nhóm có nút 💾 Lưu riêng.
-- (Máy chủ, đã chạy) Chấm lại các lượt cũ có câu trả lời ngắn ghi kèm đơn vị (26 em, 62 câu), cộng EXP trong giới hạn 30 EXP/ngày.
+- (Máy chủ, đã chạy) Chấm lại các lượt cũ có câu trả lời ngắn ghi kèm đơn vị (26 em, 64 câu), cộng EXP trong giới hạn 30 EXP/ngày.
 - (Chỉ ở beta) Nộp vở ghi / BTVN bằng ảnh; Kiếm & Khiên.
 
 ## 1.17.1 – 26/12/2026 21:30
