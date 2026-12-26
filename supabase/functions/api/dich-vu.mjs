@@ -5,6 +5,7 @@
 import { May, CanNhap, dinhDangNgay } from './may.mjs';
 import { layId, taiGoogle } from './excel.mjs';
 import { layVapid, guiHangCho } from './day.mjs';
+import { taoNopVo } from './nopvo.mjs';
 
 export const HAM_MENU = [
   ['caiDat', '1. Cài đặt các tab', 'Tạo tab còn thiếu, thêm dòng cấu hình mới. Không mất dữ liệu.'],
@@ -29,7 +30,8 @@ function bangNhau(a, b) { a = String(a); b = String(b); let d = a.length ^ b.len
 const b64 = u8 => { let s = ''; const b = new Uint8Array(u8); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
 const tuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
 
-export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
+export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, goiAi }) {
+  let nopVo = null;
   const may = new May(kho, gsCode);
   const tai = taiSheet || taiGoogle;
   let khoaSai = 0;
@@ -60,6 +62,10 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
 
   async function app(fn, args) {
     await damBao();
+    if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
+      nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : ((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || ''), goiFetch: goiAi });
+      return nopVo(fn, args);
+    }
     if (fn === 'gvTaiAnhDe') {   /* [token, base64 ảnh đã thu nhỏ ở trình duyệt, kiểu] → { url } */
       await may.goi('gvXacThuc', [args[0]]);
       const loai = /^image\/(jpeg|png|webp|gif)$/.test(String(args[2] || '')) ? String(args[2]) : 'image/jpeg';

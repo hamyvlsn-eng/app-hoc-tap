@@ -488,6 +488,26 @@ function taoKho(url, khoa) {
       if (!r.ok) throw new Error('Không lưu được ảnh (' + r.status + '): ' + (await r.text()).slice(0, 200));
       return url + '/storage/v1/object/public/anh-de/' + ten;
     },
+    /* ảnh vở / BTVN học sinh nộp: kho riêng tư "anh-vo" (chỉ xem qua link có hạn) */
+    taiAnhVo: async (ten, bytes) => {
+      const r = await fetch(url + '/storage/v1/object/anh-vo/' + ten, { method: 'POST', headers: Object.assign({}, dau, { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }), body: bytes });
+      if (!r.ok) throw new Error('Không lưu được ảnh (' + r.status + '): ' + (await r.text()).slice(0, 200));
+      return ten;
+    },
+    docAnhVoB64: async ten => {
+      const r = await fetch(url + '/storage/v1/object/authenticated/anh-vo/' + ten, { headers: dau });
+      if (!r.ok) throw new Error('Không đọc được ảnh ' + r.status);
+      const b = new Uint8Array(await r.arrayBuffer()); let s = '';
+      for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+      return btoa(s);
+    },
+    kyAnhVo: async (tens, giay) => {
+      const r = await fetch(url + '/storage/v1/object/sign/anh-vo', { method: 'POST', headers: Object.assign({}, dau, { 'Content-Type': 'application/json' }), body: JSON.stringify({ expiresIn: giay || 3600, paths: tens }) });
+      if (!r.ok) return {};
+      const o = {};
+      (await r.json()).forEach(x => { if (x && x.path && x.signedURL) o[x.path] = url + '/storage/v1' + x.signedURL; });
+      return o;
+    },
     docNhatKy: n => goi('nhat_ky?select=luc,viec,ket_qua&order=id.desc&limit=' + (n || 30)),
     thayTatCa: async dsTab => { /* nhập dữ liệu: xoá hết tab rồi ghi mới */
       await goi('bang_tab?ten=neq.__khong_co__', { method: 'DELETE' });
@@ -591,6 +611,146 @@ async function guiHangCho(may) {
   return { gui: kq.filter(r => r.ok).length, loi: kq.filter(r => !r.ok).length };
 }
 
+/* ===== nopvo.mjs ===== */
+/* Nộp vở ghi / BTVN bằng ảnh: lưu ảnh vào kho riêng tư "anh-vo", nhờ Gemini đọc ảnh rồi ghi kết quả (ModNopVo.gs).
+   Khoá Gemini: secret GEMINI_API_KEY. Không có khoá / hết lượt miễn phí / lỗi → bài chuyển "chờ cô duyệt" (vẫn tính đã nộp).
+   Hàm gọi từ app:
+   - modNopVoTai   [token HS, lớp, ngày, loại, [ảnh base64…]]  → { tt, tiLe, lyDo }
+   - gvNopVoBang   [token GV, lớp, ngày, loại, [ảnh base64…]]  → { soAnh, coChu }
+   - gvNopVoChiTiet: như máy chủ, đổi đường dẫn ảnh thành link xem có hạn 2 giờ. */
+
+const NV_AI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const nvTuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
+
+function taoNopVo({ kho, may, khoaAi, goiFetch }) {
+  const f = goiFetch || ((u, o) => fetch(u, o));
+  let hetLuotDen = 0;   /* hết lượt miễn phí: nghỉ gọi AI tới mốc này */
+
+  function anhHopLe(ds, toiDa) {
+    if (!Array.isArray(ds) || !ds.length) throw new Error('Em chưa chọn ảnh nào.');
+    if (ds.length > toiDa) throw new Error('Tối đa ' + toiDa + ' ảnh mỗi bài.');
+    return ds.map(b => {
+      const bytes = nvTuB64(b || '');
+      if (bytes.length < 2000) throw new Error('Có ảnh bị trống, em chụp lại nhé.');
+      if (bytes.length > 2.5 * 1024 * 1024) throw new Error('Ảnh quá lớn.');
+      return bytes;
+    });
+  }
+  async function luuAnh(thuMuc, ds) {
+    const ra = [];
+    for (const bytes of ds) ra.push(await kho.taiAnhVo(thuMuc + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.jpg', bytes));
+    return ra;
+  }
+
+  /* Gọi Gemini. Trả { json } hoặc { het: true } (hết lượt) hoặc { loi } */
+  async function hoiAi(moHinh, phan, schema, maxTok) {
+    if (!khoaAi) return { loi: 'Chưa có khoá AI' };
+    if (Date.now() < hetLuotDen) return { het: true };
+    const body = { contents: [{ role: 'user', parts: phan }], generationConfig: { temperature: 0, maxOutputTokens: maxTok || 600 } };
+    if (schema) { body.generationConfig.responseMimeType = 'application/json'; body.generationConfig.responseSchema = schema; }
+    let r;
+    try {
+      r = await f(NV_AI_URL + encodeURIComponent(moHinh) + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': khoaAi }, body: JSON.stringify(body) });
+    } catch (e) { return { loi: e.message }; }
+    if (r.status === 429) { hetLuotDen = Date.now() + 30 * 60 * 1000; return { het: true }; }
+    const t = await r.text();
+    if (!r.ok) return { loi: 'AI ' + r.status + ': ' + t.slice(0, 200) };
+    try {
+      const j = JSON.parse(t), chu = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+      return { chu, json: schema ? JSON.parse(chu) : null };
+    } catch (e) { return { loi: 'AI trả lời không đọc được' }; }
+  }
+  const anhPhan = ds => ds.map(b => ({ inline_data: { mime_type: 'image/jpeg', data: String(b).replace(/^data:[^,]*,/, '') } }));
+
+  const SCHEMA_KIEM = {
+    type: 'OBJECT',
+    properties: {
+      la_bai_viet_tay: { type: 'BOOLEAN' }, nguoc_hoac_xoay: { type: 'BOOLEAN' }, mo_toi_khong_doc_duoc: { type: 'BOOLEAN' },
+      dung_bai: { type: 'BOOLEAN' }, ti_le: { type: 'INTEGER' }, loi_nhan: { type: 'STRING' }
+    },
+    required: ['la_bai_viet_tay', 'nguoc_hoac_xoay', 'mo_toi_khong_doc_duoc', 'dung_bai', 'ti_le', 'loi_nhan']
+  };
+
+  function deBai(k) {
+    const vo = k.loai === 'vo';
+    const coBang = !!(k.noiDung || (k.anhBangB64 && k.anhBangB64.length));
+    return [
+      'Em là trợ giảng kiểm tra bài của học sinh cấp 2 (môn KHTN: Vật lí, Hoá, Sinh), lớp ' + k.lop + ', buổi ngày ' + k.ngay + '.',
+      vo ? 'Học sinh nộp ẢNH VỞ GHI chép lại bài trên bảng.' : 'Học sinh nộp ẢNH BÀI TẬP VỀ NHÀ (phiếu bài tập) đã làm.',
+      coBang ? (vo ? 'Nội dung cô giáo viết trên bảng buổi này ở phía dưới (chữ chép lại và/hoặc ảnh bảng).' : 'Đề phiếu bài tập ở phía dưới (chữ chép lại và/hoặc ảnh đề).') : 'Không có ảnh bảng / đề để so: chỉ kiểm ảnh có phải bài viết tay rõ ràng, đủ nội dung không.',
+      'Kiểm tra các ảnh của học sinh (các ảnh sau dòng "ẢNH HỌC SINH"):',
+      '- la_bai_viet_tay: có phải trang vở / phiếu bài làm viết tay của học sinh không (không phải ảnh màn hình, ảnh mạng, trang trắng, ảnh bảng của cô).',
+      '- nguoc_hoac_xoay: có ảnh nào bị lộn ngược hoặc xoay ngang làm khó đọc không.',
+      '- mo_toi_khong_doc_duoc: có ảnh nào mờ, tối, chói, bị cắt mất phần lớn tới mức không đọc được không.',
+      '- dung_bai: nội dung có đúng bài buổi này không' + (coBang ? '' : ' (không có bảng để so thì trả true)') + '.',
+      vo ? '- ti_le: ước lượng phần trăm (0–100) nội dung trên bảng đã được chép vào vở (không có bảng thì ước lượng mức đầy đủ, ngay ngắn của trang ghi).'
+        : '- ti_le: ước lượng phần trăm (0–100) số câu trong phiếu đã có bài làm (có lời giải hoặc đáp án). Không chấm đúng sai.',
+      '- loi_nhan: 1–2 câu tiếng Việt ngắn gửi học sinh, xưng "cô" gọi "em", nói rõ cần chụp lại / chép thêm phần nào nếu chưa đạt; đạt thì khen ngắn.',
+      'Chỉ trả JSON đúng mẫu.'
+    ].join('\n');
+  }
+
+  async function chamAi(k, anhHs) {
+    const phan = [{ text: deBai(k) }];
+    if (k.noiDung) phan.push({ text: (k.loai === 'vo' ? 'NỘI DUNG BẢNG:\n' : 'ĐỀ PHIẾU:\n') + k.noiDung });
+    if (k.anhBangB64 && k.anhBangB64.length) { phan.push({ text: k.loai === 'vo' ? 'ẢNH BẢNG CỦA CÔ:' : 'ẢNH ĐỀ PHIẾU:' }); phan.push(...anhPhan(k.anhBangB64)); }
+    phan.push({ text: 'ẢNH HỌC SINH:' }); phan.push(...anhPhan(anhHs));
+    const r = await hoiAi(k.moHinh, phan, SCHEMA_KIEM, 400);
+    if (r.het) return { tt: 'cho', lyDo: 'Hôm nay máy chấm đã hết lượt, cô sẽ xem bài của em.' };
+    if (!r.json) return { tt: 'cho', lyDo: 'Cô sẽ xem bài của em.', loiAi: r.loi };
+    const j = r.json, tiLe = Math.max(0, Math.min(100, Math.round(Number(j.ti_le) || 0)));
+    let ly = String(j.loi_nhan || '').trim();
+    let dat = !!j.la_bai_viet_tay && !j.nguoc_hoac_xoay && !j.mo_toi_khong_doc_duoc && j.dung_bai !== false && tiLe >= k.nguong;
+    if (!ly) ly = dat ? 'Cô đã nhận bài, em làm tốt lắm!' : 'Bài chưa đạt, em chụp lại cho rõ và đủ nhé.';
+    if (!j.la_bai_viet_tay) ly = 'Ảnh chưa phải bài viết tay của em. ' + ly;
+    else if (j.nguoc_hoac_xoay) ly = 'Có ảnh bị ngược hoặc xoay ngang, em chụp lại cho thẳng nhé. ' + ly;
+    else if (j.mo_toi_khong_doc_duoc) ly = 'Có ảnh mờ hoặc tối, cô không đọc được, em chụp lại nhé. ' + ly;
+    else if (j.dung_bai === false) ly = 'Có vẻ chưa đúng bài buổi này. ' + ly;
+    return { tt: dat ? 'dat' : 'chuaDat', tiLe, lyDo: ly.slice(0, 300) };
+  }
+
+  async function chepBang(moHinh, loai, anh) {
+    const r = await hoiAi(moHinh, [{ text: 'Chép lại toàn bộ chữ và công thức trong ' + (loai === 'vo' ? 'ảnh bảng cô giáo viết' : 'ảnh phiếu bài tập') + ' theo đúng thứ tự, dạng văn bản thường, công thức viết gọn (vd v = s/t). Không giải thích thêm.' }].concat(anhPhan(anh)), null, 2500);
+    return r.chu ? String(r.chu).trim() : '';
+  }
+
+  async function taiAnhBangB64(duongDan) {
+    const ra = [];
+    for (const p of (duongDan || []).slice(0, 3)) { try { ra.push(await kho.docAnhVoB64(p)); } catch (e) { } }
+    return ra;
+  }
+
+  return async function (fn, args) {
+    if (fn === 'modNopVoTai') {
+      const [token, lop, ngay, loai, anh] = args;
+      const k = (await may.chay(G => G.nvKiemNop_(token, lop, ngay, loai))).kq;
+      const bytes = anhHopLe(anh, k.toiDa);
+      const duong = await luuAnh(ngay.slice(0, 7) + '/' + k.ma, bytes);
+      if (!k.noiDung && k.anhBang && k.anhBang.length) k.anhBangB64 = await taiAnhBangB64(k.anhBang);   /* chưa có chữ chép từ bảng thì gửi ảnh bảng */
+      const kq = await chamAi(k, anh);
+      if (kq.loiAi) await kho.ghiNhatKy('nopVo AI', kq.loiAi);
+      return (await may.chay(G => G.nvGhiNop_(k.ma, k.lop, k.ngay, k.loai, duong, kq))).kq;
+    }
+    if (fn === 'gvNopVoBang') {
+      const [token, lop, ngay, loai, anh] = args;
+      const k = (await may.chay(G => G.nvKiemBang_(token, lop, ngay, loai))).kq;
+      const bytes = anhHopLe(anh, 6);
+      const duong = await luuAnh('bang/' + ngay.slice(0, 7), bytes);
+      const chu = await chepBang(k.moHinh, loai, anh);
+      return (await may.chay(G => G.nvGhiBang_(k.gv, k.lop, ngay, loai, duong, chu || null))).kq;
+    }
+    if (fn === 'gvNopVoChiTiet') {
+      const r = await may.goi(fn, args);
+      const tat = [].concat(r.anhBang || [], ...(r.hs || []).map(h => (h.nop && h.nop.anh) || []));
+      const link = tat.length ? await kho.kyAnhVo(tat, 7200) : {};
+      r.anhBang = (r.anhBang || []).map(p => link[p] || '');
+      (r.hs || []).forEach(h => { if (h.nop) h.nop.anh = (h.nop.anh || []).map(p => link[p] || ''); });
+      return r;
+    }
+    return undefined;
+  };
+}
+
 /* ===== dich-vu.mjs ===== */
 /* Xử lý yêu cầu của trang học sinh/giáo viên và trang quản trị. Dùng chung cho Edge Function và kiểm thử.
    Yêu cầu: POST, thân là chữ JSON.
@@ -620,7 +780,8 @@ function bangNhau(a, b) { a = String(a); b = String(b); let d = a.length ^ b.len
 const b64 = u8 => { let s = ''; const b = new Uint8Array(u8); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
 const tuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
 
-function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
+function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, goiAi }) {
+  let nopVo = null;
   const may = new May(kho, gsCode);
   const tai = taiSheet || taiGoogle;
   let khoaSai = 0;
@@ -651,6 +812,10 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet }) {
 
   async function app(fn, args) {
     await damBao();
+    if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
+      nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : ((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || ''), goiFetch: goiAi });
+      return nopVo(fn, args);
+    }
     if (fn === 'gvTaiAnhDe') {   /* [token, base64 ảnh đã thu nhỏ ở trình duyệt, kiểu] → { url } */
       await may.goi('gvXacThuc', [args[0]]);
       const loai = /^image\/(jpeg|png|webp|gif)$/.test(String(args[2] || '')) ? String(args[2]) : 'image/jpeg';

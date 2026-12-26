@@ -41,6 +41,26 @@ export function taoKho(url, khoa) {
       if (!r.ok) throw new Error('Không lưu được ảnh (' + r.status + '): ' + (await r.text()).slice(0, 200));
       return url + '/storage/v1/object/public/anh-de/' + ten;
     },
+    /* ảnh vở / BTVN học sinh nộp: kho riêng tư "anh-vo" (chỉ xem qua link có hạn) */
+    taiAnhVo: async (ten, bytes) => {
+      const r = await fetch(url + '/storage/v1/object/anh-vo/' + ten, { method: 'POST', headers: Object.assign({}, dau, { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }), body: bytes });
+      if (!r.ok) throw new Error('Không lưu được ảnh (' + r.status + '): ' + (await r.text()).slice(0, 200));
+      return ten;
+    },
+    docAnhVoB64: async ten => {
+      const r = await fetch(url + '/storage/v1/object/authenticated/anh-vo/' + ten, { headers: dau });
+      if (!r.ok) throw new Error('Không đọc được ảnh ' + r.status);
+      const b = new Uint8Array(await r.arrayBuffer()); let s = '';
+      for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+      return btoa(s);
+    },
+    kyAnhVo: async (tens, giay) => {
+      const r = await fetch(url + '/storage/v1/object/sign/anh-vo', { method: 'POST', headers: Object.assign({}, dau, { 'Content-Type': 'application/json' }), body: JSON.stringify({ expiresIn: giay || 3600, paths: tens }) });
+      if (!r.ok) return {};
+      const o = {};
+      (await r.json()).forEach(x => { if (x && x.path && x.signedURL) o[x.path] = url + '/storage/v1' + x.signedURL; });
+      return o;
+    },
     docNhatKy: n => goi('nhat_ky?select=luc,viec,ket_qua&order=id.desc&limit=' + (n || 30)),
     thayTatCa: async dsTab => { /* nhập dữ liệu: xoá hết tab rồi ghi mới */
       await goi('bang_tab?ten=neq.__khong_co__', { method: 'DELETE' });

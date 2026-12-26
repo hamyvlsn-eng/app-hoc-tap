@@ -246,6 +246,58 @@ const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai
   await goi('modTdDaXem', [A]); eq((await goi('layDuLieu', [A])).v.mod.ThachDau.treu.length, 0, 'đã xem lời nhắn');
   eq((await goi('modTdTao', [A, ds[0][1]])).ok, false, 'không tự thách đấu mình');
 }
+
+// Nộp vở / BTVN bằng ảnh (nopvo.mjs + ModNopVo.gs): kho ảnh và Gemini giả
+{
+  await qt('tab-sua', { ten: 'CauHinh', them: [['NOP_VO_LOP', 'TEST', '']] });
+  const anhKho = {};
+  const kho2 = Object.assign({}, kho, {
+    taiAnhVo: async (t, b) => { anhKho[t] = b; return t; },
+    docAnhVoB64: async t => Buffer.from(anhKho[t]).toString('base64'),
+    kyAnhVo: async ps => Object.fromEntries(ps.map(p => [p, 'https://ky/' + p]))
+  });
+  let tl = {}, soLanAi = 0;
+  const goiAi = async () => { soLanAi++; const st = tl.status || 200; return { status: st, ok: st < 400, text: async () => JSON.stringify({ candidates: [{ content: { parts: [{ text: typeof tl.v === 'string' ? tl.v : JSON.stringify(tl.v) }] } }] }) }; };
+  const dv2 = taoDichVu({ kho: kho2, gsCode: GS, excel: taoExcel(XLSX), matKhauQuanTri: 'x', khoaAi: 'K', goiAi });
+  const g2 = (fn, args) => dv2.xuLy(JSON.stringify({ fn, args }));
+  const tkG = (await g2('gvDangNhap', ['Thầy Test', 'matkhau123'])).v.token;
+  const tkH = (await g2('dangNhap', [m[1], m[2]])).v.token;
+  const lopT = (await g2('layDuLieu', [tkH])).v.hs.lop;
+  const hn = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const anh = Buffer.alloc(5000, 7).toString('base64');
+  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [anh]])).error, 'Cô chưa mở buổi này.', 'nộp vở: chưa mở buổi');
+  tl = { v: 'Bảng: v = s/t' };
+  const bg = await g2('gvNopVoBang', [tkG, lopT, hn, 'vo', [anh]]);
+  eq(bg.ok && [bg.v.soAnh, bg.v.coChu], [1, true], 'nộp vở: cô tải ảnh bảng, AI chép chữ ' + JSON.stringify(bg).slice(0, 200));
+  const ds = (await g2('modNopVoDs', [tkH])).v;
+  eq([ds.bat, ds.buoi.length, ds.buoi[0].coBang], [true, 1, true], 'nộp vở: học sinh thấy buổi');
+  that((await g2('layDuLieu', [tkH])).v.mod.NopVo.bat, 'nộp vở: gắn vào layDuLieu');
+  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', ['abc']])).error, 'Có ảnh bị trống, em chụp lại nhé.', 'nộp vở: chặn ảnh rỗng');
+  tl = { v: { la_bai_viet_tay: true, nguoc_hoac_xoay: true, mo_toi_khong_doc_duoc: false, dung_bai: true, ti_le: 90, loi_nhan: 'Em chụp lại nhé.' } };
+  const n1 = await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [anh, anh]]);
+  eq(n1.ok && n1.v.tt, 'chuaDat', 'nộp vở: ảnh ngược → chụp lại'); that(/ngược/.test(n1.v.lyDo), 'nộp vở: lý do ngược');
+  tl = { v: { la_bai_viet_tay: true, nguoc_hoac_xoay: false, mo_toi_khong_doc_duoc: false, dung_bai: true, ti_le: 60, loi_nhan: 'Thiếu phần cuối.' } };
+  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [anh]])).v.tt, 'chuaDat', 'nộp vở: chép thiếu (60% < 70%)');
+  tl.v.ti_le = 85;
+  const n3 = await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [anh]]);
+  eq([n3.v.tt, n3.v.tiLe], ['dat', 85], 'nộp vở: đạt');
+  eq((await g2('modNopVoTai', [tkH, lopT, hn, 'vo', [anh]])).error, 'Bài này đã đạt rồi, em không cần nộp lại.', 'nộp vở: đạt rồi không nộp lại');
+  eq((await g2('gvNopVoMoBuoi', [tkG, lopT, hn, 'btvn'])).ok, true, 'nộp BTVN: cô mở buổi không ảnh');
+  tl = { status: 429, v: '' };
+  const b1 = await g2('modNopVoTai', [tkH, lopT, hn, 'btvn', [anh]]);
+  eq(b1.v.tt, 'cho', 'nộp BTVN: hết lượt AI → chờ cô');
+  const truoc = soLanAi; await g2('gvNopVoMoBuoi', [tkG, lopT, hn, 'btvn']); await g2('modNopVoTai', [tkH, lopT, hn, 'btvn', [anh]]);
+  eq(soLanAi, truoc, 'hết lượt thì nghỉ gọi AI');
+  const ct = (await g2('gvNopVoChiTiet', [tkG, lopT, hn, 'vo'])).v;
+  const em = ct.hs.find(h => h.nop);
+  eq([em.nop.tt, /^https:\/\/ky\//.test(em.nop.anh[0]), /^https:\/\/ky\//.test(ct.anhBang[0])], ['dat', true, true], 'cô xem chi tiết, link ảnh có hạn');
+  const ctB = (await g2('gvNopVoChiTiet', [tkG, lopT, hn, 'btvn'])).v.hs.find(h => h.nop);
+  eq((await g2('gvNopVoDuyet', [tkG, ctB.nop.id, 'khongDat', 'Chưa làm câu 3'])).v.tt, 'khongDat', 'cô trả bài');
+  const bv = (await g2('gvNopVoBuoi', [tkG, lopT])).v;
+  eq(bv.buoi.map(b => [b.loai, b.dat, b.khongDat]), [['vo', 1, 0], ['btvn', 0, 1]], 'danh sách buổi + số bài');
+  eq((await g2('modNopVoDs', [tkH])).v.buoi.find(b => b.loai === 'btvn').nop.lyDo, 'Chưa làm câu 3', 'em thấy lời cô');
+  eq((await g2('gvNopVoBuoi', ['GV:gia.abc', lopT])).error, 'Phiên đăng nhập giáo viên hết hạn.', 'chặn token GV giả');
+}
 console.log('supabase:', ok, 'đúng,', fail, 'sai');
 rest.sv.close();
 process.exit(fail ? 1 : 0);

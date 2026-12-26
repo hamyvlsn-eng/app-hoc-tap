@@ -94,7 +94,13 @@ var CAUHINH_MAC_DINH = [
   ['EXP_CA_DIEM_TU_DONG', 'FALSE', 'TRUE = đổi cả điểm lớp tự động (từ Sheet lớp) ra EXP; FALSE = không (tránh tính 2 lần vì Sheet lớp đã cho EXP học tập)'],
   ['DONG_BO_TU_THANG', '', 'Chỉ lấy dữ liệu Sheet lớp từ tháng này trở đi (VD 12/2026); để trống = lấy mọi tháng'],
   ['LOP_KHONG_TU_NGHI', '9A, 9B, 8A, 8B', 'Lớp không tự đánh dấu nghỉ (VD lớp offline), cách nhau dấu phẩy; khớp theo đuôi tên lớp'],
-  ['LOP_BO_BTVN_VO', '', 'Lớp không lấy BTVN và vở ghi từ Sheet lớp (không hiện, không tính EXP), cách nhau dấu phẩy; khớp theo đuôi tên lớp (VD 9ONL1, 9A)']
+  ['LOP_BO_BTVN_VO', '', 'Lớp không lấy BTVN và vở ghi từ Sheet lớp (không hiện, không tính EXP), cách nhau dấu phẩy; khớp theo đuôi tên lớp (VD 9ONL1, 9A)'],
+  ['NOP_VO_LOP', '', 'Lớp bật nộp vở ghi / BTVN bằng ảnh chụp trong app, cách nhau dấu phẩy, khớp đuôi tên lớp; * = mọi lớp'],
+  ['NOP_VO_NGUONG_VO', 70, 'AI chấm vở ghi đạt khi chép được từ … % nội dung bảng'],
+  ['NOP_VO_NGUONG_BTVN', 80, 'AI chấm BTVN đạt khi làm được từ … % số câu'],
+  ['NOP_VO_SO_NGAY', 10, 'Học sinh thấy các buổi nộp ảnh trong … ngày gần nhất'],
+  ['NOP_VO_SO_ANH', 6, 'Mỗi bài nộp tối đa … ảnh'],
+  ['NOP_VO_MO_HINH', 'gemini-flash-lite-latest', 'Mô hình Gemini đọc ảnh (cần secret GEMINI_API_KEY; hết lượt thì chờ cô duyệt tay)']
 ];
 
 /* ================= Menu & cài đặt ================= */
@@ -833,7 +839,7 @@ function dongBo_(chiLop, tuy) {
     var st = napTrangThai_();
     var cfg = docCauHinh_();
     var lopRows = docBang_(TAB.LOP);
-    var hocTap = [], cho = [], loi = [], moi = 0, soDong = 0, lopOk = [];
+    var hocTap = [], cho = [], loi = [], moi = 0, soDong = 0, lopOk = [], nvBai = null;
     var tuCfg = thangTuCauHinh_(cfg.DONG_BO_TU_THANG);   /* v0.9.2: bỏ hẳn các tháng trước mốc */
     var tuDoc = tuCfg && (!tuThang || tuCfg > tuThang) ? tuCfg : tuThang;
     var cungLop = function (a) { return boDau_(a) === boDau_(chiLop); };
@@ -859,8 +865,11 @@ function dongBo_(chiLop, tuy) {
         });
         var kq = ghepLop_(tenLop, cacThang, st, gio);
         moi += kq.moi.length;
+        var nvLop = typeof nvBat_ === 'function' && nvBat_(tenLop, cfg) && !khongBV(tenLop);
+        if (nvLop && !nvBai) nvBai = nvBaiTinh_();
         kq.ghep.forEach(function (g) {
           soDong++;
+          if (nvLop) g.hs = nvGopHocTap_(g.hs, g.hs.thang, nvBai[g.ma + '|' + nvGon_(tenLop)]);   /* vở / BTVN nộp ảnh trong app (ModNopVo.gs) */
           var ct = { dd: g.hs.dd, vo: g.hs.vo, td: g.hs.td, btvn: g.hs.btvn, quiz: g.hs.quiz, kt15: g.hs.kt15, kt50: g.hs.kt50,
             btvnNopMuon: g.hs.btvnNopMuon, voNopMuon: g.hs.voNopMuon, ngayVao: g.hs.ngayVao, dong: g.hs.dong,
             stt: g.hs.maCu || '', coStt: !!g.hs.coCotMa };
@@ -1187,7 +1196,7 @@ function goi(fn, args) {
 }
 
 /** Mô-đun phụ: mỗi mô-đun có thể khai báo modDuLieu<Ten>_(hs, d) để gắn thêm dữ liệu vào d.mod.<Ten>. */
-var MOD_DS = ['VaoMoi', 'ChuongMo', 'LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan', 'KhieuNai', 'DacQuyen', 'KiemKhien', 'HopThu', 'Truyen'];
+var MOD_DS = ['VaoMoi', 'ChuongMo', 'LinhVat', 'HuyHieuAn', 'Chuoi', 'ThuThach', 'Diem', 'TaTu', 'ThachDau', 'LoiNhan', 'KhieuNai', 'DacQuyen', 'KiemKhien', 'HopThu', 'Truyen', 'NopVo'];
 /** Những em ĐÃ TỪNG vào app (đăng nhập / mở app / đã xem điểm / có lượt luyện / chọn linh vật / cổ vũ).
     Bảng lớp và bảng toàn trung tâm phía học sinh chỉ hiện tên + điểm các em này; em chưa vào ghi "Chưa đăng nhập", xếp cuối. */
 function hsDaVao_() {
@@ -7142,6 +7151,263 @@ function modLoiNhanDaXem(token, ma) {
     if (String(ds[i][1]) === hs.ma && (!ma || String(ds[i][0]) === ma) && !String(ds[i][7] || '')) sh.getRange(i + 2, 8).setValue(gioNay_());
   }
   return { ok: true };
+}
+
+/* ===== ModNopVo.gs ===== */
+/* ================= Nộp vở ghi / BTVN bằng ảnh chụp =================
+   Tab BangBuoi: mỗi buổi cô mở 1 dòng (Lop, Ngay yyyy-mm-dd, Loai vo|btvn, Anh JSON đường dẫn ảnh bảng / phiếu,
+     NoiDung chữ AI chép lại từ ảnh bảng, TaoLuc, GV).
+   Tab NopVo: mỗi em 1 dòng cho mỗi (lớp, ngày, loại); nộp lại thì thay dòng cũ.
+     TrangThai: dat (đạt) | chuaDat (AI trả về, em chụp lại) | cho (chờ cô xem: hết lượt AI / chưa có khoá) | khongDat (cô trả về).
+   Ảnh lưu ở kho Supabase riêng tư "anh-vo"; dich-vu.mjs tải ảnh, gọi Gemini rồi gọi nvKiemNop_ / nvGhiNop_ ở đây.
+   Lớp bật: CauHinh NOP_VO_LOP (khớp đuôi tên lớp như LOP_BO_BTVN_VO; '*' = mọi lớp).
+   EXP: khi đồng bộ, bài đạt / chờ cô được thêm vào vở ghi, BTVN của tháng (nvGopHocTap_) nếu Sheet lớp chưa ghi buổi đó. */
+
+var NV_TAB = 'NopVo', NV_HEAD = ['Id', 'MaHS', 'Lop', 'Ngay', 'Loai', 'Anh', 'TrangThai', 'TiLe', 'LyDo', 'NopLuc', 'DuyetLuc', 'NguoiDuyet'];
+var NV_BANG = 'BangBuoi', NV_BANG_HEAD = ['Lop', 'Ngay', 'Loai', 'Anh', 'NoiDung', 'TaoLuc', 'GV'];
+var NV_LOAI = { vo: 'Vở ghi', btvn: 'BTVN' };
+if (typeof HEADERS !== 'undefined') { HEADERS[NV_TAB] = NV_HEAD; HEADERS[NV_BANG] = NV_BANG_HEAD; }
+
+function nvCfg_() { try { return docCauHinh_(); } catch (e) { return {}; } }
+function nvSo_(cfg, k, md) { var v = Number(cfg[k]); return cfg[k] === '' || cfg[k] == null || isNaN(v) ? md : v; }
+function nvGon_(s) { return boDau_(s).replace(/\s+/g, ''); }
+
+/** Lớp có bật nộp vở bằng ảnh không. Thuần (cfg truyền vào). */
+function nvBat_(lop, cfg) {
+  var ds = String((cfg || {}).NOP_VO_LOP || '').split(',').map(function (x) { return nvGon_(x); }).filter(String);
+  if (!ds.length || !lop) return false;
+  if (ds.indexOf('*') >= 0) return true;
+  var k = nvGon_(lop);
+  return ds.some(function (d) { return k.slice(-d.length) === d; });
+}
+
+function nvNgay_(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : ''; }
+function nvLoai_(s) { s = String(s || ''); if (!NV_LOAI[s]) throw new Error('Loại bài không hợp lệ.'); return s; }
+function nvJson_(s, md) { try { var v = JSON.parse(String(s || '')); return v == null ? md : v; } catch (e) { return md; } }
+function nvLechNgay_(ngay, n) { var t = new Date(ngay + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+
+function nvTab_(ten, dau) {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(ten);
+  if (!sh) { sh = ss.insertSheet(ten); sh.getRange(1, 1, 1, dau.length).setValues([dau]); }
+  return sh;
+}
+function nvDoc_(ten) {
+  var sh = SpreadsheetApp.getActive().getSheetByName(ten);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, HEADERS[ten].length).getValues();
+}
+
+function nvBuoiTuDong_(r) { return { lop: String(r[0]), ngay: String(r[1]), loai: String(r[2]), anh: nvJson_(r[3], []), noiDung: String(r[4] || ''), taoLuc: String(r[5] || ''), gv: String(r[6] || '') }; }
+function nvNopTuDong_(r) {
+  return { id: String(r[0]), ma: String(r[1]), lop: String(r[2]), ngay: String(r[3]), loai: String(r[4]), anh: nvJson_(r[5], []),
+    tt: String(r[6] || ''), tiLe: r[7] === '' || r[7] == null ? null : Number(r[7]), lyDo: String(r[8] || ''),
+    nopLuc: String(r[9] || ''), duyetLuc: String(r[10] || ''), nguoiDuyet: String(r[11] || '') };
+}
+
+/** Các lớp đang bật của 1 em. */
+function nvLopEm_(hs, cfg) {
+  return (hs.lops && hs.lops.length ? hs.lops : [hs.lop]).filter(function (l) { return nvBat_(l, cfg); });
+}
+
+/** Dữ liệu phía học sinh: các buổi đang mở (trong NOP_VO_SO_NGAY ngày) + bài đã nộp. */
+function nvCuaEm_(hs) {
+  var cfg = nvCfg_(), lops = nvLopEm_(hs, cfg);
+  if (!lops.length) return { bat: false };
+  var tu = nvLechNgay_(homNay_(), -nvSo_(cfg, 'NOP_VO_SO_NGAY', 10));
+  var buoi = nvDoc_(NV_BANG).map(nvBuoiTuDong_).filter(function (b) {
+    return b.ngay >= tu && b.ngay <= homNay_() && lops.some(function (l) { return lopBang_(l, b.lop); });
+  }).sort(function (a, b) { return a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : (a.loai < b.loai ? 1 : -1); });
+  var nop = {};
+  nvDoc_(NV_TAB).forEach(function (r) {
+    if (String(r[1]) !== String(hs.ma)) return;
+    var x = nvNopTuDong_(r);
+    nop[x.lop + '|' + x.ngay + '|' + x.loai] = { tt: x.tt, tiLe: x.tiLe, lyDo: x.lyDo, nopLuc: x.nopLuc, soAnh: x.anh.length };
+  });
+  return {
+    bat: true, toiDa: nvSo_(cfg, 'NOP_VO_SO_ANH', 6),
+    buoi: buoi.slice(0, 12).map(function (b) { var k = b.lop + '|' + b.ngay + '|' + b.loai; return { lop: b.lop, ngay: b.ngay, loai: b.loai, coBang: b.anh.length > 0, nop: nop[k] || null }; })
+  };
+}
+function modDuLieuNopVo_(hs) { return nvCuaEm_(hs); }
+function modNopVoDs(token) { return nvCuaEm_(auth_(token)); }
+
+/** dich-vu gọi trước khi lưu ảnh: kiểm em, buổi; trả nội dung bảng để AI so. */
+function nvKiemNop_(token, lop, ngay, loai) {
+  var hs = auth_(token), cfg = nvCfg_();
+  ngay = nvNgay_(ngay); loai = nvLoai_(loai);
+  if (!ngay) throw new Error('Ngày không hợp lệ.');
+  if (!nvBat_(lop, cfg) || !hsCoLop_(hs, lop)) throw new Error('Lớp này chưa bật nộp vở bằng ảnh.');
+  var b = nvDoc_(NV_BANG).map(nvBuoiTuDong_).filter(function (x) { return lopBang_(x.lop, lop) && x.ngay === ngay && x.loai === loai; })[0];
+  if (!b) throw new Error('Cô chưa mở buổi này.');
+  var cu = nvDoc_(NV_TAB).map(nvNopTuDong_).filter(function (x) { return x.ma === String(hs.ma) && lopBang_(x.lop, lop) && x.ngay === ngay && x.loai === loai; })[0];
+  if (cu && cu.tt === 'dat') throw new Error('Bài này đã đạt rồi, em không cần nộp lại.');
+  return {
+    ma: String(hs.ma), hoTen: String(hs.hoTen || ''), lop: b.lop, ngay: ngay, loai: loai,
+    noiDung: b.noiDung, anhBang: b.anh, toiDa: nvSo_(cfg, 'NOP_VO_SO_ANH', 6),
+    nguong: loai === 'vo' ? nvSo_(cfg, 'NOP_VO_NGUONG_VO', 70) : nvSo_(cfg, 'NOP_VO_NGUONG_BTVN', 80),
+    moHinh: String(cfg.NOP_VO_MO_HINH || 'gemini-flash-lite-latest')
+  };
+}
+
+/** Ghi bài nộp (thay dòng cũ cùng lớp – ngày – loại). kq = { tt, tiLe, lyDo }. */
+function nvGhiNop_(ma, lop, ngay, loai, anh, kq) {
+  var tt = { dat: 1, chuaDat: 1, cho: 1 }[kq && kq.tt] ? kq.tt : 'cho';
+  var tiLe = kq && typeof kq.tiLe === 'number' && isFinite(kq.tiLe) ? Math.max(0, Math.min(100, Math.round(kq.tiLe))) : '';
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = nvTab_(NV_TAB, NV_HEAD), ds = nvDoc_(NV_TAB), dong = -1;
+    for (var i = 0; i < ds.length; i++) if (String(ds[i][1]) === String(ma) && lopBang_(ds[i][2], lop) && String(ds[i][3]) === ngay && String(ds[i][4]) === loai) { dong = i + 2; break; }
+    var id = dong > 0 ? String(ds[dong - 2][0]) : 'NV' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var hang = [id, String(ma), lop, ngay, loai, JSON.stringify(anh || []), tt, tiLe, String((kq && kq.lyDo) || '').slice(0, 300), gioNay_(), '', ''];
+    if (dong > 0) sh.getRange(dong, 1, 1, NV_HEAD.length).setNumberFormat('@').setValues([hang]);
+    else sh.getRange(sh.getLastRow() + 1, 1, 1, NV_HEAD.length).setNumberFormat('@').setValues([hang]);
+    return { id: id, tt: tt, tiLe: tiLe === '' ? null : tiLe, lyDo: hang[8] };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- Giáo viên ---------- */
+
+function nvGvLop_(token, lop) {
+  var a = gvAuth_(token), l = ddLopCuaGv_(a, lop);
+  if (!nvBat_(l, nvCfg_())) throw new Error('Lớp ' + l + ' chưa bật nộp vở bằng ảnh (CauHinh NOP_VO_LOP).');
+  return { gv: a.ten, lop: l };
+}
+
+/** dich-vu gọi khi cô tải ảnh bảng: kiểm quyền, trả mô hình AI. */
+function nvKiemBang_(token, lop, ngay, loai) {
+  var x = nvGvLop_(token, lop);
+  if (!nvNgay_(ngay)) throw new Error('Ngày không hợp lệ.');
+  nvLoai_(loai);
+  return { gv: x.gv, lop: x.lop, moHinh: String(nvCfg_().NOP_VO_MO_HINH || 'gemini-flash-lite-latest') };
+}
+
+/** Thêm / cập nhật buổi. anh: null = giữ ảnh cũ; noiDung: null = giữ. */
+function nvGhiBang_(gv, lop, ngay, loai, anh, noiDung) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = nvTab_(NV_BANG, NV_BANG_HEAD), ds = nvDoc_(NV_BANG), dong = -1;
+    for (var i = 0; i < ds.length; i++) if (lopBang_(ds[i][0], lop) && String(ds[i][1]) === ngay && String(ds[i][2]) === loai) { dong = i + 2; break; }
+    var cu = dong > 0 ? nvBuoiTuDong_(ds[dong - 2]) : { anh: [], noiDung: '' };
+    var moiAnh = anh == null ? cu.anh : cu.anh.concat(anh).slice(-6);
+    var hang = [lop, ngay, loai, JSON.stringify(moiAnh), noiDung == null ? cu.noiDung : (cu.noiDung && anh && cu.anh.length ? cu.noiDung + '\n' : '') + String(noiDung).slice(0, 8000), gioNay_(), gv];
+    if (dong > 0) sh.getRange(dong, 1, 1, NV_BANG_HEAD.length).setNumberFormat('@').setValues([hang]);
+    else sh.getRange(sh.getLastRow() + 1, 1, 1, NV_BANG_HEAD.length).setNumberFormat('@').setValues([hang]);
+    return { lop: lop, ngay: ngay, loai: loai, soAnh: moiAnh.length, coChu: !!hang[4] };
+  } finally { lock.releaseLock(); }
+}
+
+/** Mở buổi không cần ảnh bảng (AI chỉ kiểm ảnh rõ, đúng chiều). */
+function gvNopVoMoBuoi(token, lop, ngay, loai) {
+  var x = nvGvLop_(token, lop);
+  ngay = nvNgay_(ngay); loai = nvLoai_(loai);
+  if (!ngay) throw new Error('Ngày không hợp lệ.');
+  return nvGhiBang_(x.gv, x.lop, ngay, loai, null, null);
+}
+
+function gvNopVoXoaAnhBang(token, lop, ngay, loai) {
+  var x = nvGvLop_(token, lop);
+  var sh = nvTab_(NV_BANG, NV_BANG_HEAD), ds = nvDoc_(NV_BANG);
+  for (var i = 0; i < ds.length; i++) if (lopBang_(ds[i][0], x.lop) && String(ds[i][1]) === ngay && String(ds[i][2]) === loai) {
+    sh.getRange(i + 2, 4, 1, 2).setValues([['[]', '']]);
+    return { ok: true };
+  }
+  throw new Error('Không thấy buổi này.');
+}
+
+/** Danh sách học sinh đang học của lớp. */
+function nvHsLop_(lop) {
+  return docBang_(TAB.HS).filter(function (r) {
+    if (!r[0] || /nghỉ|gộp/i.test(String(r[5])) || /^TN\d/.test(String(r[0]))) return false;
+    var cac = String(r[7] || r[2]).split(',').map(function (x) { return x.trim(); });
+    return cac.some(function (l) { return lopBang_(l, lop); });
+  }).map(function (r) { return { ma: String(r[0]), hoTen: String(r[1]) }; })
+    .sort(function (a, b) { var x = boDau_(a.hoTen).split(' ').pop(), y = boDau_(b.hoTen).split(' ').pop(); return x < y ? -1 : x > y ? 1 : 0; });
+}
+
+/** Các buổi của lớp (mới nhất trước) kèm số em đã nộp. */
+function gvNopVoBuoi(token, lop) {
+  var x = nvGvLop_(token, lop), hs = nvHsLop_(x.lop), co = {};
+  hs.forEach(function (h) { co[h.ma] = 1; });
+  var dem = {};
+  nvDoc_(NV_TAB).forEach(function (r) {
+    if (!lopBang_(r[2], x.lop) || !co[String(r[1])]) return;
+    var k = r[3] + '|' + r[4], d = dem[k] || (dem[k] = { dat: 0, cho: 0, chuaDat: 0, khongDat: 0 });
+    d[String(r[6])] = (d[String(r[6])] || 0) + 1;
+  });
+  var buoi = nvDoc_(NV_BANG).map(nvBuoiTuDong_).filter(function (b) { return lopBang_(b.lop, x.lop); })
+    .sort(function (a, b) { return a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : (a.loai < b.loai ? 1 : -1); }).slice(0, 30)
+    .map(function (b) { var d = dem[b.ngay + '|' + b.loai] || {}; return { ngay: b.ngay, loai: b.loai, soAnh: b.anh.length, coChu: !!b.noiDung, dat: d.dat || 0, cho: d.cho || 0, chuaDat: d.chuaDat || 0, khongDat: d.khongDat || 0 }; });
+  return { lop: x.lop, siSo: hs.length, buoi: buoi };
+}
+
+/** Chi tiết 1 buổi: từng em + bài nộp (đường dẫn ảnh; dich-vu đổi thành link có hạn). */
+function gvNopVoChiTiet(token, lop, ngay, loai) {
+  var x = nvGvLop_(token, lop);
+  loai = nvLoai_(loai);
+  var b = nvDoc_(NV_BANG).map(nvBuoiTuDong_).filter(function (y) { return lopBang_(y.lop, x.lop) && y.ngay === ngay && y.loai === loai; })[0];
+  if (!b) throw new Error('Không thấy buổi này.');
+  var nop = {};
+  nvDoc_(NV_TAB).forEach(function (r) { if (lopBang_(r[2], x.lop) && String(r[3]) === ngay && String(r[4]) === loai) { var y = nvNopTuDong_(r); nop[y.ma] = y; } });
+  return {
+    lop: x.lop, ngay: ngay, loai: loai, anhBang: b.anh, noiDung: b.noiDung,
+    hs: nvHsLop_(x.lop).map(function (h) {
+      var y = nop[h.ma];
+      return { ma: h.ma, hoTen: h.hoTen, nop: y ? { id: y.id, tt: y.tt, tiLe: y.tiLe, lyDo: y.lyDo, nopLuc: y.nopLuc, anh: y.anh, nguoiDuyet: y.nguoiDuyet } : null };
+    })
+  };
+}
+
+/** Cô duyệt: tt = 'dat' | 'khongDat'. */
+function gvNopVoDuyet(token, id, tt, lyDo) {
+  var a = gvAuth_(token);
+  if (tt !== 'dat' && tt !== 'khongDat') throw new Error('Trạng thái không hợp lệ.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = nvTab_(NV_TAB, NV_HEAD), ds = nvDoc_(NV_TAB);
+    for (var i = 0; i < ds.length; i++) if (String(ds[i][0]) === String(id)) {
+      ddLopCuaGv_(a, String(ds[i][2]));
+      var ly = tt === 'dat' ? '' : String(lyDo || 'Cô chưa nhận bài này, em chụp lại nhé.').slice(0, 300);
+      sh.getRange(i + 2, 7, 1, 6).setNumberFormat('@').setValues([[tt, ds[i][7], ly, ds[i][9], gioNay_(), a.ten]]);
+      return { id: String(id), tt: tt };
+    }
+    throw new Error('Không thấy bài nộp.');
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- Gộp vào dữ liệu học tập (EXP) khi đồng bộ ---------- */
+
+/** Bài nộp tính được (đạt / chờ cô) theo khoá ma|lớp gọn. */
+function nvBaiTinh_() {
+  var o = {};
+  nvDoc_(NV_TAB).forEach(function (r) {
+    var tt = String(r[6]);
+    if (tt !== 'dat' && tt !== 'cho') return;
+    var k = String(r[1]) + '|' + nvGon_(r[2]);
+    (o[k] = o[k] || []).push({ ngay: String(r[3]), loai: String(r[4]), tiLe: r[7] === '' || r[7] == null ? null : Number(r[7]) });
+  });
+  return o;
+}
+
+/** Thuần: thêm bài nộp qua app vào hs (1 tháng) nếu Sheet chưa ghi ngày đó. Trả bản sao. */
+function nvGopHocTap_(hs, thang, bai) {
+  if (!bai || !bai.length) return hs;
+  var o = {}; Object.keys(hs).forEach(function (k) { o[k] = hs[k]; });
+  o.vo = (hs.vo || []).slice(); o.btvn = (hs.btvn || []).slice();
+  var ngayVo = {}, ngayBt = {};
+  o.vo.forEach(function (d) { var n = tdNgayBuoi_(thang, d.ngay); if (n) ngayVo[n] = 1; });
+  o.btvn.forEach(function (b) { var n = tdNgayBuoi_(thang, b.han); if (n) ngayBt[n] = 1; });
+  bai.filter(function (b) { return b.ngay.slice(0, 7) === thang; }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : 1; }).forEach(function (b) {
+    var ngan = Number(b.ngay.slice(8, 10)) + '/' + Number(b.ngay.slice(5, 7));
+    if (b.loai === 'vo' && !ngayVo[b.ngay]) { o.vo.push({ n: 'app', ngay: ngan, v: 'Đầy đủ (app)' }); ngayVo[b.ngay] = 1; }
+    if (b.loai === 'btvn' && !ngayBt[b.ngay]) {
+      var pt = typeof b.tiLe === 'number' && isFinite(b.tiLe) ? b.tiLe : 100;
+      o.btvn.push({ n: 'app' + b.ngay, pt: pt, ptRaw: pt + '%', han: ngan, nx: 'Nộp qua app' }); ngayBt[b.ngay] = 1;
+    }
+  });
+  return o;
 }
 
 /* ===== ModQuiz.gs ===== */
