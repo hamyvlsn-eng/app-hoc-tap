@@ -30,7 +30,7 @@ function bangNhau(a, b) { a = String(a); b = String(b); let d = a.length ^ b.len
 const b64 = u8 => { let s = ''; const b = new Uint8Array(u8); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
 const tuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
 
-export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, goiAi }) {
+export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, khoaClaude, goiAi }) {
   let nopVo = null;
   const may = new May(kho, gsCode);
   const tai = taiSheet || taiGoogle;
@@ -63,7 +63,7 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi
   async function app(fn, args) {
     await damBao();
     if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet' || fn === 'gvNopVoDocLai' || fn === 'gvNopVoChamLai') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
-      nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : String((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || '').trim().replace(/^["']|["']$/g, ''), goiFetch: goiAi });
+      nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : String((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || '').trim().replace(/^["']|["']$/g, ''), khoaClaude: khoaClaude !== undefined ? khoaClaude : String((globalThis.Deno && globalThis.Deno.env.get('ANTHROPIC_API_KEY')) || '').trim(), goiFetch: goiAi });
       return nopVo(fn, args);
     }
     if (fn === 'gvTaiAnhDe') {   /* [token, base64 ảnh đã thu nhỏ ở trình duyệt, kiểu] → { url } */

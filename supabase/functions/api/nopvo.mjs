@@ -6,12 +6,13 @@
    - gvNopVoChiTiet: như máy chủ, đổi đường dẫn ảnh thành link xem có hạn 2 giờ. */
 
 const NV_DU_PHONG = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
+const NV_CLAUDE = 'claude-haiku-5-5';
 const NV_AI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const nvTuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
 const nvLaPdf = s => /^data:application\/pdf/i.test(String(s || ''));
 const nvMime = p => /\.pdf$/i.test(String(p)) ? 'application/pdf' : 'image/jpeg';
 
-export function taoNopVo({ kho, may, khoaAi, goiFetch }) {
+export function taoNopVo({ kho, may, khoaAi, khoaClaude, goiFetch }) {
   const f = goiFetch || ((u, o) => fetch(u, o));
 
   function anhHopLe(ds, toiDa, choPdf) {
@@ -49,7 +50,33 @@ export function taoNopVo({ kho, may, khoaAi, goiFetch }) {
       return { chu, json: body.generationConfig.responseSchema ? JSON.parse(chu) : null };
     } catch (e) { return { loi: 'AI trả lời không đọc được' }; }
   }
+  /* Claude (secret ANTHROPIC_API_KEY): dùng khi mọi mô hình Gemini đều bận / hết lượt */
+  async function goiClaude(phan, schema, maxTok) {
+    const content = phan.map(p => p.text !== undefined ? { type: 'text', text: p.text }
+      : /pdf/.test(p.inline_data.mime_type) ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: p.inline_data.data } }
+        : { type: 'image', source: { type: 'base64', media_type: p.inline_data.mime_type, data: p.inline_data.data } });
+    if (schema) content.push({ type: 'text', text: 'Trả lời đúng một đối tượng JSON có các khoá: ' + Object.keys(schema.properties).join(', ') + '. Không viết gì khác.' });
+    let r;
+    try {
+      r = await f('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': khoaClaude, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model: NV_CLAUDE, max_tokens: maxTok || 600, temperature: 0, messages: [{ role: 'user', content }] }) });
+    } catch (e) { return { loi: 'Claude: ' + e.message }; }
+    const t = await r.text();
+    if (!r.ok) return { loi: 'Claude ' + r.status + ': ' + t.slice(0, 200), het: r.status === 429, ban: r.status >= 500 };
+    try {
+      const chu = (JSON.parse(t).content || []).map(c => c.text || '').join('');
+      if (!schema) return { chu };
+      const m = chu.match(/\{[\s\S]*\}/);
+      return { chu, json: JSON.parse(m ? m[0] : chu) };
+    } catch (e) { return { loi: 'Claude trả lời không đọc được' }; }
+  }
   async function hoiAi(moHinh, phan, schema, maxTok) {
+    const r = await hoiGemini(moHinh, phan, schema, maxTok);
+    if ((r.chu !== undefined && !r.loi) || !khoaClaude || !(r.het || r.ban || !khoaAi)) return r;
+    const c = await goiClaude(phan, schema, maxTok);
+    return c.chu !== undefined && !c.loi ? c : (r.het || r.ban ? r : c);
+  }
+  async function hoiGemini(moHinh, phan, schema, maxTok) {
     if (!khoaAi) return { loi: 'Chưa có khoá AI' };
     const body = { contents: [{ role: 'user', parts: phan }], generationConfig: { temperature: 0, maxOutputTokens: maxTok || 600 } };
     if (schema) { body.generationConfig.responseMimeType = 'application/json'; body.generationConfig.responseSchema = schema; }
@@ -71,9 +98,10 @@ export function taoNopVo({ kho, may, khoaAi, goiFetch }) {
     type: 'OBJECT',
     properties: {
       la_bai_viet_tay: { type: 'BOOLEAN' }, nguoc_hoac_xoay: { type: 'BOOLEAN' }, mo_toi_khong_doc_duoc: { type: 'BOOLEAN' },
-      dung_bai: { type: 'BOOLEAN' }, ti_le: { type: 'INTEGER' }, loi_nhan: { type: 'STRING' }
+      dung_bai: { type: 'BOOLEAN' }, ti_le: { type: 'INTEGER' }, loi_nhan: { type: 'STRING' },
+      chup_man_hinh: { type: 'BOOLEAN' }, nghi_anh_tao: { type: 'BOOLEAN' }, khac_net_chu: { type: 'BOOLEAN' }
     },
-    required: ['la_bai_viet_tay', 'nguoc_hoac_xoay', 'mo_toi_khong_doc_duoc', 'dung_bai', 'ti_le', 'loi_nhan']
+    required: ['la_bai_viet_tay', 'nguoc_hoac_xoay', 'mo_toi_khong_doc_duoc', 'dung_bai', 'ti_le', 'loi_nhan', 'chup_man_hinh', 'nghi_anh_tao', 'khac_net_chu']
   };
 
   function deBai(k) {
@@ -90,6 +118,9 @@ export function taoNopVo({ kho, may, khoaAi, goiFetch }) {
       '- dung_bai: nội dung có đúng bài buổi này không' + (coBang ? '' : ' (không có bảng để so thì trả true)') + '.',
       vo ? '- ti_le: ước lượng phần trăm (0–100) nội dung trên bảng đã được chép vào vở (không có bảng thì ước lượng mức đầy đủ, ngay ngắn của trang ghi).'
         : '- ti_le: ước lượng phần trăm (0–100) số câu trong phiếu đã có bài làm (có lời giải hoặc đáp án). Không chấm đúng sai.',
+      '- chup_man_hinh: ảnh có phải chụp lại màn hình điện thoại / máy tính (vân sọc moiré, điểm ảnh, viền màn hình, chói sáng của màn hình) thay vì chụp trang giấy thật không.',
+      '- nghi_anh_tao: có dấu hiệu ảnh do AI tạo / chữ in giả viết tay không (nét chữ đều tăm tắp như phông chữ, các chữ cái lặp y hệt nhau, giấy và bóng đổ không tự nhiên, chữ méo vô nghĩa ở góc).',
+      '- khac_net_chu: nếu có "ẢNH VỞ CŨ CỦA EM", nét chữ trong ảnh mới có rõ ràng là của người khác không (không có ảnh cũ thì trả false). Chỉ trả true khi khác hẳn.',
       '- loi_nhan: 1–2 câu tiếng Việt ngắn gửi học sinh, xưng "cô" gọi "em", nói rõ cần chụp lại / chép thêm phần nào nếu chưa đạt; đạt thì khen ngắn.',
       'Chỉ trả JSON đúng mẫu.'
     ].join('\n');
@@ -100,6 +131,7 @@ export function taoNopVo({ kho, may, khoaAi, goiFetch }) {
     if (k.noiDung) phan.push({ text: (k.loai === 'vo' ? 'NỘI DUNG BẢNG:\n' : 'ĐỀ PHIẾU:\n') + k.noiDung });
     if (k.anhBangB64 && k.anhBangB64.length) { phan.push({ text: k.loai === 'vo' ? 'ẢNH BẢNG CỦA CÔ:' : 'ẢNH ĐỀ PHIẾU:' }); phan.push(...anhPhan(k.anhBangB64)); }
     phan.push({ text: 'ẢNH HỌC SINH:' }); phan.push(...anhPhan(anhHs));
+    if (k.anhCuB64) { phan.push({ text: 'ẢNH VỞ CŨ CỦA EM (chỉ để so nét chữ, không chấm):' }); phan.push(...anhPhan([k.anhCuB64])); }
     const r = await hoiAi(k.moHinh, phan, SCHEMA_KIEM, 400);
     if (r.het) return { tt: 'cho', lyDo: 'Hôm nay máy chấm đã hết lượt, cô sẽ xem bài của em.' };
     if (!r.json) return { tt: 'cho', lyDo: r.ban ? 'Máy chấm đang quá tải. Bài đã nộp, cô sẽ xem; em cũng có thể bấm Sửa bài để gửi lại sau ít phút.' : 'Cô sẽ xem bài của em.', loiAi: r.loi };
@@ -111,7 +143,11 @@ export function taoNopVo({ kho, may, khoaAi, goiFetch }) {
     else if (j.nguoc_hoac_xoay) ly = 'Có ảnh bị ngược hoặc xoay ngang, em chụp lại cho thẳng nhé. ' + ly;
     else if (j.mo_toi_khong_doc_duoc) ly = 'Có ảnh mờ hoặc tối, cô không đọc được, em chụp lại nhé. ' + ly;
     else if (j.dung_bai === false) ly = 'Có vẻ chưa đúng bài buổi này. ' + ly;
-    return { tt: dat ? 'dat' : 'chuaDat', tiLe, lyDo: ly.slice(0, 300) };
+    const co = [];
+    if (j.chup_man_hinh) co.push('Máy nghi ảnh chụp lại màn hình');
+    if (j.nghi_anh_tao) co.push('Máy nghi ảnh do AI tạo / chữ không phải viết tay');
+    if (j.khac_net_chu) co.push('Nét chữ khác các lần trước của em');
+    return { tt: dat ? 'dat' : 'chuaDat', tiLe, lyDo: ly.slice(0, 300), co };
   }
 
   async function chepBang(moHinh, loai, anh) {
@@ -128,13 +164,24 @@ export function taoNopVo({ kho, may, khoaAi, goiFetch }) {
 
   return async function (fn, args) {
     if (fn === 'modNopVoTai') {
-      const [token, lop, ngay, loai, anh] = args;
+      const [token, lop, ngay, loai, anh, meta] = args;
       const k = (await may.chay(G => G.nvKiemNop_(token, lop, ngay, loai))).kq;
       const bytes = anhHopLe(anh, k.toiDa);
       const duong = await luuAnh(ngay.slice(0, 7) + '/' + k.ma, bytes);
       if (!k.noiDung && k.anhBang && k.anhBang.length) k.anhBangB64 = await taiAnhBangB64(k.anhBang);   /* chưa có chữ chép từ bảng thì gửi ảnh bảng */
+      if (k.anhCu) { try { k.anhCuB64 = await kho.docAnhVoB64(k.anhCu); } catch (e) { } }   /* so nét chữ với lần đạt trước */
       const kq = await chamAi(k, anh);
       if (kq.loiAi) await kho.ghiNhatKy('nopVo AI', kq.loiAi);
+      /* chống gian lận: thông tin máy chụp + giờ chụp trong ảnh, ảnh trùng với bạn khác */
+      const md = Array.isArray(meta) ? meta.slice(0, anh.length) : [], co = (kq.co || []).slice();
+      const maAnh = md.map(m => String((m && m.hash) || '')).filter(h => /^[0-9a-f]{64}$/.test(h));
+      if (md.length && md.some(m => !m || !m.may)) co.push('ℹ️ Ảnh không có thông tin máy chụp');   /* chỉ báo cô: vài máy / trình duyệt tự xoá thông tin này */
+      const cuNhat = md.map(m => m && Date.parse(m.gio || '')).filter(t => t > 0).sort()[0];
+      if (cuNhat && Date.now() - cuNhat > k.gioCu * 3600 * 1000) co.push('Ảnh chụp từ ' + new Date(cuNhat + 7 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' '));
+      const trung = (await may.chay(G => G.nvTrungAnh_(k.ma, k.lop, maAnh))).kq || [];
+      if (trung.length) co.push('Ảnh gần giống bài của ' + trung.slice(0, 3).join(', '));
+      kq.co = co; kq.maAnh = maAnh;
+      if (co.some(c => c.indexOf('ℹ️') !== 0) && kq.tt === 'dat') { kq.tt = 'cho'; kq.lyDo = 'Bài đã nộp, cô sẽ xem lại bài của em.'; }
       return (await may.chay(G => G.nvGhiNop_(k.ma, k.lop, k.ngay, k.loai, duong, kq))).kq;
     }
     if (fn === 'gvNopVoBang') {

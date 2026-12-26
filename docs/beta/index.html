@@ -1594,6 +1594,8 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .nv-bo-x { position: absolute; right: -6px; top: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: #fa5252; color: #fff; font-size: 12px; cursor: pointer; }
 .nv-chu-o { width: 100%; margin: 8px 0; font-size: 14px; line-height: 1.45; }
 .nv-chu summary { cursor: pointer; font-weight: 700; }
+.nv-co{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.nv-co span{font-size:11.5px;font-weight:700;color:#a61e4d;background:#fff0f6;border-radius:6px;padding:3px 6px;line-height:1.3}
 /* mod_phimtat.css */
 .pt-goiy{display:none;text-align:center;font-size:12.5px;color:var(--muted,#64748b);margin:4px 0 0}
 .pt-goiy b{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--line,#dfe7e4);border-bottom-width:2px;border-radius:5px;background:var(--card,#fff);color:var(--ink);font-size:11.5px}
@@ -8514,17 +8516,67 @@ function nvKiemChatLuong_(src, w, h) {
   if (m && s2 / m - (s / m) * (s / m) < 12) return 'Ảnh bị mờ';
   return '';
 }
+/* Chống gian lận: đọc máy chụp + giờ chụp trong ảnh (EXIF của JPEG) trước khi thu nhỏ (thu nhỏ làm mất thông tin này) */
+function nvExif_(buf) {
+  var v = new DataView(buf), ra = { may: '', gio: '' };
+  if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return ra;
+  var o = 2;
+  while (o + 4 < v.byteLength) {
+    var mk = v.getUint16(o), len = v.getUint16(o + 2);
+    if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+      var t = o + 10, le = v.getUint16(t) === 0x4949;
+      var u16 = function (p) { return v.getUint16(p, le); }, u32 = function (p) { return v.getUint32(p, le); };
+      var chu = function (p, n) { var s2 = ''; for (var i = 0; i < n && p + i < v.byteLength; i++) { var c = v.getUint8(p + i); if (!c) break; s2 += String.fromCharCode(c); } return s2.trim(); };
+      var doc = function (ifd, can) {
+        var kq = {}, n = u16(t + ifd);
+        for (var i = 0; i < n; i++) {
+          var e = t + ifd + 2 + i * 12, tag = u16(e), dem = u32(e + 4), vt = dem > 4 ? t + u32(e + 8) : e + 8;
+          if (can.indexOf(tag) >= 0) kq[tag] = tag === 0x8769 ? u32(e + 8) : chu(vt, dem);
+        }
+        return kq;
+      };
+      try {
+        var a = doc(u32(t + 4), [0x010F, 0x0110, 0x0132, 0x8769]);
+        ra.may = ((a[0x010F] || '') + ' ' + (a[0x0110] || '')).trim();
+        var g = a[0x0132] || '';
+        if (a[0x8769]) { var b = doc(a[0x8769], [0x9003]); g = b[0x9003] || g; }
+        var m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(g);
+        if (m) ra.gio = m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00+07:00';
+      } catch (e) { }
+      return ra;
+    }
+    if (mk === 0xFFDA || len < 2) break;
+    o += 2 + len;
+  }
+  return ra;
+}
+/* Mã ảnh (dHash 256 bit, 64 ký tự hex): 2 ảnh gần giống nhau có mã gần giống nhau → bắt ảnh trùng giữa các bạn */
+function nvMaAnh_(src, w, h) {
+  var cv = document.createElement('canvas'); cv.width = 17; cv.height = 16;
+  var g = cv.getContext('2d'); g.drawImage(src, 0, 0, 17, 16);
+  var d = g.getImageData(0, 0, 17, 16).data, bit = '', hex = '';
+  for (var y = 0; y < 16; y++) for (var x = 0; x < 16; x++) {
+    var i = (y * 17 + x) * 4, j = i + 4;
+    bit += (d[i] + d[i + 1] + d[i + 2]) > (d[j] + d[j + 1] + d[j + 2]) ? '1' : '0';
+  }
+  for (var k = 0; k < 256; k += 4) hex += parseInt(bit.substr(k, 4), 2).toString(16);
+  return hex;
+}
 function nvXuLyAnh_(file) {
   if (String(file.type).indexOf('image/') !== 0) return Promise.reject(new Error('File không phải ảnh.'));
-  return nvMoAnh_(file).then(function (src) {
+  var exif = (file.slice ? file.slice(0, 196608).arrayBuffer() : Promise.resolve(new ArrayBuffer(0))).then(nvExif_, function () { return { may: '', gio: '' }; });
+  return Promise.all([nvMoAnh_(file), exif]).then(function (x) {
+    var src = x[0], meta = x[1];
+    if (!meta.gio && file.lastModified) meta.gio = new Date(file.lastModified).toISOString();
     var w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
     var loi = nvKiemChatLuong_(src, w, h);
+    meta.hash = nvMaAnh_(src, w, h);
     var k = Math.min(1, 1280 / Math.max(w, h)), cv = document.createElement('canvas');
     cv.width = Math.round(w * k); cv.height = Math.round(h * k);
     var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(src, 0, 0, cv.width, cv.height);
     if (src.close) try { src.close(); } catch (e) { }
     var url = cv.toDataURL('image/jpeg', 0.72);
-    return { url: url, b64: url.split(',')[1], loi: loi };
+    return { url: url, b64: url.split(',')[1], loi: loi, meta: meta };
   });
 }
 
@@ -8563,7 +8615,7 @@ function nvMoNop_(b) {
     '<div class="nv-meo">' + (b.loai === 'vo' ? 'Chụp <b>từng trang vở</b> của buổi này, thẳng, đủ sáng, thấy rõ chữ.' : 'Chụp <b>từng trang bài làm</b>, thấy rõ số câu và lời giải.') +
     ' Tối đa ' + ((nvDuLieu_() || {}).toiDa || 6) + ' ảnh.</div>' +
     '<div class="nv-luoi" id="nvLuoi"></div>' +
-    '<label class="nv-chup"><input type="file" accept="image/*" multiple id="nvTep" hidden>📷 Chụp / chọn ảnh</label>' +
+    '<label class="nv-chup"><input type="file" accept="image/*" capture="environment" id="nvTep" hidden>📷 Chụp ảnh (mỗi lần 1 trang)</label>' +
     '<div id="nvKq"></div><button class="nv-gui" id="nvGui" disabled>Gửi bài</button></div>';
   document.body.appendChild(o);
   $('nvDong').onclick = function () { if (!NV.dang) o.remove(); };
@@ -8578,7 +8630,7 @@ function nvThemAnh_(files) {
     if (!ds.length) { nvVeLuoi_(); return; }
     var f = ds.shift();
     NV.anh.push({ dang: true }); var it = NV.anh[NV.anh.length - 1]; nvVeLuoi_();
-    nvXuLyAnh_(f).then(function (a) { it.dang = false; it.url = a.url; it.b64 = a.b64; it.loi = a.loi; }, function (e) { NV.anh.splice(NV.anh.indexOf(it), 1); toast(e.message); }).then(lam);
+    nvXuLyAnh_(f).then(function (a) { it.dang = false; it.url = a.url; it.b64 = a.b64; it.loi = a.loi; it.meta = a.meta; }, function (e) { NV.anh.splice(NV.anh.indexOf(it), 1); toast(e.message); }).then(lam);
   };
   lam();
 }
@@ -8597,7 +8649,7 @@ function nvGui_() {
   if (NV.dang) return;
   var b = NV.buoi; NV.dang = true; nvVeLuoi_();
   $('nvKq').innerHTML = '<div class="nv-dangcham"><span class="spin"></span> Đang gửi, máy đang xem bài của em…</div>';
-  call('modNopVoTai', [S.token, b.lop, b.ngay, b.loai, NV.anh.map(function (a) { return a.b64; })]).then(function (r) {
+  call('modNopVoTai', [S.token, b.lop, b.ngay, b.loai, NV.anh.map(function (a) { return a.b64; }), NV.anh.map(function (a) { return a.meta || {}; })]).then(function (r) {
     NV.dang = false;
     b.nop = { tt: r.tt, tiLe: r.tiLe, lyDo: r.lyDo, soAnh: NV.anh.length };
     var t = NV_TT[r.tt] || NV_TT.cho;
@@ -8679,13 +8731,16 @@ function nvGvVeCt_() {
     '<div class="nv-mo-h"><button class="nv-nut" id="nvLuuChu">💾 Lưu chữ</button>' + (r.anhBang.length ? '<button class="nv-nut nv-nut-c" id="nvDocLai">🔄 Máy đọc lại từ ảnh</button>' : '') + '</div></details>';
   h += '<div class="nv-thieu"><b>Chưa nộp / phải chụp lại (' + chua.length + '):</b> ' + (chua.length ? chua.map(function (x) { return esc(x.hoTen); }).join(', ') : 'không có') +
     (chua.length ? ' <button class="nv-nut" id="nvChep">📋 Chép danh sách</button>' : '') + '</div>';
+  var nghi = r.hs.filter(function (x) { return x.nop && (x.nop.co || []).some(function (c) { return c.indexOf('ℹ️') !== 0; }); });
+  if (nghi.length) h += '<div class="nv-thieu" style="color:#a61e4d"><b>⚠️ Nghi gian lận (' + nghi.length + '):</b> ' + nghi.map(function (x) { return esc(x.hoTen); }).join(', ') + ' – cô xem kĩ ảnh rồi bấm Đạt hoặc Trả lại.</div>';
   if (cho.length) h += '<div class="nv-thieu nv-cho-n"><b>⏳ Chờ cô duyệt: ' + cho.length + ' bài</b> <button class="nv-nut nv-nut-c" id="nvChamLai">🤖 Máy chấm lại các bài này</button></div>';
   h += '<div class="nv-mo-h" style="margin-top:10px"><button class="nv-nut nv-nut-p" id="nvXoaBuoi">🗑 Xoá buổi này</button></div>';
   h += '</div><div class="nv-gv-luoi">' + r.hs.map(function (x, i) {
     var n = x.nop;
     return '<div class="nv-gv-o ' + (n ? (NV_TT[n.tt] || NV_TT.cho)[2] : 'nv-chua') + '">' +
       (n && n.anh[0] ? '<img src="' + esc(n.anh[0]) + '" data-em="' + i + '" alt="">' + (n.anh.length > 1 ? '<span class="nv-so">' + n.anh.length + ' ảnh</span>' : '') : '<div class="nv-gv-trong">Chưa nộp</div>') +
-      '<div class="nv-gv-ten"><b>' + esc(x.hoTen) + '</b>' + nvChip_(n) + (n && n.lyDo && n.tt !== 'dat' ? '<small>' + esc(n.lyDo) + '</small>' : '') + '</div>' +
+      '<div class="nv-gv-ten"><b>' + esc(x.hoTen) + '</b>' + nvChip_(n) + (n && n.lyDo && n.tt !== 'dat' ? '<small>' + esc(n.lyDo) + '</small>' : '') +
+      (n && n.co && n.co.length ? '<div class="nv-co">' + n.co.map(function (c) { return '<span>' + (c.indexOf('ℹ️') === 0 ? '' : '⚠️ ') + esc(c) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
       (n ? '<div class="nv-gv-nut"><button data-dat="' + i + '"' + (n.tt === 'dat' ? ' disabled' : '') + '>✅ Đạt</button><button data-tra="' + i + '"' + (n.tt === 'khongDat' ? ' disabled' : '') + '>↻ Trả lại</button></div>' : '') +
       '</div>';
   }).join('') + '</div>';

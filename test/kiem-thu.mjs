@@ -314,6 +314,29 @@ const n1 = soLanTai; await goi('gvCapNhatNgay', [tk, 'Lớp TEST']); eq(soLanTai
   eq((await g2('gvNopVoChiTiet', [tkG, lopT, hn, 'vo'])).v.noiDung, 'Chữ cô sửa', 'chữ bảng đã sửa');
   eq((await g2('gvNopVoSuaBang', [tkG, lopT, hn, 'vo', { xoaAnh: 0 }])).v.soAnh, 0, 'cô xoá ảnh bảng');
   eq((await g2('gvNopVoXoaBuoi', [tkG, lopT, hn, 'btvn'])).ok, true, 'cô xoá buổi');
+  { /* chống gian lận + Claude dự phòng */
+    const ok = { la_bai_viet_tay: true, nguoc_hoac_xoay: false, mo_toi_khong_doc_duoc: false, dung_bai: true, ti_le: 90, loi_nhan: 'Tốt', chup_man_hinh: false, nghi_anh_tao: false, khac_net_chu: false };
+    let goiC = 0;
+    const goiAi4 = async (u) => {
+      if (/anthropic/.test(u)) { goiC++; return { status: 200, ok: true, text: async () => JSON.stringify({ content: [{ type: 'text', text: 'Kết quả: ' + JSON.stringify(ok) }] }) }; }
+      return { status: 503, ok: false, text: async () => '{"error":"busy"}' };
+    };
+    const dv4 = taoDichVu({ kho: kho2, gsCode: GS, excel: taoExcel(XLSX), matKhauQuanTri: 'x', khoaAi: 'K', khoaClaude: 'C', goiAi: goiAi4 });
+    const g4 = (fn, args) => dv4.xuLy(JSON.stringify({ fn, args }));
+    await g4('gvNopVoMoBuoi', [tkG, lopT, hn, 'btvn']);
+    const c1 = await g4('modNopVoTai', [tkH, lopT, hn, 'btvn', [anh], [{ may: 'iPhone 15', gio: new Date().toISOString(), hash: '0f0f0f0f0f0f0f0f' }]]);
+    eq([c1.v && c1.v.tt, goiC], ['dat', 1], 'Gemini bận → Claude chấm ' + JSON.stringify(c1).slice(0, 160));
+    const c2 = await g4('modNopVoTai', [tkH, lopT, hn, 'btvn', [anh], [{ may: '', gio: '', hash: '0f0f0f0f0f0f0f0f' }]]);
+    eq(c2.v && c2.v.tt, 'dat', 'ảnh không có thông tin máy chụp: chỉ báo cô, vẫn đạt');
+    const ctC = (await g4('gvNopVoChiTiet', [tkG, lopT, hn, 'btvn'])).v.hs.find(h => h.nop);
+    eq(/máy chụp/.test((ctC.nop.co || []).join()), true, 'cô thấy cờ nghi');
+    ok.chup_man_hinh = true;
+    const c3 = await g4('modNopVoTai', [tkH, lopT, hn, 'btvn', [anh], [{ may: 'iPhone', gio: new Date().toISOString() }]]);
+    eq(c3.v && c3.v.tt, 'cho', 'máy nghi chụp màn hình → chờ cô');
+    const c4 = await g4('modNopVoTai', [tkH, lopT, hn, 'btvn', [anh], [{ may: 'iPhone', gio: '2026-01-01T08:00:00Z' }]]);
+    ok.chup_man_hinh = false;
+    eq(c4.v && c4.v.tt, 'cho', 'ảnh chụp từ lâu → chờ cô');
+  }
   eq((await g2('gvNopVoBuoi', ['GV:gia.abc', lopT])).error, 'Phiên đăng nhập giáo viên hết hạn.', 'chặn token GV giả');
 }
 console.log('supabase:', ok, 'đúng,', fail, 'sai');

@@ -100,6 +100,7 @@ var CAUHINH_MAC_DINH = [
   ['NOP_VO_NGUONG_BTVN', 80, 'AI chấm BTVN đạt khi làm được từ … % số câu'],
   ['NOP_VO_SO_NGAY', 10, 'Học sinh thấy các buổi nộp ảnh trong … ngày gần nhất'],
   ['NOP_VO_SO_ANH', 6, 'Mỗi bài nộp tối đa … ảnh'],
+  ['NOP_VO_GIO_CU', 48, 'Ảnh vở chụp trước quá … giờ (theo thông tin trong ảnh) thì không tự chấm đạt, chờ cô xem'],
   ['NOP_VO_MO_HINH', 'gemini-flash-lite-latest', 'Mô hình Gemini đọc ảnh (cần secret GEMINI_API_KEY; hết lượt thì chờ cô duyệt tay)']
 ];
 
@@ -7189,7 +7190,7 @@ function modLoiNhanDaXem(token, ma) {
    Lớp bật: CauHinh NOP_VO_LOP (khớp đuôi tên lớp như LOP_BO_BTVN_VO; '*' = mọi lớp).
    EXP: khi đồng bộ, bài đạt / chờ cô được thêm vào vở ghi, BTVN của tháng (nvGopHocTap_) nếu Sheet lớp chưa ghi buổi đó. */
 
-var NV_TAB = 'NopVo', NV_HEAD = ['Id', 'MaHS', 'Lop', 'Ngay', 'Loai', 'Anh', 'TrangThai', 'TiLe', 'LyDo', 'NopLuc', 'DuyetLuc', 'NguoiDuyet'];
+var NV_TAB = 'NopVo', NV_HEAD = ['Id', 'MaHS', 'Lop', 'Ngay', 'Loai', 'Anh', 'TrangThai', 'TiLe', 'LyDo', 'NopLuc', 'DuyetLuc', 'NguoiDuyet', 'Co', 'MaAnh'];
 var NV_BANG = 'BangBuoi', NV_BANG_HEAD = ['Lop', 'Ngay', 'Loai', 'Anh', 'NoiDung', 'TaoLuc', 'GV'];
 var NV_LOAI = { vo: 'Vở ghi', btvn: 'BTVN' };
 if (typeof HEADERS !== 'undefined') { HEADERS[NV_TAB] = NV_HEAD; HEADERS[NV_BANG] = NV_BANG_HEAD; }
@@ -7227,7 +7228,8 @@ function nvBuoiTuDong_(r) { return { lop: String(r[0]), ngay: String(r[1]), loai
 function nvNopTuDong_(r) {
   return { id: String(r[0]), ma: String(r[1]), lop: String(r[2]), ngay: String(r[3]), loai: String(r[4]), anh: nvJson_(r[5], []),
     tt: String(r[6] || ''), tiLe: r[7] === '' || r[7] == null ? null : Number(r[7]), lyDo: String(r[8] || ''),
-    nopLuc: String(r[9] || ''), duyetLuc: String(r[10] || ''), nguoiDuyet: String(r[11] || '') };
+    nopLuc: String(r[9] || ''), duyetLuc: String(r[10] || ''), nguoiDuyet: String(r[11] || ''),
+    co: nvJson_(r[12], []), maAnh: nvJson_(r[13], []) };
 }
 
 /** Các lớp đang bật của 1 em. */
@@ -7271,11 +7273,33 @@ function nvKiemNop_(token, lop, ngay, loai) {
     ma: String(hs.ma), hoTen: String(hs.hoTen || ''), lop: b.lop, ngay: ngay, loai: loai,
     noiDung: b.noiDung, anhBang: b.anh, toiDa: nvSo_(cfg, 'NOP_VO_SO_ANH', 6),
     nguong: loai === 'vo' ? nvSo_(cfg, 'NOP_VO_NGUONG_VO', 70) : nvSo_(cfg, 'NOP_VO_NGUONG_BTVN', 80),
-    moHinh: String(cfg.NOP_VO_MO_HINH || 'gemini-flash-lite-latest')
+    moHinh: String(cfg.NOP_VO_MO_HINH || 'gemini-flash-lite-latest'),
+    gioCu: nvSo_(cfg, 'NOP_VO_GIO_CU', 48), anhCu: nvAnhCu_(hs.ma, b.lop, ngay)
   };
 }
 
 /** Ghi bài nộp (thay dòng cũ cùng lớp – ngày – loại). kq = { tt, tiLe, lyDo }. */
+/** Chống gian lận: em khác cùng lớp đã nộp ảnh gần giống hệt (mã ảnh dHash 64 ký tự hex = 256 bit, lệch ≤ 8 bit) trong 21 ngày → tên các em đó. */
+function nvTrungAnh_(ma, lop, hashes) {
+  hashes = (hashes || []).filter(function (h) { return /^[0-9a-f]{64}$/.test(h); });
+  if (!hashes.length) return [];
+  var tu = nvLechNgay_(homNay_(), -21), ten = {};
+  var lech = function (a, b) { var n = 0; for (var i = 0; i < 64; i += 4) { var x = parseInt(a.substr(i, 4), 16) ^ parseInt(b.substr(i, 4), 16); while (x) { n += x & 1; x >>= 1; } } return n; };
+  nvDoc_(NV_TAB).map(nvNopTuDong_).forEach(function (x) {
+    if (x.ma === String(ma) || !lopBang_(x.lop, lop) || x.ngay < tu) return;
+    if (x.maAnh.some(function (h) { return /^[0-9a-f]{64}$/.test(h) && hashes.some(function (k) { return lech(h, k) <= 8; }); })) {
+      var h = timHs_(x.ma); ten[x.ma] = h ? h.hoTen : x.ma;
+    }
+  });
+  return Object.keys(ten).map(function (k) { return ten[k]; });
+}
+/** Ảnh vở đã đạt gần nhất của em (buổi khác) để máy so nét chữ. */
+function nvAnhCu_(ma, lop, ngay) {
+  var ds = nvDoc_(NV_TAB).map(nvNopTuDong_).filter(function (x) { return x.ma === String(ma) && lopBang_(x.lop, lop) && x.ngay !== ngay && x.tt === 'dat' && x.anh.length && !/\.pdf$/i.test(x.anh[0]); })
+    .sort(function (a, b) { return a.ngay < b.ngay ? 1 : -1; });
+  return ds.length ? ds[0].anh[0] : '';
+}
+
 function nvGhiNop_(ma, lop, ngay, loai, anh, kq) {
   var tt = { dat: 1, chuaDat: 1, cho: 1 }[kq && kq.tt] ? kq.tt : 'cho';
   var tiLe = kq && typeof kq.tiLe === 'number' && isFinite(kq.tiLe) ? Math.max(0, Math.min(100, Math.round(kq.tiLe))) : '';
@@ -7285,7 +7309,9 @@ function nvGhiNop_(ma, lop, ngay, loai, anh, kq) {
     var sh = nvTab_(NV_TAB, NV_HEAD), ds = nvDoc_(NV_TAB), dong = -1;
     for (var i = 0; i < ds.length; i++) if (String(ds[i][1]) === String(ma) && lopBang_(ds[i][2], lop) && String(ds[i][3]) === ngay && String(ds[i][4]) === loai) { dong = i + 2; break; }
     var id = dong > 0 ? String(ds[dong - 2][0]) : 'NV' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var hang = [id, String(ma), lop, ngay, loai, JSON.stringify(anh || []), tt, tiLe, String((kq && kq.lyDo) || '').slice(0, 300), gioNay_(), '', ''];
+    var hang = [id, String(ma), lop, ngay, loai, JSON.stringify(anh || []), tt, tiLe, String((kq && kq.lyDo) || '').slice(0, 300), gioNay_(), '', '',
+      kq && kq.co ? JSON.stringify(kq.co.slice(0, 6)) : (dong > 0 ? String(ds[dong - 2][12] || '') : '[]'),
+      kq && kq.maAnh ? JSON.stringify(kq.maAnh.slice(0, 8)) : (dong > 0 ? String(ds[dong - 2][13] || '') : '[]')];
     if (dong > 0) sh.getRange(dong, 1, 1, NV_HEAD.length).setNumberFormat('@').setValues([hang]);
     else sh.getRange(sh.getLastRow() + 1, 1, 1, NV_HEAD.length).setNumberFormat('@').setValues([hang]);
     return { id: id, tt: tt, tiLe: tiLe === '' ? null : tiLe, lyDo: hang[8] };
@@ -7399,7 +7425,7 @@ function gvNopVoChiTiet(token, lop, ngay, loai) {
     lop: x.lop, ngay: ngay, loai: loai, anhBang: b.anh, noiDung: b.noiDung,
     hs: nvHsLop_(x.lop).map(function (h) {
       var y = nop[h.ma];
-      return { ma: h.ma, hoTen: h.hoTen, nop: y ? { id: y.id, tt: y.tt, tiLe: y.tiLe, lyDo: y.lyDo, nopLuc: y.nopLuc, anh: y.anh, nguoiDuyet: y.nguoiDuyet } : null };
+      return { ma: h.ma, hoTen: h.hoTen, nop: y ? { id: y.id, tt: y.tt, tiLe: y.tiLe, lyDo: y.lyDo, nopLuc: y.nopLuc, anh: y.anh, nguoiDuyet: y.nguoiDuyet, co: y.co } : null };
     })
   };
 }
