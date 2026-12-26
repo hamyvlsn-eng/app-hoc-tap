@@ -7319,7 +7319,7 @@ function gvNopVoXoaAnhBang(token, lop, ngay, loai) {
 /** Danh sách học sinh đang học của lớp. */
 function nvHsLop_(lop) {
   return docBang_(TAB.HS).filter(function (r) {
-    if (!r[0] || /nghỉ|gộp/i.test(String(r[5])) || /^TN\d/.test(String(r[0]))) return false;
+    if (!r[0] || /nghỉ|gộp/i.test(String(r[5]))) return false;
     var cac = String(r[7] || r[2]).split(',').map(function (x) { return x.trim(); });
     return cac.some(function (l) { return lopBang_(l, lop); });
   }).map(function (r) { return { ma: String(r[0]), hoTen: String(r[1]) }; })
