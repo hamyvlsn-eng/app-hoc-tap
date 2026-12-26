@@ -2336,6 +2336,16 @@ html.xhm #xhBody .xh-an .rank{opacity:.75}
   html.xhm #xhBody .card:not(.podium):not(.xh-an) > .rank{animation:xhmVao .28s ease-out both;animation-delay:calc(min(var(--k,0),12) * 30ms)}
   @keyframes xhmVao{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 }
+html.xhm .xhm-giai summary{color:var(--primary)}
+html.xhm .xhm-cach{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px 10px}
+html.xhm .xhm-cach h4{margin:12px 0 4px;font-size:14px}
+html.xhm .xhm-cach p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+html.xhm .xhm-cach h4+p{border-top:0}
+html.xhm .xhm-cach p b{flex:0 0 42%;font-weight:700}
+html.xhm .xhm-cach p span{flex:1;text-align:right;color:var(--muted)}
+html.xhm .xhm-cach p.xhm-tru b{color:#dc2626}
+html.xhm .xhm-cach p.xhm-chu{display:block;border-top:1px dashed var(--line);margin-top:6px;color:var(--muted)}
+html.xhm .xhm-cach p b small{display:block;font-weight:500;color:var(--muted);font-size:12px}
 /* mod_zzzzavatar.css */
 /* Avatar & Vàng (tiền tố av-) */
 html.av-mo{overflow:hidden}
@@ -11917,6 +11927,27 @@ if (typeof gvVeNav_ === 'function') {
    Giữ nguyên cấu trúc .podium .pd .pav và .card > .rank để mod_hhdeo.js gắn huy hiệu và bấm tên xem hồ sơ vẫn chạy. CSS: mod_zzzxephang.css */
 var XHM_BAT = true;
 if (XHM_BAT) document.documentElement.classList.add('xhm');
+var XHM_CACH = '<div class="xhm-cach">' +
+  '<h4>🏫 Trên lớp (tính theo tháng, từ Sheet lớp)</h4>' +
+  '<p><b>Có mặt</b><span>+20 EXP / buổi · đi muộn +10</span></p>' +
+  '<p><b>Đi đủ mọi buổi trong tháng</b><span>thưởng +50 (từ 4 buổi, không vắng không phép)</span></p>' +
+  '<p><b>Phát biểu, chat Zoom với cô</b><span>+1 điểm lớp mỗi câu, tối đa 5 điểm / buổi (1 điểm = 5 EXP → tối đa 25 EXP)</span></p>' +
+  '<p><b>Cô cộng điểm lớp</b><span>1 điểm = 5 EXP (bị trừ điểm thì trừ EXP)</span></p>' +
+  '<p><b>Quiz trên lớp</b><span>điểm × 2 (10 điểm → +20)</span></p>' +
+  '<h4>📒 Vở ghi & bài tập về nhà</h4>' +
+  '<p><b>Vở ghi đầy đủ</b><span>+10 / buổi · sạch, chữ đẹp +15 · nộp muộn chỉ +3</span></p>' +
+  '<p><b>Bài tập về nhà</b><span>% làm được × 0,3 (100% → +30 / bài)</span></p>' +
+  '<p><b>Bài nào cũng từ 80%</b><span>thưởng tháng +50 (từ 2 bài trở lên)</span></p>' +
+  '<p><b>Nộp vở / BTVN qua app đúng hạn</b><small>(lớp nộp bằng ảnh)</small><span>+2 điểm lớp (trước 23h59 ngày học) · không nộp tới buổi sau −2</span></p>' +
+  '<h4>📝 Kiểm tra</h4>' +
+  '<p><b>Kiểm tra 15 phút</b><span>phần điểm trên 7 × 5 (10 điểm → +15)</span></p>' +
+  '<p><b>Kiểm tra 50 phút</b><span>phần điểm trên 7 × 10 (10 điểm → +30)</span></p>' +
+  '<h4>🎯 Luyện đề trong app</h4>' +
+  '<p><b>Mỗi câu đúng</b><span>+2 EXP · tối đa 30 EXP / ngày (làm tiếp vẫn được, không cộng thêm)</span></p>' +
+  '<p><b>Đang Tà tu</b><span>EXP luyện đề nhân đôi</span></p>' +
+  '<p><b>Thách đấu bạn</b><span>thắng +25 · hoà mỗi bạn một nửa · trận đầu với bạn mới cả 2 +10</span></p>' +
+  '<p class="xhm-tru"><b>Không được EXP</b><span>trả lời dưới 2 giây · rời bài giữa chừng (lần đầu nhắc, sau đó bị trừ)</span></p>' +
+  '<p class="xhm-chu">Bảng <b>Tuần</b> chỉ tính EXP luyện đề. Bảng <b>Tháng</b> và <b>Tổng</b> tính tất cả các mục trên.</p></div>';
 function xhmTen_(t) { return String(t || '').trim().split(/\s+/).slice(-2).join(' '); }
 function xhmVe_(d) {
   if (!XHM_BAT) return;
@@ -11931,7 +11962,12 @@ function xhmVe_(d) {
     '<div class="sp"><small>Vị trí của em ' + pv + '</small><b>' + (h ? b.diemToi : 0) + ' <span>' + dv + '</span></b></div></div>' +
     '<div class="xhm-h2">' + dong2 + '</div></section>');
   var g = $('xhGiai');
-  if (g && !g.dataset.xhm) { g.dataset.xhm = '1'; g.innerHTML = '<details class="xhm-giai"><summary>ⓘ Bảng này tính thế nào?</summary><div>' + g.innerHTML + '</div></details>'; }
+  if (g && g.dataset.xhm !== d.loai) {
+    var goc = g.dataset.xhmGoc && g.dataset.xhm === d.loai ? g.dataset.xhmGoc : g.innerHTML;
+    if (g.querySelector('.xhm-giai')) goc = g.querySelector('.xhm-giai .xhm-goc').innerHTML;
+    g.dataset.xhm = d.loai;
+    g.innerHTML = '<details class="xhm-giai"><summary>ⓘ Bảng này tính thế nào? Cách được cộng EXP</summary><div class="xhm-goc">' + goc + '</div>' + XHM_CACH + '</details>';
+  }
   var bx = $('xhBody'); if (!bx) return;
   var cuoi = bx.querySelector('.card.rank.me');
   if (cuoi && top.some(function (t) { return t.laToi; })) cuoi.style.display = 'none';
