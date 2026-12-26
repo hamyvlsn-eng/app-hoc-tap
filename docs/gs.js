@@ -188,6 +188,18 @@ function soHoacNull_(v) {
   return Number(s);
 }
 
+/**
+ * Ô điểm gõ "9.1" bị Google hiểu là ngày 9/1, đọc ra số thứ tự ngày (vd 46031). Ngày = phần nguyên, tháng = phần lẻ.
+ * Tháng 1–9 có thể là ",m" hoặc ",0m": lấy ",0m" khi nhận xét ghi đúng như vậy. Không ra điểm 0–10 thì giữ nguyên.
+ */
+function diemTuNgay_(raw, nx) {
+  if (!/^4[5-8]\d{3}$/.test(raw)) return raw;
+  var t = new Date(Date.UTC(1899, 11, 30) + Number(raw) * 86400000), d = t.getUTCDate(), m = t.getUTCMonth() + 1;
+  var coLe0 = m < 10 && new RegExp('(^|[^0-9.,])' + d + '[.,]0' + m + '(?![0-9])').test(String(nx || ''));
+  var x = d + m / (m < 10 && !coLe0 ? 10 : 100);
+  return x <= 10 ? String(x) : raw;
+}
+
 /** "T11_2026" -> "2026-11"; tab khác -> null. */
 function thangTuTenTab_(name) {
   var m = /^T(\d{1,2})_(\d{4})$/i.exec(String(name).trim());
@@ -323,6 +335,15 @@ function docTabThang_(values, thang) {
         else if (e.k === 'lai') { k.lai = soHoacNull_(raw); k.laiRaw = raw; }
         else if (e.k === 'nxLai') k.nxLai = raw;
       }
+    });
+    /* Điểm bị Google đổi thành ngày: đổi ngược lại, dùng nhận xét để phân biệt 7,8 và 7,08 */
+    hs.quiz.forEach(function (q) { q.raw = diemTuNgay_(q.raw, ''); q.d = soHoacNull_(q.raw); });
+    ['kt15', 'kt50'].forEach(function (f) {
+      Object.keys(hs[f]).forEach(function (n) {
+        var k = hs[f][n];
+        if (k.raw) { k.raw = diemTuNgay_(k.raw, k.nx); k.d = soHoacNull_(k.raw); }
+        if (k.laiRaw) { k.laiRaw = diemTuNgay_(k.laiRaw, k.nxLai || k.nx); k.lai = soHoacNull_(k.laiRaw); }
+      });
     });
     ['btvn', 'kt15', 'kt50'].forEach(function (f) {
       hs[f] = Object.keys(hs[f]).map(function (n) { return hs[f][n]; })
