@@ -4236,8 +4236,11 @@ var TD_MAU = [
   ['KT_GIOI', 'Kiểm tra giỏi', '🏆', 3, 8, true, 'KT 15p/50p (lấy điểm cao hơn nếu có kiểm tra lại) ≥ ngưỡng'],
   ['KT_KHA', 'Kiểm tra khá', '🎯', 1, 6.5, true, 'KT ≥ ngưỡng này nhưng dưới ngưỡng Kiểm tra giỏi'],
   ['LUYEN_TOT', 'Luyện đề tốt', '📝', 1, 70, true, 'Mỗi lượt luyện đề đúng ≥ ngưỡng %, không nộp quá nhanh; tối đa TUDONG_LUYEN_TOI_DA_NGAY lượt/ngày'],
-  ['CHUOI_7', 'Giữ chuỗi 7 ngày', '🔥', 3, 7, true, 'Mỗi lần chuỗi ngày luyện đề chạm bội số của ngưỡng (7, 14, 21…)']
+  ['CHUOI_7', 'Giữ chuỗi 7 ngày', '🔥', 3, 7, true, 'Mỗi lần chuỗi ngày luyện đề chạm bội số của ngưỡng (7, 14, 21…)'],
+  ['NV_DUNGHAN', 'Nộp vở / BTVN đúng hạn', '📸', 2, '', true, 'Lớp nộp vở bằng ảnh: nộp lần đầu trước 23h59 ngày học, bài được đạt hoặc đang chờ cô'],
+  ['NV_KHONGNOP', 'Không nộp vở / BTVN', '🚫', -2, '', true, 'Lớp nộp vở bằng ảnh: tới buổi học sau vẫn chưa nộp (hoặc bị trả lại chưa nộp lại)']
 ];
+var TD_TU_GO_KHAC = ['NV_DUNGHAN', 'NV_KHONGNOP'];   /* quy tắc tự gỡ được ngoài Sheet lớp (bài bị trả lại, nộp bù) */
 
 var TD_TU_SHEET = ['DD_COMAT', 'DD_MUON', 'DD_VANG', 'BTVN_TOT', 'BTVN_DAT', 'BTVN_CHUA', 'VO_SACHDEP', 'VO_DAYDU', 'VO_THIEU',
   'QUIZ_GIOI', 'QUIZ_KHA', 'KT_GIOI', 'KT_KHA'];
@@ -4254,6 +4257,12 @@ function tdDamBaoTab_() {
     sh.getRange(1, 1, 1, TD_HEAD.length).setValues([TD_HEAD]);
     try { sh.setFrozenRows(1); } catch (e) { }
     sh.getRange(2, 1, TD_MAU.length, TD_HEAD.length).setValues(TD_MAU);
+  } else {
+    /* quy tắc mới thêm sau này: bổ sung vào tab đã có, không đụng dòng cô đã sửa */
+    var qs = ss.getSheetByName('QuyTacDiem'), co = {};
+    if (qs.getLastRow() >= 2) qs.getRange(2, 1, qs.getLastRow() - 1, 1).getValues().forEach(function (r) { co[String(r[0])] = 1; });
+    var thieu = TD_MAU.filter(function (r) { return !co[r[0]]; });
+    if (thieu.length) qs.getRange(qs.getLastRow() + 1, 1, thieu.length, TD_HEAD.length).setValues(thieu);
   }
   ['LoaiDiem', 'DiemLop'].forEach(function (t) {
     if (ss.getSheetByName(t)) return;
@@ -4336,6 +4345,7 @@ function tdSuKienThang_(ma, lop, thang, ct, qt) {
     them(q, 'dd' + d.n, 'Buổi ' + d.n + (ngay ? ' (' + ngay.slice(8) + '/' + ngay.slice(5, 7) + ')' : ' ' + nhan), ngay);
   });
   (ct.vo || []).forEach(function (d) {
+    if (d.n === 'app') return;   /* nộp ảnh trong app: tính bằng NV_DUNGHAN / NV_KHONGNOP */
     var v = chuanTieuDe_(d.v), ngay = tdNgayBuoi_(thang, d.ngay), q = '';
     if (v.indexOf('THIEU') >= 0 || v.indexOf('CHUA NOP') >= 0) q = 'VO_THIEU';
     else if (v.indexOf('SACH') >= 0) q = 'VO_SACHDEP';
@@ -4343,6 +4353,7 @@ function tdSuKienThang_(ma, lop, thang, ct, qt) {
     them(q, 'vo' + d.n, 'Vở buổi ' + d.n + ' ' + nhan, ngay);
   });
   (ct.btvn || []).forEach(function (b) {
+    if (/^app/.test(String(b.n))) return;
     var p = tdSo_(b.pt);
     if (p == null) return;
     them(tdBac_(qt, p, 'BTVN_TOT', 80, 'BTVN_DAT', 50, 'BTVN_CHUA'), 'bt' + b.n, 'BTVN bài ' + b.n + ' ' + nhan + ': ' + p + '%',
@@ -4475,6 +4486,9 @@ function tdApDung_(hocTap, lopMoi, chiMa) {
     tdSuKienLuyen_(ma, lopCua[ma], luot[ma], qt, giayMin, toiDa).forEach(function (sk) { if (tdTinh_(sk, qt, tuNgay)) can.push(sk); });
   });
 
+  if (typeof nvSuKienDiem_ === 'function') {
+    nvSuKienDiem_(chiMa).forEach(function (sk) { if (!dangHoc[sk.ma] || !tdTinh_(sk, qt, tuNgay)) return; khoaSheet[sk.khoa] = 1; can.push(sk); });
+  }
   var cu = tdDongCu_(), daCo = {}, tuGo = {}, sh = SpreadsheetApp.getActive().getSheetByName('DiemLop');
   cu.forEach(function (c) {
     if (!c.tuGo) { daCo[c.khoa] = 1; delete tuGo[c.khoa]; }
@@ -4500,11 +4514,13 @@ function tdApDung_(hocTap, lopMoi, chiMa) {
   });
   /* Tự gỡ: dòng còn hiệu lực của quy tắc Sheet đang bật, thuộc lớp vừa đọc, mà sự kiện không còn nữa */
   var go = 0;
-  if (!chiMa) {
-    var lopOk = (lopMoi || []).map(boDau_);
+  var lopOk = (lopMoi || []).map(boDau_);
+  {
     cu.forEach(function (c) {
-      if (c.xoa || khoaSheet[c.khoa] || TD_TU_SHEET.indexOf(c.quyTac) < 0 || !(qt[c.quyTac] && qt[c.quyTac].bat)) return;
-      if (lopOk.indexOf(boDau_(c.lop)) < 0) return;
+      if (c.xoa || khoaSheet[c.khoa] || !(qt[c.quyTac] && qt[c.quyTac].bat)) return;
+      var khac = TD_TU_GO_KHAC.indexOf(c.quyTac) >= 0;
+      if (khac) { if (chiMa && c.khoa.split('|')[1] !== chiMa) return; }
+      else if (chiMa || TD_TU_SHEET.indexOf(c.quyTac) < 0 || lopOk.indexOf(boDau_(c.lop)) < 0) return;
       sh.getRange(c.hang, 10).setValues([['tự gỡ ' + gio]]);
       lopDoi[c.lop] = 1;
       go++;
@@ -7190,7 +7206,7 @@ function modLoiNhanDaXem(token, ma) {
    Lớp bật: CauHinh NOP_VO_LOP (khớp đuôi tên lớp như LOP_BO_BTVN_VO; '*' = mọi lớp).
    EXP: khi đồng bộ, bài đạt / chờ cô được thêm vào vở ghi, BTVN của tháng (nvGopHocTap_) nếu Sheet lớp chưa ghi buổi đó. */
 
-var NV_TAB = 'NopVo', NV_HEAD = ['Id', 'MaHS', 'Lop', 'Ngay', 'Loai', 'Anh', 'TrangThai', 'TiLe', 'LyDo', 'NopLuc', 'DuyetLuc', 'NguoiDuyet', 'Co', 'MaAnh'];
+var NV_TAB = 'NopVo', NV_HEAD = ['Id', 'MaHS', 'Lop', 'Ngay', 'Loai', 'Anh', 'TrangThai', 'TiLe', 'LyDo', 'NopLuc', 'DuyetLuc', 'NguoiDuyet', 'Co', 'MaAnh', 'NopDau'];
 var NV_BANG = 'BangBuoi', NV_BANG_HEAD = ['Lop', 'Ngay', 'Loai', 'Anh', 'NoiDung', 'TaoLuc', 'GV'];
 var NV_LOAI = { vo: 'Vở ghi', btvn: 'BTVN' };
 if (typeof HEADERS !== 'undefined') { HEADERS[NV_TAB] = NV_HEAD; HEADERS[NV_BANG] = NV_BANG_HEAD; }
@@ -7229,7 +7245,7 @@ function nvNopTuDong_(r) {
   return { id: String(r[0]), ma: String(r[1]), lop: String(r[2]), ngay: String(r[3]), loai: String(r[4]), anh: nvJson_(r[5], []),
     tt: String(r[6] || ''), tiLe: r[7] === '' || r[7] == null ? null : Number(r[7]), lyDo: String(r[8] || ''),
     nopLuc: String(r[9] || ''), duyetLuc: String(r[10] || ''), nguoiDuyet: String(r[11] || ''),
-    co: nvJson_(r[12], []), maAnh: nvJson_(r[13], []) };
+    co: nvJson_(r[12], []), maAnh: nvJson_(r[13], []), nopDau: String(r[14] || r[9] || '') };
 }
 
 /** Các lớp đang bật của 1 em. */
@@ -7311,10 +7327,12 @@ function nvGhiNop_(ma, lop, ngay, loai, anh, kq) {
     var id = dong > 0 ? String(ds[dong - 2][0]) : 'NV' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     var hang = [id, String(ma), lop, ngay, loai, JSON.stringify(anh || []), tt, tiLe, String((kq && kq.lyDo) || '').slice(0, 300), gioNay_(), '', '',
       kq && kq.co ? JSON.stringify(kq.co.slice(0, 6)) : (dong > 0 ? String(ds[dong - 2][12] || '') : '[]'),
-      kq && kq.maAnh ? JSON.stringify(kq.maAnh.slice(0, 8)) : (dong > 0 ? String(ds[dong - 2][13] || '') : '[]')];
+      kq && kq.maAnh ? JSON.stringify(kq.maAnh.slice(0, 8)) : (dong > 0 ? String(ds[dong - 2][13] || '') : '[]'),
+      dong > 0 && (ds[dong - 2][14] || ds[dong - 2][9]) ? String(ds[dong - 2][14] || ds[dong - 2][9]) : gioNay_()];
     if (dong > 0) sh.getRange(dong, 1, 1, NV_HEAD.length).setNumberFormat('@').setValues([hang]);
     else sh.getRange(sh.getLastRow() + 1, 1, 1, NV_HEAD.length).setNumberFormat('@').setValues([hang]);
-    return { id: id, tt: tt, tiLe: tiLe === '' ? null : tiLe, lyDo: hang[8] };
+    if (typeof tdSauNopBai_ === 'function') tdSauNopBai_(String(ma));   /* cộng / gỡ điểm lớp nộp vở */
+    return { id: id, tt: tt, tiLe: tiLe === '' ? null : tiLe, lyDo: hang[8], muon: String(hang[14]) > ngay + ' 23:59:59' };
   } finally { lock.releaseLock(); }
 }
 
@@ -7442,10 +7460,45 @@ function gvNopVoDuyet(token, id, tt, lyDo) {
       ddLopCuaGv_(a, String(ds[i][2]));
       var ly = tt === 'dat' ? '' : String(lyDo || 'Cô chưa nhận bài này, em chụp lại nhé.').slice(0, 300);
       sh.getRange(i + 2, 7, 1, 6).setNumberFormat('@').setValues([[tt, ds[i][7], ly, ds[i][9], gioNay_(), a.ten]]);
+      if (typeof tdSauNopBai_ === 'function') tdSauNopBai_(String(ds[i][1]));
       return { id: String(id), tt: tt };
     }
     throw new Error('Không thấy bài nộp.');
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- Điểm lớp: đúng hạn +2, không nộp −2 (quy tắc NV_DUNGHAN / NV_KHONGNOP ở ModTuDong) ---------- */
+
+/** Thuần: sự kiện điểm từ buổi + bài nộp. buoi: [{lop, ngay, loai}], nop: [{ma, lop, ngay, loai, tt, nopDau}], hsLop: {lop: [{ma}]}, homNay. */
+function nvSuKienTuDuLieu_(buoi, nop, hsLop, homNay) {
+  var out = [], theoLop = {};
+  buoi.forEach(function (b) { (theoLop[nvGon_(b.lop)] = theoLop[nvGon_(b.lop)] || []).push(b.ngay); });
+  var bai = {};
+  nop.forEach(function (x) { bai[x.ma + '|' + nvGon_(x.lop) + '|' + x.ngay + '|' + x.loai] = x; });
+  buoi.forEach(function (b) {
+    var k = nvGon_(b.lop), sau = (theoLop[k] || []).filter(function (n) { return n > b.ngay; }).sort()[0] || '';
+    var nhan = (b.loai === 'vo' ? 'Vở ghi ' : 'BTVN ') + Number(b.ngay.slice(8)) + '/' + Number(b.ngay.slice(5, 7));
+    (hsLop[k] || []).forEach(function (h) {
+      var x = bai[h.ma + '|' + k + '|' + b.ngay + '|' + b.loai], co = x && (x.tt === 'dat' || x.tt === 'cho');
+      var phan = b.loai + b.ngay + '@' + tdKhoaLop_(b.lop);
+      if (co && x.nopDau && x.nopDau <= b.ngay + ' 23:59:59')
+        out.push({ khoa: 'NV_DUNGHAN|' + h.ma + '|' + b.ngay.slice(0, 7) + '|' + phan, quyTac: 'NV_DUNGHAN', ma: h.ma, lop: b.lop, ngay: b.ngay, ghiChu: nhan + ' nộp đúng hạn' });
+      if (!(co && x.nopDau && x.nopDau.slice(0, 10) < sau) && sau && sau <= homNay)
+        out.push({ khoa: 'NV_KHONGNOP|' + h.ma + '|' + b.ngay.slice(0, 7) + '|' + phan, quyTac: 'NV_KHONGNOP', ma: h.ma, lop: b.lop, ngay: sau, ghiChu: nhan + ' chưa nộp tới buổi sau' });
+    });
+  });
+  return out;
+}
+/** Sự kiện điểm nộp vở của các lớp đang bật (chiMa: chỉ 1 em). */
+function nvSuKienDiem_(chiMa) {
+  var cfg = nvCfg_();
+  if (!String(cfg.NOP_VO_LOP || '').trim()) return [];
+  var buoi = nvDoc_(NV_BANG).map(nvBuoiTuDong_).filter(function (b) { return nvBat_(b.lop, cfg); });
+  if (!buoi.length) return [];
+  var hsLop = {};
+  buoi.forEach(function (b) { var k = nvGon_(b.lop); if (!hsLop[k]) hsLop[k] = nvHsLop_(b.lop).filter(function (h) { return !chiMa || h.ma === chiMa; }); });
+  var nop = nvDoc_(NV_TAB).map(nvNopTuDong_).filter(function (x) { return !chiMa || x.ma === chiMa; });
+  return nvSuKienTuDuLieu_(buoi, nop, hsLop, homNay_());
 }
 
 /* ---------- Gộp vào dữ liệu học tập (EXP) khi đồng bộ ---------- */

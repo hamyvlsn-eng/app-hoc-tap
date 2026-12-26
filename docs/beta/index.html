@@ -1596,6 +1596,10 @@ img.ev-anh{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contai
 .nv-chu summary { cursor: pointer; font-weight: 700; }
 .nv-co{display:flex;flex-direction:column;gap:3px;margin-top:2px}
 .nv-co span{font-size:11.5px;font-weight:700;color:#a61e4d;background:#fff0f6;border-radius:6px;padding:3px 6px;line-height:1.3}
+.nv-han{color:#a46a00 !important;font-weight:700}
+.nv-han.nv-tre{color:#c92a2a !important}
+.nv-muon{font-weight:700;color:#c92a2a}
+.nv-muon.nv-ok{color:#2b8a3e}
 /* mod_phimtat.css */
 .pt-goiy{display:none;text-align:center;font-size:12.5px;color:var(--muted,#64748b);margin:4px 0 0}
 .pt-goiy b{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--line,#dfe7e4);border-bottom-width:2px;border-radius:5px;background:var(--card,#fff);color:var(--ink);font-size:11.5px}
@@ -8593,7 +8597,8 @@ function nvVeThe_() {
   if (!ds.length) h += '<p class="nv-trong">Chưa có buổi nào cô mở để nộp ảnh.</p>';
   else h += '<div class="nv-ds">' + ds.map(function (b, i) {
     var xong = b.nop && b.nop.tt === 'dat' && b.nop.coDuyet;
-    return '<div class="nv-dong"><div class="nv-dong-t"><b>' + NV_TEN[b.loai] + ' · ' + nvNgayNgan_(b.ngay) + '</b><small>' + esc(b.lop) + '</small>' +
+    var han = !b.nop && b.ngay === nvHomNay_() ? '<small class="nv-han">⏰ Hạn 23h59 hôm nay – nộp đúng hạn +2 điểm</small>' : (!b.nop && b.ngay < nvHomNay_() ? '<small class="nv-han nv-tre">Đã quá hạn – nộp ngay kẻo bị −2 ở buổi sau</small>' : '');
+    return '<div class="nv-dong"><div class="nv-dong-t"><b>' + NV_TEN[b.loai] + ' · ' + nvNgayNgan_(b.ngay) + '</b><small>' + esc(b.lop) + '</small>' + han +
       (b.nop && b.nop.lyDo && b.nop.tt !== 'dat' ? '<em>' + esc(b.nop.lyDo) + '</em>' : '') + '</div>' + nvChip_(b.nop) +
       (xong ? '' : '<button class="nv-nut' + (b.nop && b.nop.tt === 'dat' ? ' nv-nut-p' : '') + '" data-nv="' + i + '">' + (b.nop ? '✏️ Sửa bài' : 'Nộp') + '</button>') + '</div>';
   }).join('') + '</div>';
@@ -8653,7 +8658,9 @@ function nvGui_() {
     NV.dang = false;
     b.nop = { tt: r.tt, tiLe: r.tiLe, lyDo: r.lyDo, soAnh: NV.anh.length };
     var t = NV_TT[r.tt] || NV_TT.cho;
-    $('nvKq').innerHTML = '<div class="nv-kq ' + t[2] + '"><b>' + t[0] + ' ' + (r.tt === 'dat' ? 'Đạt rồi!' : r.tt === 'cho' ? 'Đã nộp – chờ cô xem' : 'Chưa đạt') + '</b><p>' + esc(r.lyDo || '') + '</p></div>';
+    $('nvKq').innerHTML = '<div class="nv-kq ' + t[2] + '"><b>' + t[0] + ' ' + (r.tt === 'dat' ? 'Đạt rồi!' : r.tt === 'cho' ? 'Đã nộp – chờ cô xem' : 'Chưa đạt') + '</b><p>' + esc(r.lyDo || '') + '</p>' +
+      (r.muon && r.tt !== 'chuaDat' ? '<p class="nv-muon">⏰ Em nộp sau 23h59 ngày học nên không được cộng điểm đúng hạn. Lần sau nộp sớm hơn nhé!</p>' : (r.tt !== 'chuaDat' ? '<p class="nv-muon nv-ok">🎉 Nộp đúng hạn: +2 điểm lớp</p>' : '')) + '</div>';
+    if (r.muon && window.toast) toast('⏰ Nộp muộn – không được cộng điểm');
     if (r.tt === 'chuaDat') { NV.anh = []; nvVeLuoi_(); }
     else { $('nvGui').textContent = 'Xong'; $('nvGui').disabled = false; $('nvGui').onclick = function () { $('nvPhu').remove(); }; $('nvTep').parentNode.style.display = 'none'; Array.prototype.forEach.call(document.querySelectorAll('.nv-o-x'), function (x) { x.remove(); }); }
     if (r.tt === 'dat' && window.confetti) try { confetti(); } catch (e) { }
