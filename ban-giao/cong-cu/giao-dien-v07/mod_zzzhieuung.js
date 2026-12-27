@@ -49,3 +49,20 @@ onHook('sau_ve', function () { huDoiTab_(); huDoiCau_(); });
     return r;
   };
 })();
+
+/* Bấm dồn vào tab đang mở: không vẽ lại cả trang (vẽ lại liên tục làm giật màn), chỉ cuộn lên đầu.
+   Bấm lại sau vài giây thì vẫn vẽ lại như cũ để lấy số mới. */
+var HU_BAM = { k: '', luc: 0 };
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest && e.target.closest('#nav button[data-tab], #nav button[data-gv]');
+  if (!b) return;
+  var app = document.getElementById('app'), t = b.dataset.tab, g = b.dataset.gv;
+  if (g === 'them' || g === 'thoat') return;
+  var k = t ? 'hs:' + t : 'gv:' + g, bay = Date.now();
+  var dangO = app && (t ? app.dataset.v === t : /^gv/.test(app.dataset.v || '') && window.GVS && GVS.tab === g);
+  var don = HU_BAM.k === k && bay - HU_BAM.luc < 2500;
+  HU_BAM.k = k; HU_BAM.luc = bay;
+  if (!dangO || !don) return;
+  e.stopPropagation(); e.preventDefault();
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+}, true);

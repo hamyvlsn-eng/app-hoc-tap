@@ -2280,6 +2280,8 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
   .gv-bk,.kn-ov,.kd-sua-ov,.nv-phu,.tb-hop,.gv-bk>*,.kn-ov>*,.kd-sua-ov>*,.nv-phu>*,.tb-hop>*,.toast,.hu-vao,.hu-pop,.q-opt.on,.de-ds1 [data-v].on,.ds .tf .on,.hu-ghep,.hu-cau-sau>*,.hu-cau-truoc>*,.hu-lac,.kqhero{animation:none}
   .de-gi,.de-gi.sel{transition:none;transform:none}
 }
+/* bấm dồn trên thanh mục: không bôi đen chữ, không phóng to do chạm đúp */
+#nav button{-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* mod_zzzthoat.css */
 /* Nút Đăng xuất cuối menu dọc: chỉ hiện ở máy tính (menu bên trái) */
 #nav .nav-thoat{display:none}
@@ -11936,6 +11938,23 @@ onHook('sau_ve', function () { huDoiTab_(); huDoiCau_(); });
     return r;
   };
 })();
+
+/* Bấm dồn vào tab đang mở: không vẽ lại cả trang (vẽ lại liên tục làm giật màn), chỉ cuộn lên đầu.
+   Bấm lại sau vài giây thì vẫn vẽ lại như cũ để lấy số mới. */
+var HU_BAM = { k: '', luc: 0 };
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest && e.target.closest('#nav button[data-tab], #nav button[data-gv]');
+  if (!b) return;
+  var app = document.getElementById('app'), t = b.dataset.tab, g = b.dataset.gv;
+  if (g === 'them' || g === 'thoat') return;
+  var k = t ? 'hs:' + t : 'gv:' + g, bay = Date.now();
+  var dangO = app && (t ? app.dataset.v === t : /^gv/.test(app.dataset.v || '') && window.GVS && GVS.tab === g);
+  var don = HU_BAM.k === k && bay - HU_BAM.luc < 2500;
+  HU_BAM.k = k; HU_BAM.luc = bay;
+  if (!dangO || !don) return;
+  e.stopPropagation(); e.preventDefault();
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+}, true);
 /* ===== Nút Đăng xuất ở cuối menu dọc bên trái (máy tính, giao diện mới) – cả học sinh và giáo viên ===== */
 function thoatGan_() {
   var nav = document.getElementById('nav');

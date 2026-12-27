@@ -34,3 +34,5 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
   .gv-bk,.kn-ov,.kd-sua-ov,.nv-phu,.tb-hop,.gv-bk>*,.kn-ov>*,.kd-sua-ov>*,.nv-phu>*,.tb-hop>*,.toast,.hu-vao,.hu-pop,.q-opt.on,.de-ds1 [data-v].on,.ds .tf .on,.hu-ghep,.hu-cau-sau>*,.hu-cau-truoc>*,.hu-lac,.kqhero{animation:none}
   .de-gi,.de-gi.sel{transition:none;transform:none}
 }
+/* bấm dồn trên thanh mục: không bôi đen chữ, không phóng to do chạm đúp */
+#nav button{-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
