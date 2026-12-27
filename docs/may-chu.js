@@ -1190,6 +1190,7 @@ const HAM_AV = /^modAv(Xem|Mua|Luu|Nhieu)$/;
 /* mã món: [loại, độ hiếm (t thường, h hiếm, w đồ tuần, k khoá: không bán, chỉ mở bằng thành tựu/quà), giá] */
 const AV_DO = {
   muLen: ['mu', 't', 60], luoiTrai: ['mu', 't', 70], noHong: ['mu', 't', 80], muCoi: ['mu', 't', 90], taiTho: ['mu', 'h', 350], muPhuThuy: ['mu', 'h', 450], vuongMien: ['mu', 'k', 0], muNoel: ['mu', 'w', 400],
+  muCaoBoi: ['mu', 't', 120], muThamTu: ['mu', 't', 140], muHiepSi: ['mu', 'h', 500], trumCam: ['mu', 't', 160], trumDau: ['mu', 't', 160], trumHeo: ['mu', 'h', 350], trumEch: ['mu', 'h', 350], trumVoi: ['mu', 'h', 400], kinhLup: ['tay', 't', 90], mayAnh: ['tay', 't', 130], dayThung: ['tay', 't', 100], khienSao: ['tay', 'h', 300], noBuom: ['co', 't', 60], khanYem: ['co', 't', 80], khoacNgan: ['co', 't', 150],
   kinhTron: ['kinh', 't', 60], kinhRam: ['kinh', 't', 100], kinhTim: ['kinh', 'h', 300], kinhSao: ['kinh', 'w', 350],
   kinhBauDuc: ['kinh', 't', 90], kinhTrang: ['kinh', 't', 120], kinhLucGiac: ['kinh', 't', 130], kinhTronTim: ['kinh', 't', 130], kinhPhiCong: ['kinh', 't', 140], kinhVuong: ['kinh', 't', 150],
   kinhMeoHong: ['kinh', 'h', 320], kinhMeoBao: ['kinh', 'h', 320], kinhTheThao: ['kinh', 'h', 450],
@@ -1198,7 +1199,7 @@ const AV_DO = {
   lapLanh: ['hu', 't', 150], timBay: ['hu', 't', 180], notNhac: ['hu', 'k', 0], lua: ['hu', 'h', 900], phaoHoa: ['hu', 'w', 500],
   nTron: ['nen', 't', 0], nSan: ['nen', 'k', 0], nLop: ['nen', 't', 100], nBien: ['nen', 't', 120], nDem: ['nen', 'h', 350], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400]
 };
-const AV_MAX = { mu: 1, kinh: 1, canh: 1, hu: 2, tay: 6 };
+const AV_MAX = { mu: 1, kinh: 1, co: 1, canh: 1, hu: 2, tay: 6 };
 const AV_TUAN = Object.keys(AV_DO).filter(i => AV_DO[i][1] === 'w');
 
 /* đồ bán trong tuần chứa ngày d (thứ Hai → Chủ nhật): tới hết 10/1/2027 bán cả bộ năm mới, sau đó mỗi tuần 3 món xoay vòng */
