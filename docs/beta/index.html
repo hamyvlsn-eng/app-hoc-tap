@@ -13483,12 +13483,14 @@ function gtBuoc_(g, dt) {
     a.p += dt / 0.6;
     if (a.p < 1) return true;
     if (a.truot) return false;
-    if (q) { q.mau--; q.rung = 0.25; if (q.loai <= 5) g.am = q.mau <= 0 ? 'chet' : (g.am || 'trung'); if (q.mau <= 0) { g.quai.splice(g.quai.indexOf(q), 1); g.chet.push({ x: q.x, loai: q.loai, t: 0.8 }); g.ha++; g.xp += GT_QUAI[q.loai].xp; g.bao.push('+' + GT_QUAI[q.loai].xp + ' XP'); } }
+    if (q) { q.mau--; q.rung = 0.25; if (q.mau <= 0) { g.quai.splice(g.quai.indexOf(q), 1); g.chet.push({ x: q.x, loai: q.loai, t: 0.8 }); g.ha++; g.xp += GT_QUAI[q.loai].xp; g.bao.push('+' + GT_QUAI[q.loai].xp + ' XP'); } }
     return false;
   });
   g.chet = g.chet.filter(function (q) { q.t -= dt; return q.t > 0; });
   g.quai = g.quai.filter(function (q) {
     q.x -= dt / GT_DI; q.rung = Math.max(0, q.rung - dt);
+    /* slime bật nhảy (cùng nhịp với hình): kêu 1 tiếng, nhiều con thì cách nhau ít nhất 0,7 giây */
+    if (q.loai <= 5 && q.x >= 0.14 && Math.floor(g.t * 1.25 + q.id * 0.5) !== Math.floor((g.t - dt) * 1.25 + q.id * 0.5) && !(g.t - g.keuLuc < 0.7)) { g.am = 'nhay'; g.keuLuc = g.t; }
     if (q.x > 0) return true;
     g.tim--; g.no = 1; return false;
   });
@@ -13557,7 +13559,7 @@ function gtVe_(c, g, chop) {
   g.chet.forEach(function (q) { c.globalAlpha = Math.min(1, q.t * 2); gtQuai_(c, 'q' + q.loai + '_chet', gtQuaiX_(q), 312, 1); c.globalAlpha = 1; });
   /* quái: con ở gần thành vẽ sau cùng; đi thì đổi 2 dáng, trúng tên thì nhăn mặt, sát thành thì gầm */
   g.quai.slice().sort(function (a, b) { return b.x - a.x; }).forEach(function (q) {
-    var k = GT_QUAI[q.loai], x = gtQuaiX_(q) + (q.rung ? Math.sin(q.rung * 80) * 3 : 0), buoc = (g.t * 2.5 + q.id) % 2, nhay = Math.abs(Math.sin(g.t * Math.PI * 2.5 + q.id * Math.PI)) * 7;
+    var k = GT_QUAI[q.loai], x = gtQuaiX_(q) + (q.rung ? Math.sin(q.rung * 80) * 3 : 0), buoc = (g.t * 2.5 + q.id) % 2, nhay = q.loai <= 5 ? Math.abs(Math.sin((g.t * 1.25 + q.id * 0.5) * Math.PI)) * 12 : Math.abs(Math.sin(g.t * Math.PI * 2.5 + q.id * Math.PI)) * 7;
     var dang = q.rung ? 'dau' : q.x < 0.14 ? 'tan' : buoc < 1 ? 'di1' : 'di2';
     var anh = gtHinh_()['q' + q.loai + '_' + dang] ? 'q' + q.loai + '_' + dang : 'q' + q.loai + '_di1';
     gtQuai_(c, anh, x, 310 - nhay, q.rung && anh.slice(-3) === 'di1' ? 1.1 : 1);
@@ -13584,25 +13586,20 @@ function gtVe_(c, g, chop) {
   if (chop) { c.font = 'bold 34px sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(chop, 350, 110); c.fillStyle = '#1d2433'; c.fillText(chop, 350, 110); c.textAlign = 'left'; }
 }
 
-/* ---- tiếng slime (anh/nhot*.mp3, Pixabay floraphonic "goopy slime"), theo nút tắt tiếng chung ---- */
-var GT_AM = { buf: {}, dang: {} };
+/* ---- tiếng slime nhảy (anh/nhot2.mp3, Pixabay floraphonic "goopy slime"), theo nút tắt tiếng chung ---- */
+var GT_AM = { buf: null, dang: false };
 function gtTaiAm_() {
-  if (typeof fxAc !== 'function' || !window.fetch) return;
+  if (typeof fxAc !== 'function' || !window.fetch || GT_AM.buf || GT_AM.dang) return;
   var a = fxAc(); if (!a) return;
-  [1, 2, 4].forEach(function (n) {
-    if (GT_AM.buf[n] || GT_AM.dang[n]) return;
-    GT_AM.dang[n] = true;
-    fetch('/anh/nhot' + n + '.mp3').then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (ab) {
-      return new Promise(function (ok, loi) { a.decodeAudioData(ab, ok, loi); });
-    }).then(function (b) { GT_AM.buf[n] = b; GT_AM.dang[n] = false; }).catch(function () { GT_AM.dang[n] = false; });
-  });
+  GT_AM.dang = true;
+  fetch('/anh/nhot2.mp3').then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (ab) {
+    return new Promise(function (ok, loi) { a.decodeAudioData(ab, ok, loi); });
+  }).then(function (b) { GT_AM.buf = b; GT_AM.dang = false; }).catch(function () { GT_AM.dang = false; });
 }
-/* slime chết: tiếng 1; trúng tên: tiếng 2 hoặc 4 */
-function gtKeu_(kieu) {
-  if (typeof FX === 'undefined' || !FX.on || typeof fxAc !== 'function') return;
-  var a = fxAc(), b = GT_AM.buf[kieu === 'chet' ? 1 : Math.random() < 0.5 ? 2 : 4];
-  if (!a || !b) return;
-  var s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start();
+function gtKeu_() {
+  if (typeof FX === 'undefined' || !FX.on || typeof fxAc !== 'function' || !GT_AM.buf) return;
+  var a = fxAc(); if (!a) return;
+  var s = a.createBufferSource(), g = a.createGain(); s.buffer = GT_AM.buf; g.gain.value = 0.6; s.connect(g); g.connect(a.destination); s.start();
 }
 
 /* ---- màn chơi ---- */
@@ -13636,7 +13633,7 @@ function gtKhung_(nay) {
   var g = GT.g, dt = GT.luc ? Math.min(0.1, (nay - GT.luc) / 1000) : 0;
   GT.luc = nay;
   if (!document.hidden) gtBuoc_(g, dt);
-  if (g.am) { gtKeu_(g.am); g.am = ''; }
+  if (g.am) { gtKeu_(); g.am = ''; }
   if (g.bao.length && nay >= GT.chopHet) { GT.chop = g.bao.shift(); GT.chopHet = nay + 900; }
   var c = $('gtSan').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
   gtVe_(c, g, nay < GT.chopHet ? GT.chop : '');
