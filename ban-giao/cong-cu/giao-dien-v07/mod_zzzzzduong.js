@@ -73,7 +73,9 @@ function dcDot_(w) {
   for (var i = 0; i < n; i++) ds.push(w >= 9 && i % 5 === 4 ? 10 : w >= 6 && i % 3 === 2 ? 7 : w >= 3 && i % 2 === 1 ? 5 : 3);
   return ds;
 }
-function dcMau_(loai, w) { return Math.round(loai * (1 + Math.max(0, w - 8) * 0.15)); }
+/* mỗi loại một mức máu và tốc độ riêng, tăng dần (cô My chốt 29/12); sau đợt 6 máu dày thêm */
+var DC_MAU = { 3: 1, 5: 2, 7: 3, 10: 5 }, DC_NHANH = { 3: 1, 5: 1.15, 7: 1.3, 10: 1.45 };
+function dcMau_(loai, w) { return Math.round(DC_MAU[loai] * (1 + Math.max(0, w - 6) * 0.2)); }
 /* chạm vào chỗ (x, y): trúng cung thủ thì nâng cấp, chỗ trống ngoài đường thì đặt mới. Trả về lời báo */
 function dcCham_(g, x, y) {
   if (g.xong) return '';
@@ -125,7 +127,7 @@ function dcBuoc_(g, dt) {
   });
   g.chet = g.chet.filter(function (q) { return (q.t -= dt) > 0; });
   g.quai = g.quai.filter(function (q) {
-    q.s += DC_TOC * dt; q.rung = Math.max(0, q.rung - dt);
+    q.s += DC_TOC * DC_NHANH[q.loai] * dt; q.rung = Math.max(0, q.rung - dt);
     if (q.loai <= 5 && q.s > 30 && Math.floor(g.t * 1.25 + q.id * 0.5) !== Math.floor((g.t - dt) * 1.25 + q.id * 0.5) && g.t - g.keuLuc >= 0.9) { g.am = 1; g.keuLuc = g.t; }
     if (q.s < DC_DAI) return true;
     g.tim--; return false;
