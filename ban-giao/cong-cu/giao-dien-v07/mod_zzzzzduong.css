@@ -10,3 +10,15 @@
 #dcMan .dx-bao:not(:empty){background:#fff;border-radius:12px;padding:6px 10px}
 #dcNoi{color:var(--ink)}
 #dcNoi>.dx-to{background:var(--bg);border-radius:16px;padding:16px;margin-bottom:10px}
+/* bản đồ không chiếm hết màn: phải thấy câu hỏi ngay. Màn ngang thì câu hỏi nằm bên phải */
+#dcMan .dc-san{max-width:calc(40vh * 480 / 440);margin:0 auto}
+#dcMan .dx-bao{margin:6px 0;min-height:0}
+@media (min-width:860px) and (orientation:landscape){
+  #dcMan .dx-trong{max-width:1180px}
+  #dcMan .dc-chia{display:flex;gap:16px;align-items:flex-start}
+  #dcMan .dc-trai{flex:0 0 min(58%, calc((100vh - 170px) * 480 / 440))}
+  #dcMan .dc-san{max-width:none}
+  #dcMan .dc-phai{flex:1;min-width:0}
+  #dcMan .dc-phai .dx-bao{margin-top:0}
+  #dcMan .dc-trai:has(canvas[hidden]){display:none}
+}
