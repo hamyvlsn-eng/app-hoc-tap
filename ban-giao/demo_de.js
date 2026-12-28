@@ -210,7 +210,8 @@
     if (fn === 'gvNhacViec') return Promise.resolve({ thang: '2026-12', kt: ['Lớp mẫu'], coLich: true, linkSo: 'https://jobs.vatlysieunham.edu.vn/#so-web', viec: [
       { khoa: 'Hoá Sinh 7ONL1|zoom|2026-12-07', lop: 'Lớp mẫu', loai: 'zoom', ngay: '2026-12-07', thu: 1, ca: 'toi', buoi: 2 },
       { khoa: 'Hoá Sinh 7ONL1|btvn|2026-12-07', lop: 'Hoá Sinh 7ONL1', loai: 'btvn', ngay: '2026-12-07', thu: 1, ca: 'toi', buoi: 2 },
-      { khoa: 'Lý 9ONL3|btvn|2026-12-07', lop: 'Lý 9ONL3', loai: 'btvn', ngay: '2026-12-07', thu: 1, ca: 'toi', buoi: 2 }] });
+      { khoa: 'Lý 9ONL3|btvn|2026-12-07', lop: 'Lý 9ONL3', loai: 'btvn', ngay: '2026-12-07', thu: 1, ca: 'toi', buoi: 2 }],
+      vo: [{ khoa: 'Lớp mẫu|vo|2026-12-14', lop: 'Lớp mẫu', loai: 'vo', ngay: '2026-12-14', thu: 1, ca: 'toi', buoi: 3, sheet: 'https://docs.google.com/spreadsheets/' }] });
     if (fn === 'gvNhacBo') return Promise.resolve({ ok: true });
     if (fn === 'gvDeLayCau') {
       var cq = KHO.filter(function (x) { return x.maCau === a[1]; })[0];

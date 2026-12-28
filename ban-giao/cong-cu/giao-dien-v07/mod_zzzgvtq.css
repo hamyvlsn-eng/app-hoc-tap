@@ -72,3 +72,5 @@ html:not([data-theme=light]) .tq-ly span{background:rgba(251,191,36,.14);color:#
 .tq-hs-nd em.do{font-style:normal}
 .tq-mon{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .tq-nhac{margin-top:10px}
+
+.tq-nhac-vo{margin:8px 0 0;font-size:13px;color:var(--muted)}

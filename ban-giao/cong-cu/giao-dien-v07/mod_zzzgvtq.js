@@ -70,7 +70,7 @@ function tqVe_() {
 /* ===== Buổi đã học chưa nhập chat Zoom / BTVN (dùng lại gvNhacViec của màn Lớp) ===== */
 function tqNapNhac_() {
   if (GVS.nhac && Date.now() - GVS.nhac.luc < 120000) { tqVeNhac_(); return; }
-  call('gvNhacViec', [tqTk_()]).then(function (r) { GVS.nhac = { r: r, luc: Date.now() }; tqVeNhac_(); })
+  call('gvNhacViec', [tqTk_()]).then(function (r) { GVS.nhac = { r: gvGopVo_(r), luc: Date.now() }; tqVeNhac_(); })
     .catch(function () { if ($('tqNhac')) $('tqNhac').innerHTML = '<div class="warn">Chưa tải được danh sách buổi còn thiếu. Mở lại Tổng quan để thử lại.</div>'; });
 }
 function tqVeNhac_() {
@@ -79,11 +79,11 @@ function tqVeNhac_() {
   if (!ds.length) { o.innerHTML = coKhac ? '' : '<div class="card tq-ok">✅ Không có việc gì đang chờ.</div>'; return; }
   o.innerHTML = '<div class="gv-nhac tq-nhac"><div class="gv-nhac-dau">🔔 <b>Buổi đã học còn thiếu</b><span>' + ds.length + '</span></div>' +
     ds.map(function (v, i) {
-      var z = v.loai === 'zoom', chu = '<b>' + esc(v.lop) + ' · ' + GV_THU[v.thu] + ' ' + tqNgay_(v.ngay) + '</b><small>' + (z ? '💬 Chưa up đoạn chat Zoom' : '📚 Chưa up BTVN') + ' · buổi ' + v.buoi + '</small>';
-      var mo = z ? '<button class="gv-nut" data-tq-zoom="' + i + '">💬 Up chat</button>' : '<a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Up BTVN ↗</a>';
+      var z = v.loai === 'zoom', vo = v.loai === 'vo', chu = '<b>' + esc(v.lop) + ' · ' + GV_THU[v.thu] + ' ' + tqNgay_(v.ngay) + '</b><small>' + (z ? '💬 Chưa up đoạn chat Zoom' : vo ? '📓 Sheet lớp chưa có vở ghi' : '📚 Chưa up BTVN') + ' · buổi ' + v.buoi + '</small>';
+      var mo = z ? '<button class="gv-nut" data-tq-zoom="' + i + '">💬 Up chat</button>' : vo ? gvNutVo_(v, r.linkSo) : '<a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Up BTVN ↗</a>';
       return '<div class="gv-nhac-dong' + (i >= 6 && !GVS.nhacMo ? ' an' : '') + '"><div class="sp">' + chu + '</div><div class="gv-nhac-nut">' + mo +
-        '<button class="gv-nut phu" data-tq-bo="' + i + '">Không có ' + (z ? 'Zoom' : 'BTVN') + '</button></div></div>';
-    }).join('') + (ds.length > 6 && !GVS.nhacMo ? '<button class="gv-nhac-them" id="tqNhacThem">Xem thêm ' + (ds.length - 6) + ' việc ▾</button>' : '') + '</div>';
+        '<button class="gv-nut phu" data-tq-bo="' + i + '">Không có ' + (z ? 'Zoom' : vo ? 'vở ghi' : 'BTVN') + '</button></div></div>';
+    }).join('') + (ds.some(function (v) { return v.loai === 'vo'; }) ? '<p class="tq-nhac-vo">📓 Cô nhớ cập nhật vở ghi để các em được cộng điểm nhé. App đọc Sheet mỗi giờ một lần, vừa điền xong thì lời nhắc sẽ tự mất sau đó.</p>' : '') + (ds.length > 6 && !GVS.nhacMo ? '<button class="gv-nhac-them" id="tqNhacThem">Xem thêm ' + (ds.length - 6) + ' việc ▾</button>' : '') + '</div>';
   if ($('tqNhacThem')) $('tqNhacThem').onclick = function () {
     Array.prototype.forEach.call(o.querySelectorAll('.gv-nhac-dong.an'), function (x) { x.classList.remove('an'); }); this.remove(); GVS.nhacMo = true;
   };
@@ -92,7 +92,7 @@ function tqVeNhac_() {
   });
   Array.prototype.forEach.call(o.querySelectorAll('[data-tq-bo]'), function (b) {
     b.onclick = function () {
-      var v = ds[Number(b.getAttribute('data-tq-bo'))], gc = v.loai === 'zoom' ? 'Không có Zoom' : 'Không có BTVN';
+      var v = ds[Number(b.getAttribute('data-tq-bo'))], gc = v.loai === 'zoom' ? 'Không có Zoom' : v.loai === 'vo' ? 'Không có vở ghi' : 'Không có BTVN';
       if (!confirm('Tắt nhắc ' + v.lop + ' ngày ' + tqNgay_(v.ngay) + ' (' + gc + ')?')) return;
       b.disabled = true;
       call('gvNhacBo', [tqTk_(), v.khoa, gc]).then(function () {

@@ -153,20 +153,22 @@ eq(TINH({ br: 'fox', S: '2026-12-09' }, [], [], BA, '2026-12-08', 20, C).choBatD
     eq(C('', ''), { ngay: '2026-12-08', theo: 'chua' }, 'chọn buổi: buổi chưa nhập');
   }
   {
-    const L7 = 'Hoá Sinh 7ONL1', V = (ngay, ct) => run('nvCoVo_')({ lop: L7, ngay }, lich, ct);
-    const ct = [{ dd: [{ n: 1, ngay: '7' }, { n: 2, ngay: '14' }, { n: 3, ngay: '21' }], vo: [{ n: 1, ngay: '2', v: 'Đầy đủ' }] }, { dd: [], vo: [{ n: 2, ngay: '9', v: 'Thiếu' }, { n: 3, ngay: '21', v: ' ' }] }];
-    eq([V('2026-12-07', ct), V('2026-12-14', ct), V('2026-12-21', ct)], [true, true, false], 'vở ghi: so theo số buổi dù ngày cột vở lệch, ô trống không tính');
-    eq([V('2026-12-28', ct), V('2026-12-07', [])], [false, false], 'vở ghi: chưa có cột / chưa có dữ liệu');
-    /* gắn cho cả lớp: chỉ lấy đúng lớp, đúng tháng; lớp bỏ vở / không có Sheet thì không gắn */
-    const G = (bo, bat) => JSON.parse(run(`(function () {
-      var cu = docBang_, ra = [{ ngay: '2026-12-14' }, { ngay: '2026-12-07' }, { ngay: '2026-11-30' }];
-      docBang_ = function (t) { return t === TAB.LOP ? [['${L7}', 'id-sheet', ${bat}, '2026-12-28 22:51']] : [
-        ['A', '${L7}', '2026-12', '', '{}', JSON.stringify({ dd: [{ n: 1, ngay: '7' }, { n: 2, ngay: '14' }], vo: [{ n: 1, ngay: '2', v: 'Đầy đủ' }] })],
-        ['B', 'Lý 9B', '2026-12', '', '{}', JSON.stringify({ dd: [], vo: [{ n: 2, ngay: '14', v: 'Đầy đủ' }] })]]; };
-      try { var luc = nvGanVo_('${L7}', [{ lop: '${L7}', thu: 1 }], ra, { LOP_BO_BTVN_VO: '${bo}' }); return JSON.stringify([luc, ra.map(function (b) { return b.coVo === undefined ? null : b.coVo; })]); }
-      finally { docBang_ = cu; } })()`));
-    eq(G('9ONL1', true), ['2026-12-28 22:51', [false, true, false]], 'vở ghi: gắn từng buổi của lớp');
-    eq([G('7ONL1', true), G('', false)], [['', [null, null, null]], ['', [null, null, null]]], 'vở ghi: lớp bỏ vở / không có Sheet thì không nhắc');
+    /* vở ghi: so theo số buổi (ngày trên cột vở lệch), chỉ đúng lớp, bỏ lớp LOP_BO_BTVN_VO, tôn trọng việc đã tắt */
+    const L7 = 'Hoá Sinh 7ONL1', N = (bo, tat) => JSON.parse(run(`(function () {
+      var cu = [docBang_, nvLichGv_, homNay_, ddDongDiem_, ddDoc_, SpreadsheetApp.getActive, nvBuoiDaQua_];
+      var L = [{ lop: '${L7}', thu: 1, ca: 'toi' }];
+      docBang_ = function (t) { return t === TAB.LOP ? [['${L7}', 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdefg/edit#gid=0', true, '']] : [
+        ['A', '${L7}', '2026-12', '', '{}', JSON.stringify({ dd: [], vo: [{ n: 1, ngay: '2', v: 'Đầy đủ' }, { n: 2, ngay: '9', v: ' ' }] })],
+        ['B', '${L7}', '2026-12', '', '{}', JSON.stringify({ dd: [{ n: 1, ngay: '7' }, { n: 2, ngay: '14' }], vo: [] })],
+        ['C', 'Lý 9B', '2026-12', '', '{}', JSON.stringify({ dd: [], vo: [{ n: 2, ngay: '14', v: 'Đầy đủ' }] })]]; };
+      nvLichGv_ = function () { return { cfg: { LOP_BO_BTVN_VO: '${bo}' }, lich: L }; };
+      homNay_ = function () { return '2026-12-15'; }; ddDongDiem_ = function () { return []; };
+      ddDoc_ = function (t) { return t === 'NhacViec' ? [['${tat}']] : []; };
+      SpreadsheetApp.getActive = function () { return { getSheetByName: function (t) { return t === 'NhacViec' ? {} : null; } }; };
+      try { var r = nvNhacCuaGv_({ ten: 'x', lop: [] }); return JSON.stringify([r.vo.map(function (v) { return v.khoa + '#' + v.buoi + '#' + v.sheet.slice(39, 45); }), r.viec.some(function (v) { return v.loai === 'vo'; })]); }
+      finally { docBang_ = cu[0]; nvLichGv_ = cu[1]; homNay_ = cu[2]; ddDongDiem_ = cu[3]; ddDoc_ = cu[4]; SpreadsheetApp.getActive = cu[5]; } })()`));
+    eq(N('9ONL1', ''), [[L7 + '|vo|2026-12-14#2#1AbCdE'], false], 'nhắc vở ghi: buổi 1 đã có, buổi 2 chưa');
+    eq([N('7ONL1', ''), N('', L7 + '|vo|2026-12-14')], [[[], false], [[], false]], 'nhắc vở ghi: lớp bỏ vở / đã tắt thì không nhắc');
   }
   eq([run('nvChuanNgay_')('9'), run('nvChuanNgay_')('09/12'), run('nvChuanNgay_')('x')], ['9', '9/12', ''], 'nhắc: chuẩn ngày');
 }
