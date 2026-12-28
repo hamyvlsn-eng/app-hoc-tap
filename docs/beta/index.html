@@ -2453,6 +2453,12 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 .av-muc{margin:14px 0 4px;font-size:16px}.av-muc:first-child{margin-top:2px}
 .av-hinhs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}.av-hinhs .av-hinh{flex:0 0 112px}
 .av-hinh.khoa .av-anh{filter:grayscale(1);opacity:.4}.av-hinh.khoa{border-style:dashed}
+.av-hoi{max-width:400px;margin:auto;text-align:center}.av-hoi h3{display:block;text-align:center;margin:0 0 4px}.av-hoi p{margin:0 0 12px}.av-hoi .av-hoi-ghi{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.av-hoi-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.av-hoi-o{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:10px 8px;color:var(--ink)}
+.av-hoi-anh{width:100%;max-width:130px}.av-hoi-anh svg,.av-hoi-anh img{display:block;width:100%;height:auto}.av-hoi-o small{color:var(--muted)}
+.av-hoi-o b{width:100%;box-sizing:border-box;margin-top:auto;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1.25}
+.av-hoi-o.chinh{border-color:var(--primary)}.av-hoi-o.chinh b{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
 /* mod_zzzzdua.css */
 /* ---------- Đua xe cả lớp (tiền tố dx-) ---------- */
 .dx-moi{display:flex;align-items:center;gap:12px;margin:0 0 12px;border:2px solid var(--gold)}
@@ -12258,7 +12264,7 @@ var AV = (function () {
     $('avHoan').disabled = !U.ls.length; $('avLuu').disabled = U.ban || !U.doi; $('avLuu').textContent = U.ban ? 'Đang lưu…' : U.doi ? 'Lưu avatar' : 'Đã lưu ✓';
     $('avDang').innerHTML = A.ds.filter(function (i) { return i !== 'pet'; }).map(function (i) { return '<button type="button" data-chon="' + i + '" class="av-chip' + (i === U.chon ? ' on' : '') + '">' + M[i].ten + '</button>'; }).join('');
   }
-  function dongGoi() { var m = { nen: A.nen, ds: A.ds.slice(), vt: Object.assign({}, D.mac && D.mac.vt), hinh: Object.assign({}, D.mac && D.mac.hinh) }, v = {}; Object.keys(A.vt).forEach(function (i) { var p = A.vt[i]; v[i] = [p.x, p.y, p.w, p.r, p.l].map(function (n) { return Math.round(n * 10) / 10; }); }); delete m.vt[A.lv + A.k]; m.vt[A.lv + A.k] = v; return m; }
+  function dongGoi() { var m = { nen: A.nen, ds: A.ds.slice(), vt: Object.assign({}, D.mac && D.mac.vt), hinh: Object.assign({}, D.mac && D.mac.hinh), hoi: Object.assign({}, D.mac && D.mac.hoi) }, v = {}; Object.keys(A.vt).forEach(function (i) { var p = A.vt[i]; v[i] = [p.x, p.y, p.w, p.r, p.l].map(function (n) { return Math.round(n * 10) / 10; }); }); delete m.vt[A.lv + A.k]; m.vt[A.lv + A.k] = v; return m; }
   var henNho = 0;
   function veNho() { clearTimeout(henNho); henNho = setTimeout(function () { nho(A.lv, A.k, dongGoi()).then(function (u) { var i = $('avNho'); if (i) i.src = u; }).catch(function () { }); }, 350); }
   function oAnh(id) { return M[id].loai === 'nen' ? '<div class="av-anh">' + nenHtml(id) + '</div>' : '<div class="av-anh ke">' + doSvg(id) + '</div>'; }
@@ -12281,7 +12287,7 @@ var AV = (function () {
   }
   function chonHinh(k) {
     var kt = kThat(); if (k === A.k || k > kt || !(k >= 0)) return;
-    var m = dongGoi(); if (k === kt) delete m.hinh[A.lv]; else m.hinh[A.lv] = k;
+    var m = dongGoi(); if (k === kt) { delete m.hinh[A.lv]; delete m.hoi[A.lv]; } else { m.hinh[A.lv] = k; m.hoi[A.lv] = kt; }
     D.mac = m; A = bo(A.lv, k, m); U.chon = null; U.ls = []; doi(); ve(); bao('Đang dùng hình ' + (LVH.LINES[A.lv].st[k] || 'cấp ' + k) + '. Nhớ bấm Lưu nhé.');
   }
   function veO() {
@@ -12441,12 +12447,28 @@ var AV = (function () {
     var n = $('avGd'); if (!n) { n = document.createElement('button'); n.type = 'button'; n.id = 'avGd'; n.className = 'lv-doi'; dl.insertAdjacentElement('afterend', n); dl.insertAdjacentText('afterend', ' '); }
     n.onclick = function () { mo('mu'); };
     var chu = function () { n.innerHTML = '🎨 Chỉnh sửa giao diện' + (D && D.cua === S.data.hs.ma ? ' <span class="av-so"><i class="av-xu"></i>' + D.vang + '</span>' : ''); };
-    var xong = function () { chu(); choLv().then(function () { if (big.isConnected && !$('avMan')) macNha(big); }).catch(function () { }); };
+    var xong = function () { chu(); choLv().then(function () { if (big.isConnected && !$('avMan')) { macNha(big); hoiHinh(); } }).catch(function () { }); };
     if (D && D.cua === S.data.hs.ma) xong(); else chu();
     xem().then(function () { if (big.isConnected) xong(); }).catch(function () { });
   }
   function boEm() { var b = bo(lvCuaEm(), dang(lvCuaEm(), kThat(), D.mac), D.mac); b.ds = b.ds.filter(function (i) { return i === 'pet' || co(i); }); if (!co(b.nen)) b.nen = 'nTron'; return b; }
   function nhoEm() { if (D && S.data && D.cua === S.data.hs.ma && lvCuaEm() && !$('avMan') && (typeof LVN === 'undefined' || LVN.xong)) macNho(boEm()); }   /* thẻ vẽ lại sau thì mặc lại */
+  /* đang dùng hình cấp cũ mà vừa lên cấp: hỏi đổi hình mới hay giữ hình cũ (cô chốt 28/12). mac.hoi = { linh vật: cấp lúc hỏi gần nhất }, mỗi lần lên cấp chỉ hỏi 1 lần */
+  var DANG_HOI = false;
+  function hoiHinh() {
+    var lv = lvCuaEm(), L = LVH.LINES[lv], mac = D && D.mac || {}, kt = kThat(), cu = mac.hinh && mac.hinh[lv], h0 = mac.hoi && mac.hoi[lv];
+    if (typeof cu === 'number' && cu < kt && h0 === undefined && !DANG_HOI) { mac.hoi = mac.hoi || {}; mac.hoi[lv] = kt; call('modAvLuu', [S.token, mac]).catch(function () { }); return; }   /* chọn trước khi có câu hỏi này: ghi mốc cấp */
+    if (DANG_HOI || !L || typeof cu !== 'number' || cu >= kt || typeof h0 !== 'number' || h0 >= kt || typeof hienOver !== 'function') return;
+    DANG_HOI = true;
+    var the = function (k, ma, nut, chinh) { return '<button type="button" class="av-hoi-o' + (chinh ? ' chinh' : '') + '" data-dong="' + ma + '"><span class="av-hoi-anh av-tinh">' + LVH.evo(lv, 'base', k, '') + '</span><small>' + esc(L.st[k] || L.n) + ' · cấp ' + LV_MOC[k] + '</small><b>' + nut + '</b></button>'; };
+    hienOver('<div class="card av-hoi"><h3>🎉 ' + esc(L.n) + ' có hình mới!</h3><p>Em đã lên cấp ' + LV_MOC[kt] + '. Em muốn dùng hình nào?</p><div class="av-hoi-2">' + the(kt, 'moi', 'Đổi sang hình mới nhất', true) + the(cu, 'cu', 'Giữ nguyên hình cũ') + '</div><p class="av-hoi-ghi">Lúc nào cũng đổi lại được ở nút 🔄 Đổi linh vật.</p></div>', function (v) {
+      var truoc = D.mac, m = JSON.parse(JSON.stringify(D.mac)); m.hinh = m.hinh || {}; m.hoi = m.hoi || {};
+      if (v === 'moi') { delete m.hinh[lv]; delete m.hoi[lv]; } else m.hoi[lv] = kt;
+      D.mac = m; veThe();
+      call('modAvLuu', [S.token, m]).then(function (r) { D.mac = r.mac; if (BAN[S.data.hs.ma]) BAN[S.data.hs.ma].m = r.mac; DANG_HOI = false; })
+        .catch(function (e) { D.mac = truoc; toast('⚠️ Chưa lưu được hình: ' + (e.message || e)); veThe(); setTimeout(function () { DANG_HOI = false; }, 60000); });
+    });
+  }
   function macNha(big) {
     var b = boEm(), cu = big.querySelector('.av-nhaS'), key;
     macNho(b); key = JSON.stringify(b); if (cu && cu.k === key) return;

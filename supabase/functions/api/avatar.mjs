@@ -45,8 +45,9 @@ export function avChuan(m, co) {
     if (Object.keys(o).length) vt[k] = o;
   });
   /* hình theo cấp em chọn: app tự chặn cấp chưa đạt lúc vẽ */
-  const hinh = {}; Object.entries(m.hinh && typeof m.hinh === 'object' ? m.hinh : {}).slice(0, 40).forEach(([k, v]) => { if (/^[a-z0-9_]{1,16}$/.test(k) && Number.isInteger(v) && v >= 0 && v <= 9) hinh[k] = v; });
-  return { nen: cua(m.nen) && AV_DO[m.nen][0] === 'nen' ? m.nen : 'nTron', ds, vt, hinh };
+  const cap = x => { const o = {}; Object.entries(x && typeof x === 'object' ? x : {}).slice(0, 40).forEach(([k, v]) => { if (/^[a-z0-9_]{1,16}$/.test(k) && Number.isInteger(v) && v >= 0 && v <= 9) o[k] = v; }); return o; };
+  const hinh = cap(m.hinh), hoi = cap(m.hoi);   /* hoi: cấp lúc hỏi em gần nhất */
+  return { nen: cua(m.nen) && AV_DO[m.nen][0] === 'nen' ? m.nen : 'nTron', ds, vt, hinh, hoi };
 }
 
 export function taoAvatar({ kho, may }) {
