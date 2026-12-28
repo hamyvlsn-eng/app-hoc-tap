@@ -22,3 +22,5 @@
   #dcMan .dc-phai .dx-bao{margin-top:0}
   #dcMan .dc-trai:has(canvas[hidden]){display:none}
 }
+#dcMan .dc-dau>div{flex:1}
+#dcMan .dc-tieng{min-width:44px}
