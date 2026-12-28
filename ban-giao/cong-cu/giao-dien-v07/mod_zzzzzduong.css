@@ -11,16 +11,27 @@
 #dcNoi{color:var(--ink)}
 #dcNoi>.dx-to{background:var(--bg);border-radius:16px;padding:16px;margin-bottom:10px}
 /* bản đồ không chiếm hết màn: phải thấy câu hỏi ngay. Màn ngang thì câu hỏi nằm bên phải */
-#dcMan .dc-san{max-width:calc(40vh * 480 / 440);margin:0 auto}
+#dcMan .dc-hang{display:flex;gap:6px;align-items:stretch;max-width:calc(40vh * 480 / 440 + 70px);margin:0 auto}
+#dcMan .dc-san{flex:1;min-width:0;align-self:center}
 #dcMan .dx-bao{margin:6px 0;min-height:0}
 @media (min-width:860px) and (orientation:landscape){
   #dcMan .dx-trong{max-width:1180px}
   #dcMan .dc-chia{display:flex;gap:16px;align-items:flex-start}
-  #dcMan .dc-trai{flex:0 0 min(58%, calc((100vh - 170px) * 480 / 440))}
-  #dcMan .dc-san{max-width:none}
+  #dcMan .dc-trai{flex:0 0 min(60%, calc((100vh - 170px) * 480 / 440 + 90px))}
+  #dcMan .dc-hang{max-width:none}
+  #dcMan .dc-kho{flex-basis:84px}
   #dcMan .dc-phai{flex:1;min-width:0}
   #dcMan .dc-phai .dx-bao{margin-top:0}
   #dcMan .dc-trai:has(canvas[hidden]){display:none}
 }
 #dcMan .dc-dau>div{flex:1}
 #dcMan .dc-tieng{min-width:44px}
+/* thanh kho mèo bên phải bản đồ */
+.dc-kho{flex:0 0 64px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.dc-kho button{background:rgba(255,255,255,.92);border:3px solid transparent;border-radius:12px;padding:4px 2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dc-kho img{display:block;height:46px;max-width:100%;object-fit:contain;margin:0 auto;pointer-events:none}
+.dc-kho b{display:block;font-size:12px;color:#3b2500}
+.dc-kho button.mo{opacity:.38;filter:grayscale(1);cursor:not-allowed}
+.dc-kho button.chon{border-color:#ffd43b;box-shadow:0 0 0 3px rgba(255,212,59,.5)}
+.dc-bong{position:fixed;z-index:2100;height:64px;transform:translate(-50%,-100%);pointer-events:none}
+#dcMan .dc-hang:has(canvas[hidden]){display:none}
