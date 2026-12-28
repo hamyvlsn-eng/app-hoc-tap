@@ -1,7 +1,7 @@
 /* ---------- Đường cung thủ – một người chơi (tiền tố dc-), chỉ bản beta. Cô My chốt 28/12/2026 ----------
-   Quái đi theo đường ngoằn ngoèo. Đúng 1 câu = 5 điểm; 30 điểm đặt 1 cung thủ (đặt tự do, ngoài đường), tự bắn.
-   Chạm cung thủ để nâng cấp (30 điểm, tối đa cấp 3). Quái vẫn đi trong lúc đọc câu hỏi, đợt sau đông và khoẻ hơn.
-   Điểm chỉ có từ trả lời đúng; hạ quái được XP để xếp hạng (chưa cộng vào EXP của app).
+   Bong bóng bay theo đường ngoằn ngoèo. Đúng 1 câu = 5 điểm; 15 điểm đặt 1 mèo cấp 1 (đặt tự do, ngoài đường), tự bắn.
+   Chạm mèo để nâng cấp (15 điểm, tối đa cấp 3). Bóng vẫn bay trong lúc đọc câu hỏi, đợt sau đông và dày hơn, mỗi 5 đợt có bóng trùm.
+   Điểm chỉ có từ trả lời đúng; hạ bóng được XP để xếp hạng (chưa cộng vào EXP của app).
    Dùng lại bảng xếp hạng của Thủ thành (gt-) và phòng câu hỏi (modThanhMo + modDuaTraLoi). */
 /* ---- các bản đồ: mỗi ván bốc 1 bản (khác bản vừa chơi), có thể lật trái phải ---- */
 var DC_W = 480, DC_H = 440;
@@ -48,7 +48,7 @@ function dcBocBan_() {
   dcChonBan_(i, Math.random() < 0.5);
 }
 dcChonBan_(0);
-var DC_DIEM = 5, DC_GIA = 30, DC_CAP = 3, DC_TIM = 10, DC_TOC = 18, DC_BAY = 0.22;
+var DC_DIEM = 5, DC_GIA = 15, DC_CAP = 3, DC_TIM = 10, DC_TOC = 18, DC_BAY = 0.22;
 var DC_TAM = [0, 100, 110, 135], DC_NHIP = [0, 1.6, 1.1, 1], DC_LUC = [0, 1, 1, 2];
 function dcCho_(s) {
   for (var i = 1; i < DC_DUONG.length; i++) {
@@ -67,21 +67,43 @@ function dcCachDuong_(x, y) {
   return m;
 }
 function dcMoi_() { return { t: 0, quai: [], ten: [], cung: [], chet: [], dot: 0, choDot: 25, cho: [], choCon: 0, tim: DC_TIM, diem: 0, dung: 0, xp: 0, ha: 0, so: 0, xong: '', bao: [] }; }
-/* đợt thứ w (từ 1): số con tăng dần, loại khoẻ xuất hiện dần, sau đợt 8 máu dày thêm */
+/* bóng cấp 1–5 (đỏ, lam, lục, vàng, hồng): bắn vỡ 1 lớp thì xuống cấp dưới, cấp càng cao bay càng nhanh.
+   cấp 6 (đen) nổ ra 2 bóng hồng; cấp 7 (cầu vồng) nổ ra 2 bóng đen. */
+var DC_MAU = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#f472b6', '#334155'];
+var DC_NHANH = [1, 1.15, 1.3, 1.55, 1.75, 1.2, 1.3];
+/* đợt thứ w (từ 1): mỗi số là cấp của 1 quả bóng; đợt 5, 10, 15… kèm 1 bóng trùm (số âm = máu) */
+var DC_CAP_DOT = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7], DC_TRUM = 14, DC_THUONG = 15;
 function dcDot_(w) {
-  var n = Math.min(10, 1 + Math.ceil(w / 2)), ds = [];
-  for (var i = 0; i < n; i++) ds.push(w >= 9 && i % 5 === 4 ? 10 : w >= 6 && i % 3 === 2 ? 7 : w >= 3 && i % 2 === 1 ? 5 : 3);
+  var n = w < 5 ? 1 + w : 2 + w, dinh = DC_CAP_DOT[Math.min(w, DC_CAP_DOT.length) - 1], ds = [];
+  for (var i = 0; i < n; i++) ds.push(Math.max(1, dinh - i % 3));
+  if (w % 5 === 0) ds.push(-DC_TRUM * w / 5 * (1 + w / 5) / 2);
   return ds;
 }
-/* mỗi loại một mức máu và tốc độ riêng, tăng dần (cô My chốt 29/12); sau đợt 6 máu dày thêm */
-var DC_MAU = { 3: 1, 5: 2, 7: 3, 10: 5 }, DC_NHANH = { 3: 1, 5: 1.15, 7: 1.3, 10: 1.45 };
-function dcMau_(loai, w) { return Math.round(DC_MAU[loai] * (1 + Math.max(0, w - 6) * 0.2)); }
+function dcBong_(g, lv, s) {
+  var trum = lv < 0, cap = trum ? 0 : lv, mau = trum ? -lv : lv > 5 ? 1 : lv;
+  return { id: ++g.so, trum: trum, lv: cap, mau: mau, max: mau, s: s === undefined ? (g.so > 1 ? 0 : 45) : s, rung: 0 };
+}
+function dcToc_(q) { return q.trum ? 0.55 : DC_NHANH[q.lv - 1]; }
+/* quả bóng q bị bắn trúng với lực luc tại điểm p */
+function dcTrung_(g, q, luc, p) {
+  var y = p[1] - (q.trum ? 30 : 18), mauNo = q.trum ? '#f97316' : q.lv > 6 ? '#fff' : DC_MAU[q.lv - 1];
+  g.xp += 10 * Math.min(luc, q.mau);
+  q.mau -= luc; q.rung = 0.2;
+  if (q.mau > 0) { if (!q.trum) { g.chet.push({ x: p[0], y: y, mau: mauNo, to: 0.6, t: 0.35 }); q.lv = q.mau; } return; }
+  g.quai.splice(g.quai.indexOf(q), 1); g.ha++;
+  g.chet.push({ x: p[0], y: y, mau: mauNo, to: q.trum ? 2.6 : 1, t: 0.35 });
+  /* bóng to nổ ra bóng con */
+  var con = q.trum ? [5, 5, 5, 5] : q.lv === 6 ? [5, 5] : q.lv === 7 ? [6, 6] : [];
+  con.forEach(function (lv, i) { g.quai.push(dcBong_(g, lv, Math.max(0, q.s - i * 16))); });
+  if (q.trum) { g.diem += DC_THUONG; g.bao.push('Hạ trùm! +' + DC_THUONG + ' vàng'); }
+}
 /* chạm vào chỗ (x, y): trúng cung thủ thì nâng cấp, chỗ trống ngoài đường thì đặt mới. Trả về lời báo */
 function dcCham_(g, x, y, cap) {
+  var dat = cap && !dcChoXau_(g, x, y);
   cap = cap || 1;
   if (g.xong) return '';
   var c = g.cung.filter(function (a) { return Math.hypot(a.x - x, a.y - 16 - y) < 26; })[0];
-  if (c) {
+  if (c && !dat) {
     g.chon = c;
     if (c.cap >= DC_CAP) return 'Mèo này đã cấp cao nhất';
     if (g.diem < DC_GIA) return 'Cần ' + DC_GIA + ' điểm để nâng cấp';
@@ -108,7 +130,7 @@ function dcBuoc_(g, dt) {
   if (g.xong) return;
   g.t += dt;
   if (!g.cho.length && (g.choDot -= dt) <= 0) { g.dot++; g.cho = dcDot_(g.dot); g.choCon = 0; g.choDot = 18; g.bao.push('Đợt ' + g.dot); }
-  if (g.cho.length && (g.choCon -= dt) <= 0) { var l = g.cho.shift(), m = dcMau_(l, g.dot); g.quai.push({ id: ++g.so, loai: l, mau: m, max: m, s: g.so > 1 ? 0 : 45, rung: 0 }); g.choCon = Math.max(3.5, 6 - g.dot * 0.2); }
+  if (g.cho.length && (g.choCon -= dt) <= 0) { g.quai.push(dcBong_(g, g.cho.shift())); g.choCon = Math.max(0.9, 3.6 - g.dot * 0.2); }
   g.cung.forEach(function (c) {
     c.cho -= dt; c.vua = Math.max(0, c.vua - dt);
     if (c.cho > 0) return;
@@ -126,23 +148,22 @@ function dcBuoc_(g, dt) {
   g.ten = g.ten.filter(function (a) {
     var q = g.quai.filter(function (k) { return k.id === a.q; })[0];
     if (!q) return false;
-    var p = dcCho_(q.s); a.dx = p[0]; a.dy = p[1] - 14;
+    var p = dcCho_(q.s); a.dx = p[0]; a.dy = p[1] - (q.trum ? 30 : 18);
     if ((a.p += dt / DC_BAY) < 1) return true;
-    q.mau -= a.luc; q.rung = 0.2;
-    if (q.mau <= 0) { g.quai.splice(g.quai.indexOf(q), 1); g.chet.push({ x: p[0], y: p[1], loai: q.loai, t: 0.6 }); g.ha++; g.xp += GT_QUAI[q.loai].xp; }
+    dcTrung_(g, q, a.luc, p);
     return false;
   });
   g.chet = g.chet.filter(function (q) { return (q.t -= dt) > 0; });
   g.quai = g.quai.filter(function (q) {
-    q.s += DC_TOC * DC_NHANH[q.loai] * dt; q.rung = Math.max(0, q.rung - dt);
+    q.s += DC_TOC * dcToc_(q) * (1 + Math.max(0, g.dot - 16) * 0.03) * dt; q.rung = Math.max(0, q.rung - dt);
     if (q.s < DC_DAI) return true;
-    g.tim--; return false;
+    g.tim -= q.trum ? 3 : 1; return false;
   });
   if (g.tim <= 0) { g.tim = 0; g.xong = 'thua'; }
 }
 
 /* ---- vẽ ---- */
-var DC_HINH = null, DC_CAO = { 3: 36, 5: 46, 7: 50, 10: 58 };
+var DC_HINH = null;
 function dcHinh_() {
   if (DC_HINH) return DC_HINH;
   DC_HINH = {};
@@ -183,28 +204,44 @@ function dcNen_() {
   DC_NEN = cv;
   return cv;
 }
-/* kho báu ở cuối đường (mất tim khi quái chạm tới) */
+/* kho báu ở cuối đường (mất tim khi bóng bay tới) */
 function dcKho_(c, x, y) { dcDan_(c, 'ruong_mo', x, y + 26); }
+/* quả bóng tự vẽ: (x, y) = chỗ trên đường, bóng lơ lửng phía trên */
+function dcVeBong_(c, q, p, lac) {
+  var r = q.trum ? 27 : 12.5, x = p[0], y = p[1] - (q.trum ? 30 : 18) + lac;
+  c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(x, p[1] + 9, r * 0.7, r * 0.22, 0, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(30,30,50,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y + r * 1.15); c.quadraticCurveTo(x + 5, y + r * 1.15 + 7, x - 1, y + r * 1.15 + 13); c.stroke();
+  if (q.trum) c.fillStyle = '#f97316';
+  else if (q.lv === 7) { var cv = c.createLinearGradient(x, y - r, x, y + r); DC_MAU.slice(0, 5).forEach(function (m, i) { cv.addColorStop(i / 4, m); }); c.fillStyle = cv; }
+  else c.fillStyle = DC_MAU[q.lv - 1];
+  c.lineWidth = q.trum ? 3 : 1.8; c.strokeStyle = q.rung ? '#fff' : 'rgba(30,30,50,.75)';
+  c.beginPath(); c.moveTo(x, y + r * 1.02); c.lineTo(x - 3.5, y + r * 1.3); c.lineTo(x + 3.5, y + r * 1.3); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.ellipse(x, y, r * 0.92, r * 1.12, 0, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.45, r * 0.18, r * 0.3, 0.6, 0, 7); c.fill();
+  if (!q.trum) return;
+  c.fillStyle = '#fff'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText('TRÙM', x, y + 5);
+  c.fillRect(x - 24, y - r - 14, 48, 6); c.fillStyle = '#e8413c'; c.fillRect(x - 24, y - r - 14, 48 * q.mau / q.max, 6);
+}
+/* bóng nổ: tia văng ra */
+function dcNo_(c, o) {
+  var d = (1 - o.t / 0.35) * 12 * o.to + 7 * o.to;
+  c.strokeStyle = o.mau; c.lineWidth = 3; c.lineCap = 'round';
+  for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; c.beginPath(); c.moveTo(o.x + Math.cos(a) * d * 0.55, o.y + Math.sin(a) * d * 0.55); c.lineTo(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d); c.stroke(); }
+}
 function dcVe_(c, g, chop) {
   var nen = dcNen_();
   c.drawImage(nen, 0, 0, DC_W, DC_H);
   if (g.chon && g.cung.indexOf(g.chon) >= 0) { c.beginPath(); c.arc(g.chon.x, g.chon.y - 12, DC_TAM[g.chon.cap], 0, 7); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill(); }
   if (g.keo) { c.beginPath(); c.arc(g.keo.x, g.keo.y - 12, DC_TAM[g.keo.cap], 0, 7); c.fillStyle = g.keo.ok ? 'rgba(255,255,255,.3)' : 'rgba(232,65,60,.3)'; c.fill(); c.lineWidth = 2; c.strokeStyle = g.keo.ok ? '#fff' : '#e8413c'; c.stroke(); }
   var cuoi = DC_DUONG[DC_DUONG.length - 1], ds = [{ y: cuoi[1] + 20, ve: function () { dcKho_(c, Math.max(40, Math.min(DC_W - 40, cuoi[0])), cuoi[1]); } }];
-  g.chet.forEach(function (q) { ds.push({ y: q.y, ve: function () { c.globalAlpha = Math.min(1, q.t * 2.5); dcDan_(c, 'q' + q.loai + '_chet', q.x, q.y + 14); c.globalAlpha = 1; } }); });
+  g.chet.forEach(function (o) { ds.push({ y: 1e4, ve: function () { dcNo_(c, o); } }); });
   g.quai.forEach(function (q) {
-    var p = dcCho_(q.s), nhay = q.loai <= 5 ? Math.abs(Math.sin((g.t * 1.25 + q.id * 0.5) * Math.PI)) * 9 : Math.abs(Math.sin(g.t * 8 + q.id)) * 3;
-    ds.push({ y: p[1], ve: function () {
-      var dang = q.rung ? 'dau' : q.s > DC_DAI - 70 ? 'tan' : (g.t * 2.5 + q.id) % 2 < 1 ? 'di1' : 'di2';
-      /* quái vẽ quay mặt sang trái: đi sang phải thì lật */
-      dcDan_(c, 'q' + q.loai + '_' + dang, p[0], p[1] + 14 - nhay, dcCho_(q.s + 4)[0] > p[0] + 0.5);
-      var y = p[1] + 8 - DC_CAO[q.loai] - nhay;
-      c.fillStyle = '#fff'; c.fillRect(p[0] - 15, y, 30, 5); c.fillStyle = '#e8413c'; c.fillRect(p[0] - 15, y, 30 * q.mau / q.max, 5);
-    } });
+    var p = dcCho_(q.s);
+    ds.push({ y: p[1], ve: function () { dcVeBong_(c, q, p, Math.sin(g.t * 4 + q.id) * 2); } });
   });
   g.cung.forEach(function (a) {
     ds.push({ y: a.y, ve: function () {
-      /* mèo vẽ quay sang phải: quái ở bên trái thì lật lại */
+      /* mèo vẽ quay sang phải: bóng ở bên trái thì lật lại */
       dcDan_(c, 'meo' + a.cap + '_' + (a.vua > 0.2 ? 'ban' : a.cho < 0.35 && g.quai.length ? 'keo' : 'cho'), a.x, a.y, a.trai);
       c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
       c.fillStyle = ['', '#64748b', '#2563eb', '#d97706'][a.cap]; c.beginPath(); c.arc(a.x + 14, a.y - 4, 8, 0, 7); c.fill();
@@ -238,7 +275,7 @@ function dcTieng_() {
   dcNhac_(!!(DC && !DC.g.xong));
 }
 document.addEventListener('visibilitychange', function () { dcNhac_(!!(!document.hidden && DC && !DC.g.xong)); });
-/* đếm ngược trước ván (giây còn lại → chữ); hết đếm thì quái ra ngay */
+/* đếm ngược trước ván (giây còn lại → chữ); hết đếm thì bóng ra ngay */
 var DC_DEM = 3.9;
 function dcDemChu_(con) { return con > 2.4 ? 'Em sẵn sàng chưa?' : String(Math.max(1, Math.ceil(con / 0.8))); }
 
@@ -374,7 +411,7 @@ function dcHet_() {
   var T = DC, g = T.g, noi = $('dcNoi');
   dcNhac_(false);
   $('dcBao').textContent = ''; $('dcThoat').textContent = 'Đóng'; $('dcSo').textContent = '🏁 Kết thúc ván';
-  noi.innerHTML = '<div class="dx-to"><b>' + (g.xong === 'thoat' ? '🏁</b>Điểm ván này' : '💥</b>Kho báu đã bị cướp!') + '<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' con quái · tới đợt ' + g.dot + '</div><button type="button" class="btn" id="dcLai">🔁 Chơi ván mới, phá kỉ lục</button></div><div class="card" id="dcBang"><div class="spin">Đang tải bảng xếp hạng…</div></div>';
+  noi.innerHTML = '<div class="dx-to"><b>' + (g.xong === 'thoat' ? '🏁</b>Điểm ván này' : '💥</b>Kho báu đã bị cướp!') + '<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' quả bóng · tới đợt ' + g.dot + '</div><button type="button" class="btn" id="dcLai">🔁 Chơi ván mới, phá kỉ lục</button></div><div class="card" id="dcBang"><div class="spin">Đang tải bảng xếp hạng…</div></div>';
   $('dcLai').onclick = function () { this.disabled = true; DC.mo(); };
   var hien = function (ds, ten) { if (DC === T && $('dcBang')) $('dcBang').innerHTML = '<b>🏆 Bảng xếp hạng của lớp</b>' + gtBang_(ds, ten); };
   var loi = function () { if (DC === T && $('dcBang')) $('dcBang').innerHTML = '<div class="muted small">Chưa tải được bảng xếp hạng (mạng chậm).</div>'; };
@@ -399,13 +436,13 @@ function dcThe_() {
   if (cu) return;
   var d = document.createElement('div');
   d.id = 'dcThe'; d.className = 'card dx-moi';
-  d.innerHTML = '<div class="sp"><b>🏹 Đường cung thủ</b><div class="muted small">Trả lời đúng để mua mèo chặn quái</div></div><button class="btn" type="button">Chơi</button>';
+  d.innerHTML = '<div class="sp"><b>🏹 Đường cung thủ</b><div class="muted small">Trả lời đúng để mua mèo chặn bóng</div></div><button class="btn" type="button">Chơi</button>';
   app.insertBefore(d, app.firstChild);
   d.querySelector('button').onclick = function () { dcVao_(function () { return dxGoi_('modThanhMo', [S.token]); }, this); };
 }
 function dcGvVe_(el) {
   el.innerHTML = gvTop_('🏹 Đường cung thủ', 'gvSelDc') + '<button type="button" class="tc-ve" id="dcVeTro">‹ Các trò chơi</button>' +
-    '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Đường cung thủ</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, kéo mèo cấp 1, 2, 3 (30, 60, 90 điểm) vào bản đồ, chạm mèo để nâng cấp (30 điểm). Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
+    '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Đường cung thủ</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, kéo mèo cấp 1, 2, 3 (15, 30, 45 điểm) vào bản đồ, chạm mèo để nâng cấp (15 điểm) để bắn bong bóng. Mỗi 5 đợt có bóng trùm. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
     '<div class="card"><b>🏆 Điểm cao của lớp</b><div id="dcBangGv"><div class="spin">Đang tải…</div></div></div>';
   gvGoi_('gvDuongBang', [GVS.lop]).then(function (r) { if ($('dcBangGv')) $('dcBangGv').innerHTML = gtBang_(r); }).catch(function (e) { if ($('dcBangGv')) $('dcBangGv').textContent = (e && e.message) || String(e); });
   gvGanLop_('gvSelDc', function () { dcGvVe_(el); });
@@ -413,6 +450,6 @@ function dcGvVe_(el) {
   $('dcThu').onclick = function () { dcVao_(function () { return gvGoi_('gvThanhThu', [GVS.lop]); }, this); };
 }
 if (DX_BAT) {
-  TC_TRO.push({ id: 'duong', icon: '🏹', ten: 'Đường cung thủ', mota: 'Một người: mua mèo chặn quái trên đường', ve: dcGvVe_ });
+  TC_TRO.push({ id: 'duong', icon: '🏹', ten: 'Đường cung thủ', mota: 'Một người: mua mèo chặn bóng trên đường', ve: dcGvVe_ });
   onHook('sau_ve', function () { setTimeout(dcThe_, 0); });
 }

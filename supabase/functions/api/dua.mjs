@@ -194,13 +194,13 @@ export function taoDua({ kho, may }) {
   }
 
   const bangThanh = async lop => (await doc('tt_diem?select=ten,xp,ha&lop=' + eq(lop) + '&order=xp.desc,ha.desc,luc.asc&limit=40'));
-  /* Đường cung thủ: dùng chung bảng tt_diem, khoá lớp thêm tiền tố để tách bảng xếp hạng. Chưa đủ 6 câu đúng (30 điểm) thì chưa có cung thủ → 0 XP */
+  /* Đường cung thủ: dùng chung bảng tt_diem, khoá lớp thêm tiền tố để tách bảng xếp hạng. Chưa đủ 3 câu đúng (15 điểm) thì chưa có mèo → 0 XP */
   async function ghiDuong(id, ma, ve, xp, ha) {
     await veHs(id, ma, ve);
     const p = await canPhong(id, true), h = await motHs(id, ma);
     if (p.kieu !== 'thanh' || !p.gv || !h) return { bang: null };
     const giay = Math.max(0, (Date.now() - Date.parse(p.tao_luc)) / 1000);
-    xp = Math.max(0, Math.min(Math.round(Number(xp) || 0), h.dung >= 6 ? Math.ceil(giay * 12) : 0));
+    xp = Math.max(0, Math.min(Math.round(Number(xp) || 0), h.dung >= 3 ? Math.ceil(giay * 12) : 0));
     ha = Math.max(0, Math.min(Math.round(Number(ha) || 0), Math.floor(xp / 10)));
     const lop = 'duong:' + p.gv, duong = 'tt_diem?lop=' + eq(lop) + '&ma=' + eq(ma);
     const cu = (await doc(duong + '&select=xp'))[0];
