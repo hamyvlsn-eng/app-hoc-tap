@@ -82,19 +82,19 @@ function dcCham_(g, x, y) {
   var c = g.cung.filter(function (a) { return Math.hypot(a.x - x, a.y - 16 - y) < 26; })[0];
   if (c) {
     g.chon = c;
-    if (c.cap >= DC_CAP) return 'Cung thủ này đã cấp cao nhất';
+    if (c.cap >= DC_CAP) return 'Mèo này đã cấp cao nhất';
     if (g.diem < DC_GIA) return 'Cần ' + DC_GIA + ' điểm để nâng cấp';
-    g.diem -= DC_GIA; c.cap++; return '⬆️ Cung thủ lên cấp ' + c.cap;
+    g.diem -= DC_GIA; c.cap++; return '⬆️ Mèo lên cấp ' + c.cap;
   }
   g.chon = null;
-  if (g.diem < DC_GIA) return 'Cần ' + DC_GIA + ' điểm để đặt cung thủ';
+  if (g.diem < DC_GIA) return 'Cần ' + DC_GIA + ' điểm để đặt mèo';
   if (dcCachDuong_(x, y) < 27) return 'Không đặt trên đường đi';
   if (x < 18 || x > DC_W - 18 || y < 30 || y > DC_H - 6) return 'Đặt vào trong một chút';
   var cuoi = DC_DUONG[DC_DUONG.length - 1];
   if (Math.hypot(cuoi[0] - x, cuoi[1] - y) < 50) return 'Sát kho báu quá';
-  if (g.cung.some(function (a) { return Math.hypot(a.x - x, a.y - y) < 36; })) return 'Chỗ này sát cung thủ khác';
+  if (g.cung.some(function (a) { return Math.hypot(a.x - x, a.y - y) < 36; })) return 'Chỗ này sát bạn mèo khác';
   g.diem -= DC_GIA; g.cung.push({ x: x, y: y, cap: 1, cho: 0, vua: 0 }); g.chon = g.cung[g.cung.length - 1];
-  return '🏹 Đã đặt cung thủ';
+  return '🐱 Đã đặt mèo';
 }
 function dcDung_(g) { g.dung++; g.diem += DC_DIEM; }
 function dcBuoc_(g, dt) {
@@ -136,6 +136,19 @@ function dcBuoc_(g, dt) {
 }
 
 /* ---- vẽ ---- */
+var DC_HINH = null, DC_CAO = { 3: 36, 5: 46, 7: 50, 10: 58 };
+function dcHinh_() {
+  if (DC_HINH) return DC_HINH;
+  DC_HINH = {};
+  Object.keys(DC_ANH).forEach(function (k) { var im = new Image(); im.src = DC_ANH[k]; DC_HINH[k] = im; });
+  return DC_HINH;
+}
+/* (x, y) = giữa đáy; lat = quay ngược hướng ảnh gốc */
+function dcDan_(c, k, x, y, lat) {
+  var im = dcHinh_()[k]; if (!im || !im.complete || !im.naturalHeight) return;
+  var w = im.naturalWidth / 2.4, h = im.naturalHeight / 2.4;
+  c.save(); c.translate(x, y); if (lat) c.scale(-1, 1); c.drawImage(im, -w / 2, -h, w, h); c.restore();
+}
 function dcCay_(c, kieu, x, y) {
   var tron = function (mau, dx, dy, r) { c.fillStyle = mau; c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fill(); };
   var tg = function (mau, dy, w, h) { c.fillStyle = mau; c.beginPath(); c.moveTo(x, y + dy - h); c.lineTo(x - w, y + dy); c.lineTo(x + w, y + dy); c.fill(); };
@@ -172,27 +185,25 @@ function dcKho_(c, x, y) {
   c.fillStyle = '#ffd23f'; c.fillRect(x - 24, y - 10, 48, 5); c.fillRect(x - 5, y - 9, 10, 13); c.strokeRect(x - 5, y - 9, 10, 13);
 }
 function dcVe_(c, g, chop) {
-  var hinh = gtHinh_(), nen = dcNen_();
+  var nen = dcNen_();
   c.drawImage(nen, 0, 0, DC_W, DC_H);
   if (g.chon && g.cung.indexOf(g.chon) >= 0) { c.beginPath(); c.arc(g.chon.x, g.chon.y - 12, DC_TAM[g.chon.cap], 0, 7); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill(); }
   var cuoi = DC_DUONG[DC_DUONG.length - 1], ds = [{ y: cuoi[1] + 20, ve: function () { dcKho_(c, Math.max(28, Math.min(DC_W - 28, cuoi[0])), cuoi[1]); } }];
-  g.chet.forEach(function (q) { ds.push({ y: q.y, ve: function () { c.globalAlpha = Math.min(1, q.t * 2.5); gtQuai_(c, 'q' + q.loai + '_chet', q.x, q.y + 14, 0.6); c.globalAlpha = 1; } }); });
+  g.chet.forEach(function (q) { ds.push({ y: q.y, ve: function () { c.globalAlpha = Math.min(1, q.t * 2.5); dcDan_(c, 'q' + q.loai + '_chet', q.x, q.y + 14); c.globalAlpha = 1; } }); });
   g.quai.forEach(function (q) {
     var p = dcCho_(q.s), nhay = q.loai <= 5 ? Math.abs(Math.sin((g.t * 1.25 + q.id * 0.5) * Math.PI)) * 9 : Math.abs(Math.sin(g.t * 8 + q.id)) * 3;
     ds.push({ y: p[1], ve: function () {
-      var dang = q.rung ? 'dau' : (g.t * 2.5 + q.id) % 2 < 1 ? 'di1' : 'di2', anh = 'q' + q.loai + '_' + dang;
-      if (!hinh[anh]) anh = 'q' + q.loai + '_di1';
-      gtQuai_(c, anh, p[0], p[1] + 14 - nhay, 0.6);
-      var y = p[1] + 8 - GT_CAO[q.loai] * 0.6 - nhay;
+      var dang = q.rung ? 'dau' : q.s > DC_DAI - 70 ? 'tan' : (g.t * 2.5 + q.id) % 2 < 1 ? 'di1' : 'di2';
+      /* quái vẽ quay mặt sang trái: đi sang phải thì lật */
+      dcDan_(c, 'q' + q.loai + '_' + dang, p[0], p[1] + 14 - nhay, dcCho_(q.s + 4)[0] > p[0] + 0.5);
+      var y = p[1] + 8 - DC_CAO[q.loai] - nhay;
       c.fillStyle = '#fff'; c.fillRect(p[0] - 15, y, 30, 5); c.fillStyle = '#e8413c'; c.fillRect(p[0] - 15, y, 30 * q.mau / q.max, 5);
     } });
   });
   g.cung.forEach(function (a) {
     ds.push({ y: a.y, ve: function () {
-      /* ảnh gốc quay sang phải: quái ở bên trái thì lật lại */
-      c.save(); if (a.trai) { c.translate(a.x * 2, 0); c.scale(-1, 1); }
-      gtDan_(c, a.vua > 0.2 ? 'linh_ban' : a.cho < 0.35 && g.quai.length ? 'linh_keo' : 'linh_cho', a.x, a.y, 44 + a.cap * 3);
-      c.restore();
+      /* mèo vẽ quay sang phải: quái ở bên trái thì lật lại */
+      dcDan_(c, 'meo' + a.cap + '_' + (a.vua > 0.2 ? 'ban' : a.cho < 0.35 && g.quai.length ? 'keo' : 'cho'), a.x, a.y, a.trai);
       c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
       c.fillStyle = ['', '#64748b', '#2563eb', '#d97706'][a.cap]; c.beginPath(); c.arc(a.x + 14, a.y - 4, 8, 0, 7); c.fill();
       c.fillStyle = '#fff'; c.fillText(a.cap, a.x + 14, a.y);
@@ -201,8 +212,9 @@ function dcVe_(c, g, chop) {
   ds.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.ve(); });
   g.ten.forEach(function (a) {
     var x = a.x + (a.dx - a.x) * a.p, y = a.y + (a.dy - a.y) * a.p, goc = Math.atan2(a.dy - a.y, a.dx - a.x);
-    c.save(); c.translate(x, y); c.rotate(goc); c.strokeStyle = '#4a2c10'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-14, 0); c.lineTo(2, 0); c.stroke();
-    c.fillStyle = '#333'; c.beginPath(); c.moveTo(7, 0); c.lineTo(1, -4); c.lineTo(1, 4); c.fill(); c.restore();
+    c.save(); c.translate(x, y); c.rotate(goc); c.lineWidth = 1.5; c.strokeStyle = '#4a4a5a'; c.lineJoin = 'round';
+    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-9, -8); c.lineTo(-4, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#d9d9e3'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-4, 0); c.lineTo(-8, 6); c.closePath(); c.fill(); c.stroke(); c.restore();
   });
   if (chop) { c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(chop, DC_W / 2, 265); c.fillStyle = '#7a2d00'; c.fillText(chop, DC_W / 2, 265); }
 }
@@ -215,7 +227,7 @@ function dcMo_(r) {
   dcBocBan_();
   m.style.setProperty('--dc', DC_BAN[DC_B].khung);
   m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🏹 Đường cung thủ</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
-    '<canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: chạm vào chỗ trống để đặt cung thủ, chạm cung thủ để nâng cấp.</div>' +
+    '<canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: chạm vào chỗ trống để đặt mèo, chạm vào mèo để nâng cấp.</div>' +
     '<div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div>';
   document.body.appendChild(m);
   DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0 };
@@ -311,13 +323,13 @@ function dcThe_() {
   if (cu) return;
   var d = document.createElement('div');
   d.id = 'dcThe'; d.className = 'card dx-moi';
-  d.innerHTML = '<div class="sp"><b>🏹 Đường cung thủ</b><div class="muted small">Trả lời đúng để mua cung thủ chặn quái</div></div><button class="btn" type="button">Chơi</button>';
+  d.innerHTML = '<div class="sp"><b>🏹 Đường cung thủ</b><div class="muted small">Trả lời đúng để mua mèo chặn quái</div></div><button class="btn" type="button">Chơi</button>';
   app.insertBefore(d, app.firstChild);
   d.querySelector('button').onclick = function () { dcVao_(function () { return dxGoi_('modThanhMo', [S.token]); }, this); };
 }
 function dcGvVe_(el) {
   el.innerHTML = gvTop_('🏹 Đường cung thủ', 'gvSelDc') + '<button type="button" class="tc-ve" id="dcVeTro">‹ Các trò chơi</button>' +
-    '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Đường cung thủ</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, 30 điểm mua hoặc nâng một cung thủ. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
+    '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Đường cung thủ</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, 30 điểm mua hoặc nâng một bạn mèo. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
     '<div class="card"><b>🏆 Điểm cao của lớp</b><div id="dcBangGv"><div class="spin">Đang tải…</div></div></div>';
   gvGoi_('gvDuongBang', [GVS.lop]).then(function (r) { if ($('dcBangGv')) $('dcBangGv').innerHTML = gtBang_(r); }).catch(function (e) { if ($('dcBangGv')) $('dcBangGv').textContent = (e && e.message) || String(e); });
   gvGanLop_('gvSelDc', function () { dcGvVe_(el); });
@@ -325,6 +337,6 @@ function dcGvVe_(el) {
   $('dcThu').onclick = function () { dcVao_(function () { return gvGoi_('gvThanhThu', [GVS.lop]); }, this); };
 }
 if (DX_BAT) {
-  TC_TRO.push({ id: 'duong', icon: '🏹', ten: 'Đường cung thủ', mota: 'Một người: mua cung thủ chặn quái trên đường', ve: dcGvVe_ });
+  TC_TRO.push({ id: 'duong', icon: '🏹', ten: 'Đường cung thủ', mota: 'Một người: mua mèo chặn quái trên đường', ve: dcGvVe_ });
   onHook('sau_ve', function () { setTimeout(dcThe_, 0); });
 }
