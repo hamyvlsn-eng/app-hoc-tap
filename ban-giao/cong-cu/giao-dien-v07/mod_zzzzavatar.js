@@ -363,14 +363,24 @@ var AV = (function () {
     if (D && D.cua === S.data.hs.ma) xong(); else chu();
     xem().then(function () { if (big.isConnected) xong(); }).catch(function () { });
   }
+  function boEm() { var b = bo(lvCuaEm(), lvMuc(S.data.cap.cap), D.mac); b.ds = b.ds.filter(function (i) { return i === 'pet' || co(i); }); if (!co(b.nen)) b.nen = 'nTron'; return b; }
+  function nhoEm() { if (D && S.data && D.cua === S.data.hs.ma && lvCuaEm() && !$('avMan') && (typeof LVN === 'undefined' || LVN.xong)) macNho(boEm()); }   /* thẻ vẽ lại sau thì mặc lại */
   function macNha(big) {
-    var b = bo(lvCuaEm(), lvMuc(S.data.cap.cap), D.mac), cu = big.querySelector('.av-nhaS'), key;
-    b.ds = b.ds.filter(function (i) { return i === 'pet' || co(i); }); if (!co(b.nen)) b.nen = 'nTron';
-    key = JSON.stringify(b); if (cu && cu.k === key) return;
+    var b = boEm(), cu = big.querySelector('.av-nhaS'), key;
+    macNho(b); key = JSON.stringify(b); if (cu && cu.k === key) return;
     if (cu) cu.remove(); TN = null;
     var mac = b.ds.length > 1 || b.nen !== 'nTron'; big.classList.toggle('av-nha', mac); if (!mac) return;
     var s = document.createElement('div'); s.className = 'av-san av-nhaS'; s.k = key; s.innerHTML = canh(b, true); big.insertBefore(s, big.firstChild);
     TN = ganTheo(s); if (!KHUNG) lap();
+  }
+
+  /* hình nhỏ của em ở tab Tôi: cạnh "Xin chào" + thẻ điểm tuần (cô chốt 28/12); tháo hết đồ thì trả lại hình cũ */
+  function macNho(b) {
+    var o = [].slice.call(document.querySelectorAll('.gdm-hero .gdm-av, .dl-the-lv > .dl-lv')), mac = b.ds.length > 1 || b.nen !== 'nTron';
+    if (!mac) { o.forEach(function (e) { if (e.avCu != null) { e.innerHTML = e.avCu; e.avCu = null; e.classList.remove('av-co'); } }); return; }
+    nho(b.lv, b.k, { nen: b.nen, ds: b.ds, vt: D.mac.vt }).then(function (u) {
+      o.forEach(function (e) { if (!e.isConnected) return; if (e.avCu == null) e.avCu = e.innerHTML; e.innerHTML = '<img class="av-tron" alt="" src="' + u + '">'; e.classList.add('av-co'); });
+    }).catch(function () { });
   }
 
   /* ---------- Avatar các bạn: Xếp hạng + ô lớp ---------- */
@@ -397,12 +407,13 @@ var AV = (function () {
     var theoMa = {}; DL.ds.forEach(function (e) { theoMa[e.ma] = e; });
     thayAnh([].slice.call(g.querySelectorAll('button[data-ma]')).map(function (b) { var e = theoMa[b.dataset.ma]; return e && { el: b.querySelector('.dl-lv'), ma: e.ma, lv: e.linhVat, cap: e.cap }; }).filter(function (x) { return x && x.el; }));
   }
-  return { mo: mo, veThe: veThe, xepHang: xepHang, oLop: oLop, nho: nho, quen: function () { D = null; BAN = {}; }, _: { bo: bo, vt: vt, canh: canh, trangThai: function () { return { A: A, D: D, U: U }; } } };
+  return { mo: mo, veThe: veThe, xepHang: xepHang, oLop: oLop, nho: nho, nhoEm: nhoEm, quen: function () { D = null; BAN = {}; }, _: { bo: bo, vt: vt, canh: canh, trangThai: function () { return { A: A, D: D, U: U }; } } };
 })();
 
 if (AV_MO) {
   onHook('sau_ve', function (man) { if (man === 'toi') AV.veThe(); });
   onHook('xep_hang', function (d) { AV.xepHang(d); });
   onHook('nop_bai', function () { setTimeout(function () { AV.quen(); }, 0); });   /* làm xong đề: lần sau hỏi lại số vàng */
+  ['gdmToi_', 'dlVeThe_'].forEach(function (t) { var cu = window[t]; if (typeof cu === 'function') window[t] = function () { var r = cu.apply(this, arguments); AV.nhoEm(); return r; }; });
   if (typeof dlVeLuoi_ === 'function') (function () { var cu = dlVeLuoi_; window.dlVeLuoi_ = function () { var r = cu.apply(this, arguments); AV.oLop(); return r; }; })();
 }
