@@ -2366,29 +2366,49 @@ function deTuSo_(de, luaChon) {
   (function di(x) { if (x instanceof Array) x.forEach(di); else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { di(x[k]); }); else if (x != null) phang.push(String(x)); })(lc);
   return boDau_(String(de || '') + ' ' + phang.join(' ')).replace(/(\d),(\d)/g, '$1.$2').replace(/[^a-z0-9.]+/g, ' ').trim().split(' ').filter(function (w) { return w && w !== '.'; });
 }
-/** Độ giống 2 dãy từ (Dice trên cặp từ liền nhau, đủ cho câu ngắn). Hàm thuần. → 0..1 */
-function deGiong_(a, b) {
-  var cap = function (t) { var o = {}; if (t.length === 1) o[t[0]] = 1; for (var i = 0; i + 1 < t.length; i++) { var k = t[i] + ' ' + t[i + 1]; o[k] = (o[k] || 0) + 1; } return o; };
-  var A = cap(a), B = cap(b), na = 0, nb = 0, chung = 0;
-  Object.keys(A).forEach(function (k) { na += A[k]; if (B[k]) chung += Math.min(A[k], B[k]); });
-  Object.keys(B).forEach(function (k) { nb += B[k]; });
-  return na + nb ? 2 * chung / (na + nb) : 0;
+/** Cặp từ liền nhau của 1 câu (câu 1 từ thì lấy chính từ đó) → { d: {cặp: số lần}, n: tổng }. */
+function deCap_(t) {
+  var o = {}, n = 0;
+  if (t.length === 1) { o[t[0]] = 1; n = 1; }
+  for (var i = 0; i + 1 < t.length; i++) { var k = t[i] + ' ' + t[i + 1]; o[k] = (o[k] || 0) + 1; n++; }
+  return { d: o, n: n };
 }
 /** Với mỗi câu mới: câu giống nhất trong kho (và trong chính lô đang nhập).
-    loai: 'trung' (≥ 90% giống cả số liệu) | 'gan' (≥ 75%) | 'dang' (giống lời ≥ 85% nhưng khác số liệu: cùng dạng, không phải trùng). Hàm thuần. */
+    loai: 'trung' (≥ 90% giống cả số liệu) | 'gan' (≥ 75%) | 'dang' (giống lời ≥ 85% nhưng khác số liệu: cùng dạng, không phải trùng). Hàm thuần.
+    Dùng bảng tra "cặp từ → câu nào có" để chỉ cộng phần chung, không so từng đôi: kho vài nghìn câu vẫn kịp giới hạn CPU của máy chủ. */
 function deTimTrung_(cauMoi, bank) {
-  var cu = (bank || []).map(function (c) { var t = deTuSo_(c.De, c.LuaChon); return { ma: String(c.MaCau), t: t, chu: t.filter(function (w) { return !/\d/.test(w); }), de: String(c.De || '') }; });
-  var daDoc = [];
+  var ds = [], bangT = Object.create(null), bangC = Object.create(null);
+  function them(bang, cap, i) { for (var k in cap.d) (bang[k] || (bang[k] = [])).push(i, cap.d[k]); }
+  function nap(ma, de, t, chu) {
+    var i = ds.length, ct = deCap_(t), cc = deCap_(chu);
+    ds.push({ ma: ma, de: de, len: t.length, nt: ct.n, nc: cc.n });
+    them(bangT, ct, i); them(bangC, cc, i);
+  }
+  function chung(bang, cap) {
+    var o = {};
+    for (var k in cap.d) {
+      var p = bang[k]; if (!p) continue;
+      var a = cap.d[k];
+      for (var j = 0; j < p.length; j += 2) o[p[j]] = (o[p[j]] || 0) + Math.min(a, p[j + 1]);
+    }
+    return o;
+  }
+  var chuThoi = function (w) { return !/\d/.test(w); };
+  (bank || []).forEach(function (c) { var t = deTuSo_(c.De, c.LuaChon); nap(String(c.MaCau), String(c.De || ''), t, t.filter(chuThoi)); });
   return (cauMoi || []).map(function (c, i) {
-    var t = deTuSo_(c.De, c.LuaChon), chu = t.filter(function (w) { return !/\d/.test(w); }), tot = null;
-    cu.concat(daDoc).forEach(function (x) {
-      if (Math.abs(x.t.length - t.length) > Math.max(x.t.length, t.length) * 0.5) return;
-      var g = deGiong_(t, x.t), gc = deGiong_(chu, x.chu);
+    var t = deTuSo_(c.De, c.LuaChon), chu = t.filter(chuThoi), tot = null, ct = deCap_(t), cc = deCap_(chu);
+    var A = chung(bangT, ct), B = chung(bangC, cc);
+    /* câu không chung cặp từ nào thì độ giống = 0; duyệt theo đúng thứ tự trong kho */
+    var ung = Object.keys(B).filter(function (j) { return !(j in A); }).concat(Object.keys(A)).map(Number).sort(function (a, b) { return a - b; });
+    ung.forEach(function (j) {
+      var x = ds[j];
+      if (Math.abs(x.len - t.length) > Math.max(x.len, t.length) * 0.5) return;
+      var g = x.nt + ct.n ? 2 * (A[j] || 0) / (ct.n + x.nt) : 0, gc = x.nc + cc.n ? 2 * (B[j] || 0) / (cc.n + x.nc) : 0;
       var loai = g >= 0.9 ? 'trung' : g >= 0.75 ? 'gan' : gc >= 0.85 && t.length >= 6 ? 'dang' : '';
       var diem = loai === 'trung' ? 3 + g : loai === 'gan' ? 2 + g : loai === 'dang' ? 1 + gc : 0;
       if (loai && (!tot || diem > tot.diem)) tot = { loai: loai, ma: x.ma, giong: Math.round((loai === 'dang' ? gc : g) * 100), de: x.de.slice(0, 140), diem: diem };
     });
-    daDoc.push({ ma: 'câu ' + (i + 1) + ' trong lô này', t: t, chu: chu, de: String(c.De || '') });
+    nap('câu ' + (i + 1) + ' trong lô này', String(c.De || ''), t, chu);
     if (tot) delete tot.diem;
     return tot;
   });
