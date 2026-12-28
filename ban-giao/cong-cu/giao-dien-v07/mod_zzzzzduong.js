@@ -221,8 +221,7 @@ function dcVeBong_(c, q, p, lac) {
   c.beginPath(); c.ellipse(x, y, r * 0.92, r * 1.12, 0, 0, 7); c.fill(); c.stroke();
   c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.45, r * 0.18, r * 0.3, 0.6, 0, 7); c.fill();
   if (!q.trum) return;
-  c.fillStyle = '#fff'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText('TRÙM', x, y + 5);
-  c.fillRect(x - 24, y - r - 14, 48, 6); c.fillStyle = '#e8413c'; c.fillRect(x - 24, y - r - 14, 48 * q.mau / q.max, 6);
+  c.fillStyle = '#fff'; c.fillRect(x - 24, y - r - 14, 48, 6); c.fillStyle = '#e8413c'; c.fillRect(x - 24, y - r - 14, 48 * q.mau / q.max, 6);
 }
 /* bóng nổ: tia văng ra */
 function dcNo_(c, o) {
@@ -422,7 +421,7 @@ function dcTra_(stt, v) {
     }
     dcCau_(r.cau);
     /* đồng hồ quay ngược giữa bảng đáp án: đang bị phạt, hết giờ thì mở lại */
-    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcNoi').insertAdjacentHTML('beforeend', '<span class="dc-phat" role="img" aria-label="Đang bị phạt, chờ 3 giây"><i class="h"></i><i class="m"></i><i class="c"></i></span>');
+    if (r.ketQua && !r.ketQua.dung && T.khoa) ($('dcNoi').querySelector('.dx-chon') || $('dcNoi')).insertAdjacentHTML('beforeend', '<span class="dc-phat" role="img" aria-label="Đang bị phạt, chờ 3 giây"><i class="h"></i><i class="m"></i><i class="c"></i></span>');
   }).catch(function (e) {
     if (DC !== T || T.g.xong) return;
     T.gui = false; dcNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));
