@@ -538,6 +538,34 @@ function gvVeZoom_() {
   };
 }
 
+/* Link trong chat Zoom (Azota, quiz…): [{link, ten, gio}], bỏ link trùng và link bị cắt trong tin trích dẫn. Hàm thuần. */
+function gvLinkZoom_(nd) {
+  var reTin = /^\s*(\d{1,2}:\d{2})(?::\d{2})?(?:\s+(?:From|Từ|Tu)\s+(.+?)(?:\s+(?:to|đến|tới|den|toi)\s+[^:]*?)?\s*:|\t+([^\t:]+?)\s*:)(?=\s|$)/i;
+  var reLink = /(^|[^\w@.\/-])((?:https?:\/\/|www\.)[^\s<>"'“”‘’]+|(?:[a-z0-9-]+\.)+(?:com|vn|net|org|edu|io|app|gle|ly|me)(?![\w.-]*@)(?![\w-])(?:[\/?#][^\s<>"'“”‘’]*)?)/gi;
+  var ds = [], co = {}, ten = '', gio = '';
+  String(nd || '').split(/\r\n|\r|\n/).forEach(function (s) {
+    s = s.normalize ? s.normalize('NFC') : s;
+    var t = reTin.exec(s), m;
+    if (t) { gio = t[1]; ten = (t[2] || t[3] || '').replace(/\s+/g, ' ').trim(); s = s.slice(t[0].length); }
+    reLink.lastIndex = 0;
+    while ((m = reLink.exec(s))) {
+      if (/(\.\.\.|…)$/.test(m[2])) continue;
+      var l = m[2].replace(/[.,;:!?)\]}]+$/, ''), k = l.replace(/^https?:[/]{2}/i, '').replace(/\/$/, '');
+      if (!k || co['_' + k]) continue;
+      co['_' + k] = 1; ds.push({ link: l, ten: ten, gio: gio });
+    }
+  });
+  return ds;
+}
+function gvHopLinkZoom_(nd) {
+  var ds = gvLinkZoom_(nd); if (!ds.length) return '';
+  return '<div class="gv-zlink"><b>🔗 Hôm nay cô có gửi link:</b><ul>' + ds.map(function (x) {
+    var u = /^https?:/i.test(x.link) ? x.link : 'https:/' + '/' + x.link;
+    return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.link) + '</a>' +
+      (x.ten ? '<small>' + esc(x.ten) + (x.gio ? ' · ' + esc(x.gio) : '') + '</small>' : '') + '</li>';
+  }).join('') + '</ul><p>Cô xem đây có phải link làm bài tập không? Nếu có, cô hãy gửi điểm cho hệ thống để cộng điểm cho các em nhé.</p></div>';
+}
+
 function gvVeBangZoom_() {
   var z = GVS.zoom, r = z.r, kq = $('gvKq'); if (!kq) return;
   var hs = (r.dsHs || []).map(function (x) { return { ma: x.ma, ten: x.ten, hoTen: x.ten, goi: x.tenGoi || '' }; });
@@ -548,7 +576,7 @@ function gvVeBangZoom_() {
   var oTen = function (ma) {
     return '<div class="gv-zten"><input class="inp gv-zs" list="gvZDs" placeholder="Gõ tên học sinh…" autocomplete="off" value="' + esc(tenCua(ma)) + '" data-ma="' + esc(ma || '') + '" data-da-nho="' + esc(ma || '') + '"><em class="gv-zk"></em></div>';
   };
-  var h = gvDsGoiY_('gvZDs', hs.map(function (x) { return { ten: x.ten, hoTen: x.goi && x.goi !== x.ten ? x.goi : '' }; }));
+  var h = (LA_BETA ? gvHopLinkZoom_(z.nd) : '') + gvDsGoiY_('gvZDs', hs.map(function (x) { return { ten: x.ten, hoTen: x.goi && x.goi !== x.ten ? x.goi : '' }; }));
   if (z.xong) h += '<div class="warn">⚠️ File chat này đã được cộng điểm rồi, không cộng lại được.</div>';
   else h += gvOBuoiZoom_(r);
   if (!(r.dong || []).length && !(r.lenh || []).length) h += '<div class="warn">Không thấy tin nhắn của học sinh nào trong file.</div>';

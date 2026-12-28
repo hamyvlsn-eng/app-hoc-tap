@@ -204,3 +204,11 @@
 @keyframes gvNhay{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}50%{box-shadow:0 0 0 6px rgba(245,158,11,0)}}
 @media (prefers-reduced-motion:reduce){.gv-nut.gv-nhay{animation:none}}
 .gv-chmuon{background:#fff7e6;border:1px solid #fcd34d;color:#78350f;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
+
+/* chat Zoom có link: hỏi cô có phải link bài tập không */
+.gv-zlink{background:#fff7e6;border:1px solid #fcd34d;color:#78350f;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:14px}
+.gv-zlink ul{margin:6px 0;padding-left:20px}
+.gv-zlink li{margin:3px 0;overflow-wrap:anywhere}
+.gv-zlink a{color:#1d4ed8;text-decoration:underline}
+.gv-zlink small{display:block;color:#92400e}
+.gv-zlink p{margin:6px 0 0}
