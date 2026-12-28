@@ -43,7 +43,7 @@ export function taoQua({ kho, may }) {
   };
   const hsCua = async token => (await may.chay(G => G.quaHs_(token))).kq;
   const gui = (h, r) => ({
-    cap: h.cap, tong: h.tong, homNay: h.homNay, hoTen: h.hoTen, lich: h.lich,
+    cap: h.cap, tong: h.tong, homNay: h.homNay, hoTen: h.hoTen, lich: h.lich, khongQua: !!h.khongQua,
     moc: h.moc.map(m => Object.assign({}, m, { nhan: r.nhan[m.cap] || '', gui: (r.gui[m.cap] && r.gui[m.cap].luc) || '' })),
     ve: { con: quaVeCon(h.moc, r.nhan, r.ve_dung), dung: r.ve_dung }
   });
@@ -52,6 +52,7 @@ export function taoQua({ kho, may }) {
     if (fn === 'modQuaXem') { const h = await hsCua(token); return gui(h, await dong(h.ma)); }
     if (fn === 'modQuaNhan') {
       const h = await hsCua(token), cap = Number(a), m = h.moc.find(x => x.cap === cap);
+      if (h.khongQua) throw new Error('Lớp 9 vào để luyện đề nên không có quà theo cấp.');
       if (!m) throw new Error('Không có quà ở mốc này.');
       if (h.cap < cap) throw new Error('Em cần lên cấp ' + cap + ' mới nhận được quà này.');
       await traoDo(h.ma, m.do);   /* trao đồ trước: lỡ máy chủ ngắt giữa chừng thì bấm lại vẫn nhận đủ */
@@ -60,6 +61,7 @@ export function taoQua({ kho, may }) {
     }
     if (fn === 'modQuaDungVe') {
       const h = await hsCua(token), l = h.lich.find(x => String(x.lop) === String(a)) || (h.lich.length === 1 && !a ? h.lich[0] : null);
+      if (h.khongQua) throw new Error('Lớp 9 vào để luyện đề nên không dùng vé pass.');
       if (!l) throw new Error('Em chọn lớp muốn dùng vé nhé.');
       if (l.khong) throw new Error('Lớp ' + l.lop + ' không cần nộp vở ghi nữa nên không dùng vé pass.');
       if (l.homNayHoc) throw new Error(l.cauKhoa || 'Hôm nay em có buổi học, vé pass bị khoá, ngày mai mở lại.');

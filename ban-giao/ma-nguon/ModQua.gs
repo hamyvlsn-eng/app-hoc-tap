@@ -16,7 +16,7 @@ var QUA_MOC = [
 function quaThu_(ngay) { return new Date(ngay + 'T00:00:00Z').getUTCDay(); }
 
 /* Lịch học từng lớp (cô ghi 28/12/2026). thu: 0 = CN, 1 = T2 … 6 = T7. khoa: từ giờ này của ngày học thì không dùng vé pass ('00:00' = khoá cả ngày).
-   khong: lớp không dùng vé (lớp 9 không cần nộp vở ghi nữa). Lớp chưa có ở đây: đoán thứ từ ngày điểm danh Sheet lớp, khoá từ 12 giờ trưa. */
+   khong: lớp chỉ vào luyện đề – không dùng vé, không có quà theo cấp (lớp 9, cô chốt 28/12). Em chỉ học các lớp này thì không có quà theo cấp. Lớp chưa có ở đây: đoán thứ từ ngày điểm danh Sheet lớp, khoá từ 12 giờ trưa. */
 var QUA_GIO_KHOA = '12:00';
 var QUA_LICH_LOP = [
   { lop: 'Lý Hoá Sinh 6ONL1', thu: 2, gio: '18:00', khoa: '12:00' },
@@ -29,7 +29,7 @@ var QUA_LICH_LOP = [
   { lop: 'Hoá Sinh 7ONL3', thu: 0, gio: '14:00', khoa: '00:00' },
   { lop: 'Lý 8ONL1', thu: 2, gio: '20:00', khoa: '12:00' },
   { lop: 'Lý 8ONL2', thu: 0, gio: '18:00', khoa: '12:00' },
-  { lop: 'Lý 8ONL3', thu: 6, gio: '16:00', khoa: '12:00' },
+  { lop: 'Lý 8ONL3', thu: 6, gio: '14:00', khoa: '00:00' },
   { lop: 'Hoá Sinh 8ONL1', thu: 4, gio: '20:00', khoa: '12:00' },
   { lop: 'Hoá Sinh 8ONL2', thu: 1, gio: '20:00', khoa: '12:00' },
   { lop: 'Hoá Sinh 8ONL3', thu: 3, gio: '20:00', khoa: '12:00' },
@@ -66,13 +66,16 @@ function quaLich_(lops, hocTap, homNay, gio) {
     return { lop: lop, cuoi: cuoi, thu: thu, khoa: khoa, homNayHoc: quaThu_(homNay) === thu && String(gio || '') >= khoa };
   });
 }
+/** Em chỉ học lớp luyện đề (lớp 9) → không có quà theo cấp */
+function quaKhongQua_(lops) { var l = (lops || []).filter(Boolean); return l.length > 0 && l.every(function (x) { return QUA_LICH_LOP.some(function (c) { return c.khong && lopBang_(c.lop, x); }); }); }
 /** Câu báo khi vé bị khoá */
 function quaCauKhoa_(l) { return 'Hôm nay em có buổi học: ' + (l.khoa && l.khoa !== '00:00' ? 'từ ' + Number(l.khoa.slice(0, 2)) + ' giờ' + (l.khoa.slice(3) !== '00' ? ' ' + l.khoa.slice(3) : '') + ' vé pass bị khoá' : 'vé pass bị khoá cả ngày') + ', ngày mai mở lại.'; }
 
 function quaHs_(token) {
   var hs = auth_(token), hn = homNay_(), e = expCuaHs_(hs.ma), lops = hs.lops && hs.lops.length ? hs.lops : [hs.lop];
   return { ma: hs.ma, hoTen: hs.hoTen, lops: lops, tong: e.tong, cap: capTuExp_(e.tong).cap, homNay: hn, gio: gioNay_(),
-    lich: quaLich_(lops, hocTapCuaHs_(hs.ma), hn, gioNay_().slice(11, 16)).map(function (l) { l.cauKhoa = quaCauKhoa_(l); return l; }), moc: QUA_MOC };
+    lich: quaLich_(lops, hocTapCuaHs_(hs.ma), hn, gioNay_().slice(11, 16)).map(function (l) { l.cauKhoa = quaCauKhoa_(l); return l; }), moc: QUA_MOC,
+    khongQua: quaKhongQua_(lops) };
 }
 
 /** Học sinh giáo viên phụ trách → { ten, tatCa, hs: { ma: { hoTen, lop } } } */
@@ -81,7 +84,7 @@ function quaGv_(token) {
   hsConHoc_().forEach(function (h) {
     var lops = h.lops && h.lops.length ? h.lops : [h.lop];
     var l = a.tatCa ? lops[0] : lops.filter(function (x) { return a.lop.some(function (y) { return lopBang_(x, y); }); })[0];
-    if (l) o[h.ma] = { hoTen: h.hoTen, lop: l, lops: lops };
+    if (l && !quaKhongQua_(lops)) o[h.ma] = { hoTen: h.hoTen, lop: l, lops: lops };
   });
   return { ten: a.ten, tatCa: !!a.tatCa, hs: o, gio: gioNay_(), moc: QUA_MOC };
 }
@@ -104,4 +107,4 @@ function quaDocVePass_() {
   return o;
 }
 
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { quaLich_: quaLich_, QUA_MOC: QUA_MOC, quaCauKhoa_: quaCauKhoa_, QUA_LICH_LOP: QUA_LICH_LOP });
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { quaLich_: quaLich_, QUA_MOC: QUA_MOC, quaCauKhoa_: quaCauKhoa_, QUA_LICH_LOP: QUA_LICH_LOP, quaKhongQua_: quaKhongQua_ });

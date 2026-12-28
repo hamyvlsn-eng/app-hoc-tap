@@ -142,7 +142,7 @@ var QUA = (function () {
   /* ---------- gắn vào thang linh vật ở màn Tôi ---------- */
   function trangTri() {
     var o = $('slot-toi-top'), card = o && o.querySelector('.lv-card'), thang = card && card.querySelector('.lv-thang');
-    if (!thang || !D || D.cua !== cua() || card.querySelector('.qua-hang')) return;
+    if (!thang || !D || D.cua !== cua() || D.khongQua || card.querySelector('.qua-hang')) return;
     var dau = null;
     thang.classList.add('qua-bat');
     Array.prototype.forEach.call(thang.children, function (t, j) {
