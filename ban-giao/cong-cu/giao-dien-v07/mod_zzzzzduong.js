@@ -213,7 +213,7 @@ function dcMo_(r) {
   dcBocBan_();
   m.style.setProperty('--dc', DC_BAN[DC_B].khung);
   m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🏹 Đường cung thủ</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
-    '<canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: chạm vào bãi cỏ để đặt cung thủ, chạm cung thủ để nâng cấp.</div>' +
+    '<canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: chạm vào chỗ trống để đặt cung thủ, chạm cung thủ để nâng cấp.</div>' +
     '<div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div>';
   document.body.appendChild(m);
   DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0 };
@@ -285,7 +285,7 @@ function dcGhi_(T) { return dxGoi_('modDuongDiem', [T.id, T.ma, T.ve, T.g.xp, T.
 function dcHet_() {
   var T = DC, g = T.g, noi = $('dcNoi');
   $('dcBao').textContent = ''; $('dcThoat').textContent = 'Đóng'; $('dcSo').textContent = '🏁 Kết thúc ván';
-  noi.innerHTML = '<div class="dx-to"><b>' + (g.xong === 'thoat' ? '🏁</b>Điểm ván này' : '💥</b>Thành đã bị phá!') + '<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' con quái · tới đợt ' + g.dot + '</div><button type="button" class="btn" id="dcLai">🔁 Chơi ván mới, phá kỉ lục</button></div><div class="card" id="dcBang"><div class="spin">Đang tải bảng xếp hạng…</div></div>';
+  noi.innerHTML = '<div class="dx-to"><b>' + (g.xong === 'thoat' ? '🏁</b>Điểm ván này' : '💥</b>Kho báu đã bị cướp!') + '<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' con quái · tới đợt ' + g.dot + '</div><button type="button" class="btn" id="dcLai">🔁 Chơi ván mới, phá kỉ lục</button></div><div class="card" id="dcBang"><div class="spin">Đang tải bảng xếp hạng…</div></div>';
   $('dcLai').onclick = function () { this.disabled = true; DC.mo(); };
   var hien = function (ds, ten) { if (DC === T && $('dcBang')) $('dcBang').innerHTML = '<b>🏆 Bảng xếp hạng của lớp</b>' + gtBang_(ds, ten); };
   var loi = function () { if (DC === T && $('dcBang')) $('dcBang').innerHTML = '<div class="muted small">Chưa tải được bảng xếp hạng (mạng chậm).</div>'; };
