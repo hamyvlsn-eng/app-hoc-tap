@@ -8,6 +8,11 @@
 
 var CN_KEY = 'CN_TIN';
 
+/** Tin TỰ ĐỘNG khi up phiên bản: Claude thêm 1 dòng vào đây lúc cô nhắn "up" (xem Project doc claude/app/dung-va-up.md).
+    Tới giờ `gui` thì gửi cho tất cả học sinh, mỗi id một lần (thuộc tính CN_TD_<id>), rồi hiện trong danh sách ở màn giáo viên.
+    { id: '1.20.0', tieuDe: '…', noiDung: '…', gui: 'yyyy-MM-dd HH:mm' } */
+var CN_TU_DONG = [];
+
 function cnDoc_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(CN_KEY) || '[]') || []; } catch (e) { return []; } }
 function cnGhi_(ds) { PropertiesService.getScriptProperties().setProperty(CN_KEY, JSON.stringify(ds.slice(-60))); }
 function cnGio_() { return gioNay_().slice(0, 16); }
@@ -22,15 +27,21 @@ function cnNguoiNhan_(hsDs, lops) {
 function cnChay_() {
   try {
     var gio = cnGio_(), ds = cnDoc_(), den = ds.filter(function (t) { return !t.daGui && t.gui <= gio; });
+    var tdCan = CN_TU_DONG.filter(function (t) { return t.gui <= gio && !PropertiesService.getScriptProperties().getProperty('CN_TD_' + t.id); });
     var dqCan = typeof DQ_DS !== 'undefined' ? DQ_DS.filter(function (q) { return homNay_() >= q.trao && !PropertiesService.getScriptProperties().getProperty('CN_DQ_' + q.id); }) : [];
-    if (!den.length && !dqCan.length) return 0;
+    if (!den.length && !dqCan.length && !tdCan.length) return 0;
     var lock = LockService.getScriptLock();
     if (!lock.tryLock(3000)) return 0;
     try {
       var p = PropertiesService.getScriptProperties(), so = 0;
       ds = cnDoc_();
+      tdCan.forEach(function (t) {
+        if (p.getProperty('CN_TD_' + t.id)) return;
+        p.setProperty('CN_TD_' + t.id, gioNay_());
+        ds.push({ id: 'T' + String(t.id).replace(/\W/g, ''), tieuDe: t.tieuDe, noiDung: t.noiDung || '', lops: [], gui: t.gui, daGui: '', so: 0, gv: 'Tự động (phiên bản ' + t.id + ')', tao: gioNay_() });
+      });
       den = ds.filter(function (t) { return !t.daGui && t.gui <= gio; });
-      if (den.length) {
+      if (den.length || tdCan.length) {
         var hs = hsDangHoc_();
         den.forEach(function (t) {
           var ma = cnNguoiNhan_(hs, t.lops);
