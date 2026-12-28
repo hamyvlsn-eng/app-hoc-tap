@@ -2179,7 +2179,10 @@ html.gvm #nav .gvm-thu button::after{display:none}
   html.gvm #nav .gvm-thu{position:absolute;right:10px;bottom:calc(100% + 8px);flex-direction:column;gap:2px;min-width:220px;max-width:none;margin:0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.18);transform:translateY(10px) scale(.96);transform-origin:bottom right;visibility:hidden;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s .25s}
   html.gvm #nav.gvm-mo .gvm-thu{transform:none;visibility:visible;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s}
   html.gvm #nav .gvm-thu button{color:var(--ink)}
+  html.gvm #nav .gvm-thu{max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 }
+@media (max-width:1099px) and (max-height:700px){
+  html.gvm #nav .gvm-thu button{padding-top:7px;padding-bottom:7px}
 /* máy tính: xổ ngay dưới mục, thụt vào, cao dần */
 @media (min-width:1100px){
   html.gvm #nav button.gvm-tm{justify-content:flex-start}
