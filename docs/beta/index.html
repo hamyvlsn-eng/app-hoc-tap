@@ -11813,11 +11813,11 @@ function tqVeNhac_() {
     ds.map(function (v, i) {
       var z = v.loai === 'zoom', chu = '<b>' + esc(v.lop) + ' · ' + GV_THU[v.thu] + ' ' + tqNgay_(v.ngay) + '</b><small>' + (z ? '💬 Chưa up đoạn chat Zoom' : '📚 Chưa up BTVN') + ' · buổi ' + v.buoi + '</small>';
       var mo = z ? '<button class="gv-nut" data-tq-zoom="' + i + '">💬 Up chat</button>' : '<a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Up BTVN ↗</a>';
-      return '<div class="gv-nhac-dong' + (i >= 6 ? ' an' : '') + '"><div class="sp">' + chu + '</div><div class="gv-nhac-nut">' + mo +
+      return '<div class="gv-nhac-dong' + (i >= 6 && !GVS.nhacMo ? ' an' : '') + '"><div class="sp">' + chu + '</div><div class="gv-nhac-nut">' + mo +
         '<button class="gv-nut phu" data-tq-bo="' + i + '">Không có ' + (z ? 'Zoom' : 'BTVN') + '</button></div></div>';
-    }).join('') + (ds.length > 6 ? '<button class="gv-nhac-them" id="tqNhacThem">Xem thêm ' + (ds.length - 6) + ' việc ▾</button>' : '') + '</div>';
+    }).join('') + (ds.length > 6 && !GVS.nhacMo ? '<button class="gv-nhac-them" id="tqNhacThem">Xem thêm ' + (ds.length - 6) + ' việc ▾</button>' : '') + '</div>';
   if ($('tqNhacThem')) $('tqNhacThem').onclick = function () {
-    Array.prototype.forEach.call(o.querySelectorAll('.gv-nhac-dong.an'), function (x) { x.classList.remove('an'); }); this.remove();
+    Array.prototype.forEach.call(o.querySelectorAll('.gv-nhac-dong.an'), function (x) { x.classList.remove('an'); }); this.remove(); GVS.nhacMo = true;
   };
   Array.prototype.forEach.call(o.querySelectorAll('[data-tq-zoom]'), function (b) {
     b.onclick = function () { var v = ds[Number(b.getAttribute('data-tq-zoom'))]; gvMoZoomBuoi_(v.lop, v.ngay); };
@@ -11829,7 +11829,7 @@ function tqVeNhac_() {
       b.disabled = true;
       call('gvNhacBo', [tqTk_(), v.khoa, gc]).then(function () {
         if (GVS.nhac) GVS.nhac.r.viec = GVS.nhac.r.viec.filter(function (x) { return x.khoa !== v.khoa; });
-        tqVeNhac_(); toast('Đã ghi: ' + gc);
+        var y = window.scrollY; tqVeNhac_(); window.scrollTo(0, y); toast('Đã ghi: ' + gc);
       }).catch(function (e) { b.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
     };
   });
