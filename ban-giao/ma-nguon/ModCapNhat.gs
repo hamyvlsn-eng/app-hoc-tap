@@ -11,7 +11,9 @@ var CN_KEY = 'CN_TIN';
 /** Tin TỰ ĐỘNG khi up phiên bản: Claude thêm 1 dòng vào đây lúc cô nhắn "up" (xem Project doc claude/app/dung-va-up.md).
     Tới giờ `gui` thì gửi cho tất cả học sinh, mỗi id một lần (thuộc tính CN_TD_<id>), rồi hiện trong danh sách ở màn giáo viên.
     { id: '1.20.0', tieuDe: '…', noiDung: '…', gui: 'yyyy-MM-dd HH:mm' } */
-var CN_TU_DONG = [];
+var CN_TU_DONG = [
+  { id: '1.20.0', tieuDe: '✨ Nước rút cuối năm: cơ hội mở khoá Chú Thuật Sư!', noiDung: 'Tới hết 31/12, em nào bắt đầu luyện đề từ 14/12 được tối đa 60 EXP/ngày. Vào tab Luyện đề để bứt tốc nhé!', gui: '2026-12-28 17:15' }
+];
 
 function cnDoc_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(CN_KEY) || '[]') || []; } catch (e) { return []; } }
 function cnGhi_(ds) { PropertiesService.getScriptProperties().setProperty(CN_KEY, JSON.stringify(ds.slice(-60))); }

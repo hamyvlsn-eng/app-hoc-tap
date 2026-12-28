@@ -4,6 +4,14 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.20.0 – 28/12/2026 17:20
+- 🔥 Nước rút cuối năm (28–31/12): mở app thấy poster; em bắt đầu luyện đề từ 14/12 được tối đa 60 EXP/ngày.
+- 📣 Có gì mới: tin cập nhật hiện khi mở app và trong hộp 🔔. Giáo viên soạn tin, chọn lớp, hẹn giờ ở Công cụ khác → Thông báo cập nhật.
+- Giáo viên: Tổng quan nhắc buổi đã học chưa up chat Zoom / BTVN; màn chat Zoom báo khi trong chat có link.
+- Giáo viên: ô chọn lớp nằm ngay dưới tiêu đề; máy tính bỏ nút Thoát góc trên (dùng Đăng xuất ở menu trái).
+- Đỡ giật khi chuyển tab; sửa đọc ô điểm kiểm tra bị Sheet đổi thành ngày.
+- (Chỉ ở beta) Avatar & Vàng; Quà theo cấp; Trò chơi; Nộp vở ghi / BTVN bằng ảnh.
+
 ## 1.19.0 – 27/12/2026 01:20
 - 🏆 Xếp hạng kiểu mới: thẻ "Hạng của em", bục top gọn hơn, mỗi bạn một dòng thẻ; phần "Bảng này tính thế nào?" bấm mới mở.
 - Giáo viên: 📊 Tổng quan đứng đầu menu (việc cần làm, tuần này, thẻ từng lớp, chăm nhất tuần, em cần chú ý).

@@ -576,7 +576,7 @@ function gvVeBangZoom_() {
   var oTen = function (ma) {
     return '<div class="gv-zten"><input class="inp gv-zs" list="gvZDs" placeholder="Gõ tên học sinh…" autocomplete="off" value="' + esc(tenCua(ma)) + '" data-ma="' + esc(ma || '') + '" data-da-nho="' + esc(ma || '') + '"><em class="gv-zk"></em></div>';
   };
-  var h = (LA_BETA ? gvHopLinkZoom_(z.nd) : '') + gvDsGoiY_('gvZDs', hs.map(function (x) { return { ten: x.ten, hoTen: x.goi && x.goi !== x.ten ? x.goi : '' }; }));
+  var h = gvHopLinkZoom_(z.nd) + gvDsGoiY_('gvZDs', hs.map(function (x) { return { ten: x.ten, hoTen: x.goi && x.goi !== x.ten ? x.goi : '' }; }));
   if (z.xong) h += '<div class="warn">⚠️ File chat này đã được cộng điểm rồi, không cộng lại được.</div>';
   else h += gvOBuoiZoom_(r);
   if (!(r.dong || []).length && !(r.lenh || []).length) h += '<div class="warn">Không thấy tin nhắn của học sinh nào trong file.</div>';

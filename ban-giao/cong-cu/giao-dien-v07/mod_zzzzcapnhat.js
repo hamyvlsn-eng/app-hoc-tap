@@ -1,7 +1,7 @@
 /* ===== Thông báo cập nhật / sự kiện mới (ModCapNhat.gs) =====
    Học sinh: mở app thấy bảng "Có gì mới" với tin cập nhật chưa đọc; tin cũng nằm trong hộp 🔔.
    Giáo viên: Công cụ khác → 📣 Thông báo cập nhật: soạn tin, chọn lớp, gửi ngay hoặc hẹn giờ, huỷ tin chưa gửi. */
-var CN_MO = LA_BETA;
+var CN_MO = true;
 
 var CN = (function () {
   var daHien = {};
