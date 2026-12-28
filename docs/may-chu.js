@@ -1041,6 +1041,9 @@ function taoDua({ kho, may }) {
 
   /* Thủ thành: phòng riêng một người (lop = '~' + mã) để chấm câu bằng đường nhanh như Đua xe; không lưu điểm */
   async function moThanh(de, ma, ten, lopHs) {
+    /* game một người: bỏ câu trả lời ngắn (gõ đáp số) vì các em hay bấm bừa; chỉ giữ lại nếu phần còn lại quá ít */
+    const chon = de.cau.filter(c => c.Loai !== 'TLN');
+    if (chon.length >= 5) de = Object.assign({}, de, { cau: chon });
     const lop = '~' + ma, id = ngauNhien(10), khoa = ngauNhien(20);
     await kho.bang('dua_phong?lop=' + eq(lop), { method: 'DELETE' });   /* ván cũ của chính người này */
     await them('dua_phong', [{ id, lop, gv: lopHs || '', khoa_gv: khoa, kieu: 'thanh', trang_thai: 'chay', chuong: de.nhan, phut: 30, vach: 30, het: Date.now() + 30 * 60000, con_lai: null, cong: false, luu: true, hien_da: true, cau: de.cau }]);
@@ -1192,7 +1195,7 @@ function taoDua({ kho, may }) {
     if (fn === 'modDuongDiem') return ghiDuong(a, b, c, d, e);
     if (fn === 'gvDuongBang') return bangThanh('duong:' + (await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);
     if (fn === 'gvThanhThu') {
-      const de = (await may.chay(G => G.duaDe_(a, b, ''))).kq;
+      const de = (await may.chay(G => G.duaDe_(a, b, '', 200))).kq;
       return moThanh(de, 'GV' + ngauNhien(6), 'Chơi thử');
     }
     return undefined;

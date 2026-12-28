@@ -1,6 +1,6 @@
 /* ---------- Đường cung thủ – một người chơi (tiền tố dc-), chỉ bản beta. Cô My chốt 28/12/2026 ----------
    Bong bóng bay theo đường ngoằn ngoèo. Đúng 1 câu = 5 điểm; 15 điểm đặt 1 mèo cấp 1 (đặt tự do, ngoài đường), tự bắn.
-   Chạm mèo để nâng cấp (15 điểm, tối đa cấp 3). Bóng vẫn bay trong lúc đọc câu hỏi, đợt sau đông và dày hơn, mỗi 5 đợt có bóng trùm.
+   Chạm mèo để nâng cấp (20 điểm lên cấp 2, 25 điểm lên cấp 3: đắt hơn mua mới). Bóng vẫn bay trong lúc đọc câu hỏi, đợt sau đông và dày hơn, mỗi 5 đợt có bóng trùm.
    Điểm chỉ có từ trả lời đúng; hạ bóng được XP để xếp hạng (chưa cộng vào EXP của app).
    Dùng lại bảng xếp hạng của Thủ thành (gt-) và phòng câu hỏi (modThanhMo + modDuaTraLoi). */
 /* ---- các bản đồ: mỗi ván bốc 1 bản (khác bản vừa chơi), có thể lật trái phải ---- */
@@ -49,6 +49,7 @@ function dcBocBan_() {
 }
 dcChonBan_(0);
 var DC_DIEM = 5, DC_GIA = 15, DC_CAP = 3, DC_TIM = 10, DC_TOC = 18, DC_BAY = 0.22;
+var DC_NANG = { 1: 20, 2: 25 };
 var DC_TAM = [0, 100, 110, 135], DC_NHIP = [0, 1.6, 1.1, 1], DC_LUC = [0, 1, 1, 2];
 function dcCho_(s) {
   for (var i = 1; i < DC_DUONG.length; i++) {
@@ -88,6 +89,7 @@ function dcToc_(q) { return q.trum ? 0.55 : DC_NHANH[q.lv - 1]; }
 function dcTrung_(g, q, luc, p) {
   var y = p[1] - (q.trum ? 30 : 18), mauNo = q.trum ? '#f97316' : q.lv > 6 ? '#fff' : DC_MAU[q.lv - 1];
   g.xp += 10 * Math.min(luc, q.mau);
+  g.no = (g.no || 0) + 1; if (q.trum && q.mau <= luc) g.noTo = true;
   q.mau -= luc; q.rung = 0.2;
   if (q.mau > 0) { if (!q.trum) { g.chet.push({ x: p[0], y: y, mau: mauNo, to: 0.6, t: 0.35 }); q.lv = q.mau; } return; }
   g.quai.splice(g.quai.indexOf(q), 1); g.ha++;
@@ -106,8 +108,8 @@ function dcCham_(g, x, y, cap) {
   if (c && !dat) {
     g.chon = c;
     if (c.cap >= DC_CAP) return 'Mèo này đã cấp cao nhất';
-    if (g.diem < DC_GIA) return 'Cần ' + DC_GIA + ' điểm để nâng cấp';
-    g.diem -= DC_GIA; c.cap++; return '⬆️ Mèo lên cấp ' + c.cap;
+    if (g.diem < DC_NANG[c.cap]) return 'Cần ' + DC_NANG[c.cap] + ' vàng để nâng cấp';
+    g.diem -= DC_NANG[c.cap]; c.cap++; return '⬆️ Mèo lên cấp ' + c.cap;
   }
   g.chon = null;
   var gia = DC_GIA * cap, loi = dcChoXau_(g, x, y);
@@ -275,6 +277,23 @@ function dcTieng_() {
   dcNhac_(!!(DC && !DC.g.xong));
 }
 document.addEventListener('visibilitychange', function () { dcNhac_(!!(!document.hidden && DC && !DC.g.xong)); });
+/* tiếng bóng nổ tự tạo (không cần tệp): một nhát ồn ngắn; trùm nổ thì trầm và dài hơn */
+var DC_ON = null, DC_NO_LUC = 0;
+function dcTiengNo_(to, nay) {
+  if (typeof FX === 'undefined' || !FX.on || (!to && nay - DC_NO_LUC < 70)) return;
+  var a = fxAc(); if (!a) return;
+  DC_NO_LUC = nay;
+  if (!DC_ON || DC_ON.sampleRate !== a.sampleRate) {
+    DC_ON = a.createBuffer(1, Math.round(a.sampleRate * 0.3), a.sampleRate);
+    var d = DC_ON.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  var t = a.currentTime, dai = to ? 0.3 : 0.07, n = a.createBufferSource(), loc = a.createBiquadFilter(), g = a.createGain();
+  n.buffer = DC_ON; loc.type = to ? 'lowpass' : 'bandpass'; loc.frequency.value = to ? 500 : 1200 + Math.random() * 900; loc.Q.value = 0.8;
+  g.gain.setValueAtTime(to ? 0.9 : 0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + dai);
+  n.connect(loc); loc.connect(g); g.connect(a.destination); n.start(t); n.stop(t + dai);
+}
+
 /* đếm ngược trước ván (giây còn lại → chữ); hết đếm thì bóng ra ngay */
 var DC_DEM = 3.9;
 function dcDemChu_(con) { return con > 2.4 ? 'Em sẵn sàng chưa?' : String(Math.max(1, Math.ceil(con / 0.8))); }
@@ -330,7 +349,7 @@ function dcMo_(r) {
   dcBocBan_();
   m.style.setProperty('--dc', DC_BAN[DC_B].khung);
   m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🏹 Đường cung thủ</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat dc-tieng" id="dcTieng" title="Nhạc">' + (typeof FX !== 'undefined' && !FX.on ? '🔇' : '🔊') + '</button><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
-    '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, 2, 3].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="Mèo cấp ' + cap + '" draggable="false"><b>🪙 ' + DC_GIA * cap + '</b></button>'; }).join('') + '</div></div><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm vào mèo trên bản đồ để nâng cấp.</div>' +
+    '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, 2, 3].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="Mèo cấp ' + cap + '" draggable="false"><b>🪙 ' + DC_GIA * cap + '</b></button>'; }).join('') + '</div></div><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3).</div>' +
     '</div><div class="dc-phai"><div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div></div></div>';
   document.body.appendChild(m);
   DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0, dem: DC_DEM };
@@ -366,6 +385,7 @@ function dcKhung_(nay) {
   var g = DC.g, dt = DC.luc ? Math.min(0.1, (nay - DC.luc) / 1000) : 0;
   DC.luc = nay;
   if (!document.hidden) { if (DC.dem > 0) DC.dem -= dt; else dcBuoc_(g, dt); }
+  if ((g.no || 0) !== (DC.no || 0)) { DC.no = g.no; dcTiengNo_(g.noTo, nay); g.noTo = false; }
   if (g.bao.length && nay >= DC.chopHet) { DC.chop = g.bao.shift(); DC.chopHet = nay + 1100; }
   var c = $('dcSan').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
   dcVe_(c, g, DC.dem > 0 ? dcDemChu_(DC.dem) : nay < DC.chopHet ? DC.chop : '');
@@ -374,7 +394,7 @@ function dcKhung_(nay) {
     $('dcSo').innerHTML = DC.so = so;
     Array.prototype.forEach.call(document.querySelectorAll('#dcKhoMeo button'), function (b) { b.classList.toggle('mo', g.diem < DC_GIA * b.dataset.cap); });
   }
-  if (DC.khoa && Date.now() >= DC.khoa) { DC.khoa = 0; dcNutBat_(); }
+  if (DC.khoa && Date.now() >= DC.khoa) { DC.khoa = 0; dcNutBat_(); var ph = document.querySelector('#dcBao .dc-phat'); if (ph) ph.remove(); }
   if (g.xong) return dcHet_();
   DC.raf = requestAnimationFrame(dcKhung_);
 }
@@ -401,6 +421,8 @@ function dcTra_(stt, v) {
       bao.textContent = r.ketQua.dung ? '✅ Chính xác! +' + DC_DIEM + ' điểm' : '❌ Sai rồi.' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : '');
     }
     dcCau_(r.cau);
+    /* vòng tròn quay ngược: đang bị phạt, chờ hết mới bấm tiếp */
+    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcBao').insertAdjacentHTML('beforeend', '<span class="dc-phat"><i></i>Phạt, chờ chút</span>');
   }).catch(function (e) {
     if (DC !== T || T.g.xong) return;
     T.gui = false; dcNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));
@@ -442,7 +464,7 @@ function dcThe_() {
 }
 function dcGvVe_(el) {
   el.innerHTML = gvTop_('🏹 Đường cung thủ', 'gvSelDc') + '<button type="button" class="tc-ve" id="dcVeTro">‹ Các trò chơi</button>' +
-    '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Đường cung thủ</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, kéo mèo cấp 1, 2, 3 (15, 30, 45 điểm) vào bản đồ, chạm mèo để nâng cấp (15 điểm) để bắn bong bóng. Mỗi 5 đợt có bóng trùm. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
+    '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Đường cung thủ</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, kéo mèo cấp 1, 2, 3 (15, 30, 45 điểm) vào bản đồ, chạm mèo để nâng cấp (20 điểm lên cấp 2, 25 lên cấp 3) để bắn bong bóng. Game này không ra câu trả lời ngắn (gõ đáp số). Trả lời sai phải chờ 3 giây. Mỗi 5 đợt có bóng trùm. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
     '<div class="card"><b>🏆 Điểm cao của lớp</b><div id="dcBangGv"><div class="spin">Đang tải…</div></div></div>';
   gvGoi_('gvDuongBang', [GVS.lop]).then(function (r) { if ($('dcBangGv')) $('dcBangGv').innerHTML = gtBang_(r); }).catch(function (e) { if ($('dcBangGv')) $('dcBangGv').textContent = (e && e.message) || String(e); });
   gvGanLop_('gvSelDc', function () { dcGvVe_(el); });

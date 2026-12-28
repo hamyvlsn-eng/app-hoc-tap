@@ -35,3 +35,7 @@
 .dc-kho button.chon{border-color:#ffd43b;box-shadow:0 0 0 3px rgba(255,212,59,.5)}
 .dc-bong{position:fixed;z-index:2100;height:64px;transform:translate(-50%,-100%);pointer-events:none}
 #dcMan .dc-hang:has(canvas[hidden]){display:none}
+
+#dcMan .dc-phat{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:700;color:#b42318;vertical-align:middle}
+#dcMan .dc-phat i{width:16px;height:16px;border-radius:50%;border:3px solid #f7c6c2;border-top-color:#e8413c;animation:dcNguoc .8s linear infinite}
+@keyframes dcNguoc{to{transform:rotate(-360deg)}}

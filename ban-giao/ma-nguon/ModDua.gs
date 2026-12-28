@@ -33,7 +33,7 @@ function duaChuong_(token, lop) {
 }
 
 /** Chọn câu cho 1 ván. chuong '' = các chương lớp đã học; ngược lại đúng chương thầy cô chọn. */
-function duaDe_(token, lop, chuong) {
+function duaDe_(token, lop, chuong, soCau) {
   var a = gvAuth_(token);
   lop = ddLopCuaGv_(a, lop);
   chuong = String(chuong || '');
@@ -41,7 +41,7 @@ function duaDe_(token, lop, chuong) {
     ? duaKhoCuaLop_(lop, nganHang_()).filter(function (c) { return String(c.Chuong) === chuong; })
     : duaKhoCuaLop_(lop, nganHangHs_({ lop: lop, lops: [lop] }));
   if (bank.length < 5) throw new Error('Phần này mới có ' + bank.length + ' câu trả lời nhanh (cần ít nhất 5). Chọn chương khác nhé.');
-  var cau = chonCau_(bank, '', 40, Math.random).map(function (c) {
+  var cau = chonCau_(bank, '', soCau || 40, Math.random).map(function (c) {
     return { MaCau: String(c.MaCau), Loai: c.Loai, De: c.De, LuaChon: c.LuaChon || '', DapAn: String(c.DapAn), Anh: c.Anh || '' };
   });
   var hsLop = ddHsLop_(lop), ten = {};
@@ -55,7 +55,7 @@ function thanhDe_(token) {
   var hs = auth_(token);
   var bank = nganHangHs_(hs).filter(duaHopLe_);
   if (bank.length < 5) throw new Error('Lớp em chưa có đủ câu hỏi nhanh để chơi (cần ít nhất 5).');
-  var cau = chonCau_(bank, '', 40, Math.random).map(function (c) {
+  var cau = chonCau_(bank, '', 200, Math.random).map(function (c) {
     return { MaCau: String(c.MaCau), Loai: c.Loai, De: c.De, LuaChon: c.LuaChon || '', DapAn: String(c.DapAn), Anh: c.Anh || '' };
   });
   return { nhan: 'Thủ thành', cau: cau };
