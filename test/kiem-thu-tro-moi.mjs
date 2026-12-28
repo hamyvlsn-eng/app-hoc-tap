@@ -68,6 +68,10 @@ that((await v('gvThanhBang', [tk, lop])).length === 1, 'giáo viên xem bảng �
 const g = await v('gvThanhThu', [tk, lop]);
 that((await v('modThanhDiem', [g.phong.id, g.ma, g.ve, 50, 2])).bang === null, 'chơi thử không ghi điểm');
 that(g.cau && g.phong.kieu === 'thanh', 'giáo viên chơi thử');
+/* Đường cung thủ: bảng riêng, chưa đủ 6 câu đúng thì 0 XP */
+let dc = await v('modDuongDiem', [q3.phong.id, q3.ma, q3.ve, 500, 9]);
+that(dc.bang && dc.bang.length === 1 && dc.bang[0].xp === 0, 'đường cung thủ: chưa đủ câu đúng thì 0 XP ' + JSON.stringify(dc.bang));
+that((await v('gvDuongBang', [tk, lop])).length === 1 && (await v('gvThanhBang', [tk, lop])).length === 1, 'hai bảng xếp hạng tách nhau');
 that(!(await goi('gvThanhThu', ['GV:gia.abc', lop])).ok && !(await goi('modThanhMo', ['bậy'])).ok, 'chặn vé giả');
 console.log(ok + ' đúng, ' + fail + ' sai');
 M.sv.close();

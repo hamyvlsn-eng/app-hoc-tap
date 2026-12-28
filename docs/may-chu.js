@@ -1050,6 +1050,20 @@ function taoDua({ kho, may }) {
   }
 
   const bangThanh = async lop => (await doc('tt_diem?select=ten,xp,ha&lop=' + eq(lop) + '&order=xp.desc,ha.desc,luc.asc&limit=40'));
+  /* Đường cung thủ: dùng chung bảng tt_diem, khoá lớp thêm tiền tố để tách bảng xếp hạng. Chưa đủ 6 câu đúng (30 điểm) thì chưa có cung thủ → 0 XP */
+  async function ghiDuong(id, ma, ve, xp, ha) {
+    await veHs(id, ma, ve);
+    const p = await canPhong(id, true), h = await motHs(id, ma);
+    if (p.kieu !== 'thanh' || !p.gv || !h) return { bang: null };
+    const giay = Math.max(0, (Date.now() - Date.parse(p.tao_luc)) / 1000);
+    xp = Math.max(0, Math.min(Math.round(Number(xp) || 0), h.dung >= 6 ? Math.ceil(giay * 12) : 0));
+    ha = Math.max(0, Math.min(Math.round(Number(ha) || 0), Math.floor(xp / 10)));
+    const lop = 'duong:' + p.gv, duong = 'tt_diem?lop=' + eq(lop) + '&ma=' + eq(ma);
+    const cu = (await doc(duong + '&select=xp'))[0];
+    if (!cu) await them('tt_diem', [{ lop, ma, ten: h.ten, xp, ha }], '?on_conflict=lop,ma');
+    else if (xp > cu.xp) await sua(duong, { xp, ha, ten: h.ten, luc: new Date().toISOString() });
+    return { bang: await bangThanh(lop), ten: h.ten };
+  }
   /* XP do máy học sinh báo: chặn trên theo số câu đúng và thời gian chơi (lính bắn 15 giây 1 mũi) */
   async function ghiThanh(id, ma, ve, xp, ha) {
     await veHs(id, ma, ve);
@@ -1175,6 +1189,8 @@ function taoDua({ kho, may }) {
     }
     if (fn === 'modThanhDiem') return ghiThanh(a, b, c, d, e);
     if (fn === 'gvThanhBang') return bangThanh((await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);
+    if (fn === 'modDuongDiem') return ghiDuong(a, b, c, d, e);
+    if (fn === 'gvDuongBang') return bangThanh('duong:' + (await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);
     if (fn === 'gvThanhThu') {
       const de = (await may.chay(G => G.duaDe_(a, b, ''))).kq;
       return moThanh(de, 'GV' + ngauNhien(6), 'Chơi thử');
