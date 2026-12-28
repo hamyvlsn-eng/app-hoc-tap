@@ -421,8 +421,8 @@ function dcTra_(stt, v) {
       bao.textContent = r.ketQua.dung ? '✅ Chính xác! +' + DC_DIEM + ' điểm' : '❌ Sai rồi.' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : '');
     }
     dcCau_(r.cau);
-    /* vòng tròn quay ngược: đang bị phạt, chờ hết mới bấm tiếp */
-    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcBao').insertAdjacentHTML('beforeend', '<span class="dc-phat"><i></i>Phạt, chờ chút</span>');
+    /* đồng hồ quay ngược: đang bị phạt, chờ hết mới bấm tiếp */
+    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcBao').insertAdjacentHTML('beforeend', '<span class="dc-phat" role="img" aria-label="Đang bị phạt, chờ 3 giây"><i class="h"></i><i class="m"></i><i class="c"></i></span>');
   }).catch(function (e) {
     if (DC !== T || T.g.xong) return;
     T.gui = false; dcNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));

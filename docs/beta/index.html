@@ -2740,8 +2740,12 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 .dc-bong{position:fixed;z-index:2100;height:64px;transform:translate(-50%,-100%);pointer-events:none}
 #dcMan .dc-hang:has(canvas[hidden]){display:none}
 
-#dcMan .dc-phat{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:700;color:#b42318;vertical-align:middle}
-#dcMan .dc-phat i{width:16px;height:16px;border-radius:50%;border:3px solid #f7c6c2;border-top-color:#e8413c;animation:dcNguoc .8s linear infinite}
+/* đồng hồ phạt (mẫu cô My gửi 29/12), kim quay ngược */
+#dcMan .dc-phat{display:inline-block;position:relative;box-sizing:border-box;width:32px;height:32px;border:4px solid #ee9b00a6;border-radius:50%;margin-left:8px;vertical-align:middle}
+#dcMan .dc-phat i{position:absolute;display:block;background:#ee9b00;border-radius:50px}
+#dcMan .dc-phat .h,#dcMan .dc-phat .m{width:3px;height:11px;top:12px;left:10.5px;transform-origin:top center;animation:dcNguoc 1.2s linear infinite}
+#dcMan .dc-phat .m{height:8px;animation-duration:4s}
+#dcMan .dc-phat .c{width:5px;height:5px;top:9.5px;left:9.5px}
 @keyframes dcNguoc{to{transform:rotate(-360deg)}}
 </style>
 </head>
@@ -14204,8 +14208,8 @@ function dcTra_(stt, v) {
       bao.textContent = r.ketQua.dung ? '✅ Chính xác! +' + DC_DIEM + ' điểm' : '❌ Sai rồi.' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : '');
     }
     dcCau_(r.cau);
-    /* vòng tròn quay ngược: đang bị phạt, chờ hết mới bấm tiếp */
-    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcBao').insertAdjacentHTML('beforeend', '<span class="dc-phat"><i></i>Phạt, chờ chút</span>');
+    /* đồng hồ quay ngược: đang bị phạt, chờ hết mới bấm tiếp */
+    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcBao').insertAdjacentHTML('beforeend', '<span class="dc-phat" role="img" aria-label="Đang bị phạt, chờ 3 giây"><i class="h"></i><i class="m"></i><i class="c"></i></span>');
   }).catch(function (e) {
     if (DC !== T || T.g.xong) return;
     T.gui = false; dcNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));
