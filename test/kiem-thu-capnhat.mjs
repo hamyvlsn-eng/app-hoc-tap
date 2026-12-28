@@ -4,7 +4,11 @@ import { duaMoiTruong } from './moi-truong-dua.mjs';
 let ok = 0, fail = 0;
 const that = (c, m) => { if (c) ok++; else { fail++; console.log('SAI:', m); } };
 const M = await duaMoiTruong(18796), { goi, tk, hsTk, lop } = M;
-const v = async (fn, a) => { const r = await goi(fn, a); if (!r.ok) throw new Error(fn + ': ' + r.error); return r.v; };
+/* tin tự động khi up (CN_TU_DONG) tới giờ sẽ tự xuất hiện: bỏ ra khỏi kết quả để kiểm thử không phụ thuộc ngày giờ chạy */
+const TU_DONG = [...(await import('node:fs')).readFileSync(new URL('../ban-giao/ma-nguon/ModCapNhat.gs', import.meta.url), 'utf8').matchAll(/id: '[0-9.]+', tieuDe: '([^']+)'/g)].map(m => m[1]);
+const loc = ds => ds && ds.filter(t => !TU_DONG.includes(t.tieuDe));
+const v = async (fn, a) => { const r = await goi(fn, a); if (!r.ok) throw new Error(fn + ': ' + r.error);
+  if (r.v && r.v.ds) r.v.ds = loc(r.v.ds); if (r.v && r.v.mod && r.v.mod.CapNhat) r.v.mod.CapNhat.moi = loc(r.v.mod.CapNhat.moi); return r.v; };
 
 that(!(await goi('gvCnDs', [hsTk])).ok, 'học sinh không mở được màn giáo viên');
 that(!(await goi('gvCnThem', [tk, { tieuDe: '', lops: [lop] }])).ok, 'thiếu tiêu đề');
