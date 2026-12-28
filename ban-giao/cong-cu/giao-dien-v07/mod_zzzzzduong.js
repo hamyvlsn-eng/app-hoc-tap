@@ -3,7 +3,20 @@
    Chạm cung thủ để nâng cấp (30 điểm, tối đa cấp 3). Quái vẫn đi trong lúc đọc câu hỏi, đợt sau đông và khoẻ hơn.
    Điểm chỉ có từ trả lời đúng; hạ quái được XP để xếp hạng (chưa cộng vào EXP của app).
    Dùng lại hình, tiếng, bảng xếp hạng của Thủ thành (gt-) và phòng câu hỏi (modThanhMo + modDuaTraLoi). */
-var DC_W = 480, DC_H = 440, DC_DUONG = [[-20, 50], [424, 50], [424, 132], [56, 132], [56, 214], [424, 214], [424, 296], [56, 296], [56, 378], [410, 378]];
+/* đường uốn lượn: 5 hàng gợn sóng nối nhau bằng khúc quay tròn */
+function dcTaoDuong_() {
+  var ds = [[-20, 58]], hang = [58, 138, 218, 298, 378];
+  var y = function (i, x) { return hang[i] + 22 * Math.sin((x - 50) / 42); };
+  hang.forEach(function (h, i) {
+    var xuoi = i % 2 === 0, tu = xuoi ? (i ? 50 : 0) : 420, den = xuoi ? 420 : 50;
+    for (var k = 0; k <= 24; k++) { var x = tu + (den - tu) * k / 24; ds.push([x, y(i, x)]); }
+    if (i === hang.length - 1) return;
+    var y0 = y(i, den), y1 = y(i + 1, den);
+    for (var j = 1; j < 8; j++) { var g = Math.PI * j / 8; ds.push([den + (xuoi ? 1 : -1) * 36 * Math.sin(g), y0 + (y1 - y0) * (1 - Math.cos(g)) / 2]); }
+  });
+  return ds;
+}
+var DC_W = 480, DC_H = 440, DC_DUONG = dcTaoDuong_();
 var DC_DIEM = 5, DC_GIA = 30, DC_CAP = 3, DC_TIM = 10, DC_TOC = 18, DC_BAY = 0.22;
 var DC_TAM = [0, 100, 110, 135], DC_NHIP = [0, 1.6, 1.1, 1], DC_LUC = [0, 1, 1, 2];
 var DC_DAI = DC_DUONG.reduce(function (t, p, i) { return i ? t + Math.hypot(p[0] - DC_DUONG[i - 1][0], p[1] - DC_DUONG[i - 1][1]) : 0; }, 0);

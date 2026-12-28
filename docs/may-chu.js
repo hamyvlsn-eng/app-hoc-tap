@@ -862,7 +862,7 @@ function taoNopVo({ kho, may, khoaAi, khoaClaude, goiFetch }) {
    - Học sinh: modDuaCo [token] · modDuaVao [token, id] → vé · modDuaXem [id, mã, vé] · modDuaTraLoi [id, mã, vé, stt, trả lời]
    - Học sinh ảo (chỉ phòng thử): modDuaAoVao [id, khoá GV, số thứ tự] */
 
-const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao|Ruong)|modThanh(Mo|Diem)|gvThanh(Thu|Bang))$/;
+const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao|Ruong)|modThanh(Mo|Diem)|gvThanh(Thu|Bang)|modDuongDiem|gvDuongBang)$/;
 const DUA_PHAT = 3000, DUA_TOI_THIEU = 700, DUA_COT = 'id,lop,gv,khoa_gv,trang_thai,chuong,phut,vach,het,con_lai,thu,cong,luu,tao_luc,muon,hien_da,ds,moi_ra,kieu';
 /* rương vàng: [loại, giá trị, tỉ trọng] */
 const RUONG = [['them', 10, 22], ['them', 20, 22], ['them', 30, 16], ['them', 50, 8], ['nhan2', 0, 5], ['mat', 25, 9], ['lay', 25, 10], ['doi', 0, 4], ['trong', 0, 4]];
