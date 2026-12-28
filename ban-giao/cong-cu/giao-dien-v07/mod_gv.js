@@ -557,29 +557,13 @@ function gvLinkZoom_(nd) {
   });
   return ds;
 }
-/* Hộp nhắc đầu kết quả đọc chat: 1) link trong chat, 2) buổi chưa có vở ghi trên Sheet lớp (đổi theo ô "Chat của buổi") */
-function gvMucLinkZoom_(nd) {
+function gvHopLinkZoom_(nd) {
   var ds = gvLinkZoom_(nd); if (!ds.length) return '';
-  return '<div class="gv-zmuc"><b>🔗 Hôm nay cô có gửi link:</b><ul>' + ds.map(function (x) {
+  return '<div class="gv-zlink"><b>🔗 Hôm nay cô có gửi link:</b><ul>' + ds.map(function (x) {
     var u = /^https?:/i.test(x.link) ? x.link : 'https:/' + '/' + x.link;
     return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.link) + '</a>' +
       (x.ten ? '<small>' + esc(x.ten) + (x.gio ? ' · ' + esc(x.gio) : '') + '</small>' : '') + '</li>';
   }).join('') + '</ul><p>Cô xem đây có phải link làm bài tập không? Nếu có, cô hãy gửi điểm cho hệ thống để cộng điểm cho các em nhé.</p></div>';
-}
-function gvMucVoZoom_(r, ngay) {
-  var b = (r.buoi || []).filter(function (x) { return x.ngay === ngay; })[0];
-  if (!b || b.coVo !== false) return '';
-  var m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(r.sheetLuc || '');
-  return '<div class="gv-zmuc"><b>📒 Vở ghi</b><p>Theo Sheet lớp, buổi ' + (ngay === r.homNay ? 'hôm nay' : (GV_THU[b.thu] || '') + ' ' + gvNgayNgan_(ngay)) +
-    ' chưa có vở ghi. Cô nhớ cập nhật vở ghi để các em được cộng điểm nhé.</p>' +
-    (m ? '<small>App đọc Sheet lần cuối lúc ' + m[3] + ' ngày ' + Number(m[2]) + '/' + Number(m[1]) + '. Cô vừa điền thì đợi lần đọc sau.</small>' : '') + '</div>';
-}
-function gvVeNhacZoom_() {
-  var o = $('gvZNhac'), z = GVS.zoom; if (!o || !z || !z.r) return;
-  if ($('gvZB') || $('gvZBn')) z.ngayVo = gvLayBuoiZoom_(z.r).ngay || '';
-  else if (z.ngayVo == null) z.ngayVo = z.r.theo === 'file' || z.r.theo === 'nhac' ? z.r.ngayChon : '';
-  var h = gvMucLinkZoom_(z.nd) + (LA_BETA ? gvMucVoZoom_(z.r, z.ngayVo) : '');
-  o.innerHTML = h ? '<div class="gv-zlink">' + h + '</div>' : '';
 }
 
 function gvVeBangZoom_() {
@@ -592,7 +576,7 @@ function gvVeBangZoom_() {
   var oTen = function (ma) {
     return '<div class="gv-zten"><input class="inp gv-zs" list="gvZDs" placeholder="Gõ tên học sinh…" autocomplete="off" value="' + esc(tenCua(ma)) + '" data-ma="' + esc(ma || '') + '" data-da-nho="' + esc(ma || '') + '"><em class="gv-zk"></em></div>';
   };
-  var h = '<div id="gvZNhac"></div>' + gvDsGoiY_('gvZDs', hs.map(function (x) { return { ten: x.ten, hoTen: x.goi && x.goi !== x.ten ? x.goi : '' }; }));
+  var h = gvHopLinkZoom_(z.nd) + gvDsGoiY_('gvZDs', hs.map(function (x) { return { ten: x.ten, hoTen: x.goi && x.goi !== x.ten ? x.goi : '' }; }));
   if (z.xong) h += '<div class="warn">⚠️ File chat này đã được cộng điểm rồi, không cộng lại được.</div>';
   else h += gvOBuoiZoom_(r);
   if (!(r.dong || []).length && !(r.lenh || []).length) h += '<div class="warn">Không thấy tin nhắn của học sinh nào trong file.</div>';
@@ -624,7 +608,7 @@ function gvVeBangZoom_() {
     '<p class="muted small">Số tin không liên quan bài (nói chuyện riêng, spam) vượt ngưỡng so với trung bình lớp. Thả cảm xúc không tính, trừ khi thả đi thả lại vào cùng 1 tin. App gợi ý trừ điểm; cô sửa số hoặc để 0 nếu không muốn trừ.</p>' +
     '<div class="gv-zl">' + nhomL[1].map(function (o) { return oLenh(o.x, o.i); }).join('') + '</div>';
   h += '<div class="gv-zf"><span id="gvZn" class="muted"></span><button class="btn" id="gvZG"' + (z.xong ? ' disabled' : '') + '>➕ Cộng điểm</button></div>';
-  kq.innerHTML = h; gvVeNhacZoom_();
+  kq.innerHTML = h;
   var hang = kq.querySelectorAll('.gv-zr:not(.gv-lenh)'), hangL = kq.querySelectorAll('.gv-lenh');
   /* ô tên: gõ tự khớp */
   Array.prototype.forEach.call(kq.querySelectorAll('.gv-zs'), function (inp) {
@@ -754,7 +738,6 @@ function gvLayBuoiZoom_(r) {
 }
 document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'gvZB') { var o = $('gvZBn'); if (o) o.classList.toggle('hide', e.target.value !== 'khac'); }
-  if (e.target && (e.target.id === 'gvZB' || e.target.id === 'gvZBn')) gvVeNhacZoom_();
 });
 
 /* ---------- Màn Lịch sử ---------- */
@@ -834,7 +817,24 @@ function gvNapNhac_() {
   var o = $('gvNhac'); if (!o) return;
   var ve = function (r) { if ($('gvNhac')) gvVeNhac_(r); };
   if (GVS.nhac && Date.now() - GVS.nhac.luc < 120000) { ve(GVS.nhac.r); return; }
-  call('gvNhacViec', [doc('gvToken')]).then(function (r) { GVS.nhac = { r: r, luc: Date.now() }; ve(r); }).catch(function () { });
+  call('gvNhacViec', [doc('gvToken')]).then(function (r) { GVS.nhac = { r: gvGopVo_(r), luc: Date.now() }; ve(r); }).catch(function () { });
+}
+/* gộp buổi chưa có vở ghi (r.vo) vào danh sách việc, mới nhất trước */
+function gvGopVo_(r) {
+  if (LA_BETA && r && r.vo && r.vo.length) {
+    r.viec = (r.viec || []).concat(r.vo).map(function (v, i) { return { v: v, i: i }; })
+      .sort(function (a, b) { return a.v.ngay < b.v.ngay ? 1 : a.v.ngay > b.v.ngay ? -1 : a.i - b.i; }).map(function (o) { return o.v; });
+    r.vo = [];
+  }
+  return r;
+}
+/* 2 nút cho buổi chưa có vở ghi: mở Sheet học tập của lớp, nhờ Claude kiểm vở trên nhóm lớp */
+function gvNutVo_(v, linkSo) {
+  var ngay = v.ngay.slice(8, 10) + '/' + v.ngay.slice(5, 7) + '/' + v.ngay.slice(0, 4);
+  var nho = 'Kiểm tra vở ghi lớp ' + v.lop + ', buổi ' + v.buoi + ' (' + GV_THU[v.thu] + ' ' + ngay + '). Đọc nhóm Zalo của lớp xem bạn nào đã gửi ảnh vở ghi của buổi này, đối chiếu với danh sách lớp. ' +
+    'Cho cô xem trước danh sách: đầy đủ, sạch đẹp, muộn, thiếu, chưa nộp; ảnh nào không chắc thì ghi rõ. Cô đồng ý thì tích vào Sổ theo dõi trên web jobs (lớp chưa có sổ web thì điền vào Sheet học tập của lớp' + (v.sheet ? ': ' + v.sheet : '') + ').';
+  return '<a class="gv-nut" target="_blank" rel="noopener" href="' + esc(v.sheet || linkSo || '') + '">📗 Mở Sheet vở ghi ↗</a>' +
+    '<a class="gv-nut" target="_blank" rel="noopener" href="' + 'https:' + '/' + '/claude.ai/new?q=' + encodeURIComponent(nho) + '">🤖 Nhờ AI kiểm vở ↗</a>';
 }
 function gvVeNhac_(r0) {
   var gon = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ''); };
@@ -851,9 +851,10 @@ function gvVeNhac_(r0) {
       ds.map(function (v, i) {
         var nut = v.loai === 'zoom'
           ? '<button class="gv-nut" data-nv-zoom="' + esc(v.lop) + '" data-ngay="' + esc(v.ngay) + '">💬 Nhập chat Zoom</button><button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có Zoom">Buổi này không có Zoom</button>'
+          : v.loai === 'vo' ? gvNutVo_(v, r.linkSo) + '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có vở ghi">Buổi đó không có vở ghi</button>'
           : '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có BTVN">Buổi đó không có BTVN</button><a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Chuyển tới web Sổ theo dõi ↗</a>';
-        return '<div class="gv-nhac-dong' + (i >= 4 ? ' an' : '') + '"><div class="sp"><b>' + (v.loai === 'zoom' ? '💬 Chưa nhập chat Zoom' : '📚 Chưa có điểm BTVN') + '</b>' +
-          '<small>' + GV_THU[v.thu] + ' ' + ngay(v.ngay) + ' · buổi ' + v.buoi + '</small></div><div class="gv-nhac-nut">' + nut + '</div></div>';
+        return '<div class="gv-nhac-dong' + (i >= 4 ? ' an' : '') + '"><div class="sp"><b>' + (v.loai === 'zoom' ? '💬 Chưa nhập chat Zoom' : v.loai === 'vo' ? '📓 Sheet lớp chưa có vở ghi' : '📚 Chưa có điểm BTVN') + '</b>' +
+          '<small>' + GV_THU[v.thu] + ' ' + ngay(v.ngay) + ' · buổi ' + v.buoi + (v.loai === 'vo' ? '. Cô nhớ cập nhật để các em được cộng điểm nhé.' : '') + '</small></div><div class="gv-nhac-nut">' + nut + '</div></div>';
       }).join('') +
       (ds.length > 4 ? '<button class="gv-nhac-them" id="gvNhacThem">Xem thêm ' + (ds.length - 4) + ' việc ▾</button>' : '') + '</div>';
   }

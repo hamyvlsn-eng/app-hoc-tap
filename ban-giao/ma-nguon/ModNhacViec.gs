@@ -4,7 +4,8 @@
  *  - zoom : lớp ONL chưa có điểm chat Zoom cho buổi đó
  *  - btvn : Sheet lớp chưa có điểm BTVN của buổi đó (GV bấm "Buổi đó không có BTVN" để tắt nhắc)
  * Kiểm tra: lớp nào trong tháng chưa có điểm KT 15p/50p trên Sheet lớp → hiện cố định đầu trang Lớp.
- * gvNhacViec(token) → { kt: [lop], viec: [{ khoa, lop, loai, ngay, thu, ca, buoi }] }
+ * gvNhacViec(token) → { kt: [lop], viec: [{ khoa, lop, loai, ngay, thu, ca, buoi }], vo: [như viec, loai 'vo': Sheet lớp chưa có vở ghi của buổi, thêm sheet = link Sheet lớp] }
+ *   (vo để riêng, không trộn vào viec: giao diện cũ coi mọi việc khác zoom là BTVN)
  * gvNhacBo(token, khoa, ghiChu) → { ok }  (tắt 1 lời nhắc, lưu tab NhacViec)
  */
 var NV_SO_NGAY = 14;
@@ -67,14 +68,17 @@ function nvChuanNgay_(s) {
   return /^\d{1,2}$/.test(t) ? String(Number(t)) : '';
 }
 
-/** Tình trạng dữ liệu tháng từ HocTap: { lop: { btvn: {n: true}, dd: {n: 'd/m'}, kt: bool } } */
+/** Tình trạng dữ liệu tháng từ HocTap: { lop: { btvn: {n: true}, vo: {n: true}, dd: {n: 'd/m'}, ddRieng: {n: 'd/m'}, kt: bool } }
+    ddRieng chỉ lấy ngày cột điểm danh (ngày ghi trên cột vở nhiều lớp bị lệch). */
 function nvDuLieuThang_(thang) {
   var ra = {};
   docBang_(TAB.HOCTAP).forEach(function (r) {
     if (String(r[2]) !== thang) return;
-    var lop = String(r[1]), o = ra[lop] = ra[lop] || { btvn: {}, dd: {}, kt: false }, ct;
+    var lop = String(r[1]), o = ra[lop] = ra[lop] || { btvn: {}, vo: {}, dd: {}, ddRieng: {}, kt: false }, ct;
     try { ct = JSON.parse(r[5] || '{}'); } catch (e) { return; }
     (ct.btvn || []).forEach(function (b) { if (String(b.ptRaw || '').trim() || String(b.nx || '').trim()) o.btvn[b.n] = true; });
+    (ct.vo || []).forEach(function (d) { if (String(d.v || '').trim()) o.vo[d.n] = true; });
+    (ct.dd || []).forEach(function (d) { var x = nvChuanNgay_(d.ngay); if (x && !o.ddRieng[d.n]) o.ddRieng[d.n] = x; });
     (ct.dd || []).concat(ct.vo || []).forEach(function (d) { var x = nvChuanNgay_(d.ngay); if (x && !o.dd[d.n]) o.dd[d.n] = x; });
     ['kt15', 'kt50'].forEach(function (k) { (ct[k] || []).forEach(function (x) { if (typeof x.d === 'number' || typeof x.lai === 'number') o.kt = true; }); });
   });
@@ -124,6 +128,12 @@ function nvGanZoom_(buoi, nhap, diem) {
   return out;
 }
 
+/** Lớp không lấy vở ghi / BTVN (CauHinh LOP_BO_BTVN_VO, khớp đuôi tên lớp). Hàm thuần. */
+function nvBoVo_(lop, cfg) {
+  var gon = function (s) { return boDau_(s).replace(/\s+/g, ''); }, k = gon(lop);
+  return String(cfg.LOP_BO_BTVN_VO || '').split(',').map(gon).filter(String).some(function (d) { return k.slice(-d.length) === d; });
+}
+
 function gvNhacViec(token) { return nvNhacCuaGv_(gvAuth_(token)); }
 
 /** Nhắc việc của 1 giáo viên a = {ten, lop, tatCa} (dùng cho tab Lớp và thông báo tối). */
@@ -136,12 +146,12 @@ function nvNhacCuaGv_(a) {
   var nhapZoom = SpreadsheetApp.getActive().getSheetByName('ZoomDaNhap') ? ddDoc_('ZoomDaNhap').filter(function (r) { return r[0] && r[1]; }).map(function (r) { return { lop: String(r[1]), ngay: String(r[2]).slice(0, 10), ngayBuoi: /^\d{4}-\d{2}-\d{2}$/.test(String(r[4] || '')) ? String(r[4]) : '' }; }) : [];
   var buoiAll = nvBuoiDaQua_(L.lich, homNay, gio, L.cfg);
   var coZoom = nvGanZoom_(buoiAll, nhapZoom, zoom);
-  var viec = [];
+  var viec = [], vo = [];
   var tu = thang + '-01', tuCh = String(L.cfg.NHAC_TU_NGAY || '').trim();   /* chỉ nhắc các buổi trong tháng này (và từ ngày cấu hình, nếu có) */
   if (/^\d{4}-\d{2}-\d{2}$/.test(tuCh) && tuCh > tu) tu = tuCh;
   buoiAll.filter(function (b) { return b.ngay >= tu; }).forEach(function (b) {
     var th = b.ngay.slice(0, 7), d = th === thang ? dl : (dlTruoc = dlTruoc || nvDuLieuThang_(th));
-    var o = d[b.lop] || { btvn: {}, dd: {}, kt: false }, n = nvSoBuoi_(b, L.lich, o.dd);
+    var o = d[b.lop] || { btvn: {}, vo: {}, dd: {}, ddRieng: {}, kt: false }, n = nvSoBuoi_(b, L.lich, o.dd);
     var them = function (loai) {
       var khoa = b.lop + '|' + loai + '|' + b.ngay;
       if (!daTat[khoa]) viec.push({ khoa: khoa, lop: b.lop, loai: loai, ngay: b.ngay, thu: b.thu, ca: b.ca, buoi: n });
@@ -150,19 +160,28 @@ function nvNhacCuaGv_(a) {
       if (!coZoom[b.lop + '|' + b.ngay]) them('zoom');
     }
     if (!o.btvn[n]) them('btvn');
+    var nVo = nvSoBuoi_(b, L.lich, o.ddRieng), kVo = b.lop + '|vo|' + b.ngay;
+    if (!o.vo[nVo] && !daTat[kVo] && !nvBoVo_(b.lop, L.cfg)) vo.push({ khoa: kVo, lop: b.lop, loai: 'vo', ngay: b.ngay, thu: b.thu, ca: b.ca, buoi: nVo });
   });
+  if (vo.length) {   /* link Sheet học tập của lớp cho nút "Mở Sheet vở ghi" */
+    var sheetLop = docBang_(TAB.LOP).filter(function (r) { return r[0] && r[1]; });
+    vo.forEach(function (v) {
+      var s = sheetLop.filter(function (r) { return ddLopBang_(r[0], v.lop); })[0], id = s ? layIdFile_(s[1]) : '';
+      v.sheet = id ? 'https://docs.google.com/spreadsheets/d/' + id + '/edit' : '';
+    });
+  }
   viec.sort(function (x, y) { return x.ngay < y.ngay ? 1 : x.ngay > y.ngay ? -1 : 0; });
   var lopCo = {};
   L.lich.forEach(function (l) { lopCo[l.lop] = true; });
   var kt = Object.keys(lopCo).filter(function (lop) { return !(dl[lop] && dl[lop].kt); });
-  return { kt: kt, viec: viec, thang: thang, coLich: L.lich.length > 0, linkSo: String(L.cfg.LINK_SO_THEO_DOI || 'https://jobs.vatlysieunham.edu.vn/#so-web') };
+  return { kt: kt, viec: viec, vo: vo, thang: thang, coLich: L.lich.length > 0, linkSo: String(L.cfg.LINK_SO_THEO_DOI || 'https://jobs.vatlysieunham.edu.vn/#so-web') };
 }
 
 function gvNhacBo(token, khoa, ghiChu) {
   var a = gvAuth_(token);
   khoa = String(khoa || '');
   var p = khoa.split('|');
-  if (p.length !== 3 || !/^\d{4}-\d{2}-\d{2}$/.test(p[2]) || ['zoom', 'btvn'].indexOf(p[1]) < 0) throw new Error('Lời nhắc không hợp lệ.');
+  if (p.length !== 3 || !/^\d{4}-\d{2}-\d{2}$/.test(p[2]) || ['zoom', 'btvn', 'vo'].indexOf(p[1]) < 0) throw new Error('Lời nhắc không hợp lệ.');
   ddLopCuaGv_(a, p[0]);
   ddDamBaoTab_(['NhacViec']);
   var lock = LockService.getScriptLock();
@@ -175,38 +194,8 @@ function gvNhacBo(token, khoa, ghiChu) {
   } finally { lock.releaseLock(); }
 }
 
-/** Buổi đã có vở ghi trên Sheet lớp chưa. Hàm thuần.
-    So theo SỐ BUỔI (ngày ghi trên cột vở nhiều lớp bị lệch); số buổi lấy theo ngày cột điểm danh, không có thì đếm theo lịch.
-    chiTiet: [ChiTiet đã đọc của các em trong lớp, đúng tháng của buổi] */
-function nvCoVo_(b, lich, chiTiet) {
-  var dd = {}, vo = {};
-  chiTiet.forEach(function (ct) {
-    (ct.dd || []).forEach(function (d) { var x = nvChuanNgay_(d.ngay); if (x && !dd[d.n]) dd[d.n] = x; });
-    (ct.vo || []).forEach(function (d) { if (String(d.v || '').trim()) vo[d.n] = true; });
-  });
-  return !!vo[nvSoBuoi_(b, lich, dd)];
-}
-
-/** Gắn coVo (true / false) vào từng buổi của 1 lớp. Lớp không có Sheet hoặc không lấy vở (LOP_BO_BTVN_VO) → không gắn.
-    → giờ app đọc Sheet lớp lần cuối ('' nếu không có) */
-function nvGanVo_(lop, lich, buoi, cfg) {
-  var gon = function (s) { return boDau_(s).replace(/\s+/g, ''); }, k = gon(lop);
-  if (String(cfg.LOP_BO_BTVN_VO || '').split(',').map(gon).filter(String).some(function (d) { return k.slice(-d.length) === d; })) return '';
-  var r0 = docBang_(TAB.LOP).filter(function (r) { return r[0] && r[1] && String(r[2]).toUpperCase() === 'TRUE' && ddLopBang_(r[0], lop); })[0];
-  if (!r0) return '';
-  var thang = {};
-  buoi.forEach(function (b) { thang[b.ngay.slice(0, 7)] = []; });
-  docBang_(TAB.HOCTAP).forEach(function (r) {
-    var t = thang[String(r[2])];
-    if (!t || !ddLopBang_(r[1], lop)) return;
-    try { t.push(JSON.parse(r[5] || '{}')); } catch (e) { }
-  });
-  buoi.forEach(function (b) { b.coVo = nvCoVo_({ lop: lich[0].lop, ngay: b.ngay }, lich, thang[b.ngay.slice(0, 7)]); });
-  return String(r0[3] || '');
-}
-
 /** Các buổi đã học của 1 lớp trong soNgay ngày gần nhất (mới nhất trước), kèm đã có chat Zoom chưa. Dùng cho ô "Chat của buổi". */
-function nvBuoiCuaLop_(a, lop, soNgay, kemVo) {
+function nvBuoiCuaLop_(a, lop, soNgay) {
   var L;
   try { L = nvLichGv_(a); } catch (e) { return []; }
   var lich = L.lich.filter(function (l) { return ddLopBang_(l.lop, lop); });
@@ -215,9 +204,7 @@ function nvBuoiCuaLop_(a, lop, soNgay, kemVo) {
   var buoi = nvBuoiDaQua_(lich, homNay, gio, L.cfg, soNgay || 35);
   var nhap = SpreadsheetApp.getActive().getSheetByName('ZoomDaNhap') ? ddDoc_('ZoomDaNhap').filter(function (r) { return r[0] && ddLopBang_(r[1], lop); }).map(function (r) { return { lop: String(r[1]), ngay: String(r[2]).slice(0, 10), ngayBuoi: /^\d{4}-\d{2}-\d{2}$/.test(String(r[4] || '')) ? String(r[4]) : '' }; }) : [];
   var co = nvGanZoom_(buoi, nhap, ddDongDiem_().filter(function (d) { return d.nguon === 'zoom' && ddLopBang_(d.lop, lop); }));
-  var ra = buoi.map(function (b) { return { ngay: b.ngay, thu: b.thu, buoi: nvSoBuoi_(b, lich, {}), coZoom: !!co[b.lop + '|' + b.ngay] }; });
-  if (kemVo) try { kemVo.docLuc = nvGanVo_(lop, lich, ra, L.cfg); } catch (e) { }   /* chỉ là lời nhắc: lỗi thì bỏ qua, vẫn đọc chat */
-  return ra;
+  return buoi.map(function (b) { return { ngay: b.ngay, thu: b.thu, buoi: nvSoBuoi_(b, lich, {}), coZoom: !!co[b.lop + '|' + b.ngay] }; });
 }
 
 /** Chọn sẵn buổi cho file chat: ngày lời nhắc → ngày lưu file (buổi gần nhất ≤ ngày đó, cách ≤ 6 ngày) → buổi gần nhất chưa có chat → buổi gần nhất. Hàm thuần.
