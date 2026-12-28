@@ -2,7 +2,7 @@
    Quái đi theo đường ngoằn ngoèo. Đúng 1 câu = 5 điểm; 30 điểm đặt 1 cung thủ (đặt tự do, ngoài đường), tự bắn.
    Chạm cung thủ để nâng cấp (30 điểm, tối đa cấp 3). Quái vẫn đi trong lúc đọc câu hỏi, đợt sau đông và khoẻ hơn.
    Điểm chỉ có từ trả lời đúng; hạ quái được XP để xếp hạng (chưa cộng vào EXP của app).
-   Dùng lại hình, tiếng, bảng xếp hạng của Thủ thành (gt-) và phòng câu hỏi (modThanhMo + modDuaTraLoi). */
+   Dùng lại bảng xếp hạng của Thủ thành (gt-) và phòng câu hỏi (modThanhMo + modDuaTraLoi). */
 /* ---- các bản đồ: mỗi ván bốc 1 bản (khác bản vừa chơi), có thể lật trái phải ---- */
 var DC_W = 480, DC_H = 440;
 function dcSong_() {
@@ -66,7 +66,7 @@ function dcCachDuong_(x, y) {
   }
   return m;
 }
-function dcMoi_() { return { t: 0, quai: [], ten: [], cung: [], chet: [], dot: 0, choDot: 25, cho: [], choCon: 0, tim: DC_TIM, diem: 0, dung: 0, xp: 0, ha: 0, so: 0, xong: '', bao: [], keuLuc: -9 }; }
+function dcMoi_() { return { t: 0, quai: [], ten: [], cung: [], chet: [], dot: 0, choDot: 25, cho: [], choCon: 0, tim: DC_TIM, diem: 0, dung: 0, xp: 0, ha: 0, so: 0, xong: '', bao: [] }; }
 /* đợt thứ w (từ 1): số con tăng dần, loại khoẻ xuất hiện dần, sau đợt 8 máu dày thêm */
 function dcDot_(w) {
   var n = Math.min(10, 1 + Math.ceil(w / 2)), ds = [];
@@ -128,7 +128,6 @@ function dcBuoc_(g, dt) {
   g.chet = g.chet.filter(function (q) { return (q.t -= dt) > 0; });
   g.quai = g.quai.filter(function (q) {
     q.s += DC_TOC * DC_NHANH[q.loai] * dt; q.rung = Math.max(0, q.rung - dt);
-    if (q.loai <= 5 && q.s > 30 && Math.floor(g.t * 1.25 + q.id * 0.5) !== Math.floor((g.t - dt) * 1.25 + q.id * 0.5) && g.t - g.keuLuc >= 0.9) { g.am = 1; g.keuLuc = g.t; }
     if (q.s < DC_DAI) return true;
     g.tim--; return false;
   });
@@ -226,7 +225,6 @@ function dcMo_(r) {
     '</div><div class="dc-phai"><div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div></div></div>';
   document.body.appendChild(m);
   DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0 };
-  gtTaiAm_();
   $('dcThoat').onclick = dcThoat_;
   $('dcSan').onclick = function (e) {
     if (!DC || DC.g.xong) return;
@@ -252,7 +250,6 @@ function dcKhung_(nay) {
   var g = DC.g, dt = DC.luc ? Math.min(0.1, (nay - DC.luc) / 1000) : 0;
   DC.luc = nay;
   if (!document.hidden) dcBuoc_(g, dt);
-  if (g.am) { gtKeu_(); g.am = 0; }
   if (g.bao.length && nay >= DC.chopHet) { DC.chop = g.bao.shift(); DC.chopHet = nay + 1100; }
   var c = $('dcSan').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
   dcVe_(c, g, nay < DC.chopHet ? DC.chop : '');
