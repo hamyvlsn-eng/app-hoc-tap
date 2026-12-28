@@ -2459,6 +2459,22 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 .av-hoi-anh{width:100%;max-width:130px}.av-hoi-anh svg,.av-hoi-anh img{display:block;width:100%;height:auto}.av-hoi-o small{color:var(--muted)}
 .av-hoi-o b{width:100%;box-sizing:border-box;margin-top:auto;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1.25}
 .av-hoi-o.chinh{border-color:var(--primary)}.av-hoi-o.chinh b{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+/* mod_zzzzcapnhat.css */
+.cn-hop{text-align:center;max-width:420px;margin:0 auto}
+.cn-hop .big{font-size:64px}
+.cn-tin{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:12px 14px;margin-top:10px;text-align:left}
+.cn-tin h3{margin:0 0 4px;font-size:17px}
+.cn-tin p{margin:0;font-size:14px;line-height:1.45}
+.cn-gv .card{margin-bottom:14px}
+.cn-nhan2{display:block;font-weight:700;font-size:13px;margin:12px 0 4px}
+.cn-gv input.cn-td,.cn-gv textarea.cn-nd{width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:inherit}
+.cn-lops{display:flex;flex-wrap:wrap;gap:6px 14px}
+.cn-lop{font-size:14px;white-space:nowrap}
+.cn-gio{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+.cn-gio input[type=datetime-local]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:inherit}
+.cn-gui{margin-top:14px}
+.cn-dong{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#e2e8f0)}
+.cn-dong:first-of-type{border-top:0}
 /* mod_zzzzdua.css */
 /* ---------- Đua xe cả lớp (tiền tố dx-) ---------- */
 .dx-moi{display:flex;align-items:center;gap:12px;margin:0 0 12px;border:2px solid var(--gold)}
@@ -12533,6 +12549,95 @@ if (AV_MO) {
     window.gvVeLuoi_ = function () { var r = ve.apply(this, arguments); AV.gvLuoi(); return r; };
   })();
   if (typeof dlVeLuoi_ === 'function') (function () { var cu = dlVeLuoi_; window.dlVeLuoi_ = function () { var r = cu.apply(this, arguments); AV.oLop(); return r; }; })();
+}
+/* ===== Thông báo cập nhật / sự kiện mới (ModCapNhat.gs) =====
+   Học sinh: mở app thấy bảng "Có gì mới" với tin cập nhật chưa đọc; tin cũng nằm trong hộp 🔔.
+   Giáo viên: Công cụ khác → 📣 Thông báo cập nhật: soạn tin, chọn lớp, gửi ngay hoặc hẹn giờ, huỷ tin chưa gửi. */
+var CN_MO = LA_BETA;
+
+var CN = (function () {
+  var daHien = {};
+  var gioDep = function (s) { s = String(s || ''); return s ? s.slice(11, 16) + ' ' + s.slice(8, 10) + '/' + s.slice(5, 7) : ''; };
+
+  /* ---------- học sinh ---------- */
+  function hienMoi() {
+    var m = S.data && S.data.mod && S.data.mod.CapNhat, ds = (m && !m.loi && m.moi || []).filter(function (t) { return !daHien[t.id]; });
+    if (!ds.length || typeof hienOver !== 'function') return;
+    ds.forEach(function (t) { daHien[t.id] = 1; });
+    hienOver('<div class="cn-hop"><div class="big">📣</div><h2>Có gì mới?</h2>' + ds.map(function (t) {
+      return '<div class="cn-tin"><h3>' + esc(t.tieuDe) + '</h3>' + (t.noiDung ? '<p>' + esc(t.noiDung) + '</p>' : '') + '</div>';
+    }).join('') + '<button class="btn" data-dong="ok" style="margin-top:14px;min-width:200px">Em đã xem</button></div>', function () {
+      var ids = ds.map(function (t) { return t.id; });
+      if (m && m.moi) m.moi = m.moi.filter(function (t) { return ids.indexOf(t.id) < 0; });
+      if (!window.DEMO_CALL) call('modCnDaXem', [S.token, ids]).catch(function () { });
+    });
+  }
+
+  /* ---------- giáo viên ---------- */
+  function veGv(el) {
+    var tk = (window.GVS && GVS.tk) || doc('gvToken') || '';
+    el.innerHTML = '<div class="gv-top"><div class="gv-ten"><small>👩‍🏫 ' + esc(window.GVS ? GVS.ten : '') + '</small><h2>📣 Thông báo cập nhật</h2></div></div><div class="cn-gv muted">Đang tải…</div>';
+    var ve = function (r) {
+      var o = el.querySelector('.cn-gv'); if (!o) return;
+      o.classList.remove('muted');
+      var lop = r.lops.map(function (l) { return '<label class="cn-lop"><input type="checkbox" value="' + esc(l) + '"> ' + esc(l) + '</label>'; }).join('');
+      o.innerHTML = '<div class="card"><h3>Soạn tin mới</h3>' +
+        '<div class="muted small">Học sinh thấy tin trong bảng "Có gì mới" khi mở app, trong hộp 🔔, và trên điện thoại nếu đã bật thông báo (22h–6h dồn tới 7h sáng).</div>' +
+        '<label class="cn-nhan2">Tiêu đề</label><input class="cn-td" maxlength="80" placeholder="Ví dụ: ✨ Sự kiện mới: trang bị quần áo cho linh vật!">' +
+        '<label class="cn-nhan2">Nội dung</label><textarea class="cn-nd" maxlength="220" rows="3" placeholder="Ví dụ: Vào tab Tôi → 🎨 Chỉnh sửa giao diện để mua mũ, kính… bằng vàng luyện đề."></textarea>' +
+        '<label class="cn-nhan2">Gửi cho</label><div class="cn-lops">' + (r.tatCa ? '<label class="cn-lop"><input type="checkbox" class="cn-tatca" checked> Tất cả học sinh</label>' : '') + lop + '</div>' +
+        '<label class="cn-nhan2">Thời gian</label><div class="cn-gio"><label><input type="radio" name="cn-khi" value="ngay" checked> Gửi ngay</label><label><input type="radio" name="cn-khi" value="hen"> Hẹn giờ</label><input type="datetime-local" class="cn-hen" disabled></div>' +
+        '<button type="button" class="btn cn-gui">Gửi</button></div>' +
+        '<div class="card"><h3>Đã gửi & đang hẹn</h3>' + (r.ds.length ? r.ds.map(function (t) {
+          return '<div class="cn-dong"><div><b>' + esc(t.tieuDe) + '</b>' + (t.noiDung ? '<div class="small">' + esc(t.noiDung) + '</div>' : '') +
+            '<div class="muted small">' + (t.lops.length ? esc(t.lops.join(', ')) : 'Tất cả học sinh') + ' · ' +
+            (t.daGui ? '✅ đã gửi ' + gioDep(t.daGui) + ' · ' + t.so + ' em' : '⏰ hẹn ' + gioDep(t.gui)) + (t.gv ? ' · ' + esc(t.gv) : '') + '</div></div>' +
+            (t.daGui ? '' : '<button type="button" class="btn ghost cn-huy" data-id="' + esc(t.id) + '">Huỷ</button>') + '</div>';
+        }).join('') : '<div class="muted">Chưa có tin nào.</div>') + '</div>';
+      var tatCa = o.querySelector('.cn-tatca'), hop = o.querySelectorAll('.cn-lop input:not(.cn-tatca)');
+      if (tatCa) {
+        tatCa.onchange = function () { if (tatCa.checked) Array.prototype.forEach.call(hop, function (x) { x.checked = false; }); };
+        Array.prototype.forEach.call(hop, function (x) { x.onchange = function () { if (x.checked) tatCa.checked = false; }; });
+      }
+      var hen = o.querySelector('.cn-hen');
+      Array.prototype.forEach.call(o.querySelectorAll('input[name="cn-khi"]'), function (x) { x.onchange = function () { hen.disabled = x.value !== 'hen' || !x.checked; }; });
+      o.querySelector('.cn-gui').onclick = function () {
+        var b = this, td = o.querySelector('.cn-td').value.trim(), nd = o.querySelector('.cn-nd').value.trim();
+        var lops = Array.prototype.filter.call(hop, function (x) { return x.checked; }).map(function (x) { return x.value; });
+        var laHen = o.querySelector('input[name="cn-khi"][value="hen"]').checked;
+        if (!td) return toast('Cô nhập tiêu đề nhé.');
+        if (!(tatCa && tatCa.checked) && !lops.length) return toast('Cô chọn lớp nhận tin nhé.');
+        if (laHen && !hen.value) return toast('Cô chọn giờ hẹn nhé.');
+        var ai = tatCa && tatCa.checked ? 'tất cả học sinh' : lops.join(', ');
+        if (!confirm((laHen ? 'Hẹn gửi lúc ' + gioDep(hen.value.replace('T', ' ')) : 'Gửi ngay') + ' cho ' + ai + '?\n\n' + td)) return;
+        b.disabled = true;
+        call('gvCnThem', [tk, { tieuDe: td, noiDung: nd, lops: lops, gui: laHen ? hen.value.replace('T', ' ') : '' }])
+          .then(function (kq) { toast(laHen ? '⏰ Đã hẹn giờ gửi' : '📣 Đã gửi'); ve(kq); })
+          .catch(function (e) { b.disabled = false; toast(e.message || e); });
+      };
+      Array.prototype.forEach.call(o.querySelectorAll('.cn-huy'), function (b) {
+        b.onclick = function () {
+          if (!confirm('Huỷ tin hẹn giờ này?')) return;
+          b.disabled = true;
+          call('gvCnHuy', [tk, b.dataset.id]).then(ve).catch(function (e) { b.disabled = false; toast(e.message || e); });
+        };
+      });
+    };
+    call('gvCnDs', [tk]).then(ve).catch(function (e) { var o = el.querySelector('.cn-gv'); if (o) o.textContent = e.message || String(e); });
+  }
+
+  return { hienMoi: hienMoi, veGv: veGv };
+})();
+
+if (CN_MO) {
+  onHook('sau_ve', function () { try { CN.hienMoi(); } catch (e) { } });
+  if (window.GV && GV.man) {
+    GV.man.push({ id: 'capnhat', icon: '📣', ten: 'Thông báo cập nhật', ve: CN.veGv });
+    if (typeof GVM_ICON_CU !== 'undefined') {
+      GVM_ICON_CU.capnhat = '<path d="M3 10v4h3l6 4V6L6 10H3zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/>';
+      GVM_MOTA.capnhat = 'Gửi tin cập nhật, sự kiện mới cho học sinh, có hẹn giờ';
+    }
+  }
 }
 /* ---------- Khung Trò chơi (tiền tố tc-) — chỉ bản beta. Công cụ khác → 🎮 Trò chơi.
    Trò mới: TC_TRO.push({ id, icon, ten, mota, ve(el), dung() }) trong mô-đun của trò. Cài đặt đã chọn nhớ bằng tcNho_(id, o). ---------- */

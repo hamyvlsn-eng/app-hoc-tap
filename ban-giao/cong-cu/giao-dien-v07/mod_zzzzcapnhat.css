@@ -1,0 +1,15 @@
+.cn-hop{text-align:center;max-width:420px;margin:0 auto}
+.cn-hop .big{font-size:64px}
+.cn-tin{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:12px 14px;margin-top:10px;text-align:left}
+.cn-tin h3{margin:0 0 4px;font-size:17px}
+.cn-tin p{margin:0;font-size:14px;line-height:1.45}
+.cn-gv .card{margin-bottom:14px}
+.cn-nhan2{display:block;font-weight:700;font-size:13px;margin:12px 0 4px}
+.cn-gv input.cn-td,.cn-gv textarea.cn-nd{width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:inherit}
+.cn-lops{display:flex;flex-wrap:wrap;gap:6px 14px}
+.cn-lop{font-size:14px;white-space:nowrap}
+.cn-gio{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+.cn-gio input[type=datetime-local]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:inherit}
+.cn-gui{margin-top:14px}
+.cn-dong{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#e2e8f0)}
+.cn-dong:first-of-type{border-top:0}

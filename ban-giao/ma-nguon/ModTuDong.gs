@@ -345,6 +345,7 @@ function capNhatMoiGio_() {
   var tu = soCH_(ch, 'TUDONG_GIO_TU'), den = soCH_(ch, 'TUDONG_GIO_DEN'), dem = Number(ch.GIO_DONG_BO) || 22;
   if (typeof tbTheoGio_ === 'function') try { tbTheoGio_(gio); } catch (e) { }
   if (typeof vmBaoTuan_ === 'function') try { vmBaoTuan_(gio); } catch (e) { }
+  if (typeof cnChay_ === 'function') try { cnChay_(); } catch (e) { }
   /* lúc GIO_DONG_BO đọc lại toàn bộ; các giờ khác chỉ đọc tháng trước + tháng này cho nhanh */
   if (gio === dem) dongBo_();
   else if (gio >= tu && gio <= den) dongBo_('', { nhanh: true });

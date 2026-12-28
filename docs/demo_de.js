@@ -264,3 +264,18 @@
     return cu(fn, a);
   };
 })();
+
+/* Thông báo cập nhật (mod_zzzzcapnhat.js) */
+(function () {
+  var cu = window.DEMO_CALL; if (!cu) return;
+  var ds = [{ id: 'C1', tieuDe: '👹 Chú Thuật Sư sắp mở!', noiDung: 'Đạt 700 EXP tháng 12 để mở khoá ngày 1/1.', lops: [], gui: '2026-12-28 08:00', daGui: '2026-12-28 08:00', so: 212, gv: 'Hà My' }];
+  window.DEMO_CALL = function (fn, a) {
+    if (fn === 'gvCnDs' || fn === 'gvCnThem' || fn === 'gvCnHuy') {
+      if (fn === 'gvCnThem') { var t = a[1]; ds.push({ id: 'C' + (ds.length + 1), tieuDe: t.tieuDe, noiDung: t.noiDung, lops: t.lops, gui: t.gui || '2026-12-28 16:30', daGui: t.gui ? '' : '2026-12-28 16:30', so: t.gui ? 0 : 212, gv: 'Hà My' }); }
+      if (fn === 'gvCnHuy') ds = ds.filter(function (x) { return x.id !== a[1]; });
+      return Promise.resolve({ ds: ds.slice().reverse(), lops: ['Lý 7ONL2', 'Lý 8ONL1', 'Hoá Sinh 8ONL3'], tatCa: true, bayGio: '2026-12-28 16:30' });
+    }
+    if (fn === 'modCnDaXem') return Promise.resolve({ ok: true });
+    return cu(fn, a);
+  };
+})();
