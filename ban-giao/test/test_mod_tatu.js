@@ -172,7 +172,7 @@ eq(TINH({ br: 'fox', S: '2026-12-09' }, [], [], BA, '2026-12-08', 20, C).choBatD
     eq([N('7ONL1', ''), N('', L7 + '|vo|2026-12-14')], [[[], false], [[], false]], 'nhắc vở ghi: lớp bỏ vở / đã tắt thì không nhắc');
     eq(N('', '', '', true)[0].length, 2, 'nhắc vở ghi: buổi mới điền 1/3 em vẫn nhắc');
     const T1 = N('', '', '2027-01-05')[0];
-    eq([T1.length, T1[0].slice(0, 28), T1.some(k => k < L7 + '|vo|2026-12'), T1.some(k => k.includes('2026-12-14'))], [4, L7 + '|vo|2027-01', false, true], 'nhắc vở ghi: sang tháng 1 vẫn nhắc buổi tháng 12, không lùi quá mốc đồng bộ');
+    eq([T1.length, T1[0].slice(0, 25), T1.some(k => k < L7 + '|vo|2026-12'), T1.some(k => k.includes('2026-12-14'))], [4, L7 + '|vo|2027-01', false, true], 'nhắc vở ghi: sang tháng 1 vẫn nhắc buổi tháng 12, không lùi quá mốc đồng bộ');
   }
   eq([run('nvChuanNgay_')('9'), run('nvChuanNgay_')('09/12'), run('nvChuanNgay_')('x')], ['9', '9/12', ''], 'nhắc: chuẩn ngày');
 }
