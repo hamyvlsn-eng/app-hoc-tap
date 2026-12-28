@@ -175,8 +175,38 @@ function gvNhacBo(token, khoa, ghiChu) {
   } finally { lock.releaseLock(); }
 }
 
+/** Buổi đã có vở ghi trên Sheet lớp chưa. Hàm thuần.
+    So theo SỐ BUỔI (ngày ghi trên cột vở nhiều lớp bị lệch); số buổi lấy theo ngày cột điểm danh, không có thì đếm theo lịch.
+    chiTiet: [ChiTiet đã đọc của các em trong lớp, đúng tháng của buổi] */
+function nvCoVo_(b, lich, chiTiet) {
+  var dd = {}, vo = {};
+  chiTiet.forEach(function (ct) {
+    (ct.dd || []).forEach(function (d) { var x = nvChuanNgay_(d.ngay); if (x && !dd[d.n]) dd[d.n] = x; });
+    (ct.vo || []).forEach(function (d) { if (String(d.v || '').trim()) vo[d.n] = true; });
+  });
+  return !!vo[nvSoBuoi_(b, lich, dd)];
+}
+
+/** Gắn coVo (true / false) vào từng buổi của 1 lớp. Lớp không có Sheet hoặc không lấy vở (LOP_BO_BTVN_VO) → không gắn.
+    → giờ app đọc Sheet lớp lần cuối ('' nếu không có) */
+function nvGanVo_(lop, lich, buoi, cfg) {
+  var gon = function (s) { return boDau_(s).replace(/\s+/g, ''); }, k = gon(lop);
+  if (String(cfg.LOP_BO_BTVN_VO || '').split(',').map(gon).filter(String).some(function (d) { return k.slice(-d.length) === d; })) return '';
+  var r0 = docBang_(TAB.LOP).filter(function (r) { return r[0] && r[1] && String(r[2]).toUpperCase() === 'TRUE' && ddLopBang_(r[0], lop); })[0];
+  if (!r0) return '';
+  var thang = {};
+  buoi.forEach(function (b) { thang[b.ngay.slice(0, 7)] = []; });
+  docBang_(TAB.HOCTAP).forEach(function (r) {
+    var t = thang[String(r[2])];
+    if (!t || !ddLopBang_(r[1], lop)) return;
+    try { t.push(JSON.parse(r[5] || '{}')); } catch (e) { }
+  });
+  buoi.forEach(function (b) { b.coVo = nvCoVo_({ lop: lich[0].lop, ngay: b.ngay }, lich, thang[b.ngay.slice(0, 7)]); });
+  return String(r0[3] || '');
+}
+
 /** Các buổi đã học của 1 lớp trong soNgay ngày gần nhất (mới nhất trước), kèm đã có chat Zoom chưa. Dùng cho ô "Chat của buổi". */
-function nvBuoiCuaLop_(a, lop, soNgay) {
+function nvBuoiCuaLop_(a, lop, soNgay, kemVo) {
   var L;
   try { L = nvLichGv_(a); } catch (e) { return []; }
   var lich = L.lich.filter(function (l) { return ddLopBang_(l.lop, lop); });
@@ -185,7 +215,9 @@ function nvBuoiCuaLop_(a, lop, soNgay) {
   var buoi = nvBuoiDaQua_(lich, homNay, gio, L.cfg, soNgay || 35);
   var nhap = SpreadsheetApp.getActive().getSheetByName('ZoomDaNhap') ? ddDoc_('ZoomDaNhap').filter(function (r) { return r[0] && ddLopBang_(r[1], lop); }).map(function (r) { return { lop: String(r[1]), ngay: String(r[2]).slice(0, 10), ngayBuoi: /^\d{4}-\d{2}-\d{2}$/.test(String(r[4] || '')) ? String(r[4]) : '' }; }) : [];
   var co = nvGanZoom_(buoi, nhap, ddDongDiem_().filter(function (d) { return d.nguon === 'zoom' && ddLopBang_(d.lop, lop); }));
-  return buoi.map(function (b) { return { ngay: b.ngay, thu: b.thu, buoi: nvSoBuoi_(b, lich, {}), coZoom: !!co[b.lop + '|' + b.ngay] }; });
+  var ra = buoi.map(function (b) { return { ngay: b.ngay, thu: b.thu, buoi: nvSoBuoi_(b, lich, {}), coZoom: !!co[b.lop + '|' + b.ngay] }; });
+  if (kemVo) try { kemVo.docLuc = nvGanVo_(lop, lich, ra, L.cfg); } catch (e) { }   /* chỉ là lời nhắc: lỗi thì bỏ qua, vẫn đọc chat */
+  return ra;
 }
 
 /** Chọn sẵn buổi cho file chat: ngày lời nhắc → ngày lưu file (buổi gần nhất ≤ ngày đó, cách ≤ 6 ngày) → buổi gần nhất chưa có chat → buổi gần nhất. Hàm thuần.

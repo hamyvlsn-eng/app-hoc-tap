@@ -75,9 +75,9 @@
       });
       var lenh = []; String(a[2]).split('\n').forEach(function (ln) { var m = /^\s*([+-]\d{1,2})\s+(.+)$/.exec(ln); if (m) lenh.push({ goc: ln.trim(), ten: m[2], ma: '', tenHs: '', diem: Number(m[1]), lyDo: '' }); });
       out.forEach(function (x) { if (x.soTin >= 6) { x.noiNhieu = true; lenh.push({ tuDong: true, goc: x.tenZoom + ': ' + x.soTin + ' tin không liên quan bài (TB lớp 2, ngưỡng 4)', ten: x.tenZoom, ma: x.ma, tenHs: x.tenHs, diem: -1, lyDo: 'Không tập trung trong giờ' }); } });
-      var gy = a[3] || {}, bu = [{ ngay: '2026-12-08', thu: 2, buoi: 2, coZoom: false }, { ngay: '2026-12-01', thu: 2, buoi: 1, coZoom: true }];
+      var gy = a[3] || {}, bu = [{ ngay: '2026-12-08', thu: 2, buoi: 2, coZoom: false, coVo: false }, { ngay: '2026-12-01', thu: 2, buoi: 1, coZoom: true, coVo: true }];
       var chon = gy.ngayNhac ? { n: gy.ngayNhac, t: 'nhac' } : gy.ngayFile ? { n: gy.ngayFile >= '2026-12-08' ? '2026-12-08' : '2026-12-01', t: 'file' } : { n: '2026-12-08', t: 'chua' };
-      return { maBam: ma, daNhap: !!DA[ma], dong: out, lenh: lenh, dsHs: HS[lop2].map(function (h) { return { ma: h.ma, ten: h.hoTen }; }), buoi: bu, ngayChon: chon.n, theo: chon.t, homNay: '2026-12-13' };
+      return { maBam: ma, daNhap: !!DA[ma], dong: out, lenh: lenh, dsHs: HS[lop2].map(function (h) { return { ma: h.ma, ten: h.hoTen }; }), buoi: bu, ngayChon: chon.n, theo: chon.t, homNay: '2026-12-13', sheetLuc: '2026-12-13 20:51' };
     }
     if (fn === 'gvCapNhatNgay') {
       var ds3 = HS[a[1]].map(function (h) { return h.ma; });

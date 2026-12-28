@@ -152,6 +152,22 @@ eq(TINH({ br: 'fox', S: '2026-12-09' }, [], [], BA, '2026-12-08', 20, C).choBatD
     eq(C('', '2026-12-10'), { ngay: '2026-12-08', theo: 'file' }, 'chọn buổi: file lưu sau buổi 2 ngày');
     eq(C('', ''), { ngay: '2026-12-08', theo: 'chua' }, 'chọn buổi: buổi chưa nhập');
   }
+  {
+    const L7 = 'Hoá Sinh 7ONL1', V = (ngay, ct) => run('nvCoVo_')({ lop: L7, ngay }, lich, ct);
+    const ct = [{ dd: [{ n: 1, ngay: '7' }, { n: 2, ngay: '14' }, { n: 3, ngay: '21' }], vo: [{ n: 1, ngay: '2', v: 'Đầy đủ' }] }, { dd: [], vo: [{ n: 2, ngay: '9', v: 'Thiếu' }, { n: 3, ngay: '21', v: ' ' }] }];
+    eq([V('2026-12-07', ct), V('2026-12-14', ct), V('2026-12-21', ct)], [true, true, false], 'vở ghi: so theo số buổi dù ngày cột vở lệch, ô trống không tính');
+    eq([V('2026-12-28', ct), V('2026-12-07', [])], [false, false], 'vở ghi: chưa có cột / chưa có dữ liệu');
+    /* gắn cho cả lớp: chỉ lấy đúng lớp, đúng tháng; lớp bỏ vở / không có Sheet thì không gắn */
+    const G = (bo, bat) => JSON.parse(run(`(function () {
+      var cu = docBang_, ra = [{ ngay: '2026-12-14' }, { ngay: '2026-12-07' }, { ngay: '2026-11-30' }];
+      docBang_ = function (t) { return t === TAB.LOP ? [['${L7}', 'id-sheet', ${bat}, '2026-12-28 22:51']] : [
+        ['A', '${L7}', '2026-12', '', '{}', JSON.stringify({ dd: [{ n: 1, ngay: '7' }, { n: 2, ngay: '14' }], vo: [{ n: 1, ngay: '2', v: 'Đầy đủ' }] })],
+        ['B', 'Lý 9B', '2026-12', '', '{}', JSON.stringify({ dd: [], vo: [{ n: 2, ngay: '14', v: 'Đầy đủ' }] })]]; };
+      try { var luc = nvGanVo_('${L7}', [{ lop: '${L7}', thu: 1 }], ra, { LOP_BO_BTVN_VO: '${bo}' }); return JSON.stringify([luc, ra.map(function (b) { return b.coVo === undefined ? null : b.coVo; })]); }
+      finally { docBang_ = cu; } })()`));
+    eq(G('9ONL1', true), ['2026-12-28 22:51', [false, true, false]], 'vở ghi: gắn từng buổi của lớp');
+    eq([G('7ONL1', true), G('', false)], [['', [null, null, null]], ['', [null, null, null]]], 'vở ghi: lớp bỏ vở / không có Sheet thì không nhắc');
+  }
   eq([run('nvChuanNgay_')('9'), run('nvChuanNgay_')('09/12'), run('nvChuanNgay_')('x')], ['9', '9/12', ''], 'nhắc: chuẩn ngày');
 }
 

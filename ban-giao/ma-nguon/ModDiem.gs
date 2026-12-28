@@ -841,9 +841,9 @@ function gvZoomDoc(token, lop, noiDung, goiY) {
       ma: x.ma, tenHs: x.tenHs, diem: Math.max(-DD_DIEM_TOI_DA, Math.min(0, soCh('ZOOM_NOI_NHIEU_DIEM', -1))), lyDo: 'Không tập trung trong giờ (' + so + ' tin không liên quan bài, TB lớp ' + nn.tb + ')' });
   });
   goiY = goiY || {};
-  var buoi = typeof nvBuoiCuaLop_ === 'function' ? nvBuoiCuaLop_(a, lop, 35) : [];
+  var kemVo = {}, buoi = typeof nvBuoiCuaLop_ === 'function' ? nvBuoiCuaLop_(a, lop, 35, kemVo) : [];
   var chon = typeof nvChonBuoiZoom_ === 'function' ? nvChonBuoiZoom_(buoi, String(goiY.ngayNhac || ''), String(goiY.ngayFile || '')) : { ngay: '', theo: '' };
-  return { maBam: maBam, daNhap: daNhap, dong: dong, lenh: lenh, dsHs: ds, buoi: buoi, ngayChon: chon.ngay, theo: chon.theo, homNay: homNay_(),
+  return { maBam: maBam, daNhap: daNhap, dong: dong, lenh: lenh, dsHs: ds, buoi: buoi, ngayChon: chon.ngay, theo: chon.theo, homNay: homNay_(), sheetLuc: kemVo.docLuc || '',
     diemCH: { coTin: soCh('ZOOM_DIEM_CO_TIN', 0), moiTin: soCh('ZOOM_DIEM_MOI_TIN', 1), toiDa: soCh('ZOOM_DIEM_TOI_DA', 5) } };
 }
 
