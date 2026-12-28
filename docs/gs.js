@@ -7103,7 +7103,7 @@ function thanhDe_(token) {
   var hs = auth_(token);
   var bank = nganHangHs_(hs).filter(duaHopLe_);
   if (bank.length < 5) throw new Error('Lớp em chưa có đủ câu hỏi nhanh để chơi (cần ít nhất 5).');
-  var cau = chonCau_(bank, '', 200, Math.random).map(function (c) {
+  var cau = chonCau_(bank, '', 5000, Math.random).map(function (c) {
     return { MaCau: String(c.MaCau), Loai: c.Loai, De: c.De, LuaChon: c.LuaChon || '', DapAn: String(c.DapAn), Anh: c.Anh || '' };
   });
   return { nhan: 'Thủ thành', cau: cau };

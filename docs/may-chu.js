@@ -1040,13 +1040,26 @@ function taoDua({ kho, may }) {
   }
 
   /* Thủ thành: phòng riêng một người (lop = '~' + mã) để chấm câu bằng đường nhanh như Đua xe; không lưu điểm */
+  /* mã cố định cho mỗi giáo viên + lớp, để ván chơi thử cũng nhớ câu đã gặp */
+  const bam = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h.toString(36); };
   async function moThanh(de, ma, ten, lopHs) {
     /* game một người: bỏ câu trả lời ngắn (gõ đáp số) vì các em hay bấm bừa; chỉ giữ lại nếu phần còn lại quá ít */
     const chon = de.cau.filter(c => c.Loai !== 'TLN');
     if (chon.length >= 5) de = Object.assign({}, de, { cau: chon });
     const lop = '~' + ma, id = ngauNhien(10), khoa = ngauNhien(20);
+    /* nhớ câu đã gặp: ván cũ giữ danh sách (cột ds) + các câu em vừa trả lời; ưu tiên câu chưa gặp, gần hết kho thì quay lại từ đầu */
+    let daGap = [];
+    const cu = (await doc('dua_phong?select=id,ds,cau&lop=' + eq(lop)))[0];
+    if (cu) {
+      const h = await motHs(cu.id, ma), ds = cu.cau || [], da = new Set(cu.ds || []);
+      for (let i = 0; h && i < Math.min(h.so, ds.length); i++) da.add(ds[chiSo(cu.id + ma, ds.length, i)].MaCau);
+      daGap = [...da];
+    }
+    const da = new Set(daGap), moi = de.cau.filter(c => !da.has(c.MaCau));
+    if (moi.length >= Math.min(40, de.cau.length)) de = Object.assign({}, de, { cau: moi.slice(0, 200) });
+    else { daGap = []; de = Object.assign({}, de, { cau: de.cau.slice(0, 200) }); }
     await kho.bang('dua_phong?lop=' + eq(lop), { method: 'DELETE' });   /* ván cũ của chính người này */
-    await them('dua_phong', [{ id, lop, gv: lopHs || '', khoa_gv: khoa, kieu: 'thanh', trang_thai: 'chay', chuong: de.nhan, phut: 30, vach: 30, het: Date.now() + 30 * 60000, con_lai: null, cong: false, luu: true, hien_da: true, cau: de.cau }]);
+    await them('dua_phong', [{ id, lop, gv: lopHs || '', khoa_gv: khoa, kieu: 'thanh', trang_thai: 'chay', chuong: de.nhan, phut: 30, vach: 30, het: Date.now() + 30 * 60000, con_lai: null, cong: false, luu: true, hien_da: true, ds: daGap, cau: de.cau }]);
     const ve = await vaoPhong(id, { ma, ten });
     const p = await canPhong(id, true);
     return Object.assign(await choHs(p, await motHs(id, ma)), { ma, ve });
@@ -1195,8 +1208,8 @@ function taoDua({ kho, may }) {
     if (fn === 'modDuongDiem') return ghiDuong(a, b, c, d, e);
     if (fn === 'gvDuongBang') return bangThanh('duong:' + (await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);
     if (fn === 'gvThanhThu') {
-      const de = (await may.chay(G => G.duaDe_(a, b, '', 200))).kq;
-      return moThanh(de, 'GV' + ngauNhien(6), 'Chơi thử');
+      const de = (await may.chay(G => G.duaDe_(a, b, '', 5000))).kq;
+      return moThanh(de, 'GV' + bam(de.gv + '|' + String(b || '')), 'Chơi thử');
     }
     return undefined;
   };
