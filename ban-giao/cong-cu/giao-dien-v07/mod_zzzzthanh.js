@@ -213,7 +213,7 @@ function gtMo_(r) {
     '<canvas class="gt-san" id="gtSan" width="1280" height="680"></canvas><div class="dx-bao" id="gtBao"></div><div id="gtNoi"></div></div>';
   document.body.appendChild(m);
   GT = { g: gtMoi_(), r: r, id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0 };
-  $('gtThoat').onclick = gtDong_;
+  $('gtThoat').onclick = gtThoat_;
   gtTaiAm_();
   gtCau_(r.cau);
   GT.raf = requestAnimationFrame(gtKhung_);
@@ -222,6 +222,13 @@ function gtDong_() {
   if (GT) { cancelAnimationFrame(GT.raf); if (!GT.g.xong && GT.g.xp) gtGhi_(GT).catch(function () { }); }
   GT = null;
   var m = $('gtMan'); if (m) m.remove();
+}
+/* bấm Thoát giữa ván: dừng ván, hiện điểm + bảng xếp hạng; bấm lần nữa (Đóng) mới tắt */
+function gtThoat_() {
+  if (!GT || GT.g.xong) return gtDong_();
+  GT.g.xong = 'thoat'; cancelAnimationFrame(GT.raf); clearTimeout(GT.hen);
+  $('gtSan').hidden = true;
+  gtHet_();
 }
 function gtKhung_(nay) {
   if (!GT || !$('gtSan')) return;
@@ -246,12 +253,13 @@ function gtCau_(c) {
   gtNutBat_();
 }
 function gtTra_(stt, v) {
-  if (!GT || GT.gui || GT.khoa) return;
+  if (!GT || GT.gui || GT.khoa || GT.g.xong) return;
+  if (FX.on) fxAc();
   var T = GT; T.gui = true; gtNutBat_();
   var ten = gtKeo_(T.g);
   $('gtBao').textContent = '🏹 …'; $('gtBao').className = 'dx-bao';
   dxGoi_('modDuaTraLoi', [T.id, T.ma, T.ve, stt, v]).then(function (r) {
-    if (GT !== T) return;
+    if (GT !== T || T.g.xong) return;
     T.gui = false;
     if (r.nhanh) { gtBo_(T.g, ten); $('gtBao').textContent = ''; toast('Đọc kĩ rồi bấm nhé!'); T.khoa = Date.now() + 700; return gtNutBat_(); }
     var bao = $('gtBao');
@@ -265,7 +273,7 @@ function gtTra_(stt, v) {
     if (!r.ketQua) gtBo_(T.g, ten);
     gtCau_(r.cau);
   }).catch(function (e) {
-    if (GT !== T) return;
+    if (GT !== T || T.g.xong) return;
     T.gui = false; gtBo_(T.g, ten); $('gtBao').textContent = ''; gtNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));
   });
 }
@@ -276,18 +284,23 @@ function gtBang_(ds, ten) {
   }).join('') + '</table>' : '<div class="muted small">Chưa có ai ghi điểm.</div>';
 }
 function gtHet_() {
-  var T = GT, g = T.g, noi = $('gtNoi');
-  $('gtBao').textContent = '';
-  noi.innerHTML = '<div class="dx-to"><b>💥</b>Thành đã bị phá!<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' con quái</div><button type="button" class="btn" id="gtLai">🔁 Chơi ván mới, phá kỉ lục</button></div><div class="card" id="gtBang" hidden></div>';
+  var T = GT, g = T.g, noi = $('gtNoi'), thoat = g.xong === 'thoat';
+  $('gtBao').textContent = ''; $('gtThoat').textContent = 'Đóng';
+  $('gtSo').textContent = '🏁 Kết thúc ván';
+  noi.innerHTML = '<div class="dx-to"><b>' + (thoat ? '🏁</b>Điểm ván này' : '💥</b>Thành đã bị phá!') + '<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' con quái</div><button type="button" class="btn" id="gtLai">🔁 Chơi ván mới, phá kỉ lục</button></div><div class="card" id="gtBang"><div class="spin">Đang tải bảng xếp hạng…</div></div>';
   $('gtLai').onclick = function () { this.disabled = true; GT.mo(); };
+  var hien = function (ds, ten) { if (GT === T && $('gtBang')) $('gtBang').innerHTML = '<b>🏆 Bảng xếp hạng của lớp</b>' + gtBang_(ds, ten); };
+  var loi = function () { if (GT === T && $('gtBang')) $('gtBang').innerHTML = '<div class="muted small">Chưa tải được bảng xếp hạng (mạng chậm).</div>'; };
   gtGhi_(T).then(function (r) {
-    if (GT !== T || !r.bang) return;
-    $('gtBang').hidden = false;
-    $('gtBang').innerHTML = '<b>🏆 Điểm cao của lớp</b>' + gtBang_(r.bang, r.ten);
-  }).catch(function () { });
+    if (r.bang) return hien(r.bang, r.ten);
+    /* giáo viên chơi thử: không ghi điểm, chỉ xem bảng của lớp */
+    if (String(T.ma).indexOf('GV') === 0) return gvGoi_('gvThanhBang', [GVS.lop]).then(function (ds) { hien(ds); }, loi);
+    loi();
+  }).catch(loi);
 }
 /* mo = cách xin ván mới (học sinh: modThanhMo; giáo viên chơi thử: gvThanhThu) */
 function gtVao_(mo, nut) {
+  if (typeof FX !== 'undefined' && FX.on) fxAc();
   var chu = nut && nut.textContent;
   if (nut) { nut.disabled = true; nut.textContent = 'Đang mở…'; }
   var tra = function () { if (nut) { nut.disabled = false; nut.textContent = chu; } };
