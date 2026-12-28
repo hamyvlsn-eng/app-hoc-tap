@@ -3,8 +3,9 @@
    Chạm cung thủ để nâng cấp (30 điểm, tối đa cấp 3). Quái vẫn đi trong lúc đọc câu hỏi, đợt sau đông và khoẻ hơn.
    Điểm chỉ có từ trả lời đúng; hạ quái được XP để xếp hạng (chưa cộng vào EXP của app).
    Dùng lại hình, tiếng, bảng xếp hạng của Thủ thành (gt-) và phòng câu hỏi (modThanhMo + modDuaTraLoi). */
-/* đường uốn lượn: 5 hàng gợn sóng nối nhau bằng khúc quay tròn */
-function dcTaoDuong_() {
+/* ---- các bản đồ: mỗi ván bốc 1 bản (khác bản vừa chơi), có thể lật trái phải ---- */
+var DC_W = 480, DC_H = 440;
+function dcSong_() {
   var ds = [[-20, 58]], hang = [58, 138, 218, 298, 378];
   var y = function (i, x) { return hang[i] + 22 * Math.sin((x - 50) / 42); };
   hang.forEach(function (h, i) {
@@ -16,10 +17,39 @@ function dcTaoDuong_() {
   });
   return ds;
 }
-var DC_W = 480, DC_H = 440, DC_DUONG = dcTaoDuong_();
+/* bo tròn các góc gấp khúc */
+function dcBo_(goc) {
+  var ds = [goc[0]];
+  for (var i = 1; i < goc.length - 1; i++) {
+    var p = goc[i], a = goc[i - 1], b = goc[i + 1], la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), r = Math.min(36, la / 2, lb / 2);
+    var d = [p[0] + (a[0] - p[0]) * r / la, p[1] + (a[1] - p[1]) * r / la], e = [p[0] + (b[0] - p[0]) * r / lb, p[1] + (b[1] - p[1]) * r / lb];
+    for (var k = 0; k <= 8; k++) { var t = k / 8, u = 1 - t; ds.push([u * u * d[0] + 2 * u * t * p[0] + t * t * e[0], u * u * d[1] + 2 * u * t * p[1] + t * t * e[1]]); }
+  }
+  ds.push(goc[goc.length - 1]);
+  return ds;
+}
+var DC_BAN = [
+  { ten: 'Đồng cỏ gợn sóng', nen: '#8fce6a', dom: 'rgba(255,255,255,.09)', vien: '#a77b45', duong: '#e6c58c', cay: 'hoa', khung: '#3f7d2c', duongDi: dcSong_ },
+  { ten: 'Sa mạc xoắn ốc', nen: '#f2d288', dom: 'rgba(190,120,40,.12)', vien: '#8d5a34', duong: '#c98f57', cay: 'xuongrong', khung: '#a8641c', duongDi: function () { return dcBo_([[-20, 50], [430, 50], [430, 392], [52, 392], [52, 136], [342, 136], [342, 308], [142, 308], [142, 222], [262, 222]]); } },
+  { ten: 'Núi tuyết', nen: '#e8f3fb', dom: 'rgba(90,150,200,.14)', vien: '#5f86a8', duong: '#a9c9e4', cay: 'thong', khung: '#2f6690', duongDi: function () { return dcBo_([[50, -20], [50, 390], [145, 390], [145, 60], [240, 60], [240, 390], [335, 390], [335, 60], [430, 60], [430, 388]]); } },
+  { ten: 'Rừng đêm', nen: '#233a52', dom: 'rgba(255,255,200,.16)', vien: '#1a1f2e', duong: '#8b7a9e', cay: 'nam', khung: '#4b3a75', duongDi: function () { return dcBo_([[-20, 46], [428, 58], [52, 160], [428, 212], [52, 300], [424, 388]]); } }
+];
+var DC_DUONG, DC_DAI, DC_B = 0, DC_LAT = false, DC_NEN = null;
+function dcChonBan_(i, lat) {
+  DC_B = i; DC_LAT = !!lat;
+  DC_DUONG = DC_BAN[i].duongDi();
+  if (lat) DC_DUONG = DC_DUONG.map(function (p) { return [DC_W - p[0], p[1]]; });
+  DC_DAI = DC_DUONG.reduce(function (t, p, k) { return k ? t + Math.hypot(p[0] - DC_DUONG[k - 1][0], p[1] - DC_DUONG[k - 1][1]) : 0; }, 0);
+  DC_NEN = null;
+}
+function dcBocBan_() {
+  var i = Math.floor(Math.random() * DC_BAN.length);
+  if (i === DC_B) i = (i + 1) % DC_BAN.length;
+  dcChonBan_(i, Math.random() < 0.5);
+}
+dcChonBan_(0);
 var DC_DIEM = 5, DC_GIA = 30, DC_CAP = 3, DC_TIM = 10, DC_TOC = 18, DC_BAY = 0.22;
 var DC_TAM = [0, 100, 110, 135], DC_NHIP = [0, 1.6, 1.1, 1], DC_LUC = [0, 1, 1, 2];
-var DC_DAI = DC_DUONG.reduce(function (t, p, i) { return i ? t + Math.hypot(p[0] - DC_DUONG[i - 1][0], p[1] - DC_DUONG[i - 1][1]) : 0; }, 0);
 function dcCho_(s) {
   for (var i = 1; i < DC_DUONG.length; i++) {
     var a = DC_DUONG[i - 1], b = DC_DUONG[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -58,6 +88,8 @@ function dcCham_(g, x, y) {
   if (g.diem < DC_GIA) return 'Cần ' + DC_GIA + ' điểm để đặt cung thủ';
   if (dcCachDuong_(x, y) < 27) return 'Không đặt trên đường đi';
   if (x < 18 || x > DC_W - 18 || y < 30 || y > DC_H - 6) return 'Đặt vào trong một chút';
+  var cuoi = DC_DUONG[DC_DUONG.length - 1];
+  if (Math.hypot(cuoi[0] - x, cuoi[1] - y) < 50) return 'Sát kho báu quá';
   if (g.cung.some(function (a) { return Math.hypot(a.x - x, a.y - y) < 36; })) return 'Chỗ này sát cung thủ khác';
   g.diem -= DC_GIA; g.cung.push({ x: x, y: y, cap: 1, cho: 0, vua: 0 }); g.chon = g.cung[g.cung.length - 1];
   return '🏹 Đã đặt cung thủ';
@@ -79,6 +111,7 @@ function dcBuoc_(g, dt) {
       if (k.mau > bay) q = k;
     });
     if (!q) { c.cho = 0; return; }
+    c.trai = dcCho_(q.s)[0] < c.x;
     g.ten.push({ q: q.id, x: c.x, y: c.y - 24, p: 0, luc: DC_LUC[c.cap] }); c.cho = DC_NHIP[c.cap]; c.vua = 0.4;
   });
   g.ten = g.ten.filter(function (a) {
@@ -101,26 +134,46 @@ function dcBuoc_(g, dt) {
 }
 
 /* ---- vẽ ---- */
-var DC_NEN = null;
+function dcCay_(c, kieu, x, y) {
+  var tron = function (mau, dx, dy, r) { c.fillStyle = mau; c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fill(); };
+  var tg = function (mau, dy, w, h) { c.fillStyle = mau; c.beginPath(); c.moveTo(x, y + dy - h); c.lineTo(x - w, y + dy); c.lineTo(x + w, y + dy); c.fill(); };
+  if (kieu === 'hoa') { [[0, -5], [5, 0], [0, 5], [-5, 0]].forEach(function (p) { tron('#fff', p[0], p[1], 4); }); tron('#ffc83d', 0, 0, 3.5); }
+  else if (kieu === 'xuongrong') { c.strokeStyle = '#3f8f4f'; c.lineCap = 'round'; c.lineWidth = 7; c.beginPath(); c.moveTo(x, y + 10); c.lineTo(x, y - 12); c.stroke(); c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 8, y); c.lineTo(x - 8, y - 7); c.moveTo(x, y + 3); c.lineTo(x + 8, y + 3); c.lineTo(x + 8, y - 4); c.stroke(); }
+  else if (kieu === 'thong') { tg('#2f7d5b', 6, 11, 16); tg('#368f68', -3, 8, 13); tg('#fff', -10, 4, 6); }
+  else { c.fillStyle = '#f3e7d0'; c.fillRect(x - 3, y - 2, 6, 10); c.fillStyle = '#e2607a'; c.beginPath(); c.arc(x, y - 2, 10, Math.PI, 0); c.fill(); tron('#fff', -4, -6, 2); tron('#fff', 4, -5, 2); }
+}
 function dcNen_() {
   if (DC_NEN) return DC_NEN;
-  var cv = document.createElement('canvas'); cv.width = DC_W * 2; cv.height = DC_H * 2;
+  var B = DC_BAN[DC_B], cv = document.createElement('canvas'); cv.width = DC_W * 2; cv.height = DC_H * 2;
   var c = cv.getContext('2d'); c.scale(2, 2);
-  c.fillStyle = '#8fce6a'; c.fillRect(0, 0, DC_W, DC_H);
-  c.fillStyle = 'rgba(255,255,255,.08)';
+  c.fillStyle = B.nen; c.fillRect(0, 0, DC_W, DC_H);
+  c.fillStyle = B.dom;
   for (var i = 0; i < 90; i++) { c.beginPath(); c.arc((i * 97) % DC_W, (i * 53 + (i % 7) * 31) % DC_H, 3 + i % 9, 0, 7); c.fill(); }
   c.lineJoin = 'round'; c.lineCap = 'round';
-  [[46, '#a77b45'], [38, '#e6c58c']].forEach(function (k) {
-    c.lineWidth = k[0] - 8; c.strokeStyle = k[1]; c.beginPath();
+  [[38, B.vien], [30, B.duong]].forEach(function (k) {
+    c.lineWidth = k[0]; c.strokeStyle = k[1]; c.beginPath();
     DC_DUONG.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.stroke();
   });
+  var dat = [];
+  for (var j = 1; j < 500 && dat.length < 16; j++) {
+    var x = 16 + (j * 173) % (DC_W - 32), y = 24 + (j * 89) % (DC_H - 40);
+    if (dcCachDuong_(x, y) > 32 && !dat.some(function (p) { return Math.hypot(p[0] - x, p[1] - y) < 70; })) { dat.push([x, y]); c.globalAlpha = 0.85; dcCay_(c, B.cay, x, y); c.globalAlpha = 1; }
+  }
+  DC_NEN = cv;
   return cv;
+}
+/* kho báu ở cuối đường (mất tim khi quái chạm tới) */
+function dcKho_(c, x, y) {
+  c.lineWidth = 2; c.strokeStyle = '#4a2c10';
+  c.fillStyle = '#a9672c'; c.fillRect(x - 24, y - 8, 48, 28); c.strokeRect(x - 24, y - 8, 48, 28);
+  c.fillStyle = '#c67f38'; c.beginPath(); c.moveTo(x - 24, y - 8); c.quadraticCurveTo(x, y - 34, x + 24, y - 8); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#ffd23f'; c.fillRect(x - 24, y - 10, 48, 5); c.fillRect(x - 5, y - 9, 10, 13); c.strokeRect(x - 5, y - 9, 10, 13);
 }
 function dcVe_(c, g, chop) {
   var hinh = gtHinh_(), nen = dcNen_();
   c.drawImage(nen, 0, 0, DC_W, DC_H);
   if (g.chon && g.cung.indexOf(g.chon) >= 0) { c.beginPath(); c.arc(g.chon.x, g.chon.y - 12, DC_TAM[g.chon.cap], 0, 7); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill(); }
-  var ds = [{ y: DC_DUONG[DC_DUONG.length - 1][1] + 30, ve: function () { gtDan_(c, 'thanh', 444, DC_H - 14, 96); } }];
+  var cuoi = DC_DUONG[DC_DUONG.length - 1], ds = [{ y: cuoi[1] + 20, ve: function () { dcKho_(c, Math.max(28, Math.min(DC_W - 28, cuoi[0])), cuoi[1]); } }];
   g.chet.forEach(function (q) { ds.push({ y: q.y, ve: function () { c.globalAlpha = Math.min(1, q.t * 2.5); gtQuai_(c, 'q' + q.loai + '_chet', q.x, q.y + 14, 0.6); c.globalAlpha = 1; } }); });
   g.quai.forEach(function (q) {
     var p = dcCho_(q.s), nhay = q.loai <= 5 ? Math.abs(Math.sin((g.t * 1.25 + q.id * 0.5) * Math.PI)) * 9 : Math.abs(Math.sin(g.t * 8 + q.id)) * 3;
@@ -134,7 +187,10 @@ function dcVe_(c, g, chop) {
   });
   g.cung.forEach(function (a) {
     ds.push({ y: a.y, ve: function () {
+      /* ảnh gốc quay sang phải: quái ở bên trái thì lật lại */
+      c.save(); if (a.trai) { c.translate(a.x * 2, 0); c.scale(-1, 1); }
       gtDan_(c, a.vua > 0.2 ? 'linh_ban' : a.cho < 0.35 && g.quai.length ? 'linh_keo' : 'linh_cho', a.x, a.y, 44 + a.cap * 3);
+      c.restore();
       c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
       c.fillStyle = ['', '#64748b', '#2563eb', '#d97706'][a.cap]; c.beginPath(); c.arc(a.x + 14, a.y - 4, 8, 0, 7); c.fill();
       c.fillStyle = '#fff'; c.fillText(a.cap, a.x + 14, a.y);
@@ -154,7 +210,9 @@ var DC = null;
 function dcMo_(r) {
   dcDong_();
   var m = document.createElement('div'); m.id = 'dcMan'; m.className = 'dx-man';
-  m.innerHTML = '<div class="dx-trong"><div class="dx-dau"><span>🏹</span><span class="gt-so" id="dcSo"></span><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div>' +
+  dcBocBan_();
+  m.style.setProperty('--dc', DC_BAN[DC_B].khung);
+  m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🏹 Đường cung thủ</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
     '<canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: chạm vào bãi cỏ để đặt cung thủ, chạm cung thủ để nâng cấp.</div>' +
     '<div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div>';
   document.body.appendChild(m);
@@ -189,8 +247,8 @@ function dcKhung_(nay) {
   if (g.bao.length && nay >= DC.chopHet) { DC.chop = g.bao.shift(); DC.chopHet = nay + 1100; }
   var c = $('dcSan').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
   dcVe_(c, g, nay < DC.chopHet ? DC.chop : '');
-  var so = '❤️ ' + g.tim + ' · 🪙 ' + g.diem + '/' + DC_GIA + ' · ⭐ ' + g.xp + ' XP';
-  if ($('dcSo').textContent !== so) $('dcSo').textContent = so;
+  var so = '<span>❤️ ' + g.tim + '</span><span class="' + (g.diem >= DC_GIA ? 'du' : '') + '">🪙 ' + g.diem + '/' + DC_GIA + '</span><span>⭐ ' + g.xp + ' XP</span>';
+  if (DC.so !== so) $('dcSo').innerHTML = DC.so = so;
   if (DC.khoa && Date.now() >= DC.khoa) { DC.khoa = 0; dcNutBat_(); }
   if (g.xong) return dcHet_();
   DC.raf = requestAnimationFrame(dcKhung_);
