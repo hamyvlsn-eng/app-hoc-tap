@@ -54,6 +54,7 @@ x = await v('modAvXem', [hsTk]);
 that(x.mac.nen === 'nTron' && x.mac.ds.join() === 'pet,muLen' && x.mac.vt.cat4.muLen[0] === 40, 'lưu bộ đồ, bỏ món chưa có');
 const n = await v('modAvNhieu', [hsTk, [hsMa, 'HS9999', 'a"),or=(1']]);
 that(Object.keys(n).join() === hsMa && !JSON.stringify(n).includes('tieu'), 'xem avatar bạn, không lộ ví');
+that(JSON.stringify(avChuan({ hinh: { dragon: 2, cat: 12, 'x y': 1, wolf: 'a' } }, []).hinh) === '{"dragon":2}', 'lưu hình theo cấp, bỏ giá trị lạ');
 const ng = await v('modAvNhieu', [M.tk, [hsMa]]);
 that(ng[hsMa] && ng[hsMa].ds.join() === 'pet,muLen', 'giáo viên xem được đồ của học sinh');
 that(!(await goi('modAvNhieu', ['GV:Cô Test.saichuky', [hsMa]])).ok, 'chặn vé giáo viên giả');

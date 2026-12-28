@@ -1230,7 +1230,9 @@ function avChuan(m, co) {
     });
     if (Object.keys(o).length) vt[k] = o;
   });
-  return { nen: cua(m.nen) && AV_DO[m.nen][0] === 'nen' ? m.nen : 'nTron', ds, vt };
+  /* hình theo cấp em chọn: app tự chặn cấp chưa đạt lúc vẽ */
+  const hinh = {}; Object.entries(m.hinh && typeof m.hinh === 'object' ? m.hinh : {}).slice(0, 40).forEach(([k, v]) => { if (/^[a-z0-9_]{1,16}$/.test(k) && Number.isInteger(v) && v >= 0 && v <= 9) hinh[k] = v; });
+  return { nen: cua(m.nen) && AV_DO[m.nen][0] === 'nen' ? m.nen : 'nTron', ds, vt, hinh };
 }
 
 function taoAvatar({ kho, may }) {

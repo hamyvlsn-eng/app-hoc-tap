@@ -2445,6 +2445,9 @@ html.av-mo{overflow:hidden}
 html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;height:100%;object-fit:cover}
 .dl-the-lv .dl-lv.av-co,.dl-the-lv .dl-lv img.av-tron{border-radius:22px}
 .gv-lv img.av-tron,.gv-tc-av img.av-tron{display:block;width:100%;aspect-ratio:1;height:auto;border-radius:22%;object-fit:cover}
+.av-muc{margin:14px 0 4px;font-size:16px}.av-muc:first-child{margin-top:2px}
+.av-hinhs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}.av-hinhs .av-hinh{flex:0 0 112px}
+.av-hinh.khoa .av-anh{filter:grayscale(1);opacity:.4}.av-hinh.khoa{border-style:dashed}
 /* mod_zzzzdua.css */
 /* ---------- Đua xe cả lớp (tiền tố dx-) ---------- */
 .dx-moi{display:flex;align-items:center;gap:12px;margin:0 0 12px;border:2px solid var(--gold)}
@@ -12077,6 +12080,9 @@ var AV = (function () {
   var D = null, luc = 0; /* dữ liệu máy chủ (ví, đồ có, giá) */
   var U = { tab: 'lv', chon: null, ls: [], xem: null, doi: false, ban: false };
 
+  /* em chọn dùng hình của một cấp đã qua (cô chốt 28/12): mac.hinh = { linh vật: cấp }. Cấp chưa đạt thì bỏ qua */
+  function dang(lv, k, m) { var h = m && m.hinh && m.hinh[lv]; return typeof h === 'number' && h >= 0 && h < k ? Math.floor(h) : k; }
+  function kThat() { return lvMuc(S.data.cap.cap); }
   function chuan(m) { m = m || {}; return { nen: M[m.nen] ? m.nen : 'nTron', ds: (m.ds || ['pet']).filter(function (i) { return i === 'pet' || M[i]; }), vt: m.vt || {} }; }
   function bo(lv, k, m) { var o = chuan(m), v = {}, src = o.vt[lv + k] || {}; Object.keys(src).forEach(function (i) { var p = src[i]; v[i] = { x: +p[0], y: +p[1], w: +p[2], r: +p[3], l: +p[4] < 0 ? -1 : 1 }; }); if (o.ds.indexOf('pet') < 0) o.ds.unshift('pet'); return { lv: lv, k: k, nen: o.nen, ds: o.ds, vt: v }; }
   function goiY(b, id) {
@@ -12219,7 +12225,7 @@ var AV = (function () {
     $('avHoan').disabled = !U.ls.length; $('avLuu').disabled = U.ban || !U.doi; $('avLuu').textContent = U.ban ? 'Đang lưu…' : U.doi ? 'Lưu avatar' : 'Đã lưu ✓';
     $('avDang').innerHTML = A.ds.filter(function (i) { return i !== 'pet'; }).map(function (i) { return '<button type="button" data-chon="' + i + '" class="av-chip' + (i === U.chon ? ' on' : '') + '">' + M[i].ten + '</button>'; }).join('');
   }
-  function dongGoi() { var m = { nen: A.nen, ds: A.ds.slice(), vt: Object.assign({}, D.mac && D.mac.vt) }, v = {}; Object.keys(A.vt).forEach(function (i) { var p = A.vt[i]; v[i] = [p.x, p.y, p.w, p.r, p.l].map(function (n) { return Math.round(n * 10) / 10; }); }); delete m.vt[A.lv + A.k]; m.vt[A.lv + A.k] = v; return m; }
+  function dongGoi() { var m = { nen: A.nen, ds: A.ds.slice(), vt: Object.assign({}, D.mac && D.mac.vt), hinh: Object.assign({}, D.mac && D.mac.hinh) }, v = {}; Object.keys(A.vt).forEach(function (i) { var p = A.vt[i]; v[i] = [p.x, p.y, p.w, p.r, p.l].map(function (n) { return Math.round(n * 10) / 10; }); }); delete m.vt[A.lv + A.k]; m.vt[A.lv + A.k] = v; return m; }
   var henNho = 0;
   function veNho() { clearTimeout(henNho); henNho = setTimeout(function () { nho(A.lv, A.k, dongGoi()).then(function (u) { var i = $('avNho'); if (i) i.src = u; }).catch(function () { }); }, 350); }
   function oAnh(id) { return M[id].loai === 'nen' ? '<div class="av-anh">' + nenHtml(id) + '</div>' : '<div class="av-anh ke">' + doSvg(id) + '</div>'; }
@@ -12233,18 +12239,28 @@ var AV = (function () {
   }
   function oLv(l) {
     var L = LVH.LINES[l], on = l === A.lv;
-    return '<button type="button" class="av-o' + (on ? ' on' : '') + '" data-lv="' + l + '"><div class="av-anh lv"><div class="av-tinh">' + LVH.evo(l, 'base', A.k, '') + '</div></div><span>' + esc(L.st[A.k] || L.n) + '</span><strong class="roi">' + (on ? 'Đang dùng ✓' : esc(L.n)) + '</strong></button>';
+    return '<button type="button" class="av-o' + (on ? ' on' : '') + '" data-lv="' + l + '"><div class="av-anh lv"><div class="av-tinh">' + LVH.evo(l, 'base', dang(l, kThat(), D.mac), '') + '</div></div><span>' + esc(L.st[dang(l, kThat(), D.mac)] || L.n) + '</span><strong class="roi">' + (on ? 'Đang dùng ✓' : esc(L.n)) + '</strong></button>';
+  }
+  function oHinh() {   /* hàng hình 10 cấp của linh vật đang dùng */
+    var L = LVH.LINES[A.lv], kt = kThat(), h = '';
+    for (var k = 0; k < 10; k++) h += '<button type="button" class="av-o av-hinh' + (k === A.k ? ' on' : '') + (k > kt ? ' khoa' : '') + '" data-hinh="' + k + '"' + (k > kt ? ' disabled' : '') + '><div class="av-anh lv"><div class="av-tinh">' + LVH.evo(A.lv, 'base', k, '') + '</div></div><span>' + esc(L.st[k] || L.n) + '</span><strong class="roi">' + (k > kt ? '🔒 Cấp ' + LV_MOC[k] : k === A.k ? 'Đang dùng ✓' : k === kt ? 'Cấp ' + LV_MOC[k] + ' · mới nhất' : 'Cấp ' + LV_MOC[k]) + '</strong></button>';
+    return '<h3 class="av-muc">Chọn hình theo cấp</h3><p class="av-ghi">Hình của cấp nào em đã đạt thì dùng lại được. Cấp và EXP của em giữ nguyên.</p><div class="av-hinhs">' + h + '</div><h3 class="av-muc">Đổi linh vật khác</h3>';
+  }
+  function chonHinh(k) {
+    var kt = kThat(); if (k === A.k || k > kt || !(k >= 0)) return;
+    var m = dongGoi(); if (k === kt) delete m.hinh[A.lv]; else m.hinh[A.lv] = k;
+    D.mac = m; A = bo(A.lv, k, m); U.chon = null; U.ls = []; doi(); ve(); bao('Đang dùng hình ' + (LVH.LINES[A.lv].st[k] || 'cấp ' + k) + '. Nhớ bấm Lưu nhé.');
   }
   function veO() {
     $('avTabs').innerHTML = chips(LOAI, U.tab, 'tab');
     var h = '', ds;
-    if (U.tab === 'lv') h = '<p class="av-ghi">Đổi linh vật lúc nào cũng được, không mất vàng. Đồ em đã mua dùng được cho mọi linh vật.</p><div class="av-luoi">' + LV_DS.filter(function (l) { return LVH.LINES[l]; }).map(oLv).join('') + '</div>';
+    if (U.tab === 'lv') h = (LVH.LINES[A.lv] ? oHinh() : '') + '<p class="av-ghi">Đổi linh vật lúc nào cũng được, không mất vàng. Đồ em đã mua dùng được cho mọi linh vật.</p><div class="av-luoi">' + LV_DS.filter(function (l) { return LVH.LINES[l]; }).map(oLv).join('') + '</div>';
     else {
       ds = Object.keys(M).filter(function (i) { var g = gia(i), ban = g[1] !== 'w' || D.tuan.indexOf(i) >= 0; return (U.tab === 'tuan' ? g[1] === 'w' && ban : M[i].loai === U.tab) && (co(i) || g[1] === 'k' || (ban && g[2] > 0)); });
       ds.sort(function (a, b) { return (co(b) - co(a)) || ((gia(a)[1] === 'k') - (gia(b)[1] === 'k')) || (gia(a)[2] - gia(b)[2]); });
       h = (U.tab === 'tuan' ? '<p class="av-ghi">Chỉ bán tuần này: ' + conTuan() + '.</p>' : '') + '<div class="av-luoi">' + ds.map(oDo).join('') + '</div>';
     }
-    $('avO').innerHTML = h;
+    $('avO').innerHTML = h; var hg = $('avO').querySelector('.av-hinhs'), hc = hg && hg.querySelector('.on'); if (hc) hg.scrollLeft = hc.offsetLeft - hg.offsetLeft - (hg.clientWidth - hc.offsetWidth) / 2;
   }
   function veVang() { $('avVang').textContent = D.vang; $('avHom').textContent = 'Hôm nay đã kiếm ' + D.hom + '/' + D.tran + ' vàng · mỗi câu làm đúng được 1 vàng'; }
   function ve() { veVang(); veSan(); veO(); }
@@ -12279,7 +12295,7 @@ var AV = (function () {
   function doiLv(l) {
     if (l === A.lv || U.dangDoi) return; U.dangDoi = true;
     var cu = A, L = LVH.LINES[l], m = dongGoi();
-    D.mac = m; A = bo(l, A.k, m); U.chon = null; U.ls = []; ve();
+    D.mac = m; A = bo(l, dang(l, kThat(), m), m); U.chon = null; U.ls = []; ve();
     call('modLinhVatChon', [S.token, l]).catch(function (e) { if (window.DEMO_CALL) return { linhVat: l }; throw e; }).then(function (r) {
       S.data.mod = S.data.mod || {}; S.data.mod.LinhVat = S.data.mod.LinhVat || {}; S.data.mod.LinhVat.linhVat = r.linhVat; U.lvMoi = true;
       try { window.luu('data', S.data); } catch (e) { }
@@ -12294,6 +12310,7 @@ var AV = (function () {
     if (d.thoat) return thoat();
     if (d.tab) { U.tab = d.tab; veO(); b = $('avTabs').querySelector('.on'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
     else if (d.lv) doiLv(d.lv);
+    else if (d.hinh) chonHinh(+d.hinh);
     else if (d.chon) { U.chon = d.chon; capKhung(); }
     else if (d.mac) {
       i = d.mac; chup(); doi();
@@ -12369,7 +12386,7 @@ var AV = (function () {
     o.innerHTML = '<p class="av-cho">Đang mở…</p>'; document.body.appendChild(o); document.documentElement.classList.add('av-mo');
     Promise.all([xem(true), choLv()]).then(function () {
       if (!$('avMan')) return;
-      A = bo(lvCuaEm(), lvMuc(S.data.cap.cap), D.mac); A.ds = A.ds.filter(function (i) { return i === 'pet' || co(i); }); if (!co(A.nen)) A.nen = 'nTron';
+      A = bo(lvCuaEm(), dang(lvCuaEm(), kThat(), D.mac), D.mac); A.ds = A.ds.filter(function (i) { return i === 'pet' || co(i); }); if (!co(A.nen)) A.nen = 'nTron';
       U.tab = LOAI.some(function (l) { return l[0] === tab; }) ? tab : 'lv'; U.lvMoi = false; U.chon = null; U.ls = []; U.doi = false; U.ban = false;
       o.innerHTML = '<div class="av-khoi"><header class="av-dau"><button type="button" class="av-lui" data-thoat="1" aria-label="Quay lại">‹</button><h2>Chỉnh sửa giao diện</h2><div class="av-tui"><i class="av-xu"></i><b id="avVang"></b></div></header>' +
         '<div class="av-hai"><section class="av-trai"><div class="av-giua"><div class="av-san" id="avSan"></div></div><div class="av-duoi"><div class="av-ten2"><span id="avTen"></span><button type="button" class="av-chip" data-viec="hoan" id="avHoan">↶ Hoàn tác</button></div><div class="av-cong" id="avCong" hidden>' +
@@ -12395,20 +12412,20 @@ var AV = (function () {
     if (D && D.cua === S.data.hs.ma) xong(); else chu();
     xem().then(function () { if (big.isConnected) xong(); }).catch(function () { });
   }
-  function boEm() { var b = bo(lvCuaEm(), lvMuc(S.data.cap.cap), D.mac); b.ds = b.ds.filter(function (i) { return i === 'pet' || co(i); }); if (!co(b.nen)) b.nen = 'nTron'; return b; }
+  function boEm() { var b = bo(lvCuaEm(), dang(lvCuaEm(), kThat(), D.mac), D.mac); b.ds = b.ds.filter(function (i) { return i === 'pet' || co(i); }); if (!co(b.nen)) b.nen = 'nTron'; return b; }
   function nhoEm() { if (D && S.data && D.cua === S.data.hs.ma && lvCuaEm() && !$('avMan') && (typeof LVN === 'undefined' || LVN.xong)) macNho(boEm()); }   /* thẻ vẽ lại sau thì mặc lại */
   function macNha(big) {
     var b = boEm(), cu = big.querySelector('.av-nhaS'), key;
     macNho(b); key = JSON.stringify(b); if (cu && cu.k === key) return;
     if (cu) cu.remove(); TN = null;
-    var mac = b.ds.length > 1 || b.nen !== 'nTron'; big.classList.toggle('av-nha', mac); if (!mac) return;
+    var mac = b.ds.length > 1 || b.nen !== 'nTron' || b.k !== kThat(); big.classList.toggle('av-nha', mac); if (!mac) return;
     var s = document.createElement('div'); s.className = 'av-san av-nhaS'; s.k = key; s.innerHTML = canh(b, true); big.insertBefore(s, big.firstChild);
     TN = ganTheo(s); if (!KHUNG) lap();
   }
 
   /* hình nhỏ của em ở tab Tôi: cạnh "Xin chào" + thẻ điểm tuần (cô chốt 28/12); tháo hết đồ thì trả lại hình cũ */
   function macNho(b) {
-    var o = [].slice.call(document.querySelectorAll('.gdm-hero .gdm-av, .dl-the-lv > .dl-lv')), mac = b.ds.length > 1 || b.nen !== 'nTron';
+    var o = [].slice.call(document.querySelectorAll('.gdm-hero .gdm-av, .dl-the-lv > .dl-lv')), mac = b.ds.length > 1 || b.nen !== 'nTron' || b.k !== kThat();
     if (!mac) { o.forEach(function (e) { if (e.avCu != null) { e.innerHTML = e.avCu; e.avCu = null; e.classList.remove('av-co'); } }); return; }
     nho(b.lv, b.k, { nen: b.nen, ds: b.ds, vt: D.mac.vt }).then(function (u) {
       o.forEach(function (e) { if (!e.isConnected) return; if (e.avCu == null) e.avCu = e.innerHTML; e.innerHTML = '<img class="av-tron" alt="" src="' + u + '">'; e.classList.add('av-co'); });
@@ -12423,7 +12440,7 @@ var AV = (function () {
     (can.length ? call('modAvNhieu', [ve || S.token, can]).then(function (r) { can.forEach(function (m) { BAN[m] = { m: r[m] || null, luc: Date.now() }; }); }) : Promise.resolve()).then(choLv).then(function () {
       ds.forEach(function (x) {
         var b = BAN[x.ma]; if (!b || !b.m || !x.lv || !LVH.LINES[x.lv]) return;
-        nho(x.lv, lvMuc(x.cap || 0), b.m).then(function (u) { SAN[x.ma] = { k: x.lv + (x.cap || 0), m: b.m, u: u }; if (x.el.isConnected) { x.el.innerHTML = '<img class="av-tron" alt="" src="' + u + '">'; x.el.classList.add('av-co'); } }).catch(function () { });
+        nho(x.lv, dang(x.lv, lvMuc(x.cap || 0), b.m), b.m).then(function (u) { SAN[x.ma] = { k: x.lv + (x.cap || 0), m: b.m, u: u }; if (x.el.isConnected) { x.el.innerHTML = '<img class="av-tron" alt="" src="' + u + '">'; x.el.classList.add('av-co'); } }).catch(function () { });
       });
     }).catch(function () { });
   }
