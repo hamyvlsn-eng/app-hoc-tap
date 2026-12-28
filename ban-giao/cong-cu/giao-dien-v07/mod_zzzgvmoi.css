@@ -59,3 +59,8 @@ html.gvm #nav .gvm-thu button::after{display:none}
   html.gvm #nav.gvm-mo .gvm-thu{max-height:420px;padding:2px 0 4px 22px}
 }
 @media (prefers-reduced-motion:reduce){html.gvm #nav .gvm-thu,html.gvm #nav .gvm-thu button,html.gvm #nav .gvm-mui{transition:none!important}}
+/* ô chọn lớp: nằm ngay dưới tiêu đề, bên trái, có chữ "Chọn lớp" cho dễ thấy */
+html.gvm #app[data-v=gv] .gv-top{flex-wrap:wrap}
+html.gvm #app[data-v=gv] .gv-top .gv-chonlop{flex:1 0 100%;display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-top:10px}
+html.gvm #app[data-v=gv] .gv-top .gv-chonlop label{color:#fff;font-weight:800;font-size:15px;white-space:nowrap}
+html.gvm #app[data-v=gv] .gv-top .gv-chonlop .gv-sel{flex:0 1 340px;min-width:0;box-shadow:0 0 0 3px rgba(255,255,255,.35);cursor:pointer}

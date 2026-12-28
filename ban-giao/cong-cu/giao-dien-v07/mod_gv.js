@@ -117,7 +117,7 @@ function gvGanLop_(id, xong) {
   s.onchange = function () { GVS.lop = s.value; luu('gvLopChon', GVS.lop); GVS.du = null; GVS.chon = {}; GVS.zoom = null; GVS.ls = null; xong(); };
 }
 function gvTop_(tieu, idSel) {
-  return '<div class="gv-top"><div class="gv-ten"><small>👩‍🏫 ' + esc(GVS.ten) + '</small><h2>' + tieu + '</h2></div><div>' + gvChonLop_(idSel) + '</div></div>';
+  return '<div class="gv-top"><div class="gv-ten"><small>👩‍🏫 ' + esc(GVS.ten) + '</small><h2>' + tieu + '</h2></div><div class="gv-chonlop">' + (GVS.lops.length < 2 ? '' : '<label for="' + idSel + '">🏫 Chọn lớp</label>') + gvChonLop_(idSel) + '</div></div>';
 }
 
 /* ---------- Màn Lớp ---------- */

@@ -2173,6 +2173,11 @@ html.gvm #nav .gvm-thu button::after{display:none}
   html.gvm #nav.gvm-mo .gvm-thu{max-height:420px;padding:2px 0 4px 22px}
 }
 @media (prefers-reduced-motion:reduce){html.gvm #nav .gvm-thu,html.gvm #nav .gvm-thu button,html.gvm #nav .gvm-mui{transition:none!important}}
+/* ô chọn lớp: nằm ngay dưới tiêu đề, bên trái, có chữ "Chọn lớp" cho dễ thấy */
+html.gvm #app[data-v=gv] .gv-top{flex-wrap:wrap}
+html.gvm #app[data-v=gv] .gv-top .gv-chonlop{flex:1 0 100%;display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-top:10px}
+html.gvm #app[data-v=gv] .gv-top .gv-chonlop label{color:#fff;font-weight:800;font-size:15px;white-space:nowrap}
+html.gvm #app[data-v=gv] .gv-top .gv-chonlop .gv-sel{flex:0 1 340px;min-width:0;box-shadow:0 0 0 3px rgba(255,255,255,.35);cursor:pointer}
 /* mod_zzzgvtq.css */
 /* Tổng quan giáo viên + Hồ sơ học sinh (bản beta) */
 .tq-viecs{display:flex;flex-direction:column;gap:8px}
@@ -6837,7 +6842,7 @@ function gvGanLop_(id, xong) {
   s.onchange = function () { GVS.lop = s.value; luu('gvLopChon', GVS.lop); GVS.du = null; GVS.chon = {}; GVS.zoom = null; GVS.ls = null; xong(); };
 }
 function gvTop_(tieu, idSel) {
-  return '<div class="gv-top"><div class="gv-ten"><small>👩‍🏫 ' + esc(GVS.ten) + '</small><h2>' + tieu + '</h2></div><div>' + gvChonLop_(idSel) + '</div></div>';
+  return '<div class="gv-top"><div class="gv-ten"><small>👩‍🏫 ' + esc(GVS.ten) + '</small><h2>' + tieu + '</h2></div><div class="gv-chonlop">' + (GVS.lops.length < 2 ? '' : '<label for="' + idSel + '">🏫 Chọn lớp</label>') + gvChonLop_(idSel) + '</div></div>';
 }
 
 /* ---------- Màn Lớp ---------- */
@@ -10978,7 +10983,7 @@ function tbMoHuongDan_() {
 }
 
 onHook('sau_ve', function () { tbVeNut_(); });
-setTimeout(tbVeNut_, 0);
+setTimeout(function () { tbVeNut_(); }, 0);
 setInterval(function () { if (!document.hidden) tbVeNut_(); }, 60000);
 /* ---------- Hộp thông báo (tiền tố ht-): bấm 🔔 ở đầu trang → danh sách tin mới, chấm đỏ đếm tin chưa đọc ----------
    Máy chủ: ModHopThu.gs (modHtDs / modHtDaDoc, gvHtDs / gvHtDaDoc, d.mod.HopThu.chuaDoc).

@@ -133,5 +133,5 @@ function tbMoHuongDan_() {
 }
 
 onHook('sau_ve', function () { tbVeNut_(); });
-setTimeout(tbVeNut_, 0);
+setTimeout(function () { tbVeNut_(); }, 0);
 setInterval(function () { if (!document.hidden) tbVeNut_(); }, 60000);
