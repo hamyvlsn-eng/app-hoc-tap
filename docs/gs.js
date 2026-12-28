@@ -6750,17 +6750,17 @@ function nvChuanNgay_(s) {
   return /^\d{1,2}$/.test(t) ? String(Number(t)) : '';
 }
 
-/** Tình trạng dữ liệu tháng từ HocTap: { lop: { btvn: {n: true}, vo: {n: true}, dd: {n: 'd/m'}, ddRieng: {n: 'd/m'}, kt: bool } }
+/** Tình trạng dữ liệu tháng từ HocTap: { lop: { btvn: {n: true}, vo: {n: số em đã điền}, coMat: {n: số em có mặt}, dd: {n: 'd/m'}, ddRieng: {n: 'd/m'}, kt: bool } }
     ddRieng chỉ lấy ngày cột điểm danh (ngày ghi trên cột vở nhiều lớp bị lệch). */
 function nvDuLieuThang_(thang) {
   var ra = {};
   docBang_(TAB.HOCTAP).forEach(function (r) {
     if (String(r[2]) !== thang) return;
-    var lop = String(r[1]), o = ra[lop] = ra[lop] || { btvn: {}, vo: {}, dd: {}, ddRieng: {}, kt: false }, ct;
+    var lop = String(r[1]), o = ra[lop] = ra[lop] || { btvn: {}, vo: {}, coMat: {}, dd: {}, ddRieng: {}, kt: false }, ct;
     try { ct = JSON.parse(r[5] || '{}'); } catch (e) { return; }
     (ct.btvn || []).forEach(function (b) { if (String(b.ptRaw || '').trim() || String(b.nx || '').trim()) o.btvn[b.n] = true; });
-    (ct.vo || []).forEach(function (d) { if (String(d.v || '').trim()) o.vo[d.n] = true; });
-    (ct.dd || []).forEach(function (d) { var x = nvChuanNgay_(d.ngay); if (x && !o.ddRieng[d.n]) o.ddRieng[d.n] = x; });
+    (ct.vo || []).forEach(function (d) { if (String(d.v || '').trim()) o.vo[d.n] = (o.vo[d.n] || 0) + 1; });
+    (ct.dd || []).forEach(function (d) { var x = nvChuanNgay_(d.ngay); if (x && !o.ddRieng[d.n]) o.ddRieng[d.n] = x; if (/^xm?$/i.test(String(d.v || '').trim())) o.coMat[d.n] = (o.coMat[d.n] || 0) + 1; });
     (ct.dd || []).concat(ct.vo || []).forEach(function (d) { var x = nvChuanNgay_(d.ngay); if (x && !o.dd[d.n]) o.dd[d.n] = x; });
     ['kt15', 'kt50'].forEach(function (k) { (ct[k] || []).forEach(function (x) { if (typeof x.d === 'number' || typeof x.lai === 'number') o.kt = true; }); });
   });
@@ -6842,8 +6842,18 @@ function nvNhacCuaGv_(a) {
       if (!coZoom[b.lop + '|' + b.ngay]) them('zoom');
     }
     if (!o.btvn[n]) them('btvn');
-    var nVo = nvSoBuoi_(b, L.lich, o.ddRieng), kVo = b.lop + '|vo|' + b.ngay;
-    if (!o.vo[nVo] && !daTat[kVo] && !nvBoVo_(b.lop, L.cfg)) vo.push({ khoa: kVo, lop: b.lop, loai: 'vo', ngay: b.ngay, thu: b.thu, ca: b.ca, buoi: nVo });
+  });
+  /* vở ghi là EXP của học sinh nên phải bù đủ: nhắc mọi buổi từ đầu tháng TRƯỚC tới nay (không chỉ 14 ngày), kể cả buổi mới điền chưa tới nửa số em có mặt */
+  var tuVo = nvNgayCong_(thang + '-01', -1).slice(0, 7), mocVo = thangTuCauHinh_(L.cfg.DONG_BO_TU_THANG);
+  tuVo = (mocVo && mocVo > tuVo ? mocVo : tuVo) + '-01';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(tuCh) && tuCh > tuVo) tuVo = tuCh;
+  nvBuoiDaQua_(L.lich, homNay, gio, L.cfg, 62).forEach(function (b) {
+    var kVo = b.lop + '|vo|' + b.ngay;
+    if (b.ngay < tuVo || daTat[kVo] || nvBoVo_(b.lop, L.cfg)) return;
+    var d = b.ngay.slice(0, 7) === thang ? dl : (dlTruoc = dlTruoc || nvDuLieuThang_(b.ngay.slice(0, 7)));
+    var o = d[b.lop] || { vo: {}, coMat: {}, ddRieng: {} }, n = nvSoBuoi_(b, L.lich, o.ddRieng), co = o.vo[n] || 0, mat = o.coMat[n] || 0;
+    if (co && co * 2 >= mat) return;
+    vo.push({ khoa: kVo, lop: b.lop, loai: 'vo', ngay: b.ngay, thu: b.thu, ca: b.ca, buoi: n, co: co, mat: mat });
   });
   if (vo.length) {   /* link Sheet học tập của lớp cho nút "Mở Sheet vở ghi" */
     var sheetLop = docBang_(TAB.LOP).filter(function (r) { return r[0] && r[1]; });
