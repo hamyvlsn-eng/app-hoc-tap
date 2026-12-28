@@ -820,22 +820,50 @@ function gvNapNhac_() {
   call('gvNhacViec', [doc('gvToken')]).then(function (r) { GVS.nhac = { r: gvGopVo_(r), luc: Date.now() }; ve(r); }).catch(function () { });
 }
 /* gộp buổi chưa có vở ghi (r.vo) vào danh sách việc, mới nhất trước */
-function gvGopVo_(r) {
-  if (LA_BETA && r && r.vo && r.vo.length) {
-    r.viec = (r.viec || []).concat(r.vo).map(function (v, i) { return { v: v, i: i }; })
-      .sort(function (a, b) { return a.v.ngay < b.v.ngay ? 1 : a.v.ngay > b.v.ngay ? -1 : a.i - b.i; }).map(function (o) { return o.v; });
-    r.vo = [];
-  }
-  return r;
+function gvGopVo_(r) { if (r && !LA_BETA) r.vo = []; return r; }
+function gvNgayVo_(v) { return v.ngay.slice(8, 10) + '/' + v.ngay.slice(5, 7); }
+/* link nhờ Claude kiểm vở: nhom = [{lop, sheet, ds: [buổi]}] */
+function gvLinkAiVo_(nhom) {
+  var nho = 'Kiểm tra vở ghi các buổi còn thiếu:\n' + nhom.map(function (g) {
+    return '- ' + g.lop + ': ' + g.ds.map(function (v) { return 'buổi ' + v.buoi + ' (' + gvNgayVo_(v) + ')'; }).join(', ');
+  }).join('\n') + '\nĐọc nhóm Zalo từng lớp xem bạn nào đã gửi ảnh vở ghi của buổi đó, đối chiếu với danh sách lớp. ' +
+    'Cho cô xem trước danh sách từng lớp: đầy đủ, sạch đẹp, muộn, thiếu, chưa nộp; ảnh nào không chắc thì ghi rõ. Cô đồng ý thì tích vào Sổ theo dõi trên web jobs (lớp chưa có sổ web thì điền vào Sheet học tập của lớp).';
+  return 'https:' + '/' + '/claude.ai/new?q=' + encodeURIComponent(nho);
 }
-function gvChuVo_(v) { return v.co ? '📓 Vở ghi mới điền ' + v.co + '/' + v.mat + ' em' : '📓 Sheet lớp chưa có vở ghi'; }
-/* 2 nút cho buổi chưa có vở ghi: mở Sheet học tập của lớp, nhờ Claude kiểm vở trên nhóm lớp */
-function gvNutVo_(v, linkSo) {
-  var ngay = v.ngay.slice(8, 10) + '/' + v.ngay.slice(5, 7) + '/' + v.ngay.slice(0, 4);
-  var nho = 'Kiểm tra vở ghi lớp ' + v.lop + ', buổi ' + v.buoi + ' (' + GV_THU[v.thu] + ' ' + ngay + '). Đọc nhóm Zalo của lớp xem bạn nào đã gửi ảnh vở ghi của buổi này, đối chiếu với danh sách lớp. ' +
-    'Cho cô xem trước danh sách: đầy đủ, sạch đẹp, muộn, thiếu, chưa nộp; ảnh nào không chắc thì ghi rõ. Cô đồng ý thì tích vào Sổ theo dõi trên web jobs (lớp chưa có sổ web thì điền vào Sheet học tập của lớp' + (v.sheet ? ': ' + v.sheet : '') + ').';
-  return '<a class="gv-nut" target="_blank" rel="noopener" href="' + esc(v.sheet || linkSo || '') + '">📗 Mở Sheet vở ghi ↗</a>' +
-    '<a class="gv-nut" target="_blank" rel="noopener" href="' + 'https:' + '/' + '/claude.ai/new?q=' + encodeURIComponent(nho) + '">🤖 Nhờ AI kiểm vở ↗</a>';
+/* một khối gọn cho mọi buổi thiếu vở ghi; bấm mới xổ danh sách theo lớp */
+function gvKhoiVo_(vo, linkSo, motLop) {
+  if (!vo || !vo.length) return '';
+  var nhom = [], theo = {};
+  vo.slice().sort(function (a, b) { return a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : 0; }).forEach(function (v) {
+    if (!theo[v.lop]) { theo[v.lop] = { lop: v.lop, sheet: v.sheet, ds: [] }; nhom.push(theo[v.lop]); }
+    theo[v.lop].ds.push(v);
+  });
+  nhom.sort(function (a, b) { return b.ds.length - a.ds.length || a.lop.localeCompare(b.lop, 'vi'); });
+  return '<details class="gv-vo"' + (GVS.voMo ? ' open' : '') + '><summary><span class="gv-vo-ic">📓</span><span class="gv-vo-chu"><b>' +
+    (motLop ? 'Lớp này chưa có vở ghi ở các buổi sau' : 'Các lớp của cô chưa có vở ghi ở các buổi sau') + '</b><small>' + (motLop ? '' : nhom.length + ' lớp · ') + vo.length + ' buổi · bấm để xem</small></span><i>▾</i></summary>' +
+    '<div class="gv-vo-than">' + nhom.map(function (g) {
+      return '<div class="gv-vo-lop">' + (motLop ? '' : '<b>' + esc(g.lop) + '</b>') + '<div class="gv-vo-ngay">' + g.ds.map(function (v) {
+        return '<button type="button" data-vo-bo="' + esc(v.khoa) + '" title="Bấm để tắt nhắc buổi này">' + gvNgayVo_(v) + (v.co ? ' <small>' + v.co + '/' + v.mat + ' em</small>' : '') + ' <i>✕</i></button>';
+      }).join('') + '</div><div class="gv-nhac-nut"><a class="gv-nut" target="_blank" rel="noopener" href="' + esc(g.sheet || linkSo || '') + '">📗 Mở Sheet ↗</a>' +
+        '<a class="gv-nut" target="_blank" rel="noopener" href="' + esc(gvLinkAiVo_([g])) + '">🤖 Nhờ AI ↗</a></div></div>';
+    }).join('') + '<p>Điền xong, lời nhắc tự mất sau khoảng 1 giờ. Buổi nào không có vở ghi thì bấm ✕ ở ngày đó.</p>' +
+    (nhom.length > 1 ? '<a class="gv-nut gv-vo-het" target="_blank" rel="noopener" href="' + esc(gvLinkAiVo_(nhom)) + '">🤖 Nhờ AI kiểm tất cả ↗</a>' : '') + '</div></details>';
+}
+function gvGanVo_(o, vo, veLai) {
+  var d = o.querySelector('.gv-vo'); if (!d) return;
+  d.addEventListener('toggle', function () { GVS.voMo = d.open; });
+  Array.prototype.forEach.call(d.querySelectorAll('[data-vo-bo]'), function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute('data-vo-bo'), v = vo.filter(function (x) { return x.khoa === k; })[0], gc = v.co ? 'Vở đã điền đủ' : 'Không có vở ghi';
+      if (!confirm('Tắt nhắc vở ghi ' + v.lop + ' ngày ' + gvNgayVo_(v) + ' (' + gc + ')?')) return;
+      b.disabled = true;
+      call('gvNhacBo', [doc('gvToken'), k, gc]).then(function () {
+        if (GVS.nhac) GVS.nhac.r.vo = (GVS.nhac.r.vo || []).filter(function (x) { return x.khoa !== k; });
+        GVS.voMo = true;
+        var y = window.scrollY; veLai(); window.scrollTo(0, y); toast('Đã ghi: ' + gc);
+      }).catch(function (e) { b.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
+    };
+  });
 }
 function gvVeNhac_(r0) {
   var gon = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ''); };
@@ -846,20 +874,21 @@ function gvVeNhac_(r0) {
     '<small>Mỗi lớp cần ít nhất 1 bài kiểm tra trong tháng. Nhập điểm vào Sổ theo dõi; Sheet lớp cập nhật thì nhắc tự mất.</small>' +
     '<div class="gv-nhac-nut"><a class="gv-nut" target="_blank" rel="noopener" href="' + 'https:' + '/' + '/claude.ai/new?q=' + encodeURIComponent('/cham-azota-gui-phu-huynh Chấm bài kiểm tra lớp ' + GVS.lop + ' tháng ' + Number(r.thang.slice(5, 7)) + ', nhập điểm và nhận xét vào Sổ theo dõi. Cô gửi kèm file zip kết quả Azota và file Excel bảng điểm.') + '">🤖 Chấm bài với Claude ↗</a>' +
     '<a class="gv-nut phu" target="_blank" rel="noopener" href="' + esc(r.linkSo || '') + '">📒 Mở Sổ theo dõi ↗</a></div></div>';
-  var ds = r.viec || [];
+  var ds = r.viec || [], vo = (r0.vo || []).filter(function (v) { return dungLop(v.lop); });
+  h += gvKhoiVo_(vo, r.linkSo, true);
   if (ds.length) {
     h += '<div class="gv-nhac"><div class="gv-nhac-dau">🔔 <b>Việc cần làm sau buổi học</b><span>' + ds.length + '</span></div>' +
       ds.map(function (v, i) {
         var nut = v.loai === 'zoom'
           ? '<button class="gv-nut" data-nv-zoom="' + esc(v.lop) + '" data-ngay="' + esc(v.ngay) + '">💬 Nhập chat Zoom</button><button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có Zoom">Buổi này không có Zoom</button>'
-          : v.loai === 'vo' ? gvNutVo_(v, r.linkSo) + '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="' + (v.co ? 'Vở đã điền đủ' : 'Không có vở ghi') + '">' + (v.co ? 'Đã điền đủ rồi' : 'Buổi đó không có vở ghi') + '</button>'
           : '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có BTVN">Buổi đó không có BTVN</button><a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Chuyển tới web Sổ theo dõi ↗</a>';
-        return '<div class="gv-nhac-dong' + (i >= 4 ? ' an' : '') + '"><div class="sp"><b>' + (v.loai === 'zoom' ? '💬 Chưa nhập chat Zoom' : v.loai === 'vo' ? gvChuVo_(v) : '📚 Chưa có điểm BTVN') + '</b>' +
-          '<small>' + GV_THU[v.thu] + ' ' + ngay(v.ngay) + ' · buổi ' + v.buoi + (v.loai === 'vo' ? '. Cô nhớ cập nhật để các em được cộng điểm nhé.' : '') + '</small></div><div class="gv-nhac-nut">' + nut + '</div></div>';
+        return '<div class="gv-nhac-dong' + (i >= 4 ? ' an' : '') + '"><div class="sp"><b>' + (v.loai === 'zoom' ? '💬 Chưa nhập chat Zoom' : '📚 Chưa có điểm BTVN') + '</b>' +
+          '<small>' + GV_THU[v.thu] + ' ' + ngay(v.ngay) + ' · buổi ' + v.buoi + '</small></div><div class="gv-nhac-nut">' + nut + '</div></div>';
       }).join('') +
       (ds.length > 4 ? '<button class="gv-nhac-them" id="gvNhacThem">Xem thêm ' + (ds.length - 4) + ' việc ▾</button>' : '') + '</div>';
   }
   o.innerHTML = h;
+  gvGanVo_(o, vo, function () { gvVeNhac_(GVS.nhac ? GVS.nhac.r : r0); });
   if ($('gvNhacThem')) $('gvNhacThem').onclick = function () {
     Array.prototype.forEach.call(o.querySelectorAll('.gv-nhac-dong.an'), function (x) { x.classList.remove('an'); });
     this.remove();

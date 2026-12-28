@@ -212,3 +212,19 @@
 .gv-zlink a{color:#1d4ed8;text-decoration:underline}
 .gv-zlink small{display:block;color:#92400e}
 .gv-zlink p{margin:6px 0 0}
+.gv-vo{background:var(--card);border:1.5px solid var(--line);border-radius:14px;margin:10px 0}
+.gv-vo summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
+.gv-vo summary::-webkit-details-marker{display:none}
+.gv-vo-ic{font-size:26px;line-height:1}
+.gv-vo-chu{flex:1;min-width:0}.gv-vo-chu b{display:block;font-size:16px;line-height:1.35}.gv-vo-chu small{color:var(--muted)}
+.gv-vo summary > i{font-style:normal;color:var(--primary);font-size:20px;transition:transform .2s}
+.gv-vo[open] summary > i{transform:rotate(180deg)}
+.gv-vo-than{padding:0 14px 14px}
+.gv-vo-lop{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 0;border-top:1px dashed var(--line)}
+.gv-vo-lop > b{flex:0 0 150px}
+.gv-vo-ngay{flex:1 1 180px;display:flex;flex-wrap:wrap;gap:6px}
+.gv-vo-ngay button{width:auto;margin:0;padding:4px 9px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink,inherit);font:inherit;font-size:13.5px;cursor:pointer}
+.gv-vo-ngay button small,.gv-vo-ngay button i{color:var(--muted);font-style:normal;font-size:12px}
+.gv-vo-than p{margin:6px 0 10px;font-size:13px;color:var(--muted)}
+.gv-vo-het{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+@media(max-width:560px){.gv-vo-lop > b{flex-basis:100%}}
