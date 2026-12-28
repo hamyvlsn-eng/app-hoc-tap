@@ -54,6 +54,10 @@ x = await v('modAvXem', [hsTk]);
 that(x.mac.nen === 'nTron' && x.mac.ds.join() === 'pet,muLen' && x.mac.vt.cat4.muLen[0] === 40, 'lưu bộ đồ, bỏ món chưa có');
 const n = await v('modAvNhieu', [hsTk, [hsMa, 'HS9999', 'a"),or=(1']]);
 that(Object.keys(n).join() === hsMa && !JSON.stringify(n).includes('tieu'), 'xem avatar bạn, không lộ ví');
+const ng = await v('modAvNhieu', [M.tk, [hsMa]]);
+that(ng[hsMa] && ng[hsMa].ds.join() === 'pet,muLen', 'giáo viên xem được đồ của học sinh');
+that(!(await goi('modAvNhieu', ['GV:Cô Test.saichuky', [hsMa]])).ok, 'chặn vé giáo viên giả');
+that(!(await goi('modAvLuu', [M.tk, {}])).ok && !(await goi('modAvMua', [M.tk, 'noHong'])).ok, 'vé giáo viên không mua, không lưu được');
 /* làm 1 đề → có vàng (tài khoản thật chỉ tính từ 1/1/2027) */
 const homNay = (await v('modAvXem', [hsTk])).homNay;
 console.log('ngày thử', homNay);

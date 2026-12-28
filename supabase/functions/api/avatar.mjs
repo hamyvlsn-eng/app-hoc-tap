@@ -58,7 +58,7 @@ export function taoAvatar({ kho, may }) {
   const sua = (duong, o) => kho.bang(duong, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: o });
   const hsCua = async token => (await may.chay(G => G.avHs_(token))).kq;
   /* vé đăng nhập đã kiểm: nhớ 10 phút cho lưu bộ đồ + xem bạn bè (không đụng vàng) */
-  const ve = new Map();
+  const ve = new Map(), veGv = new Map();
   const maCua = async token => {
     const k = String(token || ''), c = ve.get(k);
     if (c && Date.now() - c.luc < 600e3) return c.ma;
@@ -94,8 +94,10 @@ export function taoAvatar({ kho, may }) {
       await sua('avatar_hs?ma=' + eq(ma), { mac, luc: new Date().toISOString() });
       return { mac };
     }
-    if (fn === 'modAvNhieu') {
-      await maCua(token);
+    if (fn === 'modAvNhieu') {   /* giáo viên cũng xem được; vé giáo viên nhớ riêng, không dùng để mua / lưu */
+      const k = String(token || '');
+      if (k.startsWith('GV:')) { const c = veGv.get(k); if (!c || Date.now() - c > 600e3) { await may.chay(G => G.avXem_(token)); veGv.set(k, Date.now()); if (veGv.size > 100) veGv.delete(veGv.keys().next().value); } }
+      else await maCua(token);
       const ds = (Array.isArray(a) ? a : []).map(String).filter(x => /^[A-Za-z0-9_-]{1,20}$/.test(x)).slice(0, 80), o = {};
       if (ds.length) (await kho.bang('avatar_hs?select=ma,mac&ma=in.(' + ds.map(x => '"' + x + '"').join(',') + ')')).forEach(r => { if (r.mac && r.mac.ds) o[r.ma] = r.mac; });
       return o;
