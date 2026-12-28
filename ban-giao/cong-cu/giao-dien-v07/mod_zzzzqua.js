@@ -103,12 +103,12 @@ var QUA = (function () {
     } else tren = '<div class="qua-tien"><b>Em đã đi hết các mốc quà! 🌟</b></div>';
     var ve = '';
     if (D.ve.con > 0 || D.ve.dung.length) {
-      var lich = D.lich && D.lich.length ? D.lich : [{ lop: '', homNayHoc: false }];
+      var lich = (D.lich && D.lich.length ? D.lich : [{ lop: '', homNayHoc: false }]).map(function (l, i) { l._i = i; return l; }).filter(function (l) { return !l.khong; });
       ve = '<div class="qua-vehop"><div class="qua-vehd"><span class="qua-veic">' + SVG.ve + '</span><div><b>Vé pass BTVN · ' + D.ve.con + '</b><small>Nộp BTVN muộn tới trước buổi học sau nữa mà không bị trừ điểm</small></div></div>' +
         (D.ve.con > 0 ? lich.map(function (l, i) {
           var ten = l.lop && lich.length > 1 ? ' · ' + esc(l.lop) : '';
-          return l.homNayHoc ? '<div class="qua-vedong"><button type="button" class="qua-nut nho" disabled>Đang khoá' + ten + '</button><small>Hôm nay em có buổi học: từ 12 giờ trưa vé bị khoá, ngày mai mở lại.</small></div>'
-            : '<button type="button" class="qua-nut nho vang" data-ve="' + i + '">Dùng vé' + ten + '</button>';
+          return l.homNayHoc ? '<div class="qua-vedong"><button type="button" class="qua-nut nho" disabled>Đang khoá' + ten + '</button><small>' + esc(l.cauKhoa || 'Hôm nay em có buổi học, vé bị khoá, ngày mai mở lại.') + '</small></div>'
+            : '<button type="button" class="qua-nut nho vang" data-ve="' + l._i + '">Dùng vé' + ten + '</button>';
         }).join('') : '') +
         (D.ve.dung.length ? '<div class="qua-vecu">Đã dùng: ' + D.ve.dung.map(function (x) { return esc(x.lop) + (x.buoi ? ' (BTVN buổi ' + ngay(x.buoi) + ')' : ''); }).join('; ') + '</div>' : '') + '</div>';
     }

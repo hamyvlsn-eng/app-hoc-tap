@@ -248,13 +248,13 @@
   var hoc = /qhoc=1/.test(location.search);
   function kq() {
     var con = (Q.nhan[3] ? 1 : 0) - Q.dung.length;
-    return Promise.resolve({ cap: Q.cap, tong: 100 * Q.cap * Q.cap + 120, homNay: '2027-01-13', hoTen: 'Bảo Châu', lich: [{ lop: 'Lý 8ONL1', cuoi: '2027-01-12', thu: 2, homNayHoc: hoc }],
+    return Promise.resolve({ cap: Q.cap, tong: 100 * Q.cap * Q.cap + 120, homNay: '2027-01-13', hoTen: 'Bảo Châu', lich: [{ lop: 'Lý 8ONL1', cuoi: '2027-01-12', thu: 2, khoa: '12:00', homNayHoc: hoc, cauKhoa: 'Hôm nay em có buổi học: từ 12 giờ vé pass bị khoá, ngày mai mở lại.' }],
       moc: MOC.map(function (m) { return Object.assign({}, m, { nhan: Q.nhan[m.cap] || '', gui: Q.gui[m.cap] || '' }); }), ve: { con: Math.max(0, con), dung: Q.dung } });
   }
   window.DEMO_CALL = function (fn, a) {
     if (fn === 'modQuaXem') return kq();
     if (fn === 'modQuaNhan') { var qm = MOC.filter(function (m) { return m.cap === Number(a[1]); })[0], avd = window.__avDemo; if (qm && qm.do && avd) qm.do.forEach(function (i) { if (avd.co.indexOf(i) < 0) avd.co.push(i); }); Q.nhan[a[1]] = Q.nhan[a[1]] || gio; return kq(); }
-    if (fn === 'modQuaDungVe') { if (hoc) return Promise.reject(new Error('Hôm nay em có buổi học: từ 12 giờ trưa vé pass bị khoá, ngày mai mở lại.')); Q.dung.push({ lop: a[1], buoi: '2027-01-12', luc: gio }); return kq(); }
+    if (fn === 'modQuaDungVe') { if (hoc) return Promise.reject(new Error('Hôm nay em có buổi học: từ 12 giờ vé pass bị khoá, ngày mai mở lại.')); Q.dung.push({ lop: a[1], buoi: '2027-01-12', luc: gio }); return kq(); }
     if (fn === 'gvQuaDs' || fn === 'gvQuaGui') {
       if (fn === 'gvQuaGui') Q.gui[a[2]] = a[3] ? gio : '';
       return Promise.resolve({ tatCa: true, qua: [{ ma: 'HS0001', hoTen: 'Nguyễn Bảo Châu', lop: 'Lý 8ONL1', cap: 5, ten: '1 cốc trà sữa', tien: 35000, luc: gio, gui: Q.gui[5] || '', gv: Q.gui[5] ? 'Cô My' : '' },

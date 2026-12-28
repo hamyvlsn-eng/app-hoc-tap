@@ -61,7 +61,8 @@ export function taoQua({ kho, may }) {
     if (fn === 'modQuaDungVe') {
       const h = await hsCua(token), l = h.lich.find(x => String(x.lop) === String(a)) || (h.lich.length === 1 && !a ? h.lich[0] : null);
       if (!l) throw new Error('Em chọn lớp muốn dùng vé nhé.');
-      if (l.homNayHoc) throw new Error('Hôm nay em có buổi học: từ 12 giờ trưa vé pass bị khoá, ngày mai mở lại.');
+      if (l.khong) throw new Error('Lớp ' + l.lop + ' không cần nộp vở ghi nữa nên không dùng vé pass.');
+      if (l.homNayHoc) throw new Error(l.cauKhoa || 'Hôm nay em có buổi học, vé pass bị khoá, ngày mai mở lại.');
       const r = await ghi(h.ma, r => {
         if (r.ve_dung.some(x => x.lop === l.lop && x.buoi === l.cuoi)) throw new Error('Em đã dùng vé cho buổi này rồi.');
         if (quaVeCon(h.moc, r.nhan, r.ve_dung) < 1) throw new Error('Em chưa có vé pass BTVN.');
