@@ -394,7 +394,7 @@ function dcKhung_(nay) {
     $('dcSo').innerHTML = DC.so = so;
     Array.prototype.forEach.call(document.querySelectorAll('#dcKhoMeo button'), function (b) { b.classList.toggle('mo', g.diem < DC_GIA * b.dataset.cap); });
   }
-  if (DC.khoa && Date.now() >= DC.khoa) { DC.khoa = 0; dcNutBat_(); var ph = document.querySelector('#dcBao .dc-phat'); if (ph) ph.remove(); }
+  if (DC.khoa && Date.now() >= DC.khoa) { DC.khoa = 0; dcNutBat_(); var ph = document.querySelector('#dcNoi .dc-phat'); if (ph) ph.remove(); }
   if (g.xong) return dcHet_();
   DC.raf = requestAnimationFrame(dcKhung_);
 }
@@ -421,8 +421,8 @@ function dcTra_(stt, v) {
       bao.textContent = r.ketQua.dung ? '✅ Chính xác! +' + DC_DIEM + ' điểm' : '❌ Sai rồi.' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : '');
     }
     dcCau_(r.cau);
-    /* đồng hồ quay ngược: đang bị phạt, chờ hết mới bấm tiếp */
-    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcBao').insertAdjacentHTML('beforeend', '<span class="dc-phat" role="img" aria-label="Đang bị phạt, chờ 3 giây"><i class="h"></i><i class="m"></i><i class="c"></i></span>');
+    /* đồng hồ quay ngược giữa bảng đáp án: đang bị phạt, hết giờ thì mở lại */
+    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcNoi').insertAdjacentHTML('beforeend', '<span class="dc-phat" role="img" aria-label="Đang bị phạt, chờ 3 giây"><i class="h"></i><i class="m"></i><i class="c"></i></span>');
   }).catch(function (e) {
     if (DC !== T || T.g.xong) return;
     T.gui = false; dcNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));

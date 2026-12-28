@@ -2740,12 +2740,13 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 .dc-bong{position:fixed;z-index:2100;height:64px;transform:translate(-50%,-100%);pointer-events:none}
 #dcMan .dc-hang:has(canvas[hidden]){display:none}
 
-/* đồng hồ phạt (mẫu cô My gửi 29/12), kim quay ngược */
-#dcMan .dc-phat{display:inline-block;position:relative;box-sizing:border-box;width:32px;height:32px;border:4px solid #ee9b00a6;border-radius:50%;margin-left:8px;vertical-align:middle}
+/* đồng hồ phạt (mẫu cô My gửi 29/12), giữa bảng câu hỏi đang mờ, kim quay ngược */
+#dcMan #dcNoi{position:relative}
+#dcMan .dc-phat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:block;box-sizing:border-box;width:65px;height:65px;border:8px solid #ee9b00a6;border-radius:50%;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 #dcMan .dc-phat i{position:absolute;display:block;background:#ee9b00;border-radius:50px}
-#dcMan .dc-phat .h,#dcMan .dc-phat .m{width:3px;height:11px;top:12px;left:10.5px;transform-origin:top center;animation:dcNguoc 1.2s linear infinite}
-#dcMan .dc-phat .m{height:8px;animation-duration:4s}
-#dcMan .dc-phat .c{width:5px;height:5px;top:9.5px;left:9.5px}
+#dcMan .dc-phat .h,#dcMan .dc-phat .m{width:6px;height:22px;top:24.5px;left:21.5px;transform-origin:top center;animation:dcNguoc 1s linear infinite}
+#dcMan .dc-phat .m{height:17px;animation-duration:3s}
+#dcMan .dc-phat .c{width:10px;height:10px;top:19.5px;left:19.5px}
 @keyframes dcNguoc{to{transform:rotate(-360deg)}}
 </style>
 </head>
@@ -14181,7 +14182,7 @@ function dcKhung_(nay) {
     $('dcSo').innerHTML = DC.so = so;
     Array.prototype.forEach.call(document.querySelectorAll('#dcKhoMeo button'), function (b) { b.classList.toggle('mo', g.diem < DC_GIA * b.dataset.cap); });
   }
-  if (DC.khoa && Date.now() >= DC.khoa) { DC.khoa = 0; dcNutBat_(); var ph = document.querySelector('#dcBao .dc-phat'); if (ph) ph.remove(); }
+  if (DC.khoa && Date.now() >= DC.khoa) { DC.khoa = 0; dcNutBat_(); var ph = document.querySelector('#dcNoi .dc-phat'); if (ph) ph.remove(); }
   if (g.xong) return dcHet_();
   DC.raf = requestAnimationFrame(dcKhung_);
 }
@@ -14208,8 +14209,8 @@ function dcTra_(stt, v) {
       bao.textContent = r.ketQua.dung ? '✅ Chính xác! +' + DC_DIEM + ' điểm' : '❌ Sai rồi.' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : '');
     }
     dcCau_(r.cau);
-    /* đồng hồ quay ngược: đang bị phạt, chờ hết mới bấm tiếp */
-    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcBao').insertAdjacentHTML('beforeend', '<span class="dc-phat" role="img" aria-label="Đang bị phạt, chờ 3 giây"><i class="h"></i><i class="m"></i><i class="c"></i></span>');
+    /* đồng hồ quay ngược giữa bảng đáp án: đang bị phạt, hết giờ thì mở lại */
+    if (r.ketQua && !r.ketQua.dung && T.khoa) $('dcNoi').insertAdjacentHTML('beforeend', '<span class="dc-phat" role="img" aria-label="Đang bị phạt, chờ 3 giây"><i class="h"></i><i class="m"></i><i class="c"></i></span>');
   }).catch(function (e) {
     if (DC !== T || T.g.xong) return;
     T.gui = false; dcNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));
