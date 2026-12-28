@@ -185,20 +185,20 @@ function gtVe_(c, g, chop) {
   if (chop) { c.font = 'bold 34px sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(chop, 350, 110); c.fillStyle = '#1d2433'; c.fillText(chop, 350, 110); c.textAlign = 'left'; }
 }
 
-/* ---- tiếng slime nhảy (anh/nhot2.mp3, Pixabay floraphonic "goopy slime"), theo nút tắt tiếng chung ---- */
+/* ---- tiếng slime nhảy (anh/slime-nhay.mp3, Pixabay "slimejump" (freesound_community)), theo nút tắt tiếng chung ---- */
 var GT_AM = { buf: null, dang: false };
 function gtTaiAm_() {
   if (typeof fxAc !== 'function' || !window.fetch || GT_AM.buf || GT_AM.dang) return;
   var a = fxAc(); if (!a) return;
   GT_AM.dang = true;
-  fetch('/anh/nhot2.mp3').then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (ab) {
+  fetch('/anh/slime-nhay.mp3').then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (ab) {
     return new Promise(function (ok, loi) { a.decodeAudioData(ab, ok, loi); });
   }).then(function (b) { GT_AM.buf = b; GT_AM.dang = false; }).catch(function () { GT_AM.dang = false; });
 }
 function gtKeu_() {
   if (typeof FX === 'undefined' || !FX.on || typeof fxAc !== 'function' || !GT_AM.buf) return;
   var a = fxAc(); if (!a) return;
-  var s = a.createBufferSource(), g = a.createGain(); s.buffer = GT_AM.buf; g.gain.value = 0.6; s.connect(g); g.connect(a.destination); s.start();
+  var s = a.createBufferSource(), g = a.createGain(); s.buffer = GT_AM.buf; g.gain.value = 1.4; s.connect(g); g.connect(a.destination); s.start();
 }
 
 /* ---- màn chơi ---- */
