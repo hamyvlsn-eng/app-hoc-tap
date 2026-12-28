@@ -3,7 +3,7 @@
    Mỗi câu đúng được thêm 1/3/5 vàng; đủ 30 vàng thì có 1 lính dưới chân thành, 15 giây bắn 1 lần (tối đa 5).
    Câu hỏi và chấm: phòng riêng một người (modThanhMo + modDuaTraLoi). Không có thắng: quái ra mãi cho tới khi thành bị phá, ai nhiều XP hơn đứng trên (bảng điểm của lớp).
    XP chỉ tính trong trò, chưa cộng vào EXP của app. */
-var GT_DI = 30, GT_LINH_NHIP = 15, GT_LINH_LEN = 30, GT_LINH_CAP = 3, GT_LINH_GIA = 30, GT_LINH_MAX = 3, GT_TIM = 3, GT_CACH = 30;
+var GT_NHAY = 3, GT_BAY = 0.4, GT_DI = 45, GT_LINH_NHIP = 15, GT_LINH_LEN = 30, GT_LINH_CAP = 3, GT_LINH_GIA = 30, GT_LINH_MAX = 3, GT_TIM = 3, GT_CACH = 30;
 var GT_QUAI = { 3: { xp: 10, mau: '#6cc04a', r: 27 }, 5: { xp: 20, mau: '#4a9be0', r: 32 }, 7: { xp: 35, mau: '#a56ad9', r: 37 }, 10: { xp: 60, mau: '#e0564a', r: 44 } };
 var GT_DOT = [3, 3, 3, 5, 3, 5, 5, 7, 5, 7, 7, 10];
 
@@ -88,8 +88,9 @@ function gtBuoc_(g, dt) {
   g.chet = g.chet.filter(function (q) { q.t -= dt; return q.t > 0; });
   g.quai = g.quai.filter(function (q) {
     q.x -= dt / GT_DI; q.rung = Math.max(0, q.rung - dt);
-    /* slime bật nhảy (cùng nhịp với hình): kêu 1 tiếng, nhiều con thì cách nhau ít nhất 0,7 giây */
-    if (q.loai <= 5 && q.x >= 0.14 && Math.floor(g.t * 1.25 + q.id * 0.5) !== Math.floor((g.t - dt) * 1.25 + q.id * 0.5) && !(g.t - g.keuLuc < 0.7)) { g.am = 'nhay'; g.keuLuc = g.t; }
+    /* slime chạm đất sau mỗi bước nhảy: kêu "bẹt"; nhiều con thì cách nhau ít nhất 2 giây */
+    var truoc = gtPha_(g.t - dt, q), nay = gtPha_(g.t, q);
+    if (q.loai <= 5 && q.x >= 0.14 && truoc < GT_BAY && nay >= GT_BAY && !(g.t - g.keuLuc < 2)) { g.am = 'nhay'; g.keuLuc = g.t; }
     if (q.x > 0) return true;
     g.tim--; g.no = 1; return false;
   });
@@ -141,6 +142,13 @@ function gtNen_() {
 }
 function gtCung_(c, x, y, h, keo) { gtDan_(c, 'cung', x - (keo ? 3 : 0), y, h); }
 function gtQuaiX_(q) { return 140 + q.x * 468; }
+/* slime đi từng bước: trong 3 giây thì nhảy một quãng dài ở 1,2 giây đầu rồi nằm nghỉ. Chỉ đổi chỗ vẽ, luật chơi vẫn đi đều */
+function gtPha_(t, q) { return ((t / GT_NHAY + q.id * 0.37) % 1 + 1) % 1; }
+function gtVeX_(g, q) {
+  if (!(q.loai <= 5)) return gtQuaiX_(q);
+  var u = gtPha_(g.t, q), v = Math.min(1, u / GT_BAY);
+  return gtQuaiX_(q) + 468 * GT_NHAY / GT_DI * (u - v * v * (3 - 2 * v));
+}
 function gtVe_(c, g, chop) {
   c.drawImage(gtNen_(), 0, 0, 640, 340);
   c.save(); c.beginPath(); c.rect(0, 0, 640, 127); c.clip();
@@ -158,7 +166,7 @@ function gtVe_(c, g, chop) {
   g.chet.forEach(function (q) { c.globalAlpha = Math.min(1, q.t * 2); gtQuai_(c, 'q' + q.loai + '_chet', gtQuaiX_(q), 312, 1); c.globalAlpha = 1; });
   /* quái: con ở gần thành vẽ sau cùng; đi thì đổi 2 dáng, trúng tên thì nhăn mặt, sát thành thì gầm */
   g.quai.slice().sort(function (a, b) { return b.x - a.x; }).forEach(function (q) {
-    var k = GT_QUAI[q.loai], x = gtQuaiX_(q) + (q.rung ? Math.sin(q.rung * 80) * 3 : 0), buoc = (g.t * 2.5 + q.id) % 2, nhay = q.loai <= 5 ? Math.abs(Math.sin((g.t * 1.25 + q.id * 0.5) * Math.PI)) * 12 : Math.abs(Math.sin(g.t * Math.PI * 2.5 + q.id * Math.PI)) * 7;
+    var k = GT_QUAI[q.loai], x = gtVeX_(g, q) + (q.rung ? Math.sin(q.rung * 80) * 3 : 0), buoc = (g.t * 2.5 + q.id) % 2, nhay = q.loai <= 5 ? Math.sin(Math.min(1, gtPha_(g.t, q) / GT_BAY) * Math.PI) * 26 : Math.abs(Math.sin(g.t * Math.PI * 2.5 + q.id * Math.PI)) * 7;
     var dang = q.rung ? 'dau' : q.x < 0.14 ? 'tan' : buoc < 1 ? 'di1' : 'di2';
     var anh = gtHinh_()['q' + q.loai + '_' + dang] ? 'q' + q.loai + '_' + dang : 'q' + q.loai + '_di1';
     gtQuai_(c, anh, x, 310 - nhay, q.rung && anh.slice(-3) === 'di1' ? 1.1 : 1);
@@ -171,7 +179,7 @@ function gtVe_(c, g, chop) {
   /* mũi tên bay vòng cung; tên trượt cắm xuống đất */
   g.ten.forEach(function (a) {
     var q = g.quai.filter(function (x) { return x.id === a.q; })[0]; if (!q && !a.truot && !a.cho) return;
-    var x0 = a.tu < 0 ? 92 : 140 + a.tu * 34, y0 = a.tu < 0 ? 112 : 296 + (a.tu % 2) * 12, x1 = q ? gtQuaiX_(q) : gtQuaiX_(a), y1 = q ? 306 - GT_QUAI[q.loai].r : 290, cong = a.tu < 0 ? 40 : 60;
+    var x0 = a.tu < 0 ? 92 : 140 + a.tu * 34, y0 = a.tu < 0 ? 112 : 296 + (a.tu % 2) * 12, x1 = q ? gtVeX_(g, q) : gtQuaiX_(a), y1 = q ? 306 - GT_QUAI[q.loai].r : 290, cong = a.tu < 0 ? 40 : 60;
     if (a.truot) { var l = a.lech === undefined ? 1 : a.lech; x1 += (62 + (a.lan || 0) * 18) * l; y1 += (312 - y1) * l; }
     y0 += (a.lan || 0) * 9; cong += (a.lan || 0) * 16;
     var vt = function (p) { return [x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - Math.sin(p * Math.PI) * cong]; };
