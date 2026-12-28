@@ -316,3 +316,16 @@ onHook('sau_ve', function (man) {
   if (!LVN.xong) { if (S.token && S.data) setTimeout(lvnNap_, 1200); return; }
   if (man === 'toi' && S.data && LVN_BETA) { try { lvtNhan_(); lvtVeNut_(); } catch (e) { if (window.console) console.warn(e); } }
 });
+
+/* Màn giáo viên (Điểm lớp) cũng dùng hình mới: tải bộ hình rồi vẽ lại lưới (trước đây chỉ học sinh đăng nhập mới tải) */
+function lvnGv_() {
+  if (!LVN_BAT || LVN.xong || LVN.choGv || !window.LVH) return;
+  lvnNap_();
+  var lan = 0;
+  LVN.choGv = setInterval(function () {
+    if (!LVN.xong && ++lan < 100) return;
+    clearInterval(LVN.choGv); LVN.choGv = 0;
+    if (LVN.xong && window.GVS && GVS.tab === 'lop') gvVeLuoi_();
+  }, 150);
+}
+if (typeof gvVeLuoi_ === 'function') { var lvnGocLuoi = gvVeLuoi_; gvVeLuoi_ = function () { var r = lvnGocLuoi.apply(this, arguments); lvnGv_(); return r; }; }
