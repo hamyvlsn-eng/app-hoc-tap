@@ -1081,6 +1081,18 @@ function phatRoiBai_(lan, cfg) {
   return p * lan * (lan - 1) / 2;
 }
 
+/* Nước rút cuối năm 2026 (cô chốt 28/12): em bắt đầu luyện đề từ 14/12 trở đi được trần EXP luyện đề 60/ngày
+   từ 28/12 đến hết 31/12; em vào sớm hơn (đội đầu) giữ trần thường. Hết ngày 31/12 tự tắt. */
+var NUOC_RUT = { tu: '2026-12-28', den: '2026-12-31', batDauTu: '2026-12-14', tran: 60 };
+function nuocRutCfg_(cfg, ma, hn, luot) {
+  hn = hn || homNay_();
+  if (!ma || hn < NUOC_RUT.tu || hn > NUOC_RUT.den || /^TN\d/.test(ma)) return cfg;
+  var dau = ''; (luot || luotCuaHs_(ma)).forEach(function (l) { var d = String(l.thoiGian || '').slice(0, 10); if (d && (!dau || d < dau)) dau = d; });
+  if (dau && dau < NUOC_RUT.batDauTu) return cfg;
+  var o = {}; Object.keys(cfg || {}).forEach(function (k) { o[k] = cfg[k]; });
+  o.EXP_LUYEN_TOI_DA_NGAY = Math.max(NUOC_RUT.tran, soCH_(cfg, 'EXP_LUYEN_TOI_DA_NGAY'));
+  return o;
+}
 function tinhExpLuot_(diem, soCau, giay, daCoHomNay, cfg) {
   if (giay < soCau * soCH_(cfg, 'GIAY_TOI_THIEU_MOI_CAU')) return { exp: 0, lyDo: 'Làm quá nhanh nên không tính EXP' };
   var conLai = Math.max(0, soCH_(cfg, 'EXP_LUYEN_TOI_DA_NGAY') - daCoHomNay);
@@ -1494,7 +1506,7 @@ var API = {
       }
     });
     var monChinh = function (k) { var m = monCh[k] || {}, best = 'Vật lý', n = 0; Object.keys(m).forEach(function (x) { if (m[x] > n) { n = m[x]; best = x; } }); return best; };
-    var toiDa = soCH_(cfg, 'EXP_LUYEN_TOI_DA_NGAY');
+    var toiDa = soCH_(nuocRutCfg_(cfg, hs.ma, hn, luot), 'EXP_LUYEN_TOI_DA_NGAY');
     var d = {
       ver: APP_VER, homNay: hn, hs: { ma: hs.ma, hoTen: hs.hoTen, lop: hs.lop, lops: hs.lops || [hs.lop] },
       exp: exp, cap: capInfo,
@@ -1565,7 +1577,7 @@ var API = {
         .reduce(function (s, l) { return s + l.exp; }, 0);
       /* câu trả lời lướt (dưới GIAY_LUOT_CAU giây, mặc định 2): vẫn chấm đúng/sai nhưng không cộng EXP; quá nửa đề lướt → 0 EXP */
       var luot = typeof demCauLuot_ === 'function' ? demCauLuot_(ketQua, tgCau, soCH_(cfg, 'GIAY_LUOT_CAU') || 2) : { diemExp: diem, so: 0 };
-      var e = tinhExpLuot_(luot.diemExp, de.cau.length, giay, daCo, cfg), phatRoi = 0, expGoc = e.exp;
+      var e = tinhExpLuot_(luot.diemExp, de.cau.length, giay, daCo, nuocRutCfg_(cfg, hs.ma, hn)), phatRoi = 0, expGoc = e.exp;
       if (/\[TD[0-9A-F]+\]\s*$/.test(String(de.chuong || ''))) e = { exp: 0, lyDo: 'Thách đấu chỉ cộng EXP khi thắng (+' + soCH_(cfg, 'TD_EXP_THANG') + ')' };
       else if (luot.so * 2 > de.cau.length) e = { exp: 0, lyDo: 'Em lướt quá nhanh ' + luot.so + '/' + de.cau.length + ' câu nên lượt này không tính EXP' };
       else if (luot.so && e.exp && !e.lyDo) e.lyDo = luot.so + ' câu em trả lời quá nhanh (dưới ' + (soCH_(cfg, 'GIAY_LUOT_CAU') || 2) + ' giây) không được cộng EXP';
@@ -6971,7 +6983,7 @@ function duaLuu_(token, phong, ds) {
     x.tl.forEach(function (t) { diem += t[2]; if (t[3] < nguong) luot++; else diemExp += t[2]; });
     var daCo = luotCuaHs_(x.ma).filter(function (l) { return l.thoiGian.slice(0, 10) === hn; }).reduce(function (s, l) { return s + l.exp; }, 0);
     /* đua xe thi nhanh: chỉ xét lướt theo từng câu (ở trên), không áp mốc giây trung bình của luyện đề – kẻo em về đích sớm bị 0 EXP */
-    var exp = luot * 2 > x.tl.length ? 0 : tinhExpLuot_(diemExp, x.tl.length, Math.max(x.giay, x.tl.length * soCH_(cfg, 'GIAY_TOI_THIEU_MOI_CAU')), daCo, cfg).exp;
+    var exp = luot * 2 > x.tl.length ? 0 : tinhExpLuot_(diemExp, x.tl.length, Math.max(x.giay, x.tl.length * soCH_(cfg, 'GIAY_TOI_THIEU_MOI_CAU')), daCo, typeof nuocRutCfg_ === 'function' ? nuocRutCfg_(cfg, x.ma, hn) : cfg).exp;
     themDong_(TAB.LUOT, [[maLuot, x.ma, gioNay_(), tro + ' · ' + phong.chuong, x.tl.length, Math.round(diem * 100) / 100, x.giay, exp,
       JSON.stringify(x.tl.map(function (t) { return [t[0], t[1], t[2]]; }))]]);
     capNhatExpSauLuot_(hs, exp, hn, cfg);

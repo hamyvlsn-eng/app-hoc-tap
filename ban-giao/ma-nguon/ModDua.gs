@@ -87,7 +87,7 @@ function duaLuu_(token, phong, ds) {
     x.tl.forEach(function (t) { diem += t[2]; if (t[3] < nguong) luot++; else diemExp += t[2]; });
     var daCo = luotCuaHs_(x.ma).filter(function (l) { return l.thoiGian.slice(0, 10) === hn; }).reduce(function (s, l) { return s + l.exp; }, 0);
     /* đua xe thi nhanh: chỉ xét lướt theo từng câu (ở trên), không áp mốc giây trung bình của luyện đề – kẻo em về đích sớm bị 0 EXP */
-    var exp = luot * 2 > x.tl.length ? 0 : tinhExpLuot_(diemExp, x.tl.length, Math.max(x.giay, x.tl.length * soCH_(cfg, 'GIAY_TOI_THIEU_MOI_CAU')), daCo, cfg).exp;
+    var exp = luot * 2 > x.tl.length ? 0 : tinhExpLuot_(diemExp, x.tl.length, Math.max(x.giay, x.tl.length * soCH_(cfg, 'GIAY_TOI_THIEU_MOI_CAU')), daCo, typeof nuocRutCfg_ === 'function' ? nuocRutCfg_(cfg, x.ma, hn) : cfg).exp;
     themDong_(TAB.LUOT, [[maLuot, x.ma, gioNay_(), tro + ' · ' + phong.chuong, x.tl.length, Math.round(diem * 100) / 100, x.giay, exp,
       JSON.stringify(x.tl.map(function (t) { return [t[0], t[1], t[2]]; }))]]);
     capNhatExpSauLuot_(hs, exp, hn, cfg);
