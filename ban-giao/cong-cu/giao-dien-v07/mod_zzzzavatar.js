@@ -385,13 +385,13 @@ var AV = (function () {
 
   /* ---------- Avatar các bạn: Xếp hạng + ô lớp ---------- */
   var BAN = {};   /* { mã: { m, luc } } – nhớ 2 phút */
-  function thayAnh(ds) {   /* ds: [{ el: khung .dl-lv, ma, lv, cap }] */
+  function thayAnh(ds, ve) {   /* ds: [{ el: khung .dl-lv, ma, lv, cap }] */
     if (!AV_MO || !ds.length) return;
     var nay = Date.now(), can = ds.map(function (x) { return x.ma; }).filter(function (m, i, a) { return m && a.indexOf(m) === i && !(BAN[m] && nay - BAN[m].luc < 120000); });
-    (can.length ? call('modAvNhieu', [S.token, can]).then(function (r) { can.forEach(function (m) { BAN[m] = { m: r[m] || null, luc: Date.now() }; }); }) : Promise.resolve()).then(choLv).then(function () {
+    (can.length ? call('modAvNhieu', [ve || S.token, can]).then(function (r) { can.forEach(function (m) { BAN[m] = { m: r[m] || null, luc: Date.now() }; }); }) : Promise.resolve()).then(choLv).then(function () {
       ds.forEach(function (x) {
         var b = BAN[x.ma]; if (!b || !b.m || !x.lv || !LVH.LINES[x.lv]) return;
-        nho(x.lv, lvMuc(x.cap || 0), b.m).then(function (u) { if (x.el.isConnected) { x.el.innerHTML = '<img class="av-tron" alt="" src="' + u + '">'; x.el.classList.add('av-co'); } }).catch(function () { });
+        nho(x.lv, lvMuc(x.cap || 0), b.m).then(function (u) { SAN[x.ma] = { k: x.lv + (x.cap || 0), m: b.m, u: u }; if (x.el.isConnected) { x.el.innerHTML = '<img class="av-tron" alt="" src="' + u + '">'; x.el.classList.add('av-co'); } }).catch(function () { });
       });
     }).catch(function () { });
   }
@@ -407,7 +407,15 @@ var AV = (function () {
     var theoMa = {}; DL.ds.forEach(function (e) { theoMa[e.ma] = e; });
     thayAnh([].slice.call(g.querySelectorAll('button[data-ma]')).map(function (b) { var e = theoMa[b.dataset.ma]; return e && { el: b.querySelector('.dl-lv'), ma: e.ma, lv: e.linhVat, cap: e.cap }; }).filter(function (x) { return x && x.el; }));
   }
-  return { mo: mo, veThe: veThe, xepHang: xepHang, oLop: oLop, nho: nho, nhoEm: nhoEm, quen: function () { D = null; BAN = {}; }, _: { bo: bo, vt: vt, canh: canh, trangThai: function () { return { A: A, D: D, U: U }; } } };
+  /* màn giáo viên: lưới lớp + bảng từng em (cô chốt 28/12). Ảnh đã vẽ thì đặt vào luôn để lưới vẽ lại không chớp */
+  var SAN = {};
+  function anhSan(it) { var a = SAN[it.ma], b = BAN[it.ma]; return a && b && b.m && a.k === it.linhVat + (it.cap || 0) && JSON.stringify(a.m) === JSON.stringify(b.m) ? '<img class="av-tron" alt="" src="' + a.u + '">' : ''; }
+  function gvLuoi() {
+    var g = $('gvLuoi'), o = {}; if (!g || !GVS.du || !GVS.du.ds) return;
+    GVS.du.ds.forEach(function (e) { o[e.ma] = e; });
+    thayAnh([].slice.call(g.querySelectorAll('.gv-o[data-ma]')).map(function (b) { var e = o[b.dataset.ma]; return e && e.linhVat && { el: b.querySelector('.gv-lv'), ma: e.ma, lv: e.linhVat, cap: e.cap }; }).filter(Boolean), GVS.tk);
+  }
+  return { gvLuoi: gvLuoi, anhSan: anhSan, mo: mo, veThe: veThe, xepHang: xepHang, oLop: oLop, nho: nho, nhoEm: nhoEm, quen: function () { D = null; BAN = {}; }, _: { bo: bo, vt: vt, canh: canh, trangThai: function () { return { A: A, D: D, U: U }; } } };
 })();
 
 if (AV_MO) {
@@ -415,5 +423,10 @@ if (AV_MO) {
   onHook('xep_hang', function (d) { AV.xepHang(d); });
   onHook('nop_bai', function () { setTimeout(function () { AV.quen(); }, 0); });   /* làm xong đề: lần sau hỏi lại số vàng */
   ['gdmToi_', 'dlVeThe_'].forEach(function (t) { var cu = window[t]; if (typeof cu === 'function') window[t] = function () { var r = cu.apply(this, arguments); AV.nhoEm(); return r; }; });
+  if (typeof gvVeLuoi_ === 'function' && typeof gvLvSvg_ === 'function') (function () {
+    var ve = gvVeLuoi_, hinh = gvLvSvg_;
+    window.gvLvSvg_ = function (it) { return AV.anhSan(it) || hinh(it); };
+    window.gvVeLuoi_ = function () { var r = ve.apply(this, arguments); AV.gvLuoi(); return r; };
+  })();
   if (typeof dlVeLuoi_ === 'function') (function () { var cu = dlVeLuoi_; window.dlVeLuoi_ = function () { var r = cu.apply(this, arguments); AV.oLop(); return r; }; })();
 }

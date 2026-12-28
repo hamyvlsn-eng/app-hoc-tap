@@ -93,3 +93,4 @@ html.av-mo{overflow:hidden}
 .av-o.h-k em{color:var(--primary)}.av-o.h-k:not(.co){border-style:dashed}.av-o.h-k:not(.co) .av-anh{filter:grayscale(1);opacity:.55}.av-o.h-k:not(.co) strong{font-size:12px;line-height:1.25;color:var(--muted)}
 html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;height:100%;object-fit:cover}
 .dl-the-lv .dl-lv.av-co,.dl-the-lv .dl-lv img.av-tron{border-radius:22px}
+.gv-lv img.av-tron,.gv-tc-av img.av-tron{display:block;width:100%;aspect-ratio:1;height:auto;border-radius:22%;object-fit:cover}

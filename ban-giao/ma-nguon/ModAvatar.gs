@@ -27,5 +27,7 @@ function avHs_(token) {
   return { ma: hs.ma, homNay: hn, kiem: k.tong, hom: k.hom, tang: AV_TANG, tran: AV_TRAN_NGAY };
 }
 function avMa_(token) { return auth_(token).ma; }
+/** Ai được xem bộ đồ của các bạn: học sinh hoặc giáo viên đã đăng nhập (chỉ xem). */
+function avXem_(token) { return String(token || '').indexOf('GV:') === 0 ? 'GV:' + gvAuth_(token).ten : auth_(token).ma; }
 
 if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { avKiem_: avKiem_ });
