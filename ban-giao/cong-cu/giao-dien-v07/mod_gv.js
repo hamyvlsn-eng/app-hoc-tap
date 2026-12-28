@@ -828,6 +828,7 @@ function gvGopVo_(r) {
   }
   return r;
 }
+function gvChuVo_(v) { return v.co ? '📓 Vở ghi mới điền ' + v.co + '/' + v.mat + ' em' : '📓 Sheet lớp chưa có vở ghi'; }
 /* 2 nút cho buổi chưa có vở ghi: mở Sheet học tập của lớp, nhờ Claude kiểm vở trên nhóm lớp */
 function gvNutVo_(v, linkSo) {
   var ngay = v.ngay.slice(8, 10) + '/' + v.ngay.slice(5, 7) + '/' + v.ngay.slice(0, 4);
@@ -851,9 +852,9 @@ function gvVeNhac_(r0) {
       ds.map(function (v, i) {
         var nut = v.loai === 'zoom'
           ? '<button class="gv-nut" data-nv-zoom="' + esc(v.lop) + '" data-ngay="' + esc(v.ngay) + '">💬 Nhập chat Zoom</button><button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có Zoom">Buổi này không có Zoom</button>'
-          : v.loai === 'vo' ? gvNutVo_(v, r.linkSo) + '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có vở ghi">Buổi đó không có vở ghi</button>'
+          : v.loai === 'vo' ? gvNutVo_(v, r.linkSo) + '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="' + (v.co ? 'Vở đã điền đủ' : 'Không có vở ghi') + '">' + (v.co ? 'Đã điền đủ rồi' : 'Buổi đó không có vở ghi') + '</button>'
           : '<button class="gv-nut phu" data-nv-bo="' + esc(v.khoa) + '" data-gc="Không có BTVN">Buổi đó không có BTVN</button><a class="gv-nut" href="' + esc(r.linkSo) + '" target="_blank" rel="noopener">📒 Chuyển tới web Sổ theo dõi ↗</a>';
-        return '<div class="gv-nhac-dong' + (i >= 4 ? ' an' : '') + '"><div class="sp"><b>' + (v.loai === 'zoom' ? '💬 Chưa nhập chat Zoom' : v.loai === 'vo' ? '📓 Sheet lớp chưa có vở ghi' : '📚 Chưa có điểm BTVN') + '</b>' +
+        return '<div class="gv-nhac-dong' + (i >= 4 ? ' an' : '') + '"><div class="sp"><b>' + (v.loai === 'zoom' ? '💬 Chưa nhập chat Zoom' : v.loai === 'vo' ? gvChuVo_(v) : '📚 Chưa có điểm BTVN') + '</b>' +
           '<small>' + GV_THU[v.thu] + ' ' + ngay(v.ngay) + ' · buổi ' + v.buoi + (v.loai === 'vo' ? '. Cô nhớ cập nhật để các em được cộng điểm nhé.' : '') + '</small></div><div class="gv-nhac-nut">' + nut + '</div></div>';
       }).join('') +
       (ds.length > 4 ? '<button class="gv-nhac-them" id="gvNhacThem">Xem thêm ' + (ds.length - 4) + ' việc ▾</button>' : '') + '</div>';
