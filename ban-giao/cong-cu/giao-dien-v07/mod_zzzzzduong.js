@@ -178,17 +178,12 @@ function dcNen_() {
   return cv;
 }
 /* kho báu ở cuối đường (mất tim khi quái chạm tới) */
-function dcKho_(c, x, y) {
-  c.lineWidth = 2; c.strokeStyle = '#4a2c10';
-  c.fillStyle = '#a9672c'; c.fillRect(x - 24, y - 8, 48, 28); c.strokeRect(x - 24, y - 8, 48, 28);
-  c.fillStyle = '#c67f38'; c.beginPath(); c.moveTo(x - 24, y - 8); c.quadraticCurveTo(x, y - 34, x + 24, y - 8); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle = '#ffd23f'; c.fillRect(x - 24, y - 10, 48, 5); c.fillRect(x - 5, y - 9, 10, 13); c.strokeRect(x - 5, y - 9, 10, 13);
-}
+function dcKho_(c, x, y) { dcDan_(c, 'ruong_mo', x, y + 26); }
 function dcVe_(c, g, chop) {
   var nen = dcNen_();
   c.drawImage(nen, 0, 0, DC_W, DC_H);
   if (g.chon && g.cung.indexOf(g.chon) >= 0) { c.beginPath(); c.arc(g.chon.x, g.chon.y - 12, DC_TAM[g.chon.cap], 0, 7); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill(); }
-  var cuoi = DC_DUONG[DC_DUONG.length - 1], ds = [{ y: cuoi[1] + 20, ve: function () { dcKho_(c, Math.max(28, Math.min(DC_W - 28, cuoi[0])), cuoi[1]); } }];
+  var cuoi = DC_DUONG[DC_DUONG.length - 1], ds = [{ y: cuoi[1] + 20, ve: function () { dcKho_(c, Math.max(40, Math.min(DC_W - 40, cuoi[0])), cuoi[1]); } }];
   g.chet.forEach(function (q) { ds.push({ y: q.y, ve: function () { c.globalAlpha = Math.min(1, q.t * 2.5); dcDan_(c, 'q' + q.loai + '_chet', q.x, q.y + 14); c.globalAlpha = 1; } }); });
   g.quai.forEach(function (q) {
     var p = dcCho_(q.s), nhay = q.loai <= 5 ? Math.abs(Math.sin((g.t * 1.25 + q.id * 0.5) * Math.PI)) * 9 : Math.abs(Math.sin(g.t * 8 + q.id)) * 3;
