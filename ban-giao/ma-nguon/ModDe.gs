@@ -148,7 +148,8 @@ function deChanDong_(s) {
  * để màn kết quả hiện được đáp án dù vế phải / các bước đã bị trộn. Máy chủ chấm theo LuaChon, không theo DapAn.
  * DIEN: các từ đúng nối bằng "|".
  */
-function docMauDe_(chu) {
+/* choTrong: câu chưa đánh dấu đáp án vẫn được trả về (thieu: true) để người chấm bấm chọn. Lúc lưu vẫn bắt buộc đủ đáp án. */
+function docMauDe_(chu, choTrong) {
   var loi = [], cau = [];
   chu = String(chu == null ? '' : chu).replace(/\r/g, '');
   if (chu.length > DE_TOI_DA_CHU_) return { cau: [], loi: [{ dong: 1, lyDo: 'Văn bản quá dài (tối đa ' + DE_TOI_DA_CHU_ + ' kí tự). Hãy chia nhỏ.' }] };
@@ -169,6 +170,7 @@ function docMauDe_(chu) {
   }
   khois.forEach(function (k) {
     if (cau.length >= DE_TOI_DA_CAU_) { return; }
+    k.choTrong = choTrong === true;
     var r = deDocKhoi_(k);
     if (!r.loi) { if (k.ch) r.cau.chuongRieng = k.ch; if (k.bai) r.cau.baiRieng = k.bai; }
     if (r.loi) loi.push(r.loi); else cau.push(r.cau);
@@ -220,14 +222,16 @@ function deDocKhoi_(k) {
     out.De = deChuanChu_(de.join(' '));
     if (!out.De) bao(k.dong, 'Thiếu nội dung câu hỏi.');
     if (ops.length !== 4) bao(k.dong, 'Câu TN cần đúng 4 phương án A, B, C, D (đang có ' + ops.length + ').');
-    if (!dapA) bao(k.dong, 'Chưa đánh dấu đáp án đúng: đặt * trước phương án đúng (ví dụ *B. N).');
+    if (!dapA && k.choTrong) out.thieu = true;
+    else if (!dapA) bao(k.dong, 'Chưa đánh dấu đáp án đúng: đặt * trước phương án đúng (ví dụ *B. N).');
     out.LuaChon = JSON.stringify(ops); out.DapAn = dapA;
   } else if (tl === 'DS1') {
     var x1 = tachMuiTen(gopDe(noiDung));
     if (!x1) bao(k.dong, 'Câu [DS1] cần "=> Đ" hoặc "=> S" ở cuối.');
     else {
       var d1 = deChuanDS_(x1.sau);
-      if (!d1) bao(k.dong, 'Sau => phải là Đ hoặc S (đang là "' + x1.sau.slice(0, 20) + '").');
+      if (!d1 && k.choTrong && x1.sau === '?') out.thieu = true;
+      else if (!d1) bao(k.dong, 'Sau => phải là Đ hoặc S (đang là "' + x1.sau.slice(0, 20) + '").');
       if (!x1.truoc) bao(k.dong, 'Thiếu nội dung nhận định.');
       out.De = x1.truoc; out.DapAn = d1;
     }
@@ -243,7 +247,8 @@ function deDocKhoi_(k) {
         if (!xy) { bao(d.dong, 'Ý ' + ch2 + ' thiếu "=> Đ" hoặc "=> S".'); ys.push(deChuanChu_(my[2])); dapDS += '?'; }
         else {
           var dd = deChuanDS_(xy.sau);
-          if (!dd) bao(d.dong, 'Ý ' + ch2 + ': sau => phải là Đ hoặc S.');
+          if (!dd && k.choTrong && xy.sau === '?') out.thieu = true;
+          else if (!dd) bao(d.dong, 'Ý ' + ch2 + ': sau => phải là Đ hoặc S.');
           if (!xy.truoc) bao(d.dong, 'Ý ' + ch2 + ' đang trống.');
           ys.push(xy.truoc); dapDS += dd || '?';
         }
@@ -259,7 +264,8 @@ function deDocKhoi_(k) {
     if (!x3) bao(k.dong, 'Câu [TLN] cần "=> đáp số" ở cuối.');
     else {
       if (!x3.truoc) bao(k.dong, 'Thiếu nội dung câu hỏi.');
-      if (typeof soTLN_ === 'function') String(x3.sau).split(/[|;]/).forEach(function (p) { if (soTLN_(p) === null) bao(k.dong, 'Mỗi đáp số phải là một số, nhiều đáp án đúng thì cách nhau dấu | (đang là "' + x3.sau.slice(0, 20) + '").'); });
+      if (k.choTrong && x3.sau === '?') out.thieu = true;
+      else if (typeof soTLN_ === 'function') String(x3.sau).split(/[|;]/).forEach(function (p) { if (soTLN_(p) === null) bao(k.dong, 'Mỗi đáp số phải là một số, nhiều đáp án đúng thì cách nhau dấu | (đang là "' + x3.sau.slice(0, 20) + '").'); });
       out.De = x3.truoc; out.DapAn = x3.sau.replace(/\s/g, '');
     }
   } else if (tl === 'GHEP') {
@@ -338,9 +344,9 @@ function deDungLaiChu_(c) {
 function deQuyenTatCa_(gv) { return gv.tatCa === true || (gv.lop || []).indexOf('*') >= 0; }
 
 /** gvDeDoc(token, chu) → { cau, loi } (chỉ đọc, không ghi gì). */
-function gvDeDoc(token, chu) {
+function gvDeDoc(token, chu, choTrong) {
   gvAuth_(token);
-  var r = docMauDe_(chu);
+  var r = docMauDe_(chu, choTrong === true);
   try { r.trung = deTimTrung_(r.cau, nganHang_()); } catch (e) { r.trung = []; }
   return r;
 }

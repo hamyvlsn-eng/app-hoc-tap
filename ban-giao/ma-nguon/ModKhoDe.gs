@@ -512,7 +512,34 @@ function kdDanhDau_(doan, s, e) {
 
 var KD_RE_CAU = /^\s*(?:câu|cau|câu hỏi|question)\s*(\d{1,3})\s*(?:\([^)]{0,30}\))?\s*[:.)\-–]?\s*/i;
 var KD_RE_PHAN = /^\s*ph[ầa]n\s+(iv|iii|ii|i|[1-4])\b/i;
-var KD_RE_KHOA = /^\s*(?:[ivx]+\s*[.\-–]\s*)?(?:bảng đáp án|đáp án( và (hướng dẫn|lời giải))?|hướng dẫn (giải|chấm)|lời giải( chi tiết)?|gợi ý (giải|đáp án))\s*(?:chi tiết)?\s*[:.]?\s*$/i;
+var KD_RE_KHOA = /^\s*(?:[ivx]+\s*[.\-–]\s*)?(?:bảng\s+đáp án|đáp án|hướng dẫn (?:giải|chấm)|lời giải|gợi ý (?:giải|đáp án))(?:\s+(?:trắc nghiệm|đúng[\s\-–\/]*sai|trả lời ngắn|tham khảo|chi tiết|phần\s+(?:iv|i{1,3}|[1-4])|đề(?:\s+số)?\s+\d+|và\s+(?:hướng dẫn(?: giải)?|lời giải)))*\s*[:.]?\s*$/i;
+var KD_RE_PHAN_LM = /^\s*(iv|iii|ii|i)\s*[.\-–]\s*(?=.*(?:trắc nghiệm|đúng[\s\-–\/]*sai|trả lời ngắn|tự luận))/i;
+var KD_RE_TU_LUAN = /^\s*(?:[ab]\s*[.\-–]\s*)?phần\s+tự luận(?![A-Za-zÀ-ỹ])/i;
+var KD_RE_CHO = /(?:…|\.{2,})+\s*\(\s*([1-6])\s*\)\s*(?:…|\.{2,})+/g;
+var KD_RE_CAP = /^(?:câu\s*)?(\d{1,3})\s*[.\-–:)]?\s*([A-D])\s*[.;,]?$/i;
+
+/** Bảng cuối đề có phải bảng đáp án không (kể cả khi file không có dòng tiêu đề). Hàm thuần. */
+function kdLaBangKhoa_(rows) {
+  var o = [];
+  rows.forEach(function (r) { r.forEach(function (c) { if (String(c).trim()) o.push(String(c).trim()); }); });
+  if (o.length >= 2 && o.every(function (c) { return KD_RE_CAP.test(c); })) return true;
+  if (rows.length && rows.every(kdHangCapNgang_)) return true;
+  return rows.some(function (r, i) {
+    var sau = rows[i + 1];
+    if (!sau) return false;
+    if (/^cau/.test(boDau_(r[0] || '')) && /^(dap an|da$|d\.an|chon)/.test(boDau_(sau[0] || '').trim())) return true;
+    return kdHangSoChu_(r, sau);
+  });
+}
+/** Hàng kiểu "1 | A | 3 | C | …": số câu và chữ cái xen kẽ. Hàm thuần. */
+function kdHangCapNgang_(r) {
+  return r.length >= 4 && r.length % 2 === 0 && r.every(function (x, i) { return (i % 2 ? /^\s*[A-D]\s*$/i : /^\s*\d{1,3}\s*$/).test(x); });
+}
+/** Hàng trên toàn số câu, hàng dưới toàn A–D (ô đầu có thể là nhãn). Hàm thuần. */
+function kdHangSoChu_(tren, duoi) {
+  var bo = /^\s*\d{1,3}\s*$/.test(tren[0] || '') ? 0 : 1, a = tren.slice(bo), b = duoi.slice(bo);
+  return a.length >= 2 && a.length === b.length && a.every(function (x) { return /^\s*\d{1,3}\s*$/.test(x); }) && b.every(function (x) { return /^\s*[A-D]\s*$/i.test(x); });
+}
 var KD_RE_GIAI = /^\s*(?:lời giải|loi giai|hướng dẫn( giải)?|giải|gợi ý)\s*(?:chi tiết)?\s*[:.]\s*/i;
 
 function kdLoaiPhan_(chu, so) {
@@ -580,7 +607,7 @@ function docxXmlSangMau_(docXml, numXml) {
 
   /* tách phương án A–D trong 1 dòng của câu */
   function tachPA(d) {
-    var re = /(^|[\s\t])(\*?)([A-D])\s*[.)]\s*/g, m, ds = [], can = 'ABCD'.charAt(q.ops.length);
+    var re = /(^|[\s\t])(\*?)([A-D])\s*[.)]/g, m, ds = [], can = 'ABCD'.charAt(q.ops.length);
     while ((m = re.exec(d.t))) {
       if (m[3] !== can) continue;
       if (!ds.length && !q.ops.length && d.t.slice(0, m.index + m[1].length).trim()) return false;
@@ -630,9 +657,33 @@ function docxXmlSangMau_(docXml, numXml) {
     if (con.length >= 4) kk.giai.push(t);
   }
   function docBangKhoa(rows) {
+    var dung = {};   /* hàng đã đọc theo cặp "số câu / chữ cái" hoặc "1.B" */
+    rows.forEach(function (r, i) {
+      var o = r.filter(function (c) { return String(c).trim(); });
+      if (kdHangCapNgang_(r)) {
+        for (var z = 0; z < r.length; z += 2) k_(phanKhoa || 1, Number(r[z])).tn = r[z + 1].trim().toUpperCase();
+        dung[i] = 1;
+        return;
+      }
+      if (o.length && o.every(function (c) { return KD_RE_CAP.test(String(c).trim()); })) {
+        o.forEach(function (c) { var m = KD_RE_CAP.exec(String(c).trim()); k_(phanKhoa || 1, Number(m[1])).tn = m[2].toUpperCase(); });
+        dung[i] = 1;
+      } else if (rows[i + 1] && kdHangSoChu_(r, rows[i + 1])) {
+        r.forEach(function (c, j) { if (/^\s*\d{1,3}\s*$/.test(c) && /^\s*[A-D]\s*$/i.test(rows[i + 1][j] || '')) k_(phanKhoa || 1, Number(c)).tn = rows[i + 1][j].trim().toUpperCase(); });
+        dung[i] = dung[i + 1] = 1;
+      }
+    });
+    rows = rows.filter(function (r, i) { return !dung[i]; });
     /* hàng "Câu | 1 | 2 | 3" + hàng "Đáp án | B | C | A" (có thể lặp nhiều cặp) */
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i], c0 = boDau_(r[0] || '');
+      if (/^cau/.test(c0) && r.length >= 2 && r.slice(1).every(function (x) { return /^\s*\(\s*\d\s*\)\s*$/.test(x); })) {
+        while (rows[i + 1] && /^\s*\d{1,3}\s*$/.test(rows[i + 1][0] || '')) {
+          i++;
+          k_(phanKhoa || 1, Number(rows[i][0])).dien = rows[i].slice(1).map(function (x) { return String(x).trim(); }).filter(String);
+        }
+        continue;
+      }
       if (/^cau/.test(c0) && rows[i + 1] && /^(dap an|da|chon)/.test(boDau_(rows[i + 1][0] || ''))) {
         for (var j = 1; j < r.length; j++) {
           var n = Number(String(r[j]).replace(/\D/g, '')), v = String(rows[i + 1][j] || '').trim();
@@ -652,6 +703,7 @@ function docxXmlSangMau_(docXml, numXml) {
         var kk2 = k_(phanKhoa || 1, n2), rest = r.slice(1).join(' ').trim();
         if (r.length >= 3 && /^[a-d]\)?$/i.test(String(r[1]).trim()) && kdDS_(r[2])) kk2.ds[String(r[1]).trim().charAt(0).toLowerCase()] = kdDS_(r[2]);
         else if (/^[A-D]$/i.test(rest)) kk2.tn = rest.toUpperCase();
+        else if (r.length >= 3 && /^-?\d+([.,]\d+)?$/.test(String(r[1]).trim())) { kk2.tln = String(r[1]).trim(); themGiaiKhoa(kk2, r.slice(2).join(' ').trim()); }
         else if (/^-?\d+([.,]\d+)?$/.test(rest)) kk2.tln = rest;
         else docKhoaCau(kk2, rest);
       } else if (/^[a-d]\)?$/i.test(String(r[0] || '').trim()) && kq && r.length >= 2 && kdDS_(r[r.length - 1])) {
@@ -662,6 +714,12 @@ function docxXmlSangMau_(docXml, numXml) {
 
   dong.forEach(function (d) {
     if (d.k === 'tbl') {
+      if (!cheDoKhoa && q) {
+        var rows = d.rows, dau = (rows[0] || []).filter(function (c, i, a) { return c && a.indexOf(c) === i; });
+        var coTieuDe = dau.length === 1 && KD_RE_KHOA.test(dau[0]);
+        if (coTieuDe) rows = rows.slice(1);
+        if (coTieuDe || kdLaBangKhoa_(rows)) { cheDoKhoa = true; phanKhoa = soPhan ? 1 : 0; q = null; kq = null; docBangKhoa(rows); return; }
+      }
       if (cheDoKhoa) { docBangKhoa(d.rows); return; }
       if (q && !q.trongGiai) { d.rows.forEach(function (r) { themDe(r.join(' | ')); }); }
       else if (q && q.trongGiai) d.rows.forEach(function (r) { q.giai.push(r.join(' | ')); });
@@ -671,13 +729,18 @@ function docxXmlSangMau_(docXml, numXml) {
     d.t = t;
     var tt = t.trim();
     if (!tt && !d.img) return;
-    var mp = KD_RE_PHAN.exec(tt);
+    if (!cheDoKhoa && tt.length < 160 && KD_RE_TU_LUAN.test(tt)) { phan = 'TL'; q = null; return; }
+    var mp = KD_RE_PHAN.exec(tt) || (!cheDoKhoa && KD_RE_PHAN_LM.exec(tt));
     if (mp && tt.length < 160 && !KD_RE_CAU.test(tt)) {
       var so = kdSoLaMa_(mp[1]);
       if (cheDoKhoa) { phanKhoa = so; kq = null; return; }
       soPhan = so; phan = kdLoaiPhan_(tt, so); q = null; return;
     }
-    if (!cheDoKhoa && KD_RE_KHOA.test(tt) && tt.length <= 60) { cheDoKhoa = true; phanKhoa = soPhan ? 1 : 0; q = null; kq = null; return; }
+    if (KD_RE_KHOA.test(tt) && tt.length <= 60) {
+      var mk = /phần\s+(iv|iii|ii|i|[1-4])/i.exec(tt);
+      if (!cheDoKhoa) { cheDoKhoa = true; phanKhoa = mk ? kdSoLaMa_(mk[1]) : soPhan ? 1 : 0; q = null; kq = null; return; }
+      if (mk) { phanKhoa = kdSoLaMa_(mk[1]); kq = null; return; }
+    }
     var mc = KD_RE_CAU.exec(t);
     if (cheDoKhoa) {
       if (mc) {
@@ -713,7 +776,7 @@ function docxXmlSangMau_(docXml, numXml) {
     }
     if (!q) return;
     var mg = KD_RE_GIAI.exec(tt), md = /^\s*(?:đáp án|đáp số|ĐA|đ\/a)\s*[:.]\s*(.+)$/i.exec(tt) || /^\s*(?:chọn)\s*(?:đáp án\s*)?([A-D])\s*[.]?\s*$/i.exec(tt);
-    if (md && !q.trongGiai) { q.dapIn = md[1].trim(); return; }
+    if (md && !q.trongGiai) { if (/[A-Za-zÀ-ỹ0-9]/.test(md[1])) q.dapIn = md[1].trim(); return; }   /* "Đáp án:______" là chỗ cho học sinh ghi */
     if (mg) { q.trongGiai = true; var gg = tt.slice(mg[0].length).trim(); if (gg) q.giai.push(gg); return; }
     if (q.trongGiai) { q.giai.push(tt); return; }
     var loai = q.phan;
@@ -762,6 +825,9 @@ function docxXmlSangMau_(docXml, numXml) {
         if (!v) { thieu = true; v = '?'; }
         return ch + ') ' + y.t + ' => ' + v;
       }).join('\n');
+    } else if (kk && kk.dien && (de.match(KD_RE_CHO) || []).length === kk.dien.length) {
+      loai = 'DIEN';
+      s = '[DIEN] ' + de.replace(KD_RE_CHO, '___') + ' => ' + kk.dien.join(' | ');
     } else {
       var ds = c.dapIn || (kk && kk.tln) || '';
       var mso = /-?\d+(?:[.,]\d+)?/.exec(ds || '');
@@ -771,7 +837,7 @@ function docxXmlSangMau_(docXml, numXml) {
     if (giai) s += '\nLời giải: ' + giai;
     s = kdTachAnh_(s);
     if (thieu) bc.thieuDapAn.push(nhan);
-    bc[loai]++; bc.tong++;
+    bc[loai] = (bc[loai] || 0) + 1; bc.tong++;
     out.push(s);
   });
   return { chu: out.join('\n\n'), baoCao: bc };
