@@ -5970,14 +5970,17 @@ function mdVeBoDe(el) {
           esc([b.lop ? 'Lớp ' + b.lop : '', b.mon, b.soCau + ' câu', b.giaoVien, String(b.taoLuc).slice(0, 10)].filter(String).join(' · ')) + '</div></div>' +
           '<button type="button" class="btn ghost de-nho" data-xem="' + esc(b.ma) + '">Xem</button></div>';
       }).join('') : 'Chưa có bộ đề. Tạo ở mục "Tìm & chọn câu" hoặc khi thêm câu / gửi file Word.';
-      Array.prototype.forEach.call($('kdBDs').querySelectorAll('[data-xem]'), function (b) { b.onclick = function () { xem(b.dataset.xem); }; });
+      Array.prototype.forEach.call($('kdBDs').querySelectorAll('[data-xem]'), function (b) { b.onclick = function () { xem(b.dataset.xem, true); }; });
     }).catch(function (e) { $('kdBDs').textContent = '⚠️ ' + mdLoi(e); });
   }
-  function xem(ma) {
+  /* đề vẽ dưới cả danh sách bộ đề: bấm Xem thì phải kéo tới, không thì tưởng nút hỏng */
+  function toiDe() { var o = $('kdBXem'); if (!o) return; o.style.scrollMarginTop = '90px'; o.scrollIntoView({ block: 'start' }); }
+  function xem(ma, keo) {
     mdSauSua = function () { xem(ma); };
     $('kdBXem').innerHTML = '<div class="spin">Đang mở…</div>';
+    if (keo) toiDe();
     call('gvBoDeXem', [mdToken(), ma]).then(function (bd) {
-      $('kdBXem').innerHTML = '<div class="card"><div class="row kd-bten" id="kdBTen"><b class="sp">' + esc(bd.ma + ' · ' + bd.ten) + ' (' + bd.cau.length + ' câu)</b><button type="button" class="btn ghost de-nho" id="kdBDoiTen">✏️ Đổi tên</button></div>' +
+      $('kdBXem').innerHTML = '<div class="card"><div class="row kd-bten" id="kdBTen"><b class="sp">' + esc(bd.ma + ' · ' + bd.ten) + ' (' + bd.cau.length + ' câu)</b><button type="button" class="btn ghost de-nho" id="kdBDoiTen">✏️ Đổi tên</button><button type="button" class="btn ghost de-nho" id="kdBDong">✕ Đóng</button></div>' +
         '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdBChep">📋 Chép đề</button><button type="button" class="btn ghost de-nho" id="kdBChepDa">📋 Chép đề + đáp án</button>' +
         '<button type="button" class="btn ghost de-nho" id="kdBIn">🖨 In</button><button type="button" class="btn ghost de-nho" id="kdBXoa">🗑 Xoá bộ đề</button></div>' +
         '<button type="button" class="btn" id="kdBGiaoNut" style="margin-top:10px">📤 Giao cho lớp</button><div id="kdBGiao"></div></div>' +
@@ -5985,6 +5988,11 @@ function mdVeBoDe(el) {
         bd.cau.map(function (c, i) { return '<div class="de-rieng"><b>Câu ' + (i + 1) + '</b><span class="sp muted small">' + esc(c.chuong || '(chưa có chương)') + '</span>' +
           mdChonKho('', ' data-sua="' + esc(c.maCau) + '"', c.doKho, c.doKho ? null : 'Chưa đặt') + '</div>' + mdTheCau(c, false); }).join('');
       Array.prototype.forEach.call($('kdBXem').querySelectorAll('input[data-ma]'), function (x) { x.remove(); });
+      $('kdBDong').onclick = function () {
+        $('kdBXem').innerHTML = '';
+        var n = $('kdBDs').querySelector('[data-xem="' + ma + '"]'); if (n) n.scrollIntoView({ block: 'center' });
+      };
+      if (keo) toiDe();
       var luuKho = function (dsMa, v, xong) {
         call('gvDeSuaKho', [mdToken(), dsMa, v]).then(function (r) {
           dsMa.forEach(function (m) { bd.cau.forEach(function (c) { if (c.maCau === m) c.doKho = v; }); });
