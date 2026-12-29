@@ -3,6 +3,7 @@
    - docs/ : trang học sinh/giáo viên (index.html gọi Edge Function) + trang quản trị, ảnh, PWA
    node cong-cu/dung.mjs [đường dẫn BAN GIAO]      (đọc cau-hinh.json: { "supabaseUrl": "https://xxxx.supabase.co" }) */
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,6 +21,17 @@ let idx = fs.readFileSync(path.join(BG, 'phat-hanh', 'index.html'), 'utf8');
 const cu = /function exec_\(\) \{[^\n]*\}/;
 if (!cu.test(idx)) throw new Error('Không thấy exec_() trong index.html');
 idx = idx.replace(cu, 'function exec_() { return ' + JSON.stringify(api) + '; } /* bản Supabase */').replace(/var EXEC_ID = '[^']*';/, "var EXEC_ID = 'SUPABASE';");
+/* Hình trò chơi (base64) tách ra docs/anh/tach/: trang nhẹ, chỉ tải khi vào trò. Tên tệp theo nội dung nên đổi hình là tên mới. */
+let soHinh = 0;
+idx = idx.replace(/^(?:var )?(?:DX|GT|DC)_ANH\b.*$/gm, dong => dong.replace(/data:image\\?\/(webp|png|jpeg);base64,((?:[A-Za-z0-9+=]|\\?\/){3000,})/g, (tat, kieu, b64) => {
+  const du = Buffer.from(b64.replace(/\\/g, ''), 'base64');
+  const ten = crypto.createHash('sha1').update(du).digest('hex').slice(0, 12) + '.' + kieu;
+  fs.mkdirSync(path.join(DOCS, 'anh', 'tach'), { recursive: true });
+  fs.writeFileSync(path.join(DOCS, 'anh', 'tach', ten), du);
+  soHinh++;
+  return 'anh/tach/' + ten;
+}));
+console.log('Đã tách ' + soHinh + ' hình khỏi trang');
 /* Bản beta (docs/beta/) luôn được dựng để xem trước; bản chính thức (docs/index.html) chỉ thay khi "up": UP=1 node cong-cu/dung.mjs */
 const nhanBeta = '<div style="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:1.5px;padding:5px 9px;border-radius:8px;box-shadow:0 2px 8px rgba(112,72,232,.45);opacity:.92;pointer-events:none">BETA</div></body>';
 fs.mkdirSync(path.join(DOCS, 'beta'), { recursive: true });
