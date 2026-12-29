@@ -514,7 +514,7 @@ var KD_RE_CAU = /^\s*(?:câu|cau|câu hỏi|question)\s*(\d{1,3})\s*(?:\([^)]{0,
 var KD_RE_PHAN = /^\s*ph[ầa]n\s+(iv|iii|ii|i|[1-4])\b/i;
 var KD_RE_KHOA = /^\s*(?:[ivx]+\s*[.\-–]\s*)?(?:bảng\s+đáp án|đáp án|hướng dẫn (?:giải|chấm)|lời giải|gợi ý (?:giải|đáp án))(?:\s+(?:trắc nghiệm|đúng[\s\-–\/]*sai|trả lời ngắn|tham khảo|chi tiết|phần\s+(?:iv|i{1,3}|[1-4])|đề(?:\s+số)?\s+\d+|và\s+(?:hướng dẫn(?: giải)?|lời giải)))*\s*[:.]?\s*$/i;
 var KD_RE_PHAN_LM = /^\s*(iv|iii|ii|i)\s*[.\-–]\s*(?=.*(?:trắc nghiệm|đúng[\s\-–\/]*sai|trả lời ngắn|tự luận))/i;
-var KD_RE_TU_LUAN = /^\s*(?:[ab]\s*[.\-–]\s*)?phần\s+tự luận(?![A-Za-zÀ-ỹ])/i;
+var KD_RE_TU_LUAN = /^\s*(?:(?:[ivx]{1,4}|[a-d]|\d)\s*[.\-–)]\s*|phần\s+(?:iv|i{1,3}|[a-d1-4])\s*[.:\-–]?\s*)?(?:(?:phần|hướng dẫn(?: chấm| giải)?|đáp án|lời giải|câu hỏi)\s+){0,2}tự luận(?![A-Za-zÀ-ỹ])/i;
 var KD_RE_CHO = /(?:…|\.{2,})+\s*\(\s*([1-6])\s*\)\s*(?:…|\.{2,})+/g;
 var KD_RE_CAP = /^(?:câu\s*)?(\d{1,3})\s*[.\-–:)]?\s*([A-D])\s*[.;,]?$/i;
 
@@ -595,7 +595,7 @@ function docxXmlSangMau_(docXml, numXml) {
     return { chu: khoiThe.map(function (k) { return kdTachAnh_(k.join('\n')); }).join('\n\n'), baoCao: bcT };
   }
 
-  var phan = null, soPhan = 0, cau = [], q = null, cheDoKhoa = false, phanKhoa = 0, khoa = {}, kq = null, boQuaTL = 0;
+  var phan = null, soPhan = 0, cau = [], q = null, cheDoKhoa = false, boKhoaTL = false, phanKhoa = 0, khoa = {}, kq = null, boQuaTL = 0;
   function k_(p, n) { var o = khoa[p] = khoa[p] || {}; return o[n] = o[n] || { tn: '', ds: {}, tln: '', giai: [] }; }
   function laySoPhan() { return soPhan || 1; }
   function moCau(n, conLai, d) {
@@ -720,7 +720,7 @@ function docxXmlSangMau_(docXml, numXml) {
         if (coTieuDe) rows = rows.slice(1);
         if (coTieuDe || kdLaBangKhoa_(rows)) { cheDoKhoa = true; phanKhoa = soPhan ? 1 : 0; q = null; kq = null; docBangKhoa(rows); return; }
       }
-      if (cheDoKhoa) { docBangKhoa(d.rows); return; }
+      if (cheDoKhoa) { if (!boKhoaTL) docBangKhoa(d.rows); return; }
       if (q && !q.trongGiai) { d.rows.forEach(function (r) { themDe(r.join(' | ')); }); }
       else if (q && q.trongGiai) d.rows.forEach(function (r) { q.giai.push(r.join(' | ')); });
       return;
@@ -729,11 +729,12 @@ function docxXmlSangMau_(docXml, numXml) {
     d.t = t;
     var tt = t.trim();
     if (!tt && !d.img) return;
-    if (!cheDoKhoa && tt.length < 160 && KD_RE_TU_LUAN.test(tt)) { phan = 'TL'; q = null; return; }
+    /* tiêu đề tự luận: bỏ câu tự luận, và bỏ luôn lời giải / hình của nó ở cuối đề (tránh ghép sang câu trắc nghiệm trùng số) */
+    if (tt.length < 100 && KD_RE_TU_LUAN.test(tt)) { if (cheDoKhoa) { boKhoaTL = true; kq = null; } else { phan = 'TL'; q = null; } return; }
     var mp = KD_RE_PHAN.exec(tt) || (!cheDoKhoa && KD_RE_PHAN_LM.exec(tt));
     if (mp && tt.length < 160 && !KD_RE_CAU.test(tt)) {
       var so = kdSoLaMa_(mp[1]);
-      if (cheDoKhoa) { phanKhoa = so; kq = null; return; }
+      if (cheDoKhoa) { phanKhoa = so; kq = null; boKhoaTL = false; return; }
       soPhan = so; phan = kdLoaiPhan_(tt, so); q = null; return;
     }
     if (KD_RE_KHOA.test(tt) && tt.length <= 60) {
@@ -743,8 +744,13 @@ function docxXmlSangMau_(docXml, numXml) {
     }
     var mc = KD_RE_CAU.exec(t);
     if (cheDoKhoa) {
+      var lm = tt.length < 100 && !mc && KD_RE_PHAN_LM.exec(tt);
+      if (lm) { phanKhoa = kdSoLaMa_(lm[1]); kq = null; boKhoaTL = false; return; }
+      if (boKhoaTL) return;
       if (mc) {
         kq = k_(phanKhoa || 1, Number(mc[1]));
+        /* số câu đã có lời giải lại xuất hiện lần nữa (không có tiêu đề): là phần sau, không ghép đè */
+        if (kq.giai.length) { boKhoaTL = true; kq = null; return; }
         var r0 = t.slice(mc[0].length).trim(), gon = r0.replace(/[\s,\-]/g, '');
         docKhoaCau(kq, r0);
         var mb = /^([A-D])(?![A-Za-zÀ-ỹ])/.exec(r0);
