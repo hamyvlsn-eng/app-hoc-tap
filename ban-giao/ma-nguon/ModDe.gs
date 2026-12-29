@@ -158,6 +158,10 @@ function docMauDe_(chu, choTrong) {
     var t = deChanDong_(dong[i]), m = DE_DAU_.exec(dong[i].replace(/^﻿/, ''));
     /* dòng tiêu đề chia phần: "## Chương III. Tốc độ" / "### Bài 8. Tốc độ chuyển động" → gắn chương / bài cho các câu bên dưới */
     var td = !m && /^\s*(#{1,4}\s*|PHẦN\s*[^:]*:\s*)?(chương\s+[ivxlc\d]+\s*[.:\-–]|bài\s+\d+\s*[.:\-–])/i.test(dong[i]) && (/^\s*#/.test(dong[i]) || !khoi || !khoi.ds.length && !khoi.dau || /^\s*$/.test(dong[i - 1] || '')) ? deChanDong_(dong[i].replace(/^\s*#{1,4}\s*|^\s*PHẦN\s*[^:]*:\s*/i, '').replace(/\s*#+\s*$/, '')) : '';
+    /* "## Mở đầu": dòng ## / ### luôn là tiêu đề chương / bài, kể cả khi không có chữ "Chương", "Bài" */
+    var th = !m && !td && /^\s*(#{2,4})\s+(.+)$/.exec(dong[i]);
+    if (th) td = deChanDong_(th[2].replace(/\s*#+\s*$/, ''));
+    if (th && th[1] === '##' && !/^bài/i.test(td)) { chHien = td.slice(0, 150); baiHien = ''; khoi = null; continue; }
     if (td) {
       if (/^chương/i.test(td)) { chHien = td.slice(0, 150); baiHien = ''; } else baiHien = td.slice(0, 150);
       khoi = null; continue;

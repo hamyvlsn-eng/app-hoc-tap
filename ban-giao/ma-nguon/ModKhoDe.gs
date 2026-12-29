@@ -595,11 +595,11 @@ function docxXmlSangMau_(docXml, numXml) {
     return { chu: khoiThe.map(function (k) { return kdTachAnh_(k.join('\n')); }).join('\n\n'), baoCao: bcT };
   }
 
-  var phan = null, soPhan = 0, cau = [], q = null, cheDoKhoa = false, boKhoaTL = false, phanKhoa = 0, khoa = {}, kq = null, boQuaTL = 0;
+  var phan = null, soPhan = 0, cau = [], q = null, cheDoKhoa = false, chTieu = '', baiTieu = '', boKhoaTL = false, phanKhoa = 0, khoa = {}, kq = null, boQuaTL = 0;
   function k_(p, n) { var o = khoa[p] = khoa[p] || {}; return o[n] = o[n] || { tn: '', ds: {}, tln: '', giai: [] }; }
   function laySoPhan() { return soPhan || 1; }
   function moCau(n, conLai, d) {
-    q = { phan: phan, soPhan: laySoPhan(), n: n, de: [], ops: [], ys: [], giai: [], img: false, dapIn: '', trongGiai: false };
+    q = { ch: chTieu, bai: baiTieu, phan: phan, soPhan: laySoPhan(), n: n, de: [], ops: [], ys: [], giai: [], img: false, dapIn: '', trongGiai: false };
     cau.push(q);
     if (conLai) themDe(conLai, d, d.t.length - conLai.length);
   }
@@ -742,6 +742,12 @@ function docxXmlSangMau_(docXml, numXml) {
       if (!cheDoKhoa) { cheDoKhoa = true; phanKhoa = mk ? kdSoLaMa_(mk[1]) : soPhan ? 1 : 0; q = null; kq = null; return; }
       if (mk) { phanKhoa = kdSoLaMa_(mk[1]); kq = null; return; }
     }
+    /* tiêu đề "Bài N. …" / "Chương …" trong đề: giữ lại cho các câu bên dưới */
+    if (!cheDoKhoa && !d.img && tt.length <= 100 && !/[?]$/.test(tt) && !KD_RE_CAU.test(tt)) {
+      var tb = (cau.length ? /^(bài\s+\d+\s*[.:\-–]\s*\S.*)$/i : /(?:^|\s)(bài\s+\d+\s*[.:\-–]\s*\S.*)$/i).exec(tt), tc = /^(chương\s+[ivxlc\d]+\s*[.:\-–]\s*\S.*)$/i.exec(tt);
+      if (tb) { baiTieu = tb[1].trim(); q = null; return; }
+      if (tc) { chTieu = tc[1].trim(); baiTieu = ''; q = null; return; }
+    }
     var mc = KD_RE_CAU.exec(t);
     if (cheDoKhoa) {
       var lm = tt.length < 100 && !mc && KD_RE_PHAN_LM.exec(tt);
@@ -795,9 +801,14 @@ function docxXmlSangMau_(docXml, numXml) {
 
   /* ráp thành chữ mẫu */
   var out = [], bc = { tong: 0, TN: 0, DS: 0, TLN: 0, boQuaTuLuan: boQuaTL, coHinh: [], thieuDapAn: [] };
+  var chDa = '', baiDa = '';
   cau.forEach(function (c) {
     var loai = c.phan === 'TN' || c.phan === 'DS' || c.phan === 'TLN' ? c.phan : (c.ops.length >= 2 ? 'TN' : c.ys.length >= 2 ? 'DS' : 'TLN');
     if (c.phan === 'TL') return;
+    var dau = [];
+    if (c.ch && c.ch !== chDa) { dau.push('## ' + c.ch); chDa = c.ch; baiDa = ''; }
+    if (c.bai && c.bai !== baiDa) { dau.push('### ' + c.bai); baiDa = c.bai; }
+    if (dau.length) out.push(dau.join('\n'));
     var nhan = (soPhan ? 'Phần ' + ['I', 'II', 'III', 'IV'][c.soPhan - 1] + ' – ' : '') + 'Câu ' + c.n;
     var kk = (khoa[c.soPhan] || {})[c.n];
     var de = c.de.join(' ').replace(/\s+/g, ' ').trim(), giai = c.giai.concat(kk && kk.giai ? kk.giai.filter(String) : []).join(' ').replace(/\s+/g, ' ').trim();
