@@ -12,7 +12,7 @@ function tcDung_() { TC_TRO.forEach(function (t) { if (t.dung) t.dung(); }); }
 function tcVe_(el) {
   tcDung_();
   el.innerHTML = '<div class="gv-top"><div class="gv-ten"><small>👩‍🏫 ' + esc(GVS.ten) + '</small><h2>🎮 Trò chơi</h2></div></div><div class="tc-ds">' +
-    TC_TRO.map(function (t) { return '<button type="button" class="tc-the" data-tro="' + t.id + '"><span>' + t.icon + '</span><b>' + esc(t.ten) + '</b><small>' + esc(t.mota) + '</small></button>'; }).join('') +
+    TC_TRO.map(function (t) { return '<button type="button" class="tc-the" data-tro="' + t.id + '" title="' + esc(t.mota) + '"><span>' + t.icon + '</span><b>' + esc(t.ten) + '</b><small>' + esc(t.mota) + '</small></button>'; }).join('') +
     TC_SAP.map(function (t) { return '<button type="button" class="tc-the" disabled><span>' + t[0] + '</span><b>' + t[1] + '</b><small>Sắp có</small></button>'; }).join('') + '</div>';
   Array.prototype.forEach.call(el.querySelectorAll('[data-tro]'), function (b) {
     b.onclick = function () { TC_TRO.filter(function (t) { return t.id === b.dataset.tro; })[0].ve(el); };

@@ -9,6 +9,13 @@ import os, subprocess, sys, tempfile
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PH = os.path.join(GOC, 'phat-hanh', 'index.html')
 
+# Thiếu 1 dấu } trong tệp css là mọi kiểu phía sau mất hết (29/12) → chặn ngay khi dựng.
+import glob, re
+for f in sorted(glob.glob(os.path.join(GOC, 'cong-cu', 'giao-dien-v07', 'mod_*.css'))):
+    css = re.sub(r'/\*.*?\*/|"[^"\n]*"|'+"'[^'\\n]*'", '', open(f, encoding='utf-8').read(), flags=re.S)
+    if css.count('{') != css.count('}'):
+        sys.exit('LỖI CSS: %s lệch dấu ngoặc { %d / } %d' % (os.path.basename(f), css.count('{'), css.count('}')))
+
 tam = os.path.join(tempfile.gettempdir(), 'hoctap_build.html')
 subprocess.run([sys.executable, os.path.join(GOC, 'cong-cu', 'giao-dien-v07', 'build_ui07.py'), tam], check=True)
 s = open(tam, encoding='utf-8').read()
