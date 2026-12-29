@@ -6,7 +6,7 @@
    - Học sinh: modDuaCo [token] · modDuaVao [token, id] → vé · modDuaXem [id, mã, vé] · modDuaTraLoi [id, mã, vé, stt, trả lời]
    - Học sinh ảo (chỉ phòng thử): modDuaAoVao [id, khoá GV, số thứ tự] */
 
-export const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao|Ruong)|modThanh(Mo|Diem)|gvThanh(Thu|Bang)|modDuongDiem|gvDuongBang|gvDuongBoQua)$/;
+export const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao|Ruong)|modThanh(Mo|Diem)|gvThanh(Thu|Bang)|modDuongDiem|gvDuongBang|gvDuongBoQua|modDuongBang)$/;
 const DUA_PHAT = 3000, DUA_TOI_THIEU = 700, DUA_COT = 'id,lop,gv,khoa_gv,trang_thai,chuong,phut,vach,het,con_lai,thu,cong,luu,tao_luc,muon,hien_da,ds,moi_ra,kieu';
 /* rương vàng: [loại, giá trị, tỉ trọng] */
 const RUONG = [['them', 10, 22], ['them', 20, 22], ['them', 30, 16], ['them', 50, 8], ['nhan2', 0, 5], ['mat', 25, 9], ['lay', 25, 10], ['doi', 0, 4], ['trong', 0, 4]];
@@ -374,6 +374,7 @@ export function taoDua({ kho, may }) {
     if (fn === 'modThanhDiem') return ghiThanh(a, b, c, d, e);
     if (fn === 'gvThanhBang') return bangThanh((await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);
     if (fn === 'modDuongDiem') return ghiDuong(a, b, c, d, e);
+    if (fn === 'modDuongBang') { const h = await hsTuToken(a); return { bang: await bangThanh('duong:' + h.lops[0]), ten: h.ten, lop: h.lops[0] }; }
     if (fn === 'gvDuongBang') return bangThanh('duong:' + (await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);
     if (fn === 'gvDuongBoQua') {   /* tỷ lệ "Khó quá, bỏ qua" và các câu bị bỏ nhiều nhất của lớp */
       const de = (await may.chay(G => G.duaDe_(a, b, '', 5000))).kq, dong = [];

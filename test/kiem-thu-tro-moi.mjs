@@ -79,6 +79,8 @@ const bq2 = await v('modDuaTraLoi', [bq.phong.id, bq.ma, bq.ve, bq.cau.stt, '_BO
 that(bq2.ketQua.boQua && !bq2.ketQua.dung && !bq2.ketQua.dapAn && bq2.cau.stt === 1 && bq2.cau.cho <= 1000, 'bỏ qua thì sang câu, chờ 1 giây');
 const tl = await v('gvDuongBoQua', [tk, lop]);
 that(tl.boQua === 1 && tl.tong >= 2 && tl.ds.length === 1 && tl.ds[0].bo === 1, 'tỷ lệ bỏ qua ' + JSON.stringify(tl));
+const xh = await v('modDuongBang', [hsTk]);
+that(Array.isArray(xh.bang) && xh.bang.length === 1 && xh.ten && xh.lop === lop, 'học sinh xem xếp hạng trò chơi ' + JSON.stringify(xh));
 console.log(ok + ' đúng, ' + fail + ' sai');
 M.sv.close();
 process.exit(fail ? 1 : 0);

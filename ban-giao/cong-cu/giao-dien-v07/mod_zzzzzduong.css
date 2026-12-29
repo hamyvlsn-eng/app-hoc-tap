@@ -63,3 +63,18 @@
 .dc-boqua{display:block;margin:10px auto 0;background:none;border:1px dashed #94a3b8;border-radius:999px;padding:7px 16px;color:#64748b;font:inherit;font-size:14px;cursor:pointer}
 .dc-boqua:disabled{opacity:.5;cursor:default}
 .dc-ds-bo{margin:6px 0 0;padding-left:20px;font-size:14px}.dc-ds-bo li{margin-bottom:6px}
+
+/* xếp hạng trò chơi */
+.seg .dc-nut-bxh{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-weight:800}
+.dc-bxh{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:12px}
+.dc-bxh-hop{width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;background:#fff;color:#0f172a;border-radius:20px;overflow:hidden}
+.dc-bxh-dau{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:linear-gradient(135deg,#6d28d9,#a21caf);color:#fff;font-size:22px}
+.dc-bxh-dong{background:rgba(255,255,255,.2);border:0;border-radius:10px;color:#fff;font-size:18px;width:38px;height:38px;cursor:pointer}
+.dc-bxh-than{overflow:auto;padding:12px}
+.dc-hang-bxh{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#f1f5f9;margin-bottom:8px;font-size:18px}
+.dc-hang-bxh .n{width:34px;text-align:center;font-weight:800;font-size:20px}
+.dc-hang-bxh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-hang-bxh .d{font-weight:800;font-size:20px}.dc-hang-bxh .d small{font-size:12px;margin-left:3px;opacity:.7}
+.dc-hang-bxh.top1{background:#fde68a}.dc-hang-bxh.top2{background:#e2e8f0}.dc-hang-bxh.top3{background:#fed7aa}
+.dc-hang-bxh.toi{outline:3px solid #7c3aed}
+.dc-bxh-choi{width:100%;margin-top:6px}

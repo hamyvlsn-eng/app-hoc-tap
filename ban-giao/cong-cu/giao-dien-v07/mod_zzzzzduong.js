@@ -511,6 +511,30 @@ function dcBoQuaHtml_(r) {
   return '<p><b>' + pt(r.boQua) + '%</b> bỏ qua (' + r.boQua + '/' + r.tong + ' lượt), ' + pt(r.sai) + '% trả lời sai.</p>' +
     (r.ds.length ? '<div class="muted small">Câu bị bỏ qua nhiều nhất:</div><ol class="dc-ds-bo">' + r.ds.map(function (c) { return '<li>' + deHtml(c.de) + ' <b>(' + c.bo + '/' + c.tong + ')</b></li>'; }).join('') + '</ol>' : '');
 }
+/* bảng xếp hạng trò chơi: nút nằm ngay ở màn Xếp hạng chính của học sinh (cô yêu cầu 29/12) */
+function dcBxh_() {
+  var m = document.createElement('div'); m.className = 'dc-bxh';
+  m.innerHTML = '<div class="dc-bxh-hop"><div class="dc-bxh-dau"><b>🐱 Biệt đội Mèo</b><button type="button" class="dc-bxh-dong" aria-label="Đóng">✕</button></div><div class="dc-bxh-than"><div class="spin">Đang tải…</div></div></div>';
+  document.body.appendChild(m);
+  var than = m.querySelector('.dc-bxh-than');
+  m.onclick = function (e) { if (e.target === m) m.remove(); };
+  m.querySelector('.dc-bxh-dong').onclick = function () { m.remove(); };
+  dxGoi_('modDuongBang', [S.token]).then(function (r) {
+    than.innerHTML = (r.bang.length ? r.bang.map(function (x, i) {
+      return '<div class="dc-hang-bxh' + (i < 3 ? ' top' + (i + 1) : '') + (x.ten === r.ten ? ' toi' : '') + '"><span class="n">' + (['🥇', '🥈', '🥉'][i] || i + 1) + '</span><b>' + esc(x.ten) + (x.ten === r.ten ? ' (em)' : '') + '</b><span class="d">' + x.xp + '<small>XP</small></span></div>';
+    }).join('') : '<p class="muted">Chưa có ai ghi điểm. Em là người đầu tiên nhé!</p>') + '<button type="button" class="btn dc-bxh-choi">▶ Chơi ngay</button>';
+    than.querySelector('.dc-bxh-choi').onclick = function () { m.remove(); dcVao_(function () { return dxGoi_('modThanhMo', [S.token]); }, this); };
+  }).catch(function (e) { than.textContent = (e && e.message) || 'Chưa tải được bảng xếp hạng.'; });
+}
+function dcNutBxh_() {
+  var app = $('app');
+  if (!app || app.dataset.v !== 'hang' || $('dcNutBxh')) return;
+  var seg = app.querySelector('[data-p]');
+  if (!seg) return;
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'dcNutBxh'; b.className = 'dc-nut-bxh'; b.textContent = '🎮 Trò chơi';
+  seg.parentNode.appendChild(b);
+  b.onclick = dcBxh_;
+}
 function dcGvVe_(el) {
   el.innerHTML = gvTop_('🐱 Biệt đội Mèo', 'gvSelDc') + '<button type="button" class="tc-ve" id="dcVeTro">‹ Các trò chơi</button>' +
     '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Biệt đội Mèo</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, kéo mèo cấp 1, 2, 3 (15, 30, 45 điểm) vào bản đồ, chạm mèo để nâng cấp (20 điểm lên cấp 2, 25 lên cấp 3) để bắn bong bóng. Game này không ra câu trả lời ngắn (gõ đáp số). Trả lời sai phải chờ 3 giây. Mỗi 5 đợt có bóng trùm. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
@@ -524,5 +548,5 @@ function dcGvVe_(el) {
 }
 if (DX_BAT) {
   TC_TRO.push({ id: 'duong', icon: '🐱', ten: 'Biệt đội Mèo', mota: 'Một người: mua mèo chặn bóng trên đường', ve: dcGvVe_ });
-  onHook('sau_ve', function () { setTimeout(dcThe_, 0); });
+  onHook('sau_ve', function () { setTimeout(dcThe_, 0); setTimeout(dcNutBxh_, 0); });
 }
