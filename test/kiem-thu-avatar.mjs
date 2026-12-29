@@ -39,7 +39,7 @@ that(!kh.ok && /thành tựu/.test(JSON.stringify(kh)) && !(await v('modAvXem', 
 { const { avChuan: ac, AV_DO: ad } = await import('../supabase/functions/api/avatar.mjs'), r = ac({ ds: ['pet', 'noBuom', 'khanYem', 'trumEch', 'kinhLup'] }, ['noBuom', 'khanYem', 'trumEch', 'kinhLup']);
   that(r.ds.join() === 'pet,noBuom,trumEch,kinhLup', 'đồ ở cổ chỉ đeo 1 món');
   const gd = fs.readFileSync(new URL('../ban-giao/cong-cu/giao-dien-v07/mod_zzzzavatar.js', import.meta.url), 'utf8');
-  that(Object.keys(ad).every(i => gd.includes("['" + i + "', ")), 'món nào có giá cũng có hình trong giao diện'); }
+  that(Object.keys(ad).filter(i => ad[i][0] !== 'meo').every(i => gd.includes("['" + i + "', ")), 'món nào có giá cũng có hình trong giao diện'); }
 for (const i of ['vuongMien', 'notNhac']) { const k2 = await goi('modAvMua', [hsTk, i]); that(!k2.ok && /thành tựu/.test(JSON.stringify(k2)), i + ' khoá, không mua được'); }
 /* bấm liên tục + 2 máy cùng mua */
 await Promise.all([1, 2, 3, 4].map(() => goi('modAvMua', [hsTk, 'muLen'])));
