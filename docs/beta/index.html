@@ -5308,7 +5308,7 @@ var MD_LENH_AI = [
   'Bạn là trợ lý soạn đề Khoa học tự nhiên (Vật lí, Hoá học, Sinh học) cấp 2. Hãy chuyển ĐỀ GỐC tôi dán ở cuối tin nhắn này sang đúng MẪU CHỮ dưới đây để nhập vào App Học Tập.',
   'Chỉ trả về văn bản thuần theo mẫu: không giải thích, không lời chào, không bảng, không in đậm, không Markdown, không LaTeX. Viết công thức bằng chữ thường (ví dụ v = s/t, 10 m/s², 2.10^5 Pa).',
   '',
-  'MỤC TIÊU: câu DỄ, NGẮN, mỗi câu chỉ kiểm tra một ý, để học sinh luyện lấy thói quen. Câu khó hoặc dài thì rút gọn thành các câu dễ; câu cần hình vẽ, đồ thị mà không có link ảnh thì bỏ qua và liệt kê số câu đó trong lời nhắn riêng TRƯỚC phần mẫu chữ, không ghi vào phần mẫu chữ (dòng lạ ở cuối sẽ làm hỏng câu cuối).',
+  'MỤC TIÊU: câu DỄ, NGẮN, mỗi câu chỉ kiểm tra một ý, để học sinh luyện lấy thói quen. Câu khó hoặc dài thì rút gọn thành các câu dễ; câu cần hình vẽ, đồ thị mà không có link ảnh thì VẪN xuất ra và ghi [HÌNH] ở cuối nội dung câu hỏi (trước dấu => nếu có), người chấm sẽ chèn ảnh trên web. Mọi lời nhắn riêng thì viết TRƯỚC phần mẫu chữ, không ghi vào phần mẫu chữ (dòng lạ ở cuối sẽ làm hỏng câu cuối).',
   '',
   'CHIA PHẦN THEO CHƯƠNG: Hãy chia các câu ra theo từng phần, đúng theo chương (và bài nếu xác định được) của giáo trình Khoa học tự nhiên lớp 6, 7, 8, 9 (SGK Kết nối tri thức). Trước mỗi nhóm câu ghi MỘT dòng tiêu đề bắt đầu bằng ## và tên chương đúng như SGK, ví dụ: ## Chương III. Tốc độ . Nếu biết bài thì ghi thêm dòng ### và tên bài, ví dụ: ### Bài 8. Tốc độ chuyển động . Dòng tiêu đề đứng riêng, có dòng trống phía trên.',
   '',
@@ -5476,6 +5476,35 @@ function mdChonDapAn(c, doi) {
   return hop;
 }
 
+/* Câu ghi [HÌNH] mà chưa có ảnh: dòng báo + nút chèn ảnh cho người chấm */
+function mdCanHinh(c) { return /\[HÌNH\]/i.test(String(c.De || '') + ' ' + String(c.LuaChon || '')) && !c.Anh; }
+function mdChenHinh(c, the) {
+  var hop = document.createElement('div');
+  hop.className = 'de-thieu';
+  hop.innerHTML = '<div class="de-thieu-bao">⚠️ Câu này chưa có hình</div><button type="button" class="btn ghost de-nho">📷 Chèn ảnh</button><input type="file" accept="image/*" hidden>';
+  var nut = hop.querySelector('button'), tep = hop.querySelector('input');
+  nut.onclick = function () { tep.click(); };
+  tep.onchange = function () {
+    var f = tep.files && tep.files[0];
+    tep.value = '';
+    if (!f) return;
+    nut.disabled = true;
+    mdTaiAnh(f).then(function (url) {
+      c.Anh = url;
+      c.De = String(c.De || '').replace(/\s*\[HÌNH\]/gi, '').trim() || 'Quan sát hình.';
+      var xem = the.querySelector('.md-anhxem');
+      if (!xem) { xem = document.createElement('div'); xem.className = 'md-anhxem'; the.querySelector('.de-pv-bd').insertAdjacentElement('beforebegin', xem); }
+      xem.innerHTML = '<span class="md-anh1"><img src="' + esc(url) + '" alt=""></span>';
+      var q = the.querySelector('.qde'); if (q) q.innerHTML = deHtml(c.De);
+      hop.classList.add('du');
+      hop.querySelector('.de-thieu-bao').textContent = '✅ Đã chèn ảnh';
+      nut.textContent = '📷 Đổi ảnh';
+      nut.disabled = false;
+    }).catch(function (er) { nut.disabled = false; toast('⚠️ ' + mdLoi(er)); });
+  };
+  return hop;
+}
+
 var MD_KHO = ['', '1 · Dễ', '2 · Vừa', '3 · Khá', '4 · Khó', '5 · Rất khó'];
 function mdChonKho(cls, dat, chon, nhanTrong) {
   return '<select class="inp de-kho1 ' + cls + '"' + dat + '>' + (nhanTrong != null ? '<option value="">' + esc(nhanTrong) + '</option>' : '') +
@@ -5593,6 +5622,9 @@ function mdVeThem(el, KD) {
           });
           the.appendChild(chonDA);
         }
+        var thieuHinh = mdCanHinh(c);
+        if (thieuHinh) the.appendChild(mdChenHinh(c, the));
+        if ((c.thieu || thieuHinh) && !tr) the.insertAdjacentHTML('beforeend', '<label class="de-trung-bo"><input type="checkbox" data-boqua="' + i + '"> Không lưu câu này</label>');
         $('deXem').appendChild(the);
       });
       var veTheoCh = function () {
@@ -5648,6 +5680,12 @@ function mdVeThem(el, KD) {
         if (thieu.length) {
           toast('⚠️ Còn câu chưa có đáp án: ' + thieu.join(', '));
           var o = $('deXem').children[thieu[0] - 1]; if (o) o.scrollIntoView({ block: 'center' });
+          return;
+        }
+        var hinh = st.cau.map(function (c, i) { return !c.boQua && mdCanHinh(c) ? i + 1 : 0; }).filter(Boolean);
+        if (hinh.length) {
+          toast('⚠️ Còn câu chưa có hình: ' + hinh.join(', '));
+          var oh = $('deXem').children[hinh[0] - 1]; if (oh) oh.scrollIntoView({ block: 'center' });
           return;
         }
         var b = $('deLuu'); b.disabled = true; b.textContent = 'Đang lưu…';
