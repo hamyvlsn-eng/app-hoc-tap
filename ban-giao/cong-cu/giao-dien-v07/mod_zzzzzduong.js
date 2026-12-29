@@ -485,8 +485,22 @@ function dcCau_(c) {
   var noi = $('dcNoi'); if (!noi) return;
   if (!c) { noi.innerHTML = '<div class="dx-to">Hết giờ của ván này. Em bấm Thoát rồi mở ván mới nhé.</div>'; return; }
   dxVeCau_(noi, c, dcTra_);
+  if (String(DC.ma).indexOf('GV') === 0) {   /* giáo viên chơi thử: thấy khó thì bỏ câu khỏi game */
+    (noi.querySelector('.dx-cau') || noi).insertAdjacentHTML('beforeend', '<button type="button" class="dc-boqua">🚩 Khó quá, bỏ câu này khỏi game</button>');
+    noi.querySelector('.dc-boqua').onclick = function () { dcKho_(c.stt); };
+  }
   if (c.cho) DC.khoa = Date.now() + c.cho;
   dcNutBat_();
+}
+function dcKho_(stt) {
+  if (!DC || DC.gui || DC.khoa || DC.g.xong) return;
+  var T = DC; T.gui = true; dcNutBat_();
+  gvGoi_('gvDuongKho', [T.id, T.ma, T.ve, stt]).then(function (r) {
+    if (DC !== T || T.g.xong) return;
+    T.gui = false;
+    if (r.ketQua) { $('dcBao').className = 'dx-bao'; $('dcBao').textContent = '🚩 Đã bỏ câu này khỏi game'; }
+    dcCau_(r.cau);
+  }).catch(function (e) { if (DC !== T || T.g.xong) return; T.gui = false; dcNutBat_(); toast('⚠️ ' + ((e && e.message) || 'Mạng chậm, cô bấm lại nhé.')); });
 }
 function dcTra_(stt, v) {
   if (!DC || DC.gui || DC.khoa || DC.g.xong) return;
@@ -568,10 +582,32 @@ function dcNutBxh_() {
   seg.parentNode.appendChild(b);
   b.onclick = dcBxh_;
 }
+function dcSaiHtml_(r) {
+  var h = !r.tong ? '<div class="muted small">Chưa có lượt trả lời nào.</div>' :
+    '<p><b>' + Math.round(r.sai * 100 / r.tong) + '%</b> trả lời sai (' + r.sai + '/' + r.tong + ' lượt).</p>' +
+    (r.ds.length ? '<div class="muted small">Câu sai nhiều nhất:</div><ol class="dc-ds-bo">' + r.ds.map(function (c) { return '<li>' + deHtml(c.de) + ' <b>(' + c.sai + '/' + c.tong + ')</b></li>'; }).join('') + '</ol>' : '');
+  return h;
+}
+function dcKhoHtml_(r) {
+  if (!r.kho.length) return '<div class="muted small">Chưa bỏ câu nào. Khi chơi thử, thấy câu khó thì bấm 🚩 dưới câu hỏi.</div>';
+  return '<ol class="dc-ds-bo">' + r.kho.map(function (c) { return '<li>' + deHtml(c.de) + ' <button type="button" class="dc-cholai" data-ma="' + esc(c.ma) + '">Cho lại</button></li>'; }).join('') + '</ol>';
+}
+function dcGvSo_() {
+  gvGoi_('gvDuongBoQua', [GVS.lop]).then(function (r) {
+    if (!$('dcSaiGv')) return;
+    $('dcSaiGv').innerHTML = dcSaiHtml_(r); $('dcKhoGv').innerHTML = dcKhoHtml_(r);
+    Array.prototype.forEach.call($('dcKhoGv').querySelectorAll('.dc-cholai'), function (b) {
+      b.onclick = function () { b.disabled = true; gvGoi_('gvDuongChoLai', [b.dataset.ma]).then(dcGvSo_).catch(function () { b.disabled = false; toast('⚠️ Mạng chậm, cô bấm lại nhé.'); }); };
+    });
+  }).catch(function (e) { if ($('dcSaiGv')) $('dcSaiGv').textContent = $('dcKhoGv').textContent = (e && e.message) || String(e); });
+}
 function dcGvVe_(el) {
   el.innerHTML = gvTop_('🐱 Biệt đội Mèo', 'gvSelDc') + '<button type="button" class="tc-ve" id="dcVeTro">‹ Các trò chơi</button>' +
     '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Biệt đội Mèo</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, kéo mèo cấp 1, 2, 3 (15, 30, 45 điểm) vào bản đồ, chạm mèo để nâng cấp (20 điểm lên cấp 2, 25 lên cấp 3) để bắn bong bóng. Game này không ra câu trả lời ngắn (gõ đáp số). Trả lời sai phải chờ 3 giây. Mỗi 5 đợt có bóng trùm. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
-    '<div class="card"><b>🏆 Điểm cao của lớp</b><div id="dcBangGv"><div class="spin">Đang tải…</div></div></div>';
+    '<div class="card"><b>🏆 Điểm cao của lớp</b><div id="dcBangGv"><div class="spin">Đang tải…</div></div></div>' +
+    '<div class="card"><b>❌ Trả lời sai</b><div id="dcSaiGv"><div class="spin">Đang tải…</div></div></div>' +
+    '<div class="card"><b>🚩 Câu cô đã bỏ khỏi game</b><div id="dcKhoGv"><div class="spin">Đang tải…</div></div></div>';
+  dcGvSo_();
   gvGoi_('gvDuongBang', [GVS.lop]).then(function (r) { if ($('dcBangGv')) $('dcBangGv').innerHTML = gtBang_(r); }).catch(function (e) { if ($('dcBangGv')) $('dcBangGv').textContent = (e && e.message) || String(e); });
   gvGanLop_('gvSelDc', function () { dcGvVe_(el); });
   $('dcVeTro').onclick = function () { tcVe_(el); };

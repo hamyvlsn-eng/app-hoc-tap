@@ -6,7 +6,7 @@
    - Học sinh: modDuaCo [token] · modDuaVao [token, id] → vé · modDuaXem [id, mã, vé] · modDuaTraLoi [id, mã, vé, stt, trả lời]
    - Học sinh ảo (chỉ phòng thử): modDuaAoVao [id, khoá GV, số thứ tự] */
 
-export const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao|Ruong)|modThanh(Mo|Diem)|gvThanh(Thu|Bang)|modDuongDiem|gvDuongBang|gvDuongBoQua|modDuongBang)$/;
+export const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao|Ruong)|modThanh(Mo|Diem)|gvThanh(Thu|Bang)|modDuongDiem|gvDuongBang|gvDuongBoQua|gvDuongKho|gvDuongChoLai|modDuongBang)$/;
 const DUA_PHAT = 3000, DUA_TOI_THIEU = 700, DUA_COT = 'id,lop,gv,khoa_gv,trang_thai,chuong,phut,vach,het,con_lai,thu,cong,luu,tao_luc,muon,hien_da,ds,moi_ra,kieu';
 /* rương vàng: [loại, giá trị, tỉ trọng] */
 const RUONG = [['them', 10, 22], ['them', 20, 22], ['them', 30, 16], ['them', 50, 8], ['nhan2', 0, 5], ['mat', 25, 9], ['lay', 25, 10], ['doi', 0, 4], ['trong', 0, 4]];
@@ -133,7 +133,7 @@ export function taoDua({ kho, may }) {
     if (!h) throw new Error(MOI_RA);
     if (tt(p) !== 'chay' || h.xong != null || h.ruong >= 0 || h.so !== Number(stt)) return choHs(p, h);
     /* "Khó quá, bỏ qua" (game một người): bấm lúc nào cũng được, không tính đúng, chỉ chờ 1 giây */
-    const bo = tl === '_BOQUA' && p.kieu === 'thanh';
+    const bo = tl === '_BOQUA' && p.kieu === 'thanh' && String(ma).indexOf('GV') === 0;
     if (nay < Number(h.khoa_den) || (!bo && !h.ao && h.moc && nay - Number(h.moc) < DUA_TOI_THIEU)) return Object.assign(await choHs(p, h), { nhanh: true });
     const ds = await cauCua(id), c = ds[viTri(p, id, ma, ds.length, h.so)];
     tl = String(tl == null ? '' : tl).slice(0, 100);
@@ -193,7 +193,12 @@ export function taoDua({ kho, may }) {
   /* Thủ thành: phòng riêng một người (lop = '~' + mã) để chấm câu bằng đường nhanh như Đua xe; không lưu điểm */
   /* mã cố định cho mỗi giáo viên + lớp, để ván chơi thử cũng nhớ câu đã gặp */
   const bam = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h.toString(36); };
+  /* câu giáo viên bấm "Khó quá" khi chơi thử: cất chung trong tc_tra_loi (lớp đặc biệt '!kho'), game một người không ra nữa */
+  const khoaKho = 'tc_tra_loi?lop=' + eq('!kho');
+  const cauKho = async () => new Set((await doc(khoaKho + '&select=ma_cau')).map(r => String(r.ma_cau)));
   async function moThanh(de, ma, ten, lopHs) {
+    const an = await cauKho();
+    if (an.size) { const con = de.cau.filter(c => !an.has(String(c.MaCau))); if (con.length >= 5) de = Object.assign({}, de, { cau: con }); }
     /* game một người: bỏ câu trả lời ngắn (gõ đáp số) vì các em hay bấm bừa; chỉ giữ lại nếu phần còn lại quá ít */
     const chon = de.cau.filter(c => c.Loai !== 'TLN');
     if (chon.length >= 5) de = Object.assign({}, de, { cau: chon });
@@ -376,14 +381,32 @@ export function taoDua({ kho, may }) {
     if (fn === 'modDuongDiem') return ghiDuong(a, b, c, d, e);
     if (fn === 'modDuongBang') { const h = await hsTuToken(a); return { bang: await bangThanh('duong:' + h.lops[0]), ten: h.ten, lop: h.lops[0] }; }
     if (fn === 'gvDuongBang') return bangThanh('duong:' + (await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);
-    if (fn === 'gvDuongBoQua') {   /* tỷ lệ "Khó quá, bỏ qua" và các câu bị bỏ nhiều nhất của lớp */
+    if (fn === 'gvDuongBoQua') {   /* tỷ lệ trả lời sai, 10 câu sai nhiều nhất của lớp, các câu cô đã bỏ khỏi game */
       const de = (await may.chay(G => G.duaDe_(a, b, '', 5000))).kq, dong = [];
       for (let tu = 0; tu < 20000; tu += 1000) { const r = await doc('tc_tra_loi?select=ma_cau,kq&lop=' + eq(de.lop) + '&order=id.desc&limit=1000&offset=' + tu); dong.push(...r); if (r.length < 1000) break; }
-      const cau = new Map(de.cau.map(x => [x.MaCau, x.De])), dem = new Map();
-      for (const r of dong) { const x = dem.get(r.ma_cau) || { bo: 0, tong: 0 }; x.tong++; if (r.kq === 'boqua') x.bo++; dem.set(r.ma_cau, x); }
-      const ds = [...dem].filter(([m, x]) => x.bo && cau.has(m)).sort((m, n) => n[1].bo - m[1].bo || n[1].bo / n[1].tong - m[1].bo / m[1].tong).slice(0, 10)
-        .map(([m, x]) => ({ de: String(cau.get(m)).slice(0, 300), bo: x.bo, tong: x.tong }));
-      return { tong: dong.length, boQua: dong.filter(r => r.kq === 'boqua').length, sai: dong.filter(r => r.kq === 'sai').length, ds };
+      /* duaDe_ chỉ bốc câu trắc nghiệm nhanh; lấy đề của mọi câu đã ghi từ cả ngân hàng */
+      const cau = new Map((await may.chay(G => G.nganHang_().map(x => [String(x.MaCau), String(x.De)]))).kq), dem = new Map();
+      for (const r of dong) { if (r.kq === 'boqua') continue; const x = dem.get(r.ma_cau) || { sai: 0, tong: 0 }; x.tong++; if (r.kq === 'sai') x.sai++; dem.set(r.ma_cau, x); }
+      const chu = m => String(cau.get(m) || m).slice(0, 300);
+      const ds = [...dem].filter(([m, x]) => x.sai && cau.has(m)).sort((m, n) => n[1].sai - m[1].sai || n[1].sai / n[1].tong - m[1].sai / m[1].tong).slice(0, 10)
+        .map(([m, x]) => ({ de: chu(m), sai: x.sai, tong: x.tong }));
+      const tong = [...dem.values()].reduce((t, x) => t + x.tong, 0), sai = [...dem.values()].reduce((t, x) => t + x.sai, 0);
+      return { tong, sai, ds, kho: [...await cauKho()].map(m => ({ ma: m, de: chu(m) })) };
+    }
+    if (fn === 'gvDuongKho') {   /* [token, phòng, mã, vé, stt]: chỉ trong ván chơi thử của giáo viên */
+      await may.chay(G => G.gvAuth_(a));
+      if (String(c).indexOf('GV') !== 0) throw new Error('Chỉ dùng được khi giáo viên chơi thử.');
+      await veHs(b, c, d);
+      const p = await canPhong(b, true), h = await motHs(b, c);
+      if (p.kieu !== 'thanh' || !h || h.so !== Number(e)) return choHs(p, h);
+      const ds = await cauCua(b), x = ds[viTri(p, b, c, ds.length, h.so)];
+      if (!(await cauKho()).has(String(x.MaCau))) await them('tc_tra_loi', [{ lop: '!kho', ma: c, ma_cau: String(x.MaCau), kq: 'kho', ms: 0 }]);
+      return traLoi(b, c, d, e, '_BOQUA');
+    }
+    if (fn === 'gvDuongChoLai') {   /* [token, mã câu] */
+      await may.chay(G => G.gvAuth_(a));
+      await kho.bang(khoaKho + '&ma_cau=' + eq(String(b)), { method: 'DELETE' });
+      return true;
     }
     if (fn === 'gvThanhThu') {
       const de = (await may.chay(G => G.duaDe_(a, b, '', 5000))).kq;
