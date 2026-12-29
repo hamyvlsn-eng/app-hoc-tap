@@ -73,12 +73,21 @@ let dc = await v('modDuongDiem', [q3.phong.id, q3.ma, q3.ve, 500, 9]);
 that(dc.bang && dc.bang.length === 1 && dc.bang[0].xp === 0, 'đường cung thủ: chưa đủ câu đúng thì 0 XP ' + JSON.stringify(dc.bang));
 that((await v('gvDuongBang', [tk, lop])).length === 1 && (await v('gvThanhBang', [tk, lop])).length === 1, 'hai bảng xếp hạng tách nhau');
 that(!(await goi('gvThanhThu', ['GV:gia.abc', lop])).ok && !(await goi('modThanhMo', ['bậy'])).ok, 'chặn vé giả');
-/* Khó quá, bỏ qua: không bị tính sai, sang câu khác, giáo viên thấy tỷ lệ */
+/* Khó quá (giáo viên chơi thử): câu bị bỏ khỏi game; học sinh không bỏ qua được */
 const bq = await v('modThanhMo', [hsTk]);
 const bq2 = await v('modDuaTraLoi', [bq.phong.id, bq.ma, bq.ve, bq.cau.stt, '_BOQUA']);
-that(bq2.ketQua.boQua && !bq2.ketQua.dung && !bq2.ketQua.dapAn && bq2.cau.stt === 1 && bq2.cau.cho <= 1000, 'bỏ qua thì sang câu, chờ 1 giây');
+that(!bq2.ketQua || !bq2.ketQua.boQua, 'học sinh không bỏ qua được');
+const gk = await v('gvThanhThu', [tk, lop]);
+that(!(await goi('gvDuongKho', ['bậy', gk.phong.id, gk.ma, gk.ve, gk.cau.stt])).ok, 'người lạ không bỏ câu được');
+const gk2 = await v('gvDuongKho', [tk, gk.phong.id, gk.ma, gk.ve, gk.cau.stt]);
+that(gk2.cau && gk2.cau.stt === 1, 'bỏ câu thì sang câu khác');
 const tl = await v('gvDuongBoQua', [tk, lop]);
-that(tl.boQua === 1 && tl.tong >= 2 && tl.ds.length === 1 && tl.ds[0].bo === 1, 'tỷ lệ bỏ qua ' + JSON.stringify(tl));
+that(tl.kho.length === 1 && tl.kho[0].de !== tl.kho[0].ma && tl.tong >= 2 && tl.ds.every(x => x.sai >= 1), 'thống kê sai + câu đã bỏ ' + JSON.stringify(tl));
+const gk3 = await v('gvThanhThu', [tk, lop]);
+const conDe = (await M.db.query("select cau from dua_phong where id=$1", [gk3.phong.id])).rows[0].cau;
+that(!conDe.some(x => String(x.MaCau) === tl.kho[0].ma), 'ván mới không ra câu đã bỏ');
+await v('gvDuongChoLai', [tk, tl.kho[0].ma]);
+that((await v('gvDuongBoQua', [tk, lop])).kho.length === 0, 'cho lại thì hết trong danh sách');
 const xh = await v('modDuongBang', [hsTk]);
 that(Array.isArray(xh.bang) && xh.bang.length === 1 && xh.ten && xh.lop === lop, 'học sinh xem xếp hạng trò chơi ' + JSON.stringify(xh));
 console.log(ok + ' đúng, ' + fail + ' sai');
