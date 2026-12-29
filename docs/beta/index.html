@@ -13290,7 +13290,11 @@ function dxGvTao_() {
     var chon = function (id, ds, macDinh, don) { return '<select class="gv-sel" id="' + id + '">' + ds.map(function (x) { return '<option value="' + x + '"' + (x === macDinh ? ' selected' : '') + '>' + x + don + '</option>'; }).join('') + '</select>'; };
     var tich = function (id, bat, chu) { return '<label class="ngang"><input type="checkbox" id="' + id + '"' + (bat === false ? '' : ' checked') + '> ' + chu + '</label>'; };
     o.innerHTML = '<div class="card dx-form"><label>Câu hỏi lấy từ<select class="gv-sel" id="dxCh"><option value="">Các chương lớp đã học (' + r.daHoc + ' câu)</option>' +
-      r.ds.map(function (c) { return '<option value="' + esc(c.ten) + '"' + (cd.chuong === c.ten ? ' selected' : '') + '>' + esc(c.mon + ' · ' + c.ten) + ' (' + c.so + ' câu)</option>'; }).join('') + '</select></label>' +
+      r.ds.map(function (c) {
+        var muc = function (gt, chu, so) { return '<option value="' + esc(gt) + '"' + (cd.chuong === gt ? ' selected' : '') + (so < 5 ? ' disabled' : '') + '>' + esc(chu) + ' (' + so + ' câu' + (so < 5 ? ', cần 5' : '') + ')</option>'; };
+        return '<optgroup label="' + esc(c.mon + ' · ' + c.ten) + '">' + muc(c.ten, 'Cả chương: ' + c.ten, c.so) +
+          (c.bai || []).map(function (b) { return muc(c.ten + '¦' + b.ten, b.ten, b.so); }).join('') + '</optgroup>';
+      }).join('') + '</select></label>' +
       '<label>Thời gian' + chon('dxPhut', [3, 5, 7, 10], cd.phut || 5, ' phút') + '</label>' +
       tich('dxCong', cd.cong, 'Cộng điểm lớp cho top 3 (+3 / +2 / +1)') +
       tich('dxMuon', cd.muon, 'Cho bạn đến muộn vào khi ván đã chạy') +

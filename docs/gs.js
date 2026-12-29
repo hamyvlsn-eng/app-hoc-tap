@@ -7233,37 +7233,58 @@ function duaKhoCuaLop_(lop, bank) {
   });
 }
 
+/** Tên bài theo SGK: khớp đúng chữ trước, rồi mới khớp theo số bài (kho còn tên bài kiểu cũ). */
+function duaTenBai_(khoi, ten) {
+  ten = String(ten || '').trim();
+  if (!ten) return '';
+  var ds = [];
+  ((typeof CT_KHTN !== 'undefined' && CT_KHTN[khoi]) || []).forEach(function (x) { ds = ds.concat(x[2] || []); });
+  var chu = function (t) { return boDau_(t).replace(/^\s*bai\s*\d+\s*[.:]?/, '').replace(/[^a-z0-9]+/g, ' ').trim(); };
+  var k = chu(ten), x = ds.filter(function (y) { return chu(y) === k; })[0] || ds.filter(function (y) { return cmKhopBai_(y, ten); })[0];
+  return x || ten;
+}
+
 function duaChuong_(token, lop) {
   var a = gvAuth_(token);
   lop = ddLopCuaGv_(a, lop);
-  var dem = {}, ds = [];
+  var khoi = cmKhoiLop_(lop), dem = {}, ds = [];
   duaKhoCuaLop_(lop, nganHang_()).forEach(function (c) {
     if (!c.Chuong) return;
     var k = monCau_(c) + '|' + c.Chuong;
-    if (!dem[k]) { dem[k] = { mon: monCau_(c), ten: String(c.Chuong), so: 0 }; ds.push(dem[k]); }
+    if (!dem[k]) { dem[k] = { mon: monCau_(c), ten: String(c.Chuong), so: 0, demBai: {} }; ds.push(dem[k]); }
     dem[k].so++;
+    var b = duaTenBai_(khoi, c.Bai);
+    if (b) dem[k].demBai[b] = (dem[k].demBai[b] || 0) + 1;
+  });
+  /* chương chưa đủ 5 câu thì không chơi được → không hiện */
+  ds = ds.filter(function (x) { return x.so >= 5; });
+  ds.forEach(function (x) {
+    x.bai = Object.keys(x.demBai).map(function (b) { return { ten: b, so: x.demBai[b] }; })
+      .sort(function (p, q) { return p.ten.localeCompare(q.ten, 'vi', { numeric: true }); });
+    delete x.demBai;
   });
   ds.sort(function (x, y) { return x.mon.localeCompare(y.mon, 'vi') || x.ten.localeCompare(y.ten, 'vi'); });
   var daHoc = duaKhoCuaLop_(lop, nganHangHs_({ lop: lop, lops: [lop] })).length;
   return { lop: lop, daHoc: daHoc, ds: ds };
 }
 
-/** Chọn câu cho 1 ván. chuong '' = các chương lớp đã học; ngược lại đúng chương thầy cô chọn. */
+/** Chọn câu cho 1 ván. chuong '' = các chương lớp đã học; 'chương' = cả chương; 'chương¦bài' = đúng 1 bài. */
 function duaDe_(token, lop, chuong, soCau) {
   var a = gvAuth_(token);
   lop = ddLopCuaGv_(a, lop);
   chuong = String(chuong || '');
-  var bank = chuong
-    ? duaKhoCuaLop_(lop, nganHang_()).filter(function (c) { return String(c.Chuong) === chuong; })
+  var p = chuong.split('¦'), ch = p[0], bai = p[1] || '', khoi = cmKhoiLop_(lop);
+  var bank = ch
+    ? duaKhoCuaLop_(lop, nganHang_()).filter(function (c) { return String(c.Chuong) === ch && (!bai || duaTenBai_(khoi, c.Bai) === bai); })
     : duaKhoCuaLop_(lop, nganHangHs_({ lop: lop, lops: [lop] }));
-  if (bank.length < 5) throw new Error('Phần này mới có ' + bank.length + ' câu trả lời nhanh (cần ít nhất 5). Chọn chương khác nhé.');
+  if (bank.length < 5) throw new Error('Phần này mới có ' + bank.length + ' câu trả lời nhanh (cần ít nhất 5). Chọn phần khác nhé.');
   var cau = chonCau_(bank, '', soCau || 40, Math.random).map(function (c) {
     return { MaCau: String(c.MaCau), Loai: c.Loai, De: c.De, LuaChon: c.LuaChon || '', DapAn: String(c.DapAn), Anh: c.Anh || '' };
   });
   var hsLop = ddHsLop_(lop), ten = {};
   try { ten = ddTenHienThi_(hsLop, ddTenGoi_()); } catch (e) { }
   var ds = hsLop.map(function (h) { return { ma: h.ma, ten: ten[h.ma] || ddSoDuoi_(h.hoTen) }; });
-  return { gv: a.ten, lop: lop, nhan: chuong || 'Các chương đã học', cau: cau, ds: ds };
+  return { gv: a.ten, lop: lop, nhan: bai || ch || 'Các chương đã học', cau: cau, ds: ds };
 }
 
 /** Thủ thành một người chơi: câu trả lời nhanh trong các chương em đã học. */
