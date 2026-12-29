@@ -73,17 +73,3 @@ html:not([data-theme=light]) .tq-ly span{background:rgba(251,191,36,.14);color:#
 .tq-mon{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .tq-nhac{margin-top:10px}
 
-
-.tq-app{margin:14px 0 4px}
-.tq-app .tc-the{position:relative}
-.tq-app .tc-the span{color:#fff;font-size:32px;background:linear-gradient(160deg,#8e9aaf,#5b6478)}
-.tq-app .tc-the span svg{width:34px;height:34px}
-.tq-app .tc-the:nth-child(1) span{background:linear-gradient(160deg,#2dd4bf,#0f766e)}
-.tq-app .tc-the:nth-child(2) span{background:linear-gradient(160deg,#6ee787,#1fa84f)}
-.tq-app .tc-the:nth-child(3) span{background:linear-gradient(160deg,#ffb340,#ff7a00)}
-.tq-app .tc-the:nth-child(4) span{background:linear-gradient(160deg,#5ac8fa,#007aff)}
-.tq-app .tc-the:nth-child(5) span{background:linear-gradient(160deg,#ffd60a,#f59e0b)}
-.tq-app .tc-the:nth-child(6) span{background:linear-gradient(160deg,#ff7eb3,#e0356f)}
-.tq-app .tc-the:nth-child(7) span{background:linear-gradient(160deg,#bf8cff,#7d3cf0)}
-.tq-app .tc-the:nth-child(8) span{background:linear-gradient(160deg,#ff8a80,#e53935)}
-.tq-app em{position:absolute;top:-6px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#ff3b30;color:#fff;font-style:normal;font-size:12.5px;font-weight:800;line-height:22px;text-align:center}
