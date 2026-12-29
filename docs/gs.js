@@ -60,6 +60,7 @@ var CAUHINH_MAC_DINH = [
   ['DO_KHO_TU_DONG_TOI_THIEU', 10, 'Độ khó tự động: câu có ít nhất bấy nhiêu lượt học sinh làm thì app tự đặt độ khó theo tỉ lệ làm đúng (0 = tắt)'],
   ['ZOOM_NOI_NHIEU_HE_SO', 2, 'Chat: em có số tin nhắn KHÔNG phải trả lời (nói chuyện + spam) (không tính thả cảm xúc) gấp bao nhiêu lần trung bình lớp thì gắn "không tập trung trong giờ" (0 = tắt)'],
   ['ZOOM_NOI_NHIEU_TOI_THIEU', 5, 'Chat: phải có ít nhất bấy nhiêu tin không phải trả lời mới bị gắn "không tập trung trong giờ"'],
+  ['GV_XEM_MOI_DE', 'Hà My', 'Giáo viên được XEM mọi đề đã giao và kết quả, kể cả lớp mình không dạy (nhiều người cách nhau dấu phẩy; không cho thu hồi)'],
   ['TD_EXP_THANG', 25, 'Thách đấu: EXP cho người thắng (hoà: mỗi bạn một nửa)'],
   ['TD_EXP_BAN_MOI', 10, 'Thách đấu: trận đầu tiên giữa 2 bạn, cả 2 được thêm bấy nhiêu EXP'],
   ['TD_EXP_TUCHOI', 10, 'Thách đấu: EXP mặc định cho người thách khi bạn từ chối / không trả lời'],
@@ -5670,9 +5671,18 @@ function gvGiaoDe(token, maBoDe, dsLop, han, soLan, tron, phut, roiToiDa) {
 }
 
 /** Các lần giao cho lớp của thầy cô, kèm tiến độ. */
+/** Xem (không sửa) mọi đề đã giao: tài khoản phụ trách tất cả lớp, hoặc có tên trong cấu hình GV_XEM_MOI_DE. */
+function kdXemMoiDe_(a) {
+  if (deQuyenTatCa_(a)) return true;
+  var v = docCauHinh_().GV_XEM_MOI_DE;
+  if (v === undefined || v === null) v = 'Hà My';
+  return String(v).split(',').some(function (t) { return t.trim() === a.ten; });
+}
+
 function gvGiaoDeDs(token) {
   var a = gvAuth_(token), hn = homNay_();
-  var ds = kdDocGiao_().filter(function (g) { return g.bat && g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); }); });
+  var xemMoi = kdXemMoiDe_(a);
+  var ds = kdDocGiao_().filter(function (g) { return g.bat && (xemMoi || g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })); });
   var hs = hsConHoc_(), luot = docBang_(TAB.LUOT);
   return { lop: a.lop, ds: ds.map(function (g) {
     var em = hs.filter(function (h) { return kdHsTrongGiao_(h, g); }), daLam = 0, tong = 0, n = 0;
@@ -5691,7 +5701,7 @@ function gvGiaoDeKq(token, maGiao) {
   var a = gvAuth_(token), hn = homNay_();
   var g = kdDocGiao_().filter(function (x) { return x.ma === maGiao; })[0];
   if (!g) throw new Error('Không thấy lần giao ' + maGiao + '.');
-  if (!g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
+  if (!kdXemMoiDe_(a) && !g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
   var luot = docBang_(TAB.LUOT);
   var em = hsConHoc_().filter(function (h) { return kdHsTrongGiao_(h, g); }).map(function (h) {
     var l = kdLuotCuaGiao_(luot.filter(function (r) { return String(r[1]) === h.ma; }).map(function (r) {

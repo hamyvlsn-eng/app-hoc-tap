@@ -5887,7 +5887,7 @@ function mdVeBoDe(el) {
       $('kdGDs').innerHTML = r.ds.length ? r.ds.map(function (g) {
         var pt = g.soEm ? Math.round(g.daLam / g.soEm * 100) : 0;
         return '<div class="de-gd"><span class="tag">' + esc(g.ma) + '</span><div class="sp"><div class="de-gdt"><b>' + esc(g.ten) + '</b></div><div class="muted small">' +
-          esc([g.lop.join(', '), g.han ? (g.hetHan ? 'đã hết hạn ' : 'hạn ') + mdNgayVN(g.han) : 'không hạn', g.soLan ? g.soLan + ' lần làm' : 'làm không giới hạn', g.phut ? '⏱ ' + g.phut + ' phút' : '', g.roiToiDa ? '🚪 tự nộp khi rời quá ' + g.roiToiDa + ' lần' : ''].filter(String).join(' · ')) + '</div>' +
+          esc([g.giaoVien, g.lop.join(', '), g.han ? (g.hetHan ? 'đã hết hạn ' : 'hạn ') + mdNgayVN(g.han) : 'không hạn', g.soLan ? g.soLan + ' lần làm' : 'làm không giới hạn', g.phut ? '⏱ ' + g.phut + ' phút' : '', g.roiToiDa ? '🚪 tự nộp khi rời quá ' + g.roiToiDa + ' lần' : ''].filter(String).join(' · ')) + '</div>' +
           '<div class="de-gdtd"><i style="width:' + pt + '%"></i></div><div class="small"><b>' + g.daLam + '/' + g.soEm + '</b> em đã làm' + (g.tb != null ? ' · điểm TB <b>' + g.tb + '</b>/10' : '') + '</div></div>' +
           '<button type="button" class="btn ghost de-nho" data-gkq="' + esc(g.ma) + '">Kết quả</button></div>';
       }).join('') : 'Chưa giao đề nào. Mở 1 bộ đề bên dưới rồi bấm "📤 Giao cho lớp".';
