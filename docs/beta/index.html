@@ -13676,7 +13676,7 @@ var QUA = (function () {
   return { veToi: veToi, veGv: veGv, cuaEm: cuaEm, quen: function () { D = null; }, _: { trangThai: function () { return D; } } };
 })();
 
-/* ---------- Thẻ giữ chuỗi trên bản đồ nhiệt (chuỗi 7, 14, 21… ngày được 1 thẻ; hết thẻ tuần thì tự dùng vé) ---------- */
+/* ---------- Thẻ giữ chuỗi trên bản đồ nhiệt (chuỗi 10, 20, 30… ngày được 1 thẻ; hết thẻ tuần thì tự dùng vé) ---------- */
 /* hôm qua được thẻ giữ chuỗi mà hôm nay chưa luyện: thanh nhắc ngay trên thẻ chuỗi */
 function quaBaoGiu_(the, m) {
   var cu = document.querySelector('#slot-toi-giua .qua-baogiu'); if (cu) cu.remove();
@@ -13693,13 +13693,13 @@ function quaChuoi_() {
   if (!the || !v || the.querySelector('.qua-chhang')) return;
   (v.moc || []).forEach(function (ng) {
     var o = the.querySelector('[data-ng="' + ng + '"]');
-    if (o) { o.classList.add('qua-chmoc'); if (!o.textContent) o.textContent = '🎟️'; o.setAttribute('aria-label', o.getAttribute('aria-label') + ': chuỗi chạm mốc 7 ngày'); }
+    if (o) { o.classList.add('qua-chmoc'); if (!o.textContent) o.textContent = '🎟️'; o.setAttribute('aria-label', o.getAttribute('aria-label') + ': chuỗi chạm mốc 10 ngày'); }
   });
-  var leg = the.querySelector('.ch-leg'); if (leg) leg.insertAdjacentHTML('beforeend', '<span class="ch-nhe"> · 🎟️ mốc 7 ngày</span>');
+  var leg = the.querySelector('.ch-leg'); if (leg) leg.insertAdjacentHTML('beforeend', '<span class="ch-nhe"> · 🎟️ mốc 10 ngày</span>');
   var h = document.createElement('div'); h.className = 'qua-chhang';
   h.innerHTML = (v.con > 0 ? '<div class="qua-chve">🎟️ Em có <b>' + v.con + '</b> thẻ giữ chuỗi · hết thẻ tuần, thẻ tự giữ chuỗi cho em</div>' : '') + (v.choNhan && v.choNhan.length
     ? '<button type="button" class="qua-chnhan">🎟️ Nhận thẻ giữ chuỗi' + (v.choNhan.length > 1 ? ' (' + v.choNhan.length + ')' : '') + '<i class="qua-cham"></i></button>'
-    : v.con > 0 ? '' : '<div class="muted small">Chuỗi đạt 7, 14, 21… ngày được 1 thẻ giữ chuỗi. Hết thẻ tuần, thẻ tự giữ chuỗi cho em.</div>');
+    : v.con > 0 ? '' : '<div class="muted small">Chuỗi đạt 10, 20, 30… ngày được 1 thẻ giữ chuỗi. Hết thẻ tuần, thẻ tự giữ chuỗi cho em.</div>');
   (leg || the.lastChild).insertAdjacentElement('afterend', h);
   var b = h.querySelector('.qua-chnhan'); if (!b) return;
   b.onclick = function () {
