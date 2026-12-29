@@ -52,3 +52,9 @@
 #dcMan #dcNhanh{font-weight:800;min-width:50px}
 #dcMan #dcNhanh.bat{background:#ffd43b;color:#3b2500}
 #dcMan .dc-dau b{font-size:15px}
+
+/* 4 loại mèo ở thanh bên */
+#dcMan .dc-kho{gap:4px}
+#dcMan .dc-kho button{padding:2px}
+#dcMan .dc-kho img{height:36px}
+#dcMan .dc-kho b{font-size:11px;white-space:nowrap}
