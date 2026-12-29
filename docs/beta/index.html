@@ -5812,7 +5812,7 @@ function mdTheCau(c, chon) {
   return '<label class="kd-cau' + (chon ? ' on' : '') + (c.bat ? '' : ' tat') + '"><input type="checkbox" data-ma="' + esc(c.maCau) + '"' + (chon ? ' checked' : '') + '>' +
     '<div class="sp"><div class="kd-meta"><span class="tag">' + esc(KD_LOAI[c.loai] || c.loai) + '</span> <b>' + esc(c.maCau) + '</b> · ' +
     esc([c.lop ? 'Lớp ' + c.lop : '', c.mon, c.bai || c.chuong, c.doKho ? 'Độ khó ' + c.doKho : ''].filter(String).join(' · ')) +
-    (c.lam ? ' <span class="kd-tile" title="Tỉ lệ học sinh làm đúng">📊 ' + c.tiLe + '% đúng · ' + c.lam + ' lượt</span>' : '') +
+    (c.lam ? ' <span class="kd-tile" title="Tỉ lệ làm đúng ở lần đầu mỗi em gặp câu">📊 ' + c.tiLe + '% đúng · ' + c.lam + ' em</span>' : '') +
     '<span class="kd-cnut"><button type="button" class="kd-suanut" data-suacau="' + esc(c.maCau) + '">✏️ Sửa</button>' + mdNutBo(c) + mdNutPL(c) + '</span></div>' +
     '<div class="qde">' + deHtml(c.de) + '</div>' +
     (c.anh ? '<div class="md-anhxem">' + String(c.anh).split(';').filter(String).map(function (u) { return '<span class="md-anh1"><img src="' + esc(u) + '" alt="" loading="lazy"></span>'; }).join('') + '</div>' : '') + lc +
@@ -5949,13 +5949,13 @@ function mdVeBoDe(el) {
   /* độ khó tự động */
   el.insertAdjacentHTML('beforeend', '<div class="card"><h3 style="margin:0 0 6px">🎯 Độ khó tự động</h3><div class="muted small">App tự đặt độ khó cho câu theo tỉ lệ học sinh làm đúng: ' +
     '<b>trên 80%</b> → 1 Dễ · <b>60–80%</b> → 2 Vừa · <b>40–60%</b> → 3 Khá · <b>20–40%</b> → 4 Khó · <b>dưới 20%</b> → 5 Rất khó. ' +
-    'Chỉ áp dụng cho câu đã có đủ số lượt làm; tự cập nhật mỗi giờ khi đồng bộ.</div><div id="kdDK" class="small" style="margin-top:8px">Đang tải…</div>' +
+    'Chỉ tính lần đầu mỗi em gặp câu (làm lại không tính), câu đủ số em làm mới áp dụng; tự cập nhật mỗi giờ khi đồng bộ.</div><div id="kdDK" class="small" style="margin-top:8px">Đang tải…</div>' +
     '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdDKNut">↻ Cập nhật ngay</button></div></div>');
   var veDK = function (r) {
     var ten = { 1: 'Dễ', 2: 'Vừa', 3: 'Khá', 4: 'Khó', 5: 'Rất khó' };
     $('kdDK').innerHTML = r.tat ? 'Đang tắt (cấu hình DO_KHO_TU_DONG_TOI_THIEU = 0).' :
-      '<b>' + r.du + '</b> câu đủ từ ' + r.toiThieu + ' lượt làm: ' + [1, 2, 3, 4, 5].map(function (k) { return ten[k] + ' ' + r.dem[k]; }).join(' · ') +
-      (r.chua ? '<div class="muted">' + r.chua + ' câu khác chưa đủ lượt, giữ độ khó thầy cô đặt.</div>' : '') +
+      '<b>' + r.du + '</b> câu đủ từ ' + r.toiThieu + ' em làm: ' + [1, 2, 3, 4, 5].map(function (k) { return ten[k] + ' ' + r.dem[k]; }).join(' · ') +
+      (r.chua ? '<div class="muted">' + r.chua + ' câu khác chưa đủ số em làm, giữ độ khó thầy cô đặt.</div>' : '') +
       (r.kq ? '<div>✅ Vừa đổi độ khó ' + r.kq.doi + ' câu.</div>' : '');
   };
   call('gvDoKhoTuDong', [mdToken(), false]).then(veDK).catch(function (e) { $('kdDK').textContent = '⚠️ ' + mdLoi(e); });
