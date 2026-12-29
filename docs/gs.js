@@ -1878,7 +1878,7 @@ function chuoiLech_(ngay, n) {
   return t.toISOString().slice(0, 10);
 }
 
-/** Thuần: hd = {ngày: 1} những ngày có luyện; dongBang = [ngày đã đóng băng]; thuong = số vé giữ chuỗi (thưởng chuỗi 10 ngày) còn dùng được.
+/** Thuần: hd = {ngày: 1} những ngày có luyện; dongBang = [ngày đã đóng băng]; thuong = số vé giữ chuỗi (thưởng chuỗi 7 ngày) còn dùng được.
  *  Hết thẻ tuần thì dùng vé thưởng. Trả {chuoi, cuu:[ngày cần dùng thẻ], theConTuan, theThuong}. */
 function chuoiTinh_(hd, dongBang, homNay, soThe, thuong) {
   soThe = soThe == null ? CHUOI_THE_TUAN : soThe;
@@ -1900,11 +1900,11 @@ function chuoiTinh_(hd, dongBang, homNay, soThe, thuong) {
   return { chuoi: chuoi, cuu: cuu.reverse(), theConTuan: Math.max(0, soThe - (dung[dauTuan_(homNay)] || 0)), theThuong: thuongCon };
 }
 
-/* ---------- Vé giữ chuỗi: chuỗi đạt 10, 20, 30… ngày được 1 vé (bấm nhận ở bản đồ nhiệt). Tab VeChuoi (MaHS, Moc, NhanLuc). ---------- */
-var CHUOI_VE_TAB = 'VeChuoi', CHUOI_VE_HEAD = ['MaHS', 'Moc', 'NhanLuc'], CHUOI_VE_MOI = 10;
+/* ---------- Vé giữ chuỗi: chuỗi đạt 7, 14, 21… ngày được 1 thẻ (bấm nhận ở bản đồ nhiệt). Tab VeChuoi (MaHS, Moc, NhanLuc). ---------- */
+var CHUOI_VE_TAB = 'VeChuoi', CHUOI_VE_HEAD = ['MaHS', 'Moc', 'NhanLuc'], CHUOI_VE_MOI = 7;
 if (typeof HEADERS !== 'undefined') HEADERS[CHUOI_VE_TAB] = CHUOI_VE_HEAD;
 
-/** Thuần: các ngày chuỗi chạm 10, 20, 30… (tính như chuỗi: ngày đóng băng giữ chuỗi nhưng không cộng ngày). */
+/** Thuần: các ngày chuỗi chạm 7, 14, 21… (tính như chuỗi: ngày đóng băng giữ chuỗi nhưng không cộng ngày). */
 function chuoiMoc10_(hd, dongBang, homNay) {
   var db = {}, ds = Object.keys(hd).concat(dongBang).filter(function (d) { return d && d <= homNay; }).sort(), out = [];
   dongBang.forEach(function (d) { db[d] = 1; });
@@ -1980,7 +1980,7 @@ function chuoiTaoTab_() {
   return sh;
 }
 
-/** Học sinh bấm nhận vé giữ chuỗi (mọi mốc 10 ngày chưa nhận). Gọi lặp không ghi trùng. */
+/** Học sinh bấm nhận vé giữ chuỗi (mọi mốc 7 ngày chưa nhận). Gọi lặp không ghi trùng. */
 function modChuoiNhanVe(token) {
   var hs = auth_(token), lock = LockService.getScriptLock();
   lock.waitLock(20000);

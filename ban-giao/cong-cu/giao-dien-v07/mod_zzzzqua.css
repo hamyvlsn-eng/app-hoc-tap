@@ -75,3 +75,5 @@
 .qua-chhang{margin-top:10px}
 .qua-chnhan{position:relative;width:100%;min-height:44px;border:2px dashed #B45309;border-radius:12px;background:#FFFBEB;color:#78350F;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
 .qua-chnhan .qua-cham{top:-6px;right:-4px}
+
+.qua-baogiu{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:#e6f4ff;border:1.5px solid #7cc0f5;color:#0b4a78;font-weight:600;line-height:1.45}
