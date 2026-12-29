@@ -1163,11 +1163,12 @@ function chiaDeuMon_(ds, n, rnd) {
 }
 
 /* Ưu tiên câu ít người làm / em chưa làm: CAU_UU_TIEN_ = { maCau: trọng số } (đặt bởi datUuTienCau_ trước khi chọn đề).
-   Không đặt thì giữ ngẫu nhiên như cũ. Xáo có trọng số: khoá = rnd^(1/w), lớn trước. */
+   Không đặt thì giữ ngẫu nhiên như cũ. Cô chốt 29/12: câu em CHƯA làm (w > 1) luôn đứng trước câu em làm rồi (w = 1);
+   trong mỗi nhóm xáo có trọng số: khoá = rnd^(1/w), lớn trước. */
 var CAU_UU_TIEN_ = null;
 function uuTienCau_(ds, rnd) {
   if (!CAU_UU_TIEN_) return ds;
-  return ds.map(function (c) { var w = CAU_UU_TIEN_[String(c.MaCau)] || 1; return { c: c, k: Math.pow(Math.max(1e-9, rnd()), 1 / w) }; })
+  return ds.map(function (c) { var w = CAU_UU_TIEN_[String(c.MaCau)] || 1; return { c: c, k: (w > 1 ? 1 : 0) + Math.pow(Math.max(1e-9, rnd()), 1 / w) }; })
     .sort(function (a, b) { return b.k - a.k; }).map(function (x) { return x.c; });
 }
 /** Trọng số: em chưa làm & chưa ai làm = 6; em chưa làm & cả trung tâm < 10 lượt = 4; em chưa làm = 2; em làm rồi = 1. */
