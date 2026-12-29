@@ -2535,24 +2535,22 @@ function gvDeSuaKho(token, dsMa, doKho, chuong) {
 
 /** gvDeSuaBai(token, dsMa, bai) → { so, boQua }: gắn tên bài cho câu đã có (bai rỗng = bỏ gắn). */
 function gvDeSuaBai(token, dsMa, bai) {
-  var gv = gvAuth_(token), tatCa = deQuyenTatCa_(gv);
+  gvAuth_(token); /* gắn bài: giáo viên nào cũng gắn được mọi câu */
   bai = deChuanChu_(bai || '').slice(0, 150);
   dsMa = (dsMa instanceof Array ? dsMa : [dsMa]).map(String).filter(String).slice(0, 500);
   if (!dsMa.length) throw new Error('Chưa chọn câu nào.');
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var sh = SpreadsheetApp.getActive().getSheetByName(TAB.CAU), rows = docBang_(TAB.CAU), can = {}, so = 0, boQua = 0;
+    var sh = SpreadsheetApp.getActive().getSheetByName(TAB.CAU), rows = docBang_(TAB.CAU), can = {}, so = 0;
     dsMa.forEach(function (m) { can[m] = 1; });
     var cB = HEADERS.NganHangCau.indexOf('Bai') + 1;
     rows.forEach(function (r, i) {
       if (!can[String(r[0])]) return;
-      if (!tatCa && String(r[10]) !== gv.ten) { boQua++; return; }
       sh.getRange(i + 2, cB, 1, 1).setValue(bai); so++;
     });
-    if (!so && boQua) throw new Error('Các câu này do giáo viên khác up, thầy cô không sửa được.');
     PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
-    return { so: so, boQua: boQua };
+    return { so: so, boQua: 0 };
   } finally { lock.releaseLock(); }
 }
 
@@ -6396,9 +6394,10 @@ function gvCauChuaGanBai(token) {
   return { tong: tong, nhom: thuTu.sort().map(function (k) { return nhom[k]; }).filter(function (n) { return n.cau.length; }) };
 }
 
-/** gvDeGanBai(token, lop, ds: [{ma, bai, chuong}]) → { so, boQua }: gắn bài (và chương SGK nếu bài thuộc chương khác). */
+/** gvDeGanBai(token, lop, ds: [{ma, bai, chuong}]) → { so, boQua }: gắn bài (và chương SGK nếu bài thuộc chương khác). Giáo viên nào cũng gắn được mọi câu (cô Hà My, 29/12). */
 function gvDeGanBai(token, lop, ds) {
-  var gv = gvAuth_(token), tatCa = deQuyenTatCa_(gv), can = {};
+  gvAuth_(token);
+  var can = {};
   (ds instanceof Array ? ds : []).slice(0, 500).forEach(function (x) {
     if (x && x.ma) can[String(x.ma)] = { bai: deChuanChu_(x.bai || '').slice(0, 150), chuong: deChuanChu_(x.chuong || '').slice(0, 150) };
   });
@@ -6406,11 +6405,10 @@ function gvDeGanBai(token, lop, ds) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var sh = SpreadsheetApp.getActive().getSheetByName(TAB.CAU), rows = docBang_(TAB.CAU), H = HEADERS.NganHangCau, so = 0, boQua = 0;
+    var sh = SpreadsheetApp.getActive().getSheetByName(TAB.CAU), rows = docBang_(TAB.CAU), H = HEADERS.NganHangCau, so = 0;
     var cB = H.indexOf('Bai') + 1, cC = H.indexOf('Chuong') + 1, cL = H.indexOf('Lop') + 1;
     rows.forEach(function (r, i) {
       var x = can[String(r[0])]; if (!x) return;
-      if (!tatCa && String(r[10]) !== gv.ten) { boQua++; return; }
       sh.getRange(i + 2, cB, 1, 1).setValue(x.bai);
       /* chương luôn khớp theo bài (câu nằm nhầm chương thì tự chuyển) */
       var chB = typeof kdChuongCuaBai_ === 'function' ? kdChuongCuaBai_(/^[6-9]$/.test(String(lop || '')) ? lop : r[cL - 1], x.bai) : '';
@@ -6419,9 +6417,8 @@ function gvDeGanBai(token, lop, ds) {
       if (/^[6-9]$/.test(String(lop || '')) && !String(r[cL - 1] || '').trim()) sh.getRange(i + 2, cL, 1, 1).setValue(String(lop));
       so++;
     });
-    if (!so && boQua) throw new Error('Các câu này do giáo viên khác up, thầy cô không sửa được.');
     PropertiesService.getScriptProperties().setProperty('DATA_VER', String(Date.now()));
-    return { so: so, boQua: boQua };
+    return { so: so, boQua: 0 };
   } finally { lock.releaseLock(); }
 }
 
