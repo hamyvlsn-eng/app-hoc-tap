@@ -333,6 +333,6 @@ function gtGvVe_(el) {
   $('gtThu').onclick = function () { gtVao_(function () { return gvGoi_('gvThanhThu', [GVS.lop]); }, this); };
 }
 if (DX_BAT) {
-  TC_TRO.push({ id: 'thanh', icon: '🏰', ten: 'Thủ thành', mota: 'Một người: đúng thì bắn tên giữ lâu đài', ve: gtGvVe_ });
-  onHook('sau_ve', function () { setTimeout(gtThe_, 0); });
+  TC_TRO.push({ id: 'thanh', icon: '🏰', ten: 'Thủ thành', mota: 'Đang khoá', ve: gtGvVe_, khoa: true });
+  /* Thủ thành đang khoá (cô My 29/12): học sinh chỉ còn trò mèo. Mở lại: bỏ khoa: true và thêm onHook('sau_ve', …gtThe_) */
 }
