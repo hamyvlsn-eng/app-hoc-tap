@@ -50,9 +50,9 @@ r = T(H('2026-11-19', '2026-11-17', '2026-11-15'), [], '2026-11-19');
 eq([r.chuoi, r.cuu], [2, ['2026-11-18']], 'khong co ve thi nhu cu');
 const MOC = run('({chuoiMoc10_})').chuoiMoc10_, VDD = run('({chuoiVeDaDung_})').chuoiVeDaDung_;
 const day = (tu, so) => { const o = {}; for (let i = 0; i < so; i++) { const t = new Date(tu + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + i); o[t.toISOString().slice(0, 10)] = 1; } return o; };
-eq(MOC(day('2026-12-01', 21), [], '2026-12-25'), ['2026-12-10', '2026-12-20'], 'moc 10, 20 ngay');
-const dd = day('2026-12-01', 9); Object.assign(dd, day('2026-12-11', 3));
-eq(MOC(dd, ['2026-12-10'], '2026-12-25'), ['2026-12-11'], 'ngay dong bang giu chuoi nhung khong cong ngay');
+eq(MOC(day('2026-12-01', 21), [], '2026-12-25'), ['2026-12-07', '2026-12-14', '2026-12-21'], 'moc 7, 14, 21 ngay');
+const dd = day('2026-12-01', 5); Object.assign(dd, day('2026-12-07', 3));
+eq(MOC(dd, ['2026-12-06'], '2026-12-25'), ['2026-12-08'], 'ngay dong bang giu chuoi nhung khong cong ngay');
 eq(MOC(Object.assign(day('2026-12-01', 5), day('2026-12-07', 6)), [], '2026-12-25'), [], 'dut chuoi thi dem lai');
 eq(VDD(['2026-11-16', '2026-11-18', '2026-11-20', '2026-11-25'], 1), 2, 've thuong da dung = vuot the tuan');
 
