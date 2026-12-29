@@ -1,0 +1,14 @@
+/* Màn làm đề trên điện thoại: chữ to và đậm hơn; chế độ tối chữ sáng hơn (học sinh kêu chữ bé, mờ – 30/12) */
+#app[data-v=de] .qde{font-size:18px;font-weight:700;line-height:1.55}
+#app[data-v=de] .qde table{font-size:16px}
+#app[data-v=de] .q-opt{font-size:17px;font-weight:700;line-height:1.45}
+#app[data-v=de] .q-opt .qk{font-size:16px;font-weight:800}
+#app[data-v=de] .ds .sp{font-size:17px;font-weight:700;line-height:1.45}
+#app[data-v=de] .inp{font-size:18px;font-weight:700}
+:root:not([data-theme=light]) #app[data-v=de] :is(.qde,.q-opt,.ds .sp,.inp){color:#fff}
+:root:not([data-theme=light]) #app[data-v=de] .q-opt{border-color:#4a5b78}
+
+/* Học sinh không bôi đen / chép chữ được (cô My 30/12). Màn giáo viên và ô nhập vẫn chọn chữ bình thường. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body:has(#app[data-v=gv]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+input,textarea{-webkit-user-select:text;user-select:text}
