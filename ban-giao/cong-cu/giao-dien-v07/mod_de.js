@@ -484,6 +484,21 @@ function mdChenHinh(c, the) {
   return hop;
 }
 
+/* Tìm bài trong mục lục theo TÊN (số bài trong file có thể lệch với web) */
+function mdTenBai(b) { return String(b || '').toLowerCase().replace(/^\s*bài\s*\d+\s*[.:\-–]?\s*/, '').replace(/[\s.:]+$/, '').replace(/\s+/g, ' '); }
+function mdTimBai(cay, ten, v) {
+  var t = mdTenBai(ten), ra = [];
+  if (!t) return null;
+  ['6', '7', '8', '9'].forEach(function (l) {
+    if (v.lop && l !== v.lop) return;
+    Object.keys(cay[l] || {}).forEach(function (m) {
+      if (v.mon && m !== v.mon) return;
+      (cay[l][m] || []).forEach(function (c) { c.bai.forEach(function (b) { if (mdTenBai(b) === t) ra.push({ bai: b, chuong: c.chuong }); }); });
+    });
+  });
+  return ra.length && ra.every(function (x) { return x.bai === ra[0].bai && x.chuong === ra[0].chuong; }) ? ra[0] : null;
+}
+
 var MD_KHO = ['', '1 · Dễ', '2 · Vừa', '3 · Khá', '4 · Khó', '5 · Rất khó'];
 function mdChonKho(cls, dat, chon, nhanTrong) {
   return '<select class="inp de-kho1 ' + cls + '"' + dat + '>' + (nhanTrong != null ? '<option value="">' + esc(nhanTrong) + '</option>' : '') +
@@ -579,12 +594,19 @@ function mdVeThem(el, KD) {
       $('deKq').innerHTML = h;
       if (st.cau.length) $('deXem').insertAdjacentHTML('beforebegin', '<div class="card de-theoch"><b>📚 Đổi độ khó theo chương</b>' +
         '<div class="muted small">Thầy cô nhập tay từng câu nếu là đề lẫn. Câu để "theo ô chung" sẽ dùng chương / độ khó ở ô phía trên. Chọn độ khó ở đây là đổi cho mọi câu cùng chương.</div><div id="deTheoCh"></div></div>');
+      st.cau.forEach(function (c) {
+        if (!c.baiRieng || c.chuongRieng) return;
+        var khop = mdTimBai((KD && KD.cay) || {}, c.baiRieng, mdGiaTriCT('kdT'));
+        if (khop) { c.baiRieng = khop.bai; c.chuongRieng = khop.chuong; }
+      });
       var trung = r.trung || [], soTrung = 0;
       st.cau.forEach(function (c, i) {
         var the = mdXemThu(c), tr = trung[i];
         if (tr) {
           var nhanT = { trung: '⚠️ Trùng với câu đã có', gan: '⚠️ Gần giống câu đã có', dang: 'ℹ️ Cùng dạng (khác số liệu) với câu đã có' }[tr.loai];
-          if (tr.loai === 'trung') { c.boQua = true; soTrung++; }
+          var coHinh = c.Anh || mdCanHinh(c);
+          if (tr.loai === 'trung' && !coHinh) { c.boQua = true; soTrung++; }
+          if (tr.loai === 'trung' && coHinh) nhanT = '⚠️ Chữ giống câu đã có, xem lại hình';
           the.insertAdjacentHTML('afterbegin', '<div class="de-trung de-trung-' + tr.loai + '"><div><b>' + nhanT + ' ' + esc(tr.ma) + '</b> <span class="muted small">(' + tr.giong + '% giống)</span></div>' +
             '<div class="muted small de-trung-de">' + esc(tr.de) + '</div>' +
             '<label class="de-trung-bo"><input type="checkbox" data-boqua="' + i + '"' + (c.boQua ? ' checked' : '') + '> Không lưu câu này</label></div>');
@@ -652,7 +674,12 @@ function mdVeThem(el, KD) {
         var ch = $('deChuong').value.replace(/\s+/g, ' ').trim();
         var duRieng = st.cau.every(function (c) { return c.chuongRieng; });
         if (!ch && duRieng) ch = st.cau[0].chuongRieng;
-        if (!ch) { toast('Hãy chọn lớp, môn, chương ở trên (hoặc chọn bài cho từng câu).'); return; }
+        if (!ch) { var bao = 'Chưa lưu: hãy chọn lớp, môn, chương ở trên (hoặc chọn bài cho từng câu).';
+          toast('⚠️ ' + bao);
+          var bl = $('deLuuBao');
+          if (!bl) { $('deLuu').insertAdjacentHTML('afterend', '<div id="deLuuBao" class="card de-loi"></div>'); bl = $('deLuuBao'); }
+          bl.textContent = '⚠️ ' + bao;
+          return; }
         var luu = st.cau.filter(function (c) { return !c.boQua; });
         if (!luu.length) { toast('Mọi câu đều đang chọn "Không lưu".'); return; }
         var thieu = st.cau.map(function (c, i) { return !c.boQua && !mdDuDap(c) ? i + 1 : 0; }).filter(Boolean);
