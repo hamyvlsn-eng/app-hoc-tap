@@ -972,9 +972,18 @@ function gvGiaoDe(token, maBoDe, dsLop, han, soLan, tron, phut, roiToiDa) {
 }
 
 /** Các lần giao cho lớp của thầy cô, kèm tiến độ. */
+/** Xem (không sửa) mọi đề đã giao: tài khoản phụ trách tất cả lớp, hoặc có tên trong cấu hình GV_XEM_MOI_DE. */
+function kdXemMoiDe_(a) {
+  if (deQuyenTatCa_(a)) return true;
+  var v = docCauHinh_().GV_XEM_MOI_DE;
+  if (v === undefined || v === null) v = 'Hà My';
+  return String(v).split(',').some(function (t) { return t.trim() === a.ten; });
+}
+
 function gvGiaoDeDs(token) {
   var a = gvAuth_(token), hn = homNay_();
-  var ds = kdDocGiao_().filter(function (g) { return g.bat && g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); }); });
+  var xemMoi = kdXemMoiDe_(a);
+  var ds = kdDocGiao_().filter(function (g) { return g.bat && (xemMoi || g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })); });
   var hs = hsConHoc_(), luot = docBang_(TAB.LUOT);
   return { lop: a.lop, ds: ds.map(function (g) {
     var em = hs.filter(function (h) { return kdHsTrongGiao_(h, g); }), daLam = 0, tong = 0, n = 0;
@@ -993,7 +1002,7 @@ function gvGiaoDeKq(token, maGiao) {
   var a = gvAuth_(token), hn = homNay_();
   var g = kdDocGiao_().filter(function (x) { return x.ma === maGiao; })[0];
   if (!g) throw new Error('Không thấy lần giao ' + maGiao + '.');
-  if (!g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
+  if (!kdXemMoiDe_(a) && !g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
   var luot = docBang_(TAB.LUOT);
   var em = hsConHoc_().filter(function (h) { return kdHsTrongGiao_(h, g); }).map(function (h) {
     var l = kdLuotCuaGiao_(luot.filter(function (r) { return String(r[1]) === h.ma; }).map(function (r) {
@@ -1028,15 +1037,18 @@ function gvXacThuc(token) { var a = gvAuth_(token); return { ten: a.ten }; }
    Mỗi lượt luyện / đề giao trong LuotLuyen (cột ChiTiet = [[maCau, traLoi, diem], …]); câu có điểm lẻ (Đ/S, ghép…) tính theo điểm. */
 function kdDoKhoTheoTiLe_(tl) { return tl > 0.8 ? 1 : tl >= 0.6 ? 2 : tl >= 0.4 ? 3 : tl >= 0.2 ? 4 : 5; }
 
-/** Thống kê từng câu từ các dòng LuotLuyen. Hàm thuần. → { maCau: { lam, dung, tiLe, doKho } } */
+/** Thống kê từng câu từ các dòng LuotLuyen. Hàm thuần. → { maCau: { lam, dung, tiLe, doKho } }
+    Chỉ tính LẦN ĐẦU mỗi em gặp câu đó (cô chốt 29/12): làm lại đã biết đáp án nên không còn khách quan. lam = số em đã làm. */
 function kdThongKeCau_(luotRows) {
-  var o = {};
+  var o = {}, daLam = Object.create(null);
   (luotRows || []).forEach(function (r) {
     var ct; try { ct = JSON.parse(r[8] || '[]'); } catch (e) { return; }
     if (!(ct instanceof Array)) return;
     ct.forEach(function (x) {
       if (!(x instanceof Array) || !x[0]) return;
-      var m = String(x[0]), d = Math.max(0, Math.min(1, Number(x[2]) || 0));
+      var m = String(x[0]), d = Math.max(0, Math.min(1, Number(x[2]) || 0)), khoa = String(r[1]) + '|' + m;
+      if (daLam[khoa]) return;
+      daLam[khoa] = 1;
       var t = o[m] || (o[m] = { lam: 0, dung: 0 });
       t.lam++; t.dung += d;
     });

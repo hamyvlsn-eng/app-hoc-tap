@@ -57,9 +57,10 @@ var CAUHINH_MAC_DINH = [
   ['ZOOM_DIEM_CO_TIN', 0, 'Chat: điểm cho em có ít nhất 1 lần trả lời hợp lệ'],
   ['ZOOM_DIEM_MOI_TIN', 1, 'Chat: điểm cho mỗi lần trả lời hợp lệ (đã lọc spam)'],
   ['ZOOM_DIEM_TOI_DA', 5, 'Chat: điểm tối đa mỗi em mỗi buổi'],
-  ['DO_KHO_TU_DONG_TOI_THIEU', 10, 'Độ khó tự động: câu có ít nhất bấy nhiêu lượt học sinh làm thì app tự đặt độ khó theo tỉ lệ làm đúng (0 = tắt)'],
+  ['DO_KHO_TU_DONG_TOI_THIEU', 10, 'Độ khó tự động: câu có ít nhất bấy nhiêu em đã làm thì app tự đặt độ khó theo tỉ lệ làm đúng ở lần đầu (0 = tắt)'],
   ['ZOOM_NOI_NHIEU_HE_SO', 2, 'Chat: em có số tin nhắn KHÔNG phải trả lời (nói chuyện + spam) (không tính thả cảm xúc) gấp bao nhiêu lần trung bình lớp thì gắn "không tập trung trong giờ" (0 = tắt)'],
   ['ZOOM_NOI_NHIEU_TOI_THIEU', 5, 'Chat: phải có ít nhất bấy nhiêu tin không phải trả lời mới bị gắn "không tập trung trong giờ"'],
+  ['GV_XEM_MOI_DE', 'Hà My', 'Giáo viên được XEM mọi đề đã giao và kết quả, kể cả lớp mình không dạy (nhiều người cách nhau dấu phẩy; không cho thu hồi)'],
   ['TD_EXP_THANG', 25, 'Thách đấu: EXP cho người thắng (hoà: mỗi bạn một nửa)'],
   ['TD_EXP_BAN_MOI', 10, 'Thách đấu: trận đầu tiên giữa 2 bạn, cả 2 được thêm bấy nhiêu EXP'],
   ['TD_EXP_TUCHOI', 10, 'Thách đấu: EXP mặc định cho người thách khi bạn từ chối / không trả lời'],
@@ -5676,9 +5677,18 @@ function gvGiaoDe(token, maBoDe, dsLop, han, soLan, tron, phut, roiToiDa) {
 }
 
 /** Các lần giao cho lớp của thầy cô, kèm tiến độ. */
+/** Xem (không sửa) mọi đề đã giao: tài khoản phụ trách tất cả lớp, hoặc có tên trong cấu hình GV_XEM_MOI_DE. */
+function kdXemMoiDe_(a) {
+  if (deQuyenTatCa_(a)) return true;
+  var v = docCauHinh_().GV_XEM_MOI_DE;
+  if (v === undefined || v === null) v = 'Hà My';
+  return String(v).split(',').some(function (t) { return t.trim() === a.ten; });
+}
+
 function gvGiaoDeDs(token) {
   var a = gvAuth_(token), hn = homNay_();
-  var ds = kdDocGiao_().filter(function (g) { return g.bat && g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); }); });
+  var xemMoi = kdXemMoiDe_(a);
+  var ds = kdDocGiao_().filter(function (g) { return g.bat && (xemMoi || g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })); });
   var hs = hsConHoc_(), luot = docBang_(TAB.LUOT);
   return { lop: a.lop, ds: ds.map(function (g) {
     var em = hs.filter(function (h) { return kdHsTrongGiao_(h, g); }), daLam = 0, tong = 0, n = 0;
@@ -5697,7 +5707,7 @@ function gvGiaoDeKq(token, maGiao) {
   var a = gvAuth_(token), hn = homNay_();
   var g = kdDocGiao_().filter(function (x) { return x.ma === maGiao; })[0];
   if (!g) throw new Error('Không thấy lần giao ' + maGiao + '.');
-  if (!g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
+  if (!kdXemMoiDe_(a) && !g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
   var luot = docBang_(TAB.LUOT);
   var em = hsConHoc_().filter(function (h) { return kdHsTrongGiao_(h, g); }).map(function (h) {
     var l = kdLuotCuaGiao_(luot.filter(function (r) { return String(r[1]) === h.ma; }).map(function (r) {
@@ -5732,15 +5742,18 @@ function gvXacThuc(token) { var a = gvAuth_(token); return { ten: a.ten }; }
    Mỗi lượt luyện / đề giao trong LuotLuyen (cột ChiTiet = [[maCau, traLoi, diem], …]); câu có điểm lẻ (Đ/S, ghép…) tính theo điểm. */
 function kdDoKhoTheoTiLe_(tl) { return tl > 0.8 ? 1 : tl >= 0.6 ? 2 : tl >= 0.4 ? 3 : tl >= 0.2 ? 4 : 5; }
 
-/** Thống kê từng câu từ các dòng LuotLuyen. Hàm thuần. → { maCau: { lam, dung, tiLe, doKho } } */
+/** Thống kê từng câu từ các dòng LuotLuyen. Hàm thuần. → { maCau: { lam, dung, tiLe, doKho } }
+    Chỉ tính LẦN ĐẦU mỗi em gặp câu đó (cô chốt 29/12): làm lại đã biết đáp án nên không còn khách quan. lam = số em đã làm. */
 function kdThongKeCau_(luotRows) {
-  var o = {};
+  var o = {}, daLam = Object.create(null);
   (luotRows || []).forEach(function (r) {
     var ct; try { ct = JSON.parse(r[8] || '[]'); } catch (e) { return; }
     if (!(ct instanceof Array)) return;
     ct.forEach(function (x) {
       if (!(x instanceof Array) || !x[0]) return;
-      var m = String(x[0]), d = Math.max(0, Math.min(1, Number(x[2]) || 0));
+      var m = String(x[0]), d = Math.max(0, Math.min(1, Number(x[2]) || 0)), khoa = String(r[1]) + '|' + m;
+      if (daLam[khoa]) return;
+      daLam[khoa] = 1;
       var t = o[m] || (o[m] = { lam: 0, dung: 0 });
       t.lam++; t.dung += d;
     });
