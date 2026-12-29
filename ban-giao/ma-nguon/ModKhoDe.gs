@@ -1031,15 +1031,18 @@ function gvXacThuc(token) { var a = gvAuth_(token); return { ten: a.ten }; }
    Mỗi lượt luyện / đề giao trong LuotLuyen (cột ChiTiet = [[maCau, traLoi, diem], …]); câu có điểm lẻ (Đ/S, ghép…) tính theo điểm. */
 function kdDoKhoTheoTiLe_(tl) { return tl > 0.8 ? 1 : tl >= 0.6 ? 2 : tl >= 0.4 ? 3 : tl >= 0.2 ? 4 : 5; }
 
-/** Thống kê từng câu từ các dòng LuotLuyen. Hàm thuần. → { maCau: { lam, dung, tiLe, doKho } } */
+/** Thống kê từng câu từ các dòng LuotLuyen. Hàm thuần. → { maCau: { lam, dung, tiLe, doKho } }
+    Chỉ tính LẦN ĐẦU mỗi em gặp câu đó (cô chốt 29/12): làm lại đã biết đáp án nên không còn khách quan. lam = số em đã làm. */
 function kdThongKeCau_(luotRows) {
-  var o = {};
+  var o = {}, daLam = Object.create(null);
   (luotRows || []).forEach(function (r) {
     var ct; try { ct = JSON.parse(r[8] || '[]'); } catch (e) { return; }
     if (!(ct instanceof Array)) return;
     ct.forEach(function (x) {
       if (!(x instanceof Array) || !x[0]) return;
-      var m = String(x[0]), d = Math.max(0, Math.min(1, Number(x[2]) || 0));
+      var m = String(x[0]), d = Math.max(0, Math.min(1, Number(x[2]) || 0)), khoa = String(r[1]) + '|' + m;
+      if (daLam[khoa]) return;
+      daLam[khoa] = 1;
       var t = o[m] || (o[m] = { lam: 0, dung: 0 });
       t.lam++; t.dung += d;
     });

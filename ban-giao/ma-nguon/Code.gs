@@ -55,7 +55,7 @@ var CAUHINH_MAC_DINH = [
   ['ZOOM_DIEM_CO_TIN', 0, 'Chat: điểm cho em có ít nhất 1 lần trả lời hợp lệ'],
   ['ZOOM_DIEM_MOI_TIN', 1, 'Chat: điểm cho mỗi lần trả lời hợp lệ (đã lọc spam)'],
   ['ZOOM_DIEM_TOI_DA', 5, 'Chat: điểm tối đa mỗi em mỗi buổi'],
-  ['DO_KHO_TU_DONG_TOI_THIEU', 10, 'Độ khó tự động: câu có ít nhất bấy nhiêu lượt học sinh làm thì app tự đặt độ khó theo tỉ lệ làm đúng (0 = tắt)'],
+  ['DO_KHO_TU_DONG_TOI_THIEU', 10, 'Độ khó tự động: câu có ít nhất bấy nhiêu em đã làm thì app tự đặt độ khó theo tỉ lệ làm đúng ở lần đầu (0 = tắt)'],
   ['ZOOM_NOI_NHIEU_HE_SO', 2, 'Chat: em có số tin nhắn KHÔNG phải trả lời (nói chuyện + spam) (không tính thả cảm xúc) gấp bao nhiêu lần trung bình lớp thì gắn "không tập trung trong giờ" (0 = tắt)'],
   ['ZOOM_NOI_NHIEU_TOI_THIEU', 5, 'Chat: phải có ít nhất bấy nhiêu tin không phải trả lời mới bị gắn "không tập trung trong giờ"'],
   ['GV_XEM_MOI_DE', 'Hà My', 'Giáo viên được XEM mọi đề đã giao và kết quả, kể cả lớp mình không dạy (nhiều người cách nhau dấu phẩy; không cho thu hồi)'],
