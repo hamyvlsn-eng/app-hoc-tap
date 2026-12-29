@@ -51,7 +51,8 @@ dcChonBan_(0);
 var DC_DIEM = 5, DC_GIA = 15, DC_CAP = 3, DC_TIM = 10, DC_TOC = 18, DC_BAY = 0.22;
 var DC_NANG = { 1: 20, 2: 25 };
 var DC_TAM = [0, 100, 110, 135, 200], DC_NHIP = [0, 1.6, 1.1, 1, 2.2], DC_LUC = [0, 1, 1, 2, 1];
-/* loại 4 = mèo xạ thủ: bắn xa nhưng yếu, không lên cấp */
+/* loại 4 = mèo xạ thủ: bắn xa nhưng yếu, không lên cấp; viên giấy bay thẳng, xuyên tối đa DC_XUYEN bóng, mỗi bóng 1 lớp */
+var DC_XUYEN = 2, DC_XA_TOC = 600;
 var DC_XA = 4, DC_GIA_MEO = [0, 15, 30, 45, 20];
 function dcTen_(cap) { return cap === DC_XA ? 'mèo xạ thủ' : 'mèo cấp ' + cap; }
 function dcCho_(s) {
@@ -102,6 +103,24 @@ function dcTrung_(g, q, luc, p) {
   con.forEach(function (lv, i) { g.quai.push(dcBong_(g, lv, Math.max(0, q.s - i * 16))); });
   if (q.trum) { g.diem += DC_THUONG; g.bao.push('Hạ trùm! +' + DC_THUONG + ' vàng'); }
 }
+/* viên giấy bay thẳng một bước dt: nổ những bóng nằm trên đoạn vừa bay qua; false là viên giấy đã hết */
+function dcXuyen_(g, a, dt) {
+  var R = DC_TAM[DC_XA], tu = a.p * R;
+  a.p = Math.min(1, a.p + dt * DC_XA_TOC / R);
+  var den = a.p * R;
+  g.quai.map(function (q) {
+    if (q.id > a.moc || a.trung.indexOf(q.id) >= 0) return null;
+    var p = dcCho_(q.s);
+    if (p[0] < 0) return null;
+    var x = p[0] - a.x, y = p[1] - (q.trum ? 30 : 18) - a.y, t = Math.max(tu, Math.min(den, x * a.ux + y * a.uy));
+    return Math.hypot(x - a.ux * t, y - a.uy * t) <= (q.trum ? 28 : 15) ? { q: q, p: p, t: t } : null;
+  }).filter(Boolean).sort(function (m, n) { return m.t - n.t; }).forEach(function (o) {
+    if (a.trung.length >= DC_XUYEN) return;
+    a.trung.push(o.q.id); if (a.q === o.q.id) a.q = 0;
+    dcTrung_(g, o.q, a.luc, o.p);
+  });
+  return a.p < 1 && a.trung.length < DC_XUYEN;
+}
 /* chạm vào chỗ (x, y): trúng cung thủ thì nâng cấp, chỗ trống ngoài đường thì đặt mới. Trả về lời báo */
 function dcCham_(g, x, y, cap) {
   var dat = cap && !dcChoXau_(g, x, y);
@@ -149,9 +168,16 @@ function dcBuoc_(g, dt) {
     });
     if (!q) { c.cho = 0; return; }
     c.trai = dcCho_(q.s)[0] < c.x;
-    g.ten.push({ q: q.id, x: c.x, y: c.y - 24, p: 0, luc: DC_LUC[c.cap], giay: c.cap === DC_XA }); c.cho = DC_NHIP[c.cap]; c.vua = 0.4;
+    var ten = { q: q.id, x: c.x, y: c.y - 24, p: 0, luc: DC_LUC[c.cap] };
+    if (c.cap === DC_XA) {
+      var dich = dcCho_(q.s), ux = dich[0] - ten.x, uy = dich[1] - (q.trum ? 30 : 18) - ten.y, dai = Math.hypot(ux, uy) || 1;
+      ten.giay = true; ten.ux = ux / dai; ten.uy = uy / dai; ten.moc = g.so; ten.trung = [];
+      ten.dx = ten.x + ten.ux * DC_TAM[DC_XA]; ten.dy = ten.y + ten.uy * DC_TAM[DC_XA];
+    }
+    g.ten.push(ten); c.cho = DC_NHIP[c.cap]; c.vua = 0.4;
   });
   g.ten = g.ten.filter(function (a) {
+    if (a.giay) return dcXuyen_(g, a, dt);
     var q = g.quai.filter(function (k) { return k.id === a.q; })[0];
     if (!q) return false;
     var p = dcCho_(q.s); a.dx = p[0]; a.dy = p[1] - (q.trum ? 30 : 18);
@@ -361,7 +387,7 @@ function dcMo_(r) {
   dcBocBan_();
   m.style.setProperty('--dc', DC_BAN[DC_B].khung);
   m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🏹 Đường cung thủ</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat dc-tieng" id="dcTieng" title="Tiếng hiệu ứng">' + (typeof FX !== 'undefined' && !FX.on ? '🔇' : '🔊') + '</button><button type="button" class="dx-thoat dc-tieng' + (dcCoNhac_() ? '' : ' tat') + '" id="dcNhacNut" title="Nhạc nền">🎵</button><button type="button" class="dx-thoat dc-tieng' + (DC_NHANH > 1 ? ' bat' : '') + '" id="dcNhanh" title="Tốc độ">×' + String(DC_NHANH).replace('.', ',') + '</button><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
-    '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, DC_XA, 2, 3].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="' + dcTen_(cap) + '" draggable="false"><b>' + (cap === DC_XA ? '🔭' : '') + '🪙 ' + DC_GIA_MEO[cap] + '</b></button>'; }).join('') + '</div></div><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 🔭 Mèo xạ thủ bắn rất xa nhưng chậm.</div>' +
+    '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, DC_XA, 2, 3].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="' + dcTen_(cap) + '" draggable="false"><b>' + (cap === DC_XA ? '🔭' : '') + '🪙 ' + DC_GIA_MEO[cap] + '</b></button>'; }).join('') + '</div></div><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 🔭 Mèo xạ thủ bắn rất xa nhưng chậm, viên giấy bay thẳng xuyên được 2 bóng.</div>' +
     '</div><div class="dc-phai"><div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div></div></div>';
   document.body.appendChild(m);
   DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0, dem: DC_DEM };
