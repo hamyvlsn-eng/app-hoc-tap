@@ -59,10 +59,6 @@
 #dcMan .dc-kho img{height:36px}
 #dcMan .dc-kho b{font-size:11px;white-space:nowrap}
 
-/* nút "Khó quá, bỏ qua" + danh sách câu bị bỏ nhiều (giáo viên) */
-.dc-boqua{display:block;margin:10px auto 0;background:none;border:1px dashed #94a3b8;border-radius:999px;padding:7px 16px;color:#64748b;font:inherit;font-size:14px;cursor:pointer}
-.dc-boqua:disabled{opacity:.5;cursor:default}
-.dc-ds-bo{margin:6px 0 0;padding-left:20px;font-size:14px}.dc-ds-bo li{margin-bottom:6px}
 
 /* xếp hạng trò chơi */
 .seg .dc-nut-bxh{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-weight:800}
@@ -78,3 +74,11 @@
 .dc-hang-bxh.top1{background:#fde68a}.dc-hang-bxh.top2{background:#e2e8f0}.dc-hang-bxh.top3{background:#fed7aa}
 .dc-hang-bxh.toi{outline:3px solid #7c3aed}
 .dc-bxh-choi{width:100%;margin-top:6px}
+
+/* 5 loại mèo ở thanh bên; mèo chưa mở khoá */
+#dcMan .dc-kho{gap:3px}
+#dcMan .dc-kho button{padding:1px 2px}
+#dcMan .dc-kho img{height:30px}
+#dcMan .dc-kho b{line-height:1.2}
+#dcMan .dc-kho i.dc-o-khoa{font-style:normal}
+#dcMan .dc-kho button.khoa{opacity:.6;border-color:#f59e0b;cursor:pointer}
