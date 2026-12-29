@@ -22,7 +22,7 @@ if (LA_BETA && window.GV && GV.man) {
   GV.man.push({ id: 'choi', icon: '🎮', ten: 'Trò chơi', ve: tcVe_ });
   if (typeof GVM_ICON_CU !== 'undefined') {
     GVM_ICON_CU.choi = '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>';
-    GVM_MOTA.choi = 'Đua xe, Rương vàng, Đường cung thủ';
+    GVM_MOTA.choi = 'Đua xe, Rương vàng, Biệt đội Mèo';
   }
 }
 /* rời màn Trò chơi thì các trò ngừng hỏi máy chủ */

@@ -1,4 +1,4 @@
-/* ---------- Đường cung thủ – một người chơi (tiền tố dc-), chỉ bản beta. Cô My chốt 28/12/2026 ----------
+/* ---------- Biệt đội Mèo (tên cũ: Đường cung thủ) – một người chơi (tiền tố dc-), chỉ bản beta. Cô My chốt 28/12/2026 ----------
    Bong bóng bay theo đường ngoằn ngoèo. Đúng 1 câu = 5 điểm; 15 điểm đặt 1 mèo cấp 1 (đặt tự do, ngoài đường), tự bắn.
    Chạm mèo để nâng cấp (20 điểm lên cấp 2, 25 điểm lên cấp 3: đắt hơn mua mới). Bóng vẫn bay trong lúc đọc câu hỏi, đợt sau đông và dày hơn, mỗi 5 đợt có bóng trùm.
    Điểm chỉ có từ trả lời đúng; hạ bóng được XP để xếp hạng (chưa cộng vào EXP của app).
@@ -386,7 +386,7 @@ function dcMo_(r) {
   var m = document.createElement('div'); m.id = 'dcMan'; m.className = 'dx-man';
   dcBocBan_();
   m.style.setProperty('--dc', DC_BAN[DC_B].khung);
-  m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🏹 Đường cung thủ</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat dc-tieng" id="dcTieng" title="Tiếng hiệu ứng">' + (typeof FX !== 'undefined' && !FX.on ? '🔇' : '🔊') + '</button><button type="button" class="dx-thoat dc-tieng' + (dcCoNhac_() ? '' : ' tat') + '" id="dcNhacNut" title="Nhạc nền">🎵</button><button type="button" class="dx-thoat dc-tieng' + (DC_TUA > 1 ? ' bat' : '') + '" id="dcNhanh" title="Tốc độ">×' + String(DC_TUA).replace('.', ',') + '</button><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
+  m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🐱 Biệt đội Mèo</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat dc-tieng" id="dcTieng" title="Tiếng hiệu ứng">' + (typeof FX !== 'undefined' && !FX.on ? '🔇' : '🔊') + '</button><button type="button" class="dx-thoat dc-tieng' + (dcCoNhac_() ? '' : ' tat') + '" id="dcNhacNut" title="Nhạc nền">🎵</button><button type="button" class="dx-thoat dc-tieng' + (DC_TUA > 1 ? ' bat' : '') + '" id="dcNhanh" title="Tốc độ">×' + String(DC_TUA).replace('.', ',') + '</button><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
     '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, DC_XA, 2, 3].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="' + dcTen_(cap) + '" draggable="false"><b>' + (cap === DC_XA ? '🔭' : '') + '🪙 ' + DC_GIA_MEO[cap] + '</b></button>'; }).join('') + '</div></div><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 🔭 Mèo xạ thủ bắn rất xa nhưng chậm, viên giấy bay thẳng xuyên được 2 bóng.</div>' +
     '</div><div class="dc-phai"><div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div></div></div>';
   document.body.appendChild(m);
@@ -501,7 +501,7 @@ function dcThe_() {
   if (cu) return;
   var d = document.createElement('div');
   d.id = 'dcThe'; d.className = 'card dx-moi';
-  d.innerHTML = '<div class="sp"><b>🏹 Đường cung thủ</b><div class="muted small">Trả lời đúng để mua mèo chặn bóng</div></div><button class="btn" type="button">Chơi</button>';
+  d.innerHTML = '<div class="sp"><b>🐱 Biệt đội Mèo</b><div class="muted small">Trả lời đúng để mua mèo chặn bóng</div></div><button class="btn" type="button">Chơi</button>';
   app.insertBefore(d, app.firstChild);
   d.querySelector('button').onclick = function () { dcVao_(function () { return dxGoi_('modThanhMo', [S.token]); }, this); };
 }
@@ -512,8 +512,8 @@ function dcBoQuaHtml_(r) {
     (r.ds.length ? '<div class="muted small">Câu bị bỏ qua nhiều nhất:</div><ol class="dc-ds-bo">' + r.ds.map(function (c) { return '<li>' + deHtml(c.de) + ' <b>(' + c.bo + '/' + c.tong + ')</b></li>'; }).join('') + '</ol>' : '');
 }
 function dcGvVe_(el) {
-  el.innerHTML = gvTop_('🏹 Đường cung thủ', 'gvSelDc') + '<button type="button" class="tc-ve" id="dcVeTro">‹ Các trò chơi</button>' +
-    '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Đường cung thủ</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, kéo mèo cấp 1, 2, 3 (15, 30, 45 điểm) vào bản đồ, chạm mèo để nâng cấp (20 điểm lên cấp 2, 25 lên cấp 3) để bắn bong bóng. Game này không ra câu trả lời ngắn (gõ đáp số). Trả lời sai phải chờ 3 giây. Mỗi 5 đợt có bóng trùm. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
+  el.innerHTML = gvTop_('🐱 Biệt đội Mèo', 'gvSelDc') + '<button type="button" class="tc-ve" id="dcVeTro">‹ Các trò chơi</button>' +
+    '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Biệt đội Mèo</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, kéo mèo cấp 1, 2, 3 (15, 30, 45 điểm) vào bản đồ, chạm mèo để nâng cấp (20 điểm lên cấp 2, 25 lên cấp 3) để bắn bong bóng. Game này không ra câu trả lời ngắn (gõ đáp số). Trả lời sai phải chờ 3 giây. Mỗi 5 đợt có bóng trùm. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
     '<div class="card"><b>🏆 Điểm cao của lớp</b><div id="dcBangGv"><div class="spin">Đang tải…</div></div></div>' +
     '<div class="card"><b>⏭️ Khó quá, bỏ qua</b><div id="dcBoQuaGv"><div class="spin">Đang tải…</div></div></div>';
   gvGoi_('gvDuongBoQua', [GVS.lop]).then(function (r) { if ($('dcBoQuaGv')) $('dcBoQuaGv').innerHTML = dcBoQuaHtml_(r); }).catch(function (e) { if ($('dcBoQuaGv')) $('dcBoQuaGv').textContent = (e && e.message) || String(e); });
@@ -523,6 +523,6 @@ function dcGvVe_(el) {
   $('dcThu').onclick = function () { dcVao_(function () { return gvGoi_('gvThanhThu', [GVS.lop]); }, this); };
 }
 if (DX_BAT) {
-  TC_TRO.push({ id: 'duong', icon: '🏹', ten: 'Đường cung thủ', mota: 'Một người: mua mèo chặn bóng trên đường', ve: dcGvVe_ });
+  TC_TRO.push({ id: 'duong', icon: '🐱', ten: 'Biệt đội Mèo', mota: 'Một người: mua mèo chặn bóng trên đường', ve: dcGvVe_ });
   onHook('sau_ve', function () { setTimeout(dcThe_, 0); });
 }
