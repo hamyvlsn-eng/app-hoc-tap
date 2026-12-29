@@ -25,7 +25,8 @@ function tqNav_() {
 /* ===== Màn Tổng quan ===== */
 function tqVe_() {
   var app = $('app');
-  app.innerHTML = '<div class="gv-top"><div class="gv-ten"><small>👩‍🏫 ' + esc(GVS.ten || '') + '</small><h2>Tổng quan</h2></div><div><span class="gv-lopten">' + (GVS.lops || []).length + ' lớp</span></div></div><div id="tqNd"><div class="spin" style="min-height:30vh">Đang tổng hợp các lớp…</div></div>';
+  app.innerHTML = '<div class="gv-top"><div class="gv-ten"><small>👩‍🏫 ' + esc(GVS.ten || '') + '</small><h2>Tổng quan</h2></div><div><span class="gv-lopten">' + (GVS.lops || []).length + ' lớp</span></div></div>' + tqIcon_() + '<div id="tqNd"><div class="spin" style="min-height:30vh">Đang tổng hợp các lớp…</div></div>';
+  Array.prototype.forEach.call(app.querySelectorAll('[data-tqapp]'), function (b) { b.onclick = function () { gvVao_(b.dataset.tqapp); }; });
   call('gvTongQuan', [tqTk_()]).then(function (r) {
     if (GVS.tab !== 'tq') return;
     var h = '';
@@ -57,6 +58,8 @@ function tqVe_() {
     }).join('') + (r.chuY.length > 12 ? '<button class="gv-nut tq-them" id="tqThem">Xem thêm ' + (r.chuY.length - 12) + ' em</button>' : '') + '</div>';
     h += '<p class="foot">Cần chú ý: quá ' + 3 + ' ngày chưa luyện đề, rời bài từ 3 lần trong 7 ngày, cảnh báo tháng này từ Sheet lớp (vắng, BTVN, vở…).</p>';
     $('tqNd').innerHTML = h;
+    tqSoDo_('man:de', r.viec.khieuNai);
+    if (NV_MO) tqSoDo_('man:nopvo', r.viec.voCho);
     tqNapNhac_();
     Array.prototype.forEach.call(app.querySelectorAll('[data-di]'), function (b) { b.onclick = function () { gvVao_(b.dataset.di); }; });
     Array.prototype.forEach.call(app.querySelectorAll('[data-lop]'), function (b) {
@@ -65,6 +68,20 @@ function tqVe_() {
     Array.prototype.forEach.call(app.querySelectorAll('#tqNd [data-hs]'), function (b) { b.onclick = function () { tqMoHoSo_(b.dataset.hs, b.querySelector('b').textContent); }; });
     if ($('tqThem')) $('tqThem').onclick = function () { Array.prototype.forEach.call(app.querySelectorAll('.tq-an'), function (x) { x.classList.remove('tq-an'); }); this.remove(); };
   }).catch(function (e) { if ($('tqNd')) $('tqNd').innerHTML = '<div class="warn">' + esc(e.message || e) + '</div>'; });
+}
+
+/* ===== Hàng icon công cụ kiểu màn hình chính iPhone ===== */
+function tqIcon_() {
+  var ds = [['lop', 'Lớp', ''], ['zoom', 'Cộng điểm', ''], ['ls', 'Lịch sử', '']].concat(((window.GV && GV.man) || []).map(function (m) { return ['man:' + m.id, m.ten, m.icon, m.id]; }));
+  return '<div class="tc-ds tq-app">' + ds.map(function (x) {
+    var ma = x[3] || x[0], ve = (window.GVM_ICON && (GVM_ICON[ma] || GVM_ICON_CU[ma])) || '';
+    var hinh = ve ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ve + '</svg>' : esc(x[2]);
+    return '<button type="button" class="tc-the" data-tqapp="' + esc(x[0]) + '"><span>' + hinh + '</span><b>' + esc(x[1]) + '</b></button>';
+  }).join('') + '</div>';
+}
+function tqSoDo_(tab, n) {
+  var b = document.querySelector('#app [data-tqapp="' + tab + '"]'); if (!b || !n) return;
+  b.insertAdjacentHTML('beforeend', '<em>' + Number(n) + '</em>');
 }
 
 /* ===== Buổi đã học chưa nhập chat Zoom / BTVN (dùng lại gvNhacViec của màn Lớp) ===== */
