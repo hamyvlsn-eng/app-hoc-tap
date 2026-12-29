@@ -190,7 +190,7 @@ const tl = Object.fromEntries(de.cau.map(c => [c.maCau, bankMap[c.maCau]]));
 now += 30 * 1000;  // 30 giây: quá nhanh
 let kq = API.nopBai(dn.token, de.maLuot, tl);
 eq([kq.soDung, kq.exp], [10, 0], 'nop qua nhanh: dung het nhung 0 EXP');
-throws(() => API.nopBai(dn.token, de.maLuot, tl), /đã nộp/, 'khong nop lai');
+{ const l2 = API.nopBai(dn.token, de.maLuot, {}, de.ve); if (l2.soDung !== kq.soDung || l2.exp !== kq.exp || l2.tongExp !== kq.tongExp) throw new Error('nop lai phai tra ket qua cu, khong cong them'); }
 // Đề 2: làm 5 phút, đúng hết → 20 EXP
 const de2 = API.layDe(dn.token, '');
 now += 300 * 1000;
@@ -200,7 +200,7 @@ throws(() => API.nopBai(dn.token, de2.maLuot, tl2), /hết hạn/, 'mat bo nho d
 throws(() => API.nopBai(dn.token, de2.maLuot, tl2, de2.ve.replace(/.$/, c => c === 'A' ? 'B' : 'A')), /hết hạn/, 've sai chu ky');
 kq = API.nopBai(dn.token, de2.maLuot, tl2, de2.ve);
 eq([kq.soDung, kq.exp, kq.tongExp], [10, 20, 1691], 'de 2 du EXP');
-throws(() => API.nopBai(dn.token, de2.maLuot, tl2, de2.ve), /đã nộp/, 've: khong nop lai lan 2');
+{ const l2 = API.nopBai(dn.token, de2.maLuot, {}, de2.ve); if (l2.soDung !== kq.soDung || l2.tongExp !== kq.tongExp) throw new Error('ve: nop lan 2 khong duoc cong them'); }
 // Đề 3: còn 10 EXP trong ngày
 const de3 = API.layDe(dn.token, '');
 now += 300 * 1000;

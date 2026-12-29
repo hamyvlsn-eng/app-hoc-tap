@@ -1408,6 +1408,18 @@ function luotCuaHs_(ma) {
   });
 }
 
+/** Đề đã nộp mà app gửi nộp lại (bấm 2 lần, mạng chậm rớt phản hồi): trả lại đúng kết quả đã lưu, không ghi thêm lượt, không cộng thêm EXP. Chưa nộp → null. */
+function ketQuaDaNop_(hs, de, maLuot) {
+  var r = docBang_(TAB.LUOT).filter(function (x) { return String(x[0]) === String(maLuot) && String(x[1]) === hs.ma; })[0];
+  if (!r) return null;
+  var ct = []; try { ct = JSON.parse(r[8] || '[]'); } catch (e) { }
+  var theoMa = {}; ct.forEach(function (x) { theoMa[String(x[0])] = x; });
+  var moi = expCuaHs_(hs.ma), exp = Number(r[7]) || 0;
+  return { soCau: Number(r[4]), soDung: Number(r[5]), exp: exp, lyDo: 'Máy đã nhận bài này rồi, đây là kết quả của em (không cộng EXP lần nữa)', giay: Number(r[6]),
+    ketQua: de.cau.map(function (c) { var x = theoMa[String(c.MaCau)] || []; return { maCau: c.MaCau, diem: Number(x[2]) || 0, dapAn: c.DapAn, loiGiai: c.LoiGiai || '', traLoi: x[1] || '' }; }),
+    phatRoi: 0, expGoc: exp, roiLan: 0, tongExp: moi.tong, cap: moi.cap, lenCap: false, thachDau: null };
+}
+
 function nganHang_() {
   var cache = CacheService.getScriptCache(), key = 'bank' + phienBanDuLieu_(), c = cache.get(key);
   if (c) return JSON.parse(c);
@@ -1561,8 +1573,9 @@ var API = {
     var hs = auth_(token), cache = CacheService.getScriptCache(), raw = cache.get('de:' + maLuot);
     var de = raw ? JSON.parse(raw) : deTuVe_(maLuot, ve, hs);
     if (!de) throw new Error('Đề đã nộp hoặc đã hết hạn.');
-    if (luotCuaHs_(hs.ma).some(function (l) { return String(l.maLuot) === String(maLuot); })) { cache.remove('de:' + maLuot); throw new Error('Đề này em đã nộp rồi.'); }
     if (de.ma !== hs.ma) throw new Error('Đề không thuộc tài khoản này.');
+    var cu = ketQuaDaNop_(hs, de, maLuot);
+    if (cu) { cache.remove('de:' + maLuot); return cu; }
     cache.remove('de:' + maLuot);
     traLoi = traLoi || {};
     var cfg = docCauHinh_(), giay = Math.round((Date.now() - de.bd) / 1000);
@@ -1574,6 +1587,8 @@ var API = {
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
+      var vuaNop = ketQuaDaNop_(hs, de, maLuot);   /* 2 lần nộp chạy cùng lúc */
+      if (vuaNop) return vuaNop;
       var hn = homNay_();
       var daCo = luotCuaHs_(hs.ma).filter(function (l) { return l.thoiGian.slice(0, 10) === hn; })
         .reduce(function (s, l) { return s + l.exp; }, 0);
