@@ -58,3 +58,8 @@
 #dcMan .dc-kho button{padding:2px}
 #dcMan .dc-kho img{height:36px}
 #dcMan .dc-kho b{font-size:11px;white-space:nowrap}
+
+/* nút "Khó quá, bỏ qua" + danh sách câu bị bỏ nhiều (giáo viên) */
+.dc-boqua{display:block;margin:10px auto 0;background:none;border:1px dashed #94a3b8;border-radius:999px;padding:7px 16px;color:#64748b;font:inherit;font-size:14px;cursor:pointer}
+.dc-boqua:disabled{opacity:.5;cursor:default}
+.dc-ds-bo{margin:6px 0 0;padding-left:20px;font-size:14px}.dc-ds-bo li{margin-bottom:6px}

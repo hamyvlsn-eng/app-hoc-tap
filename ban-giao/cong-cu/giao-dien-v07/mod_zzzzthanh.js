@@ -254,8 +254,20 @@ function gtCau_(c) {
   var noi = $('gtNoi'); if (!noi) return;
   if (!c) { noi.innerHTML = '<div class="dx-to">Hết giờ của ván này. Em bấm Thoát rồi mở ván mới nhé.</div>'; return; }
   dxVeCau_(noi, c, gtTra_);
+  (noi.querySelector('.dx-cau') || noi).insertAdjacentHTML('beforeend', '<button type="button" class="dc-boqua">⏭️ Khó quá, bỏ qua</button>');
+  noi.querySelector('.dc-boqua').onclick = function () { gtBoQua_(c.stt); };
   if (c.cho) GT.khoa = Date.now() + c.cho;
   gtNutBat_();
+}
+/* bỏ qua: không bắn tên, chỉ sang câu khác */
+function gtBoQua_(stt) {
+  if (!GT || GT.gui || GT.khoa || GT.g.xong) return;
+  var T = GT; T.gui = true; gtNutBat_();
+  dxGoi_('modDuaTraLoi', [T.id, T.ma, T.ve, stt, '_BOQUA']).then(function (r) {
+    if (GT !== T || T.g.xong) return;
+    T.gui = false; $('gtBao').className = 'dx-bao'; $('gtBao').textContent = r.ketQua ? '⏭️ Đã bỏ qua câu này' : '';
+    gtCau_(r.cau);
+  }).catch(function () { if (GT !== T || T.g.xong) return; T.gui = false; gtNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé.'); });
 }
 function gtTra_(stt, v) {
   if (!GT || GT.gui || GT.khoa || GT.g.xong) return;

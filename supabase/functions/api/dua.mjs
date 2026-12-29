@@ -6,7 +6,7 @@
    - Học sinh: modDuaCo [token] · modDuaVao [token, id] → vé · modDuaXem [id, mã, vé] · modDuaTraLoi [id, mã, vé, stt, trả lời]
    - Học sinh ảo (chỉ phòng thử): modDuaAoVao [id, khoá GV, số thứ tự] */
 
-export const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao|Ruong)|modThanh(Mo|Diem)|gvThanh(Thu|Bang)|modDuongDiem|gvDuongBang)$/;
+export const HAM_DUA = /^(gvDua(Chuong|Cu|Mo|KetThuc|Xem|Lenh)|modDua(Co|Vao|Xem|TraLoi|AoVao|Ruong)|modThanh(Mo|Diem)|gvThanh(Thu|Bang)|modDuongDiem|gvDuongBang|gvDuongBoQua)$/;
 const DUA_PHAT = 3000, DUA_TOI_THIEU = 700, DUA_COT = 'id,lop,gv,khoa_gv,trang_thai,chuong,phut,vach,het,con_lai,thu,cong,luu,tao_luc,muon,hien_da,ds,moi_ra,kieu';
 /* rương vàng: [loại, giá trị, tỉ trọng] */
 const RUONG = [['them', 10, 22], ['them', 20, 22], ['them', 30, 16], ['them', 50, 8], ['nhan2', 0, 5], ['mat', 25, 9], ['lay', 25, 10], ['doi', 0, 4], ['trong', 0, 4]];
@@ -89,9 +89,11 @@ export function taoDua({ kho, may }) {
     for (let i = n - 1; i > 0; i--) { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; const j = Math.floor(h / 4294967296 * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
     return a[so % n];
   }
+  /* game một người đã xếp sẵn thứ tự (cứ 5 câu ngắn 1 câu tính dài) nên đi lần lượt; phòng cả lớp thì xáo riêng từng em */
+  const viTri = (p, id, ma, n, so) => p.kieu === 'thanh' ? so % n : chiSo(id + ma, n, so);
   async function cauDang(p, h) {
     if (tt(p) !== 'chay' || h.xong != null || h.ruong >= 0) return null;
-    const ds = await cauCua(p.id), c = ds[chiSo(p.id + h.ma, ds.length, h.so)];
+    const ds = await cauCua(p.id), c = ds[viTri(p, p.id, h.ma, ds.length, h.so)];
     let lc = []; try { lc = c.LuaChon ? JSON.parse(c.LuaChon) : []; } catch (e) { }
     return { stt: h.so, loai: c.Loai, de: c.De, luaChon: c.Loai === 'TN' ? lc : [], anh: c.Anh ? String(c.Anh).split(';') : [], cho: Math.max(0, Number(h.khoa_den) - Date.now()) };
   }
@@ -130,13 +132,15 @@ export function taoDua({ kho, may }) {
     const h = await motHs(id, ma), nay = Date.now();
     if (!h) throw new Error(MOI_RA);
     if (tt(p) !== 'chay' || h.xong != null || h.ruong >= 0 || h.so !== Number(stt)) return choHs(p, h);
-    if (nay < Number(h.khoa_den) || (!h.ao && h.moc && nay - Number(h.moc) < DUA_TOI_THIEU)) return Object.assign(await choHs(p, h), { nhanh: true });
-    const ds = await cauCua(id), c = ds[chiSo(id + ma, ds.length, h.so)];
+    /* "Khó quá, bỏ qua" (game một người): bấm lúc nào cũng được, không tính đúng, chỉ chờ 1 giây */
+    const bo = tl === '_BOQUA' && p.kieu === 'thanh';
+    if (nay < Number(h.khoa_den) || (!bo && !h.ao && h.moc && nay - Number(h.moc) < DUA_TOI_THIEU)) return Object.assign(await choHs(p, h), { nhanh: true });
+    const ds = await cauCua(id), c = ds[viTri(p, id, ma, ds.length, h.so)];
     tl = String(tl == null ? '' : tl).slice(0, 100);
-    const diem = h.ao && p.thu ? (Math.random() < 0.7 ? 1 : 0) : may.G.chamCau_(c, tl);
+    const diem = bo ? 0 : h.ao && p.thu ? (Math.random() < 0.7 ? 1 : 0) : may.G.chamCau_(c, tl);
     const dung = diem >= 1, chuoi = dung ? h.chuoi + 1 : 0, tang = dung && chuoi % 3 === 0;   /* đúng 3 câu liền: tăng tốc thêm 1 nấc */
     const tien = Math.min(p.vach, h.tien + (dung ? (tang ? 2 : 1) : 0)), chay = daChay(p);
-    const moi = { so: h.so + 1, dung: h.dung + (dung ? 1 : 0), chuoi, tien, moc: dung ? nay : nay + DUA_PHAT, khoa_den: dung ? 0 : nay + DUA_PHAT };
+    const moi = { so: h.so + 1, dung: h.dung + (dung ? 1 : 0), chuoi, tien, moc: dung ? nay : nay + (bo ? 1000 : DUA_PHAT), khoa_den: dung ? 0 : nay + (bo ? 1000 : DUA_PHAT) };
     if (dung) moi.toi = chay;
     if (p.kieu === 'ruong') { moi.tien = 0; if (dung) moi.ruong = h.so; }   /* đúng thì được mở 1 rương trước khi sang câu sau */
     else if (p.kieu === 'thanh') moi.tien = 0;
@@ -145,8 +149,11 @@ export function taoDua({ kho, may }) {
     const ghi = await sua('dua_hs?phong=' + eq(id) + '&ma=' + eq(ma) + '&so=eq.' + h.so, moi);
     if (!ghi || !ghi.length) return choHs(p, await motHs(id, ma));
     await them('dua_tl', [{ phong: id, ma, stt: h.so, ma_cau: c.MaCau, tra_loi: tl, diem, ms: h.moc ? Math.max(0, Math.min(3600e3, nay - Number(h.moc))) : 5000 }], '?on_conflict=phong,ma,stt');
+    if (p.kieu === 'thanh' && p.gv) {   /* giữ lâu dài để xem tỷ lệ bỏ qua (phòng một người bị xoá khi mở ván mới) */
+      try { await them('tc_tra_loi', [{ lop: p.gv, ma, ma_cau: String(c.MaCau), kq: bo ? 'boqua' : dung ? 'dung' : 'sai', ms: h.moc ? Math.max(0, Math.min(3600e3, Math.round(nay - Number(h.moc)))) : 0 }]); } catch (e) { }
+    }
     demHs.delete(id);
-    return Object.assign(await choHs(p, ghi[0]), { ketQua: { dung, tang, dapAn: dung || p.hien_da === false ? '' : c.DapAn } });
+    return Object.assign(await choHs(p, ghi[0]), { ketQua: { dung, tang, boQua: bo, dapAn: bo || dung || p.hien_da === false ? '' : c.DapAn } });
   }
 
   /* đổi vàng của 1 bạn mà không đè lên lần đổi khác đang chạy cùng lúc; trả [cũ, mới] */
@@ -196,12 +203,29 @@ export function taoDua({ kho, may }) {
     const cu = (await doc('dua_phong?select=id,ds,cau&lop=' + eq(lop)))[0];
     if (cu) {
       const h = await motHs(cu.id, ma), ds = cu.cau || [], da = new Set(cu.ds || []);
-      for (let i = 0; h && i < Math.min(h.so, ds.length); i++) da.add(ds[chiSo(cu.id + ma, ds.length, i)].MaCau);
+      for (let i = 0; h && i < Math.min(h.so, ds.length); i++) da.add(ds[i % ds.length].MaCau);
       daGap = [...da];
     }
-    const da = new Set(daGap), moi = de.cau.filter(c => !da.has(c.MaCau));
-    if (moi.length >= Math.min(40, de.cau.length)) de = Object.assign({}, de, { cau: moi.slice(0, 200) });
-    else { daGap = []; de = Object.assign({}, de, { cau: de.cau.slice(0, 200) }); }
+    /* game cần phản xạ: chủ yếu câu ngắn (đề + đáp án ≤ 150 chữ, không hình), cứ 5 câu ngắn thì 1 câu tính toán dài (cô chốt 29/12) */
+    const dai = c => String(c.De || '').length + String([].concat(c.LuaChon || '').join('')).length + (c.Anh && String(c.Anh).length ? 200 : 0);
+    const tinh = c => dai(c) > 150 && /\d/.test(String(c.De)) && /\d/.test(String(c.LuaChon || c.DapAn));
+    let ngan = de.cau.filter(c => dai(c) <= 150), lau = de.cau.filter(tinh);
+    if (ngan.length < 40) ngan = de.cau.slice().sort((x, y) => dai(x) - dai(y)).slice(0, 40);
+    lau = lau.filter(c => !ngan.includes(c));
+    /* mỗi nhóm: câu chưa gặp trước; còn quá ít thì quay lại từ đầu nhóm đó */
+    const da = new Set(daGap), lay = (nhom, it) => {
+      const moi = nhom.filter(c => !da.has(c.MaCau));
+      if (moi.length >= Math.min(it, nhom.length)) return moi;
+      nhom.forEach(c => da.delete(c.MaCau));
+      return nhom;
+    };
+    const A = lay(ngan, 40), B = lay(lau, 5), xep = [];
+    for (let i = 0, j = 0; i < A.length && xep.length < 200; i++) {
+      xep.push(A[i]);
+      if (i % 5 === 4 && B.length) xep.push(B[j++ % B.length]);
+    }
+    daGap = [...da];
+    de = Object.assign({}, de, { cau: xep });
     await kho.bang('dua_phong?lop=' + eq(lop), { method: 'DELETE' });   /* ván cũ của chính người này */
     await them('dua_phong', [{ id, lop, gv: lopHs || '', khoa_gv: khoa, kieu: 'thanh', trang_thai: 'chay', chuong: de.nhan, phut: 30, vach: 30, het: Date.now() + 30 * 60000, con_lai: null, cong: false, luu: true, hien_da: true, ds: daGap, cau: de.cau }]);
     const ve = await vaoPhong(id, { ma, ten });
@@ -351,6 +375,15 @@ export function taoDua({ kho, may }) {
     if (fn === 'gvThanhBang') return bangThanh((await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);
     if (fn === 'modDuongDiem') return ghiDuong(a, b, c, d, e);
     if (fn === 'gvDuongBang') return bangThanh('duong:' + (await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);
+    if (fn === 'gvDuongBoQua') {   /* tỷ lệ "Khó quá, bỏ qua" và các câu bị bỏ nhiều nhất của lớp */
+      const de = (await may.chay(G => G.duaDe_(a, b, '', 5000))).kq, dong = [];
+      for (let tu = 0; tu < 20000; tu += 1000) { const r = await doc('tc_tra_loi?select=ma_cau,kq&lop=' + eq(de.lop) + '&order=id.desc&limit=1000&offset=' + tu); dong.push(...r); if (r.length < 1000) break; }
+      const cau = new Map(de.cau.map(x => [x.MaCau, x.De])), dem = new Map();
+      for (const r of dong) { const x = dem.get(r.ma_cau) || { bo: 0, tong: 0 }; x.tong++; if (r.kq === 'boqua') x.bo++; dem.set(r.ma_cau, x); }
+      const ds = [...dem].filter(([m, x]) => x.bo && cau.has(m)).sort((m, n) => n[1].bo - m[1].bo || n[1].bo / n[1].tong - m[1].bo / m[1].tong).slice(0, 10)
+        .map(([m, x]) => ({ de: String(cau.get(m)).slice(0, 300), bo: x.bo, tong: x.tong }));
+      return { tong: dong.length, boQua: dong.filter(r => r.kq === 'boqua').length, sai: dong.filter(r => r.kq === 'sai').length, ds };
+    }
     if (fn === 'gvThanhThu') {
       const de = (await may.chay(G => G.duaDe_(a, b, '', 5000))).kq;
       return moThanh(de, 'GV' + bam(de.gv + '|' + String(b || '')), 'Chơi thử');

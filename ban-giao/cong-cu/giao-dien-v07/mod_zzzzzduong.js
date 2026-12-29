@@ -443,6 +443,8 @@ function dcCau_(c) {
   var noi = $('dcNoi'); if (!noi) return;
   if (!c) { noi.innerHTML = '<div class="dx-to">Hết giờ của ván này. Em bấm Thoát rồi mở ván mới nhé.</div>'; return; }
   dxVeCau_(noi, c, dcTra_);
+  (noi.querySelector('.dx-cau') || noi).insertAdjacentHTML('beforeend', '<button type="button" class="dc-boqua">⏭️ Khó quá, bỏ qua</button>');
+  noi.querySelector('.dc-boqua').onclick = function () { dcTra_(c.stt, '_BOQUA'); };
   if (c.cho) DC.khoa = Date.now() + c.cho;
   dcNutBat_();
 }
@@ -456,6 +458,7 @@ function dcTra_(stt, v) {
     if (r.nhanh) { toast('Đọc kĩ rồi bấm nhé!'); T.khoa = Date.now() + 700; return dcNutBat_(); }
     if (r.ketQua) {
       var bao = $('dcBao');
+      if (r.ketQua.boQua) { bao.className = 'dx-bao'; bao.textContent = '⏭️ Đã bỏ qua câu này'; dcCau_(r.cau); return; }
       if (r.ketQua.dung) dcDung_(T.g);
       bao.className = 'dx-bao ' + (r.ketQua.dung ? 'dung' : 'sai');
       bao.textContent = r.ketQua.dung ? '✅ Chính xác! +' + DC_DIEM + ' điểm' : '❌ Sai rồi.' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : '');
@@ -502,10 +505,18 @@ function dcThe_() {
   app.insertBefore(d, app.firstChild);
   d.querySelector('button').onclick = function () { dcVao_(function () { return dxGoi_('modThanhMo', [S.token]); }, this); };
 }
+function dcBoQuaHtml_(r) {
+  if (!r || !r.tong) return '<div class="muted small">Chưa có lượt trả lời nào.</div>';
+  var pt = function (n) { return Math.round(n * 100 / r.tong); };
+  return '<p><b>' + pt(r.boQua) + '%</b> bỏ qua (' + r.boQua + '/' + r.tong + ' lượt), ' + pt(r.sai) + '% trả lời sai.</p>' +
+    (r.ds.length ? '<div class="muted small">Câu bị bỏ qua nhiều nhất:</div><ol class="dc-ds-bo">' + r.ds.map(function (c) { return '<li>' + deHtml(c.de) + ' <b>(' + c.bo + '/' + c.tong + ')</b></li>'; }).join('') + '</ol>' : '');
+}
 function dcGvVe_(el) {
   el.innerHTML = gvTop_('🏹 Đường cung thủ', 'gvSelDc') + '<button type="button" class="tc-ve" id="dcVeTro">‹ Các trò chơi</button>' +
     '<div class="card"><p>Trò chơi một mình: học sinh mở tab <b>Luyện đề</b> → thẻ <b>Đường cung thủ</b> → <b>Chơi</b>. Đúng 1 câu 5 điểm, kéo mèo cấp 1, 2, 3 (15, 30, 45 điểm) vào bản đồ, chạm mèo để nâng cấp (20 điểm lên cấp 2, 25 lên cấp 3) để bắn bong bóng. Game này không ra câu trả lời ngắn (gõ đáp số). Trả lời sai phải chờ 3 giây. Mỗi 5 đợt có bóng trùm. Ai nhiều XP hơn đứng trên. Chưa cộng vào EXP của app.</p><div class="dx-nut"><button type="button" class="btn" id="dcThu">Cô chơi thử</button></div></div>' +
-    '<div class="card"><b>🏆 Điểm cao của lớp</b><div id="dcBangGv"><div class="spin">Đang tải…</div></div></div>';
+    '<div class="card"><b>🏆 Điểm cao của lớp</b><div id="dcBangGv"><div class="spin">Đang tải…</div></div></div>' +
+    '<div class="card"><b>⏭️ Khó quá, bỏ qua</b><div id="dcBoQuaGv"><div class="spin">Đang tải…</div></div></div>';
+  gvGoi_('gvDuongBoQua', [GVS.lop]).then(function (r) { if ($('dcBoQuaGv')) $('dcBoQuaGv').innerHTML = dcBoQuaHtml_(r); }).catch(function (e) { if ($('dcBoQuaGv')) $('dcBoQuaGv').textContent = (e && e.message) || String(e); });
   gvGoi_('gvDuongBang', [GVS.lop]).then(function (r) { if ($('dcBangGv')) $('dcBangGv').innerHTML = gtBang_(r); }).catch(function (e) { if ($('dcBangGv')) $('dcBangGv').textContent = (e && e.message) || String(e); });
   gvGanLop_('gvSelDc', function () { dcGvVe_(el); });
   $('dcVeTro').onclick = function () { tcVe_(el); };

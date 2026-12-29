@@ -8,7 +8,7 @@ export async function taoRestGia(tepSql, cong, tepThem) {
   await db.exec("create role anon; create role authenticated; create role service_role;");
   await db.exec(fs.readFileSync(tepSql, 'utf8'));
   for (const t of tepThem || []) await db.exec(fs.readFileSync(t, 'utf8'));
-  const COT = { bang_tab: 1, kv: 1, sheet_ngoai: 1, nhat_ky: 1, dua_phong: 1, dua_hs: 1, dua_tl: 1, avatar_hs: 1, qua_hs: 1, tt_diem: 1 };
+  const COT = { bang_tab: 1, kv: 1, sheet_ngoai: 1, nhat_ky: 1, dua_phong: 1, dua_hs: 1, dua_tl: 1, avatar_hs: 1, qua_hs: 1, tt_diem: 1, tc_tra_loi: 1 };
   function loc(sp) {
     const w = [], v = [];
     for (const [k, val] of sp) {
