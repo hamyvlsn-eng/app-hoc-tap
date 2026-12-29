@@ -44,3 +44,11 @@
 #dcMan .dc-phat .m{height:17px;animation-duration:3s}
 #dcMan .dc-phat .c{width:10px;height:10px;top:19.5px;left:19.5px}
 @keyframes dcNguoc{to{transform:rotate(-360deg)}}
+
+/* 4 nút đầu màn: tiếng, nhạc, tốc độ, thoát */
+#dcMan .dc-dau{gap:6px}
+#dcMan .dc-dau .dx-thoat{padding-left:10px;padding-right:10px}
+#dcMan #dcNhacNut.tat{opacity:.45;text-decoration:line-through;filter:grayscale(1)}
+#dcMan #dcNhanh{font-weight:800;min-width:50px}
+#dcMan #dcNhanh.bat{background:#ffd43b;color:#3b2500}
+#dcMan .dc-dau b{font-size:15px}

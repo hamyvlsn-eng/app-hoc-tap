@@ -1072,7 +1072,7 @@ function taoDua({ kho, may }) {
     const p = await canPhong(id, true), h = await motHs(id, ma);
     if (p.kieu !== 'thanh' || !p.gv || !h) return { bang: null };
     const giay = Math.max(0, (Date.now() - Date.parse(p.tao_luc)) / 1000);
-    xp = Math.max(0, Math.min(Math.round(Number(xp) || 0), h.dung >= 3 ? Math.ceil(giay * 12) : 0));
+    xp = Math.max(0, Math.min(Math.round(Number(xp) || 0), h.dung >= 3 ? Math.ceil(giay * 120) : 0));   /* bóng tách nhiều, chơi được ×2 nên trần rộng */
     ha = Math.max(0, Math.min(Math.round(Number(ha) || 0), Math.floor(xp / 10)));
     const lop = 'duong:' + p.gv, duong = 'tt_diem?lop=' + eq(lop) + '&ma=' + eq(ma);
     const cu = (await doc(duong + '&select=xp'))[0];

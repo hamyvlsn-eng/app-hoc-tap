@@ -2800,6 +2800,14 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 #dcMan .dc-phat .m{height:17px;animation-duration:3s}
 #dcMan .dc-phat .c{width:10px;height:10px;top:19.5px;left:19.5px}
 @keyframes dcNguoc{to{transform:rotate(-360deg)}}
+
+/* 4 nút đầu màn: tiếng, nhạc, tốc độ, thoát */
+#dcMan .dc-dau{gap:6px}
+#dcMan .dc-dau .dx-thoat{padding-left:10px;padding-right:10px}
+#dcMan #dcNhacNut.tat{opacity:.45;text-decoration:line-through;filter:grayscale(1)}
+#dcMan #dcNhanh{font-weight:800;min-width:50px}
+#dcMan #dcNhanh.bat{background:#ffd43b;color:#3b2500}
+#dcMan .dc-dau b{font-size:15px}
 </style>
 </head>
 <body>
@@ -14325,20 +14333,28 @@ function dcVe_(c, g, chop) {
   if (chop) { c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(chop, DC_W / 2, 265); c.fillStyle = '#7a2d00'; c.fillText(chop, DC_W / 2, 265); }
 }
 
-/* ---- nhạc nền (Pixabay "Along to the fortress" – greendreams96), theo nút tắt tiếng chung ---- */
+/* ---- nhạc nền (Pixabay "Along to the fortress" – greendreams96) có nút riêng 🎵, tiếng hiệu ứng theo nút 🔊 ---- */
 var DC_NHAC = null;
+function dcCoNhac_() { try { return localStorage.getItem('dc_nhac') !== '0'; } catch (e) { return true; } }
+var DC_NHANH = 1, DC_MUC = [1, 1.5, 2];
+function dcNhanh_() { DC_NHANH = DC_MUC[(DC_MUC.indexOf(DC_NHANH) + 1) % DC_MUC.length]; $('dcNhanh').textContent = '×' + String(DC_NHANH).replace('.', ','); $('dcNhanh').classList.toggle('bat', DC_NHANH > 1); }
 function dcNhac_(mo) {
   if (!DC_NHAC) {
     if (!mo) return;
     DC_NHAC = new Audio('/anh/nhac-duong-meo.mp3'); DC_NHAC.loop = true; DC_NHAC.volume = 0.35;
   }
-  if (mo && (typeof FX === 'undefined' || FX.on)) { var p = DC_NHAC.play(); if (p) p.catch(function () { }); }
+  if (mo && dcCoNhac_()) { var p = DC_NHAC.play(); if (p) p.catch(function () { }); }
   else DC_NHAC.pause();
 }
 function dcTieng_() {
   if (typeof FX === 'undefined') return;
   FX.on = !FX.on; luu('fx_snd', FX.on ? 1 : 0); fxNutTieng();
   $('dcTieng').textContent = FX.on ? '🔊' : '🔇';
+}
+function dcNutNhac_() {
+  var bat = !dcCoNhac_();
+  try { localStorage.setItem('dc_nhac', bat ? '1' : '0'); } catch (e) { }
+  $('dcNhacNut').classList.toggle('tat', !bat);
   dcNhac_(!!(DC && !DC.g.xong));
 }
 document.addEventListener('visibilitychange', function () { dcNhac_(!!(!document.hidden && DC && !DC.g.xong)); });
@@ -14413,7 +14429,7 @@ function dcMo_(r) {
   var m = document.createElement('div'); m.id = 'dcMan'; m.className = 'dx-man';
   dcBocBan_();
   m.style.setProperty('--dc', DC_BAN[DC_B].khung);
-  m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🏹 Đường cung thủ</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat dc-tieng" id="dcTieng" title="Nhạc">' + (typeof FX !== 'undefined' && !FX.on ? '🔇' : '🔊') + '</button><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
+  m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🏹 Đường cung thủ</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat dc-tieng" id="dcTieng" title="Tiếng hiệu ứng">' + (typeof FX !== 'undefined' && !FX.on ? '🔇' : '🔊') + '</button><button type="button" class="dx-thoat dc-tieng' + (dcCoNhac_() ? '' : ' tat') + '" id="dcNhacNut" title="Nhạc nền">🎵</button><button type="button" class="dx-thoat dc-tieng' + (DC_NHANH > 1 ? ' bat' : '') + '" id="dcNhanh" title="Tốc độ">×' + String(DC_NHANH).replace('.', ',') + '</button><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
     '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, 2, 3].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="Mèo cấp ' + cap + '" draggable="false"><b>🪙 ' + DC_GIA * cap + '</b></button>'; }).join('') + '</div></div><div class="muted small dc-goiy" id="dcGoiY">Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3).</div>' +
     '</div><div class="dc-phai"><div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div></div></div>';
   document.body.appendChild(m);
@@ -14421,6 +14437,8 @@ function dcMo_(r) {
   DC.g.choDot = 0;
   $('dcThoat').onclick = dcThoat_;
   $('dcTieng').onclick = dcTieng_;
+  $('dcNhacNut').onclick = dcNutNhac_;
+  $('dcNhanh').onclick = dcNhanh_;
   dcNhac_(true);
   $('dcSan').onclick = function (e) {
     if (!DC || DC.g.xong) return;
@@ -14449,7 +14467,7 @@ function dcKhung_(nay) {
   if (!DC || !$('dcSan')) return;
   var g = DC.g, dt = DC.luc ? Math.min(0.1, (nay - DC.luc) / 1000) : 0;
   DC.luc = nay;
-  if (!document.hidden) { if (DC.dem > 0) DC.dem -= dt; else dcBuoc_(g, dt); }
+  if (!document.hidden) { if (DC.dem > 0) DC.dem -= dt; else { var nua = dt * DC_NHANH / 2; dcBuoc_(g, nua); dcBuoc_(g, nua); } }
   if ((g.no || 0) !== (DC.no || 0)) { DC.no = g.no; dcTiengNo_(g.noTo, nay); g.noTo = false; }
   if (g.bao.length && nay >= DC.chopHet) { DC.chop = g.bao.shift(); DC.chopHet = nay + 1100; }
   var c = $('dcSan').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
