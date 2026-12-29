@@ -23,7 +23,10 @@ function huDoiCau_() {
   var k = String(st.de.maLuot || '') + '#' + st.i;
   if (HU.cau && HU.cau !== k && HU.cau.split('#')[0] === k.split('#')[0]) {
     var lui = Number(HU.cau.split('#')[1]) > st.i, c = lui ? 'hu-cau-truoc' : 'hu-cau-sau';
-    app.classList.remove('hu-cau-sau', 'hu-cau-truoc'); void app.offsetWidth; app.classList.add(c);
+    /* bấm dồn dập (dưới 0,6 giây) thì đổi câu ngay, không chạy hiệu ứng lại từ đầu nên không nháy */
+    var nay = Date.now(), don = nay - (HU.luc || 0) < 600; HU.luc = nay;
+    app.classList.remove('hu-cau-sau', 'hu-cau-truoc', 'hu-vao');
+    if (!don) { void app.offsetWidth; app.classList.add(c); }
     clearTimeout(HU.tc); HU.tc = setTimeout(function () { app.classList.remove(c); }, 500);
   }
   HU.cau = k;

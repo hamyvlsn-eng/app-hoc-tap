@@ -14,8 +14,8 @@ button:active:not(:disabled),.btn:active:not(:disabled),.gv-o:active{transform:s
 .de-ds1 [data-v].on,.ds .tf .on,.hu-ghep{animation:hu-chu .36s ease-out}
 .de-gi{transition:transform .2s ease,box-shadow .2s ease}
 .de-gi.sel{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
-.hu-cau-sau>*{animation:hu-sau .3s cubic-bezier(.2,.9,.3,1) both}
-.hu-cau-truoc>*{animation:hu-truoc .3s cubic-bezier(.2,.9,.3,1) both}
+.hu-cau-sau>*:not(:first-child){animation:hu-sau .3s cubic-bezier(.2,.9,.3,1) both}
+.hu-cau-truoc>*:not(:first-child){animation:hu-truoc .3s cubic-bezier(.2,.9,.3,1) both}
 .hu-lac{animation:hu-lac .35s ease}
 @keyframes hu-sau{from{transform:translateX(28px);opacity:0}}
 @keyframes hu-truoc{from{transform:translateX(-28px);opacity:0}}
