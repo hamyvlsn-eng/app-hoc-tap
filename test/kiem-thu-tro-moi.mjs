@@ -90,6 +90,12 @@ await v('gvDuongChoLai', [tk, tl.kho[0].ma]);
 that((await v('gvDuongBoQua', [tk, lop])).kho.length === 0, 'cho lại thì hết trong danh sách');
 const xh = await v('modDuongBang', [hsTk]);
 that(Array.isArray(xh.bang) && xh.bang.length === 1 && xh.ten && xh.lop === lop, 'học sinh xem xếp hạng trò chơi ' + JSON.stringify(xh));
+/* hai hàm trùng tên trong giao diện sẽ đè nhau (30/12: nút bỏ câu đè mất hàm vẽ rương) */
+const { readdirSync, readFileSync } = await import('node:fs');
+const thuMuc = new URL('../ban-giao/cong-cu/giao-dien-v07/', import.meta.url), tenHam = {};
+for (const f of readdirSync(thuMuc).filter(f => f.startsWith('mod_') && f.endsWith('.js'))) for (const m of readFileSync(new URL(f, thuMuc), 'utf8').matchAll(/^function ([\w$]+)\(/gm)) tenHam[m[1]] = (tenHam[m[1]] || 0) + 1;
+const trung = Object.keys(tenHam).filter(k => tenHam[k] > 1);
+that(!trung.length, 'không có hàm trùng tên ' + trung.join(', '));
 console.log(ok + ' đúng, ' + fail + ' sai');
 M.sv.close();
 process.exit(fail ? 1 : 0);
