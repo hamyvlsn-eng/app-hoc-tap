@@ -6065,7 +6065,7 @@ function mdVeTim(el, KD) {
 
 function mdVeBoDe(el) {
   el.innerHTML = '<div class="card"><div class="row"><h3 class="sp" style="margin:0">📤 Đề đã giao</h3></div><div id="kdGDs" class="muted small" style="margin-top:8px">Đang tải…</div></div><div id="kdGKq2"></div>' +
-    '<div class="card"><div class="row"><h3 class="sp" style="margin:0">📑 Bộ đề</h3><button type="button" class="btn ghost de-nho" id="kdBTai">↻</button></div><div id="kdBDs" class="muted small" style="margin-top:8px">Đang tải…</div></div><div id="kdBXem"></div>';
+    '<div id="kdBXem"></div><div class="card"><div class="row"><h3 class="sp" style="margin:0">📑 Bộ đề</h3><button type="button" class="btn ghost de-nho" id="kdBTai">↻</button></div><div id="kdBDs" class="muted small" style="margin-top:8px">Đang tải…</div></div>';
   var lopGv = [];
   function taiGiao() {
     call('gvGiaoDeDs', [mdToken()]).then(function (r) {
@@ -6161,7 +6161,7 @@ function mdVeBoDe(el) {
       Array.prototype.forEach.call($('kdBDs').querySelectorAll('[data-xem]'), function (b) { b.onclick = function () { xem(b.dataset.xem, true); }; });
     }).catch(function (e) { $('kdBDs').textContent = '⚠️ ' + mdLoi(e); });
   }
-  /* đề vẽ dưới cả danh sách bộ đề: bấm Xem thì phải kéo tới, không thì tưởng nút hỏng */
+  /* đề đang xem nằm TRÊN danh sách bộ đề (cô My 30/12): bấm Xem là thấy ngay ở đầu */
   function toiDe() { var o = $('kdBXem'); if (!o) return; o.style.scrollMarginTop = '90px'; o.scrollIntoView({ block: 'start' }); }
   function xem(ma, keo) {
     mdSauSua = function () { xem(ma); };
