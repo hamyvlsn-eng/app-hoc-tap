@@ -820,7 +820,7 @@ function gvNapNhac_() {
   call('gvNhacViec', [doc('gvToken')]).then(function (r) { GVS.nhac = { r: gvGopVo_(r), luc: Date.now() }; ve(r); }).catch(function () { });
 }
 /* gộp buổi chưa có vở ghi (r.vo) vào danh sách việc, mới nhất trước */
-function gvGopVo_(r) { if (r && !LA_BETA) r.vo = []; return r; }
+function gvGopVo_(r) { return r; }
 function gvNgayVo_(v) { return v.ngay.slice(8, 10) + '/' + v.ngay.slice(5, 7); }
 /* link nhờ Claude kiểm vở: nhom = [{lop, sheet, ds: [buổi]}] */
 function gvLinkAiVo_(nhom) {

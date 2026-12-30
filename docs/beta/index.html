@@ -2872,23 +2872,23 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 }
 /* mod_zzzzzz_chude.css */
 /* Màn làm đề trên điện thoại: chữ to và đậm hơn; chế độ tối chữ sáng hơn (học sinh kêu chữ bé, mờ – 30/12) */
-#app[data-v=de] .qde{font-size:18px;font-weight:700;line-height:1.55}
-#app[data-v=de] .qde table{font-size:16px}
-#app[data-v=de] .q-opt{font-size:17px;font-weight:700;line-height:1.45}
-#app[data-v=de] .q-opt .qk{font-size:16px;font-weight:800}
-#app[data-v=de] .ds .sp{font-size:17px;font-weight:700;line-height:1.45}
-#app[data-v=de] .inp{font-size:18px;font-weight:700}
-:root:not([data-theme=light]) #app[data-v=de] :is(.qde,.q-opt,.ds .sp,.inp){color:#fff}
-:root:not([data-theme=light]) #app[data-v=de] .q-opt{border-color:#4a5b78}
+html.chude #app[data-v=de] .qde{font-size:18px;font-weight:700;line-height:1.55}
+html.chude #app[data-v=de] .qde table{font-size:16px}
+html.chude #app[data-v=de] .q-opt{font-size:17px;font-weight:700;line-height:1.45}
+html.chude #app[data-v=de] .q-opt .qk{font-size:16px;font-weight:800}
+html.chude #app[data-v=de] .ds .sp{font-size:17px;font-weight:700;line-height:1.45}
+html.chude #app[data-v=de] .inp{font-size:18px;font-weight:700}
+:root.chude:not([data-theme=light]) #app[data-v=de] :is(.qde,.q-opt,.ds .sp,.inp){color:#fff}
+:root.chude:not([data-theme=light]) #app[data-v=de] .q-opt{border-color:#4a5b78}
 
 /* Học sinh không bôi đen / chép chữ được (cô My 30/12). Màn giáo viên và ô nhập vẫn chọn chữ bình thường. */
-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body:has(#app[data-v=gv]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-input,textarea{-webkit-user-select:text;user-select:text}
+html.chude body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.chude body:has(#app[data-v=gv]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html.chude input,html.chude textarea{-webkit-user-select:text;user-select:text}
 
 /* Nút câu trước / câu sau nhỏ, nằm hai góc cho đỡ bấm nhầm (cô My 30/12) */
-#app[data-v=de] .grid2:has(#bTruoc){display:flex;justify-content:space-between;align-items:center;gap:40px}
-#app[data-v=de] .grid2 :is(#bTruoc,#bSau,#bNop){width:auto;flex:none;min-width:104px;min-height:44px;margin:0;padding:8px 18px;border-radius:999px;font-size:15px}
+html.chude #app[data-v=de] .grid2:has(#bTruoc){display:flex;justify-content:space-between;align-items:center;gap:40px}
+html.chude #app[data-v=de] .grid2 :is(#bTruoc,#bSau,#bNop){width:auto;flex:none;min-width:104px;min-height:44px;margin:0;padding:8px 18px;border-radius:999px;font-size:15px}
 </style>
 </head>
 <body>
@@ -2904,7 +2904,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.20.0';
+var APP_VER_WEB = '1.21.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -7887,7 +7887,7 @@ function gvNapNhac_() {
   call('gvNhacViec', [doc('gvToken')]).then(function (r) { GVS.nhac = { r: gvGopVo_(r), luc: Date.now() }; ve(r); }).catch(function () { });
 }
 /* gộp buổi chưa có vở ghi (r.vo) vào danh sách việc, mới nhất trước */
-function gvGopVo_(r) { if (r && !LA_BETA) r.vo = []; return r; }
+function gvGopVo_(r) { return r; }
 function gvNgayVo_(v) { return v.ngay.slice(8, 10) + '/' + v.ngay.slice(5, 7); }
 /* link nhờ Claude kiểm vở: nhom = [{lop, sheet, ds: [buổi]}] */
 function gvLinkAiVo_(nhom) {
@@ -14810,6 +14810,8 @@ if (DX_BAT) {
 /* Hình Đường cung thủ: mèo học sinh (3 cấp) và rương kho báu, cắt từ ảnh Gemini vẽ 29/12/2026. Lưu gấp 2,4 lần cỡ vẽ. */
 var DC_ANH = {"meo4_cho":"anh/tach/8011d38f8c91.webp","meo4_keo":"anh/tach/5cb92e14a745.webp","meo4_ban":"anh/tach/26b1a6d7e6d9.webp","meo5_cho":"anh/tach/763c6eda3de8.webp","meo5_keo":"anh/tach/38c5886bf43e.webp","meo5_ban":"anh/tach/0130fc5e1f71.webp","meo1_cho": "anh/tach/6417654da223.webp", "meo1_keo": "anh/tach/8d8940d43c34.webp", "meo1_ban": "anh/tach/0dbf064d82e2.webp", "meo2_cho": "anh/tach/4bb099e080b0.webp", "meo2_keo": "anh/tach/8f0fb219008e.webp", "meo2_ban": "anh/tach/add3c2b81706.webp", "meo3_cho": "anh/tach/8f3f18827bb1.webp", "meo3_keo": "anh/tach/98b9e6dca09d.webp", "meo3_ban": "anh/tach/72d60a5cdb58.webp", "ruong_dong": "anh/tach/f709848e2970.webp", "ruong_mo": "anh/tach/324943523e6c.webp"};
 /* ===== Chặn học sinh chép chữ (sao chép, cắt, bảng giữ-lâu); giáo viên và ô nhập không bị chặn ===== */
+var CHUDE_MO = LA_BETA;   /* chữ to, chặn chép, nút câu nhỏ: chưa up (30/12) */
+if (CHUDE_MO) { document.documentElement.classList.add('chude');
 ['copy', 'cut', 'contextmenu'].forEach(function (ten) {
   document.addEventListener(ten, function (e) {
     var app = document.getElementById('app'), t = e.target;
@@ -14817,6 +14819,7 @@ var DC_ANH = {"meo4_cho":"anh/tach/8011d38f8c91.webp","meo4_keo":"anh/tach/5cb92
     e.preventDefault();
   }, true);
 });
+}
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {

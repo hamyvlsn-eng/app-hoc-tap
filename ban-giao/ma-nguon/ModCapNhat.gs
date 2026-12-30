@@ -13,6 +13,7 @@ var CN_KEY = 'CN_TIN';
     { id: '1.20.0', tieuDe: '…', noiDung: '…', gui: 'yyyy-MM-dd HH:mm' } */
 var CN_TU_DONG = [
   { id: '1.20.0', tieuDe: '✨ Nước rút cuối năm: cơ hội mở khoá Chú Thuật Sư!', noiDung: 'Tới hết 31/12, em nào bắt đầu luyện đề từ 14/12 được tối đa 60 EXP/ngày. Vào tab Luyện đề để bứt tốc nhé!', gui: '2026-12-28 17:15' }
+  , { id: '1.21.0', tieuDe: '✨ Mới: tải đề cô giao về in ra giấy!', noiDung: 'Vào tab Luyện đề, đề nào cô cho phép sẽ có nút ⬇ Tải đề. Làm xong em nhớ vào app nhập đáp án để được chấm điểm nhé!', gui: '2026-12-30 12:10' }
 ];
 
 function cnDoc_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(CN_KEY) || '[]') || []; } catch (e) { return []; } }
