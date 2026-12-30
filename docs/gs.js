@@ -5601,7 +5601,7 @@ if (typeof module !== 'undefined') {
    Tab GiaoDe: MaGiao, MaBoDe, TenDe, Lop (các lớp, cách dấu phẩy), HanNop (YYYY-MM-DD, trống = không hạn), SoLan (0 = không giới hạn),
    TronCau (TRUE/FALSE), GiaoVien, TaoLuc, Bat.
    Học sinh làm đề giao qua layDe(token, '@giao:GDxxx'); lượt ghi vào LuotLuyen với tên đề "… [GDxxx]". */
-var KD_GIAO_HEAD = ['MaGiao', 'MaBoDe', 'TenDe', 'Lop', 'HanNop', 'SoLan', 'TronCau', 'GiaoVien', 'TaoLuc', 'Bat', 'PhutLam', 'RoiToiDa'];
+var KD_GIAO_HEAD = ['MaGiao', 'MaBoDe', 'TenDe', 'Lop', 'HanNop', 'SoLan', 'TronCau', 'GiaoVien', 'TaoLuc', 'Bat', 'PhutLam', 'RoiToiDa', 'Tai'];
 
 function kdTabGiao_() {
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('GiaoDe');
@@ -5619,7 +5619,7 @@ function kdDocGiao_() {
     var han = r[4] instanceof Date ? Utilities.formatDate(r[4], 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd') : String(r[4] || '').slice(0, 10);
     return { ma: String(r[0]), maBoDe: String(r[1]), ten: String(r[2]), lop: String(r[3]).split(',').map(function (x) { return x.trim(); }).filter(String),
       han: han, soLan: Number(r[5]) || 0, tron: String(r[6]).toUpperCase() !== 'FALSE', giaoVien: String(r[7]), taoLuc: String(r[8]),
-      bat: String(r[9]).toUpperCase() !== 'FALSE', phut: Math.max(0, Math.round(Number(r[10]) || 0)), roi: Math.max(0, Math.round(Number(r[11]) || 0)), dong: i + 2 };
+      bat: String(r[9]).toUpperCase() !== 'FALSE', phut: Math.max(0, Math.round(Number(r[10]) || 0)), roi: Math.max(0, Math.round(Number(r[11]) || 0)), tai: String(r[12]).toUpperCase() === 'TRUE', dong: i + 2 };
   }).filter(function (g) { return g.ma; });
 }
 
@@ -5651,7 +5651,7 @@ function deGiaoCuaHs_(hs, luot) {
   kdDocBoDe_().forEach(function (r) { boDe[String(r[0])] = String(r[4]).split(',').filter(String).length; });
   return ds.map(function (g) {
     var tt = kdTrangThaiGiao_(g, kdLuotCuaGiao_(luot, g.ma), hn);
-    return { ma: g.ma, ten: g.ten, soCau: boDe[g.maBoDe] || 0, han: g.han, soLan: g.soLan, phut: g.phut, roiToiDa: g.roi, giaoVien: g.giaoVien,
+    return { ma: g.ma, ten: g.ten, soCau: boDe[g.maBoDe] || 0, han: g.han, soLan: g.soLan, phut: g.phut, roiToiDa: g.roi, tai: g.tai, giaoVien: g.giaoVien,
       soLanLam: tt.soLanLam, diemCao: tt.diemCao, conLuot: tt.conLuot, hetHan: tt.hetHan, taoLuc: g.taoLuc };
   }).filter(function (x) {
     /* ẩn đề đã hết hạn, đề em đã làm đạt từ 7/10, và đề giao quá 2 tuần */
@@ -5681,7 +5681,7 @@ function kdCauDeGiao_(hs, maGiao) {
 }
 
 /** gvGiaoDe(token, maBoDe, dsLop, han, soLan, tron, phut) → { ma }. phut: thời gian làm bài (0 = không tính giờ). */
-function gvGiaoDe(token, maBoDe, dsLop, han, soLan, tron, phut, roiToiDa) {
+function gvGiaoDe(token, maBoDe, dsLop, han, soLan, tron, phut, roiToiDa, choTai) {
   var a = gvAuth_(token);
   var bo = kdDocBoDe_().filter(function (r) { return String(r[0]) === String(maBoDe) && String(r[8]).toUpperCase() !== 'FALSE'; })[0];
   if (!bo) throw new Error('Không thấy bộ đề ' + maBoDe + '.');
@@ -5699,7 +5699,7 @@ function gvGiaoDe(token, maBoDe, dsLop, han, soLan, tron, phut, roiToiDa) {
     kdDocGiao_().forEach(function (g) { var m = /^GD(\d+)$/.exec(g.ma); if (m && Number(m[1]) > max) max = Number(m[1]); });
     var ma = 'GD' + ('000' + (max + 1)).slice(-3);
     sh.getRange(sh.getLastRow() + 1, 1, 1, KD_GIAO_HEAD.length).setNumberFormat('@')
-      .setValues([[ma, String(bo[0]), String(bo[1]), lops.join(', '), han, String(soLan), tron === false ? 'FALSE' : 'TRUE', a.ten, gioNay_(), 'TRUE', String(phut), String(roiToiDa)]]);
+      .setValues([[ma, String(bo[0]), String(bo[1]), lops.join(', '), han, String(soLan), tron === false || choTai === true ? 'FALSE' : 'TRUE', a.ten, gioNay_(), 'TRUE', String(phut), String(roiToiDa), choTai === true ? 'TRUE' : 'FALSE']]);
     if (typeof tbDeMoi_ === 'function') try { tbDeMoi_(lops, String(bo[1]), String(bo[4]).split(',').filter(String).length, han, phut); } catch (e) { }
     return { ma: ma, lop: lops };
   } finally { lock.releaseLock(); }
@@ -5726,7 +5726,7 @@ function gvGiaoDeDs(token) {
       var tt = kdTrangThaiGiao_(g, l, hn);
       if (tt.soLanLam) { daLam++; tong += tt.diemCao; n++; }
     });
-    return { ma: g.ma, maBoDe: g.maBoDe, ten: g.ten, lop: g.lop, han: g.han, soLan: g.soLan, tron: g.tron, phut: g.phut, roiToiDa: g.roi, giaoVien: g.giaoVien, taoLuc: g.taoLuc,
+    return { ma: g.ma, maBoDe: g.maBoDe, ten: g.ten, lop: g.lop, han: g.han, soLan: g.soLan, tron: g.tron, phut: g.phut, roiToiDa: g.roi, tai: g.tai, giaoVien: g.giaoVien, taoLuc: g.taoLuc,
       soEm: em.length, daLam: daLam, tb: n ? Math.round(tong / n * 10) / 10 : null, hetHan: !!g.han && hn > g.han };
   }).reverse() };
 }
@@ -5958,6 +5958,25 @@ function modInDe(token, chuong, soCau) {
     cau: cau.map(function (c) {
       var lc = []; try { lc = JSON.parse(c.LuaChon || '[]'); } catch (e) { }
       return { loai: String(c.Loai || ''), de: String(c.De || ''), luaChon: lc instanceof Array ? lc : [], anh: String(c.Anh || '') };
+    })
+  };
+}
+
+/** Học sinh tải đề cô giao (chỉ khi cô bật "Cho tải đề"): không kèm đáp án, không tính là một lần làm. */
+function modTaiDe(token, maGiao) {
+  var hs = auth_(token);
+  maGiao = String(maGiao || '');
+  var g = kdDocGiao_().filter(function (x) { return x.ma === maGiao; })[0];
+  if (!g || !g.tai) throw new Error('Đề này cô không cho tải xuống.');
+  var de = kdCauDeGiao_(hs, maGiao);
+  return {
+    ten: g.ten, lop: hs.lop, phut: g.phut,
+    cau: de.cau.map(function (c) {
+      var lc = []; try { lc = JSON.parse(c.LuaChon || '[]'); } catch (e) { }
+      var loai = String(c.Loai || '');
+      if (loai === 'GHEP' && lc && lc.phai) lc = { trai: lc.trai, phai: kdTron_(lc.phai.slice()) };
+      else if (loai === 'SAPXEP' && lc instanceof Array) lc = kdTron_(lc.slice());
+      return { loai: loai, de: String(c.De || ''), luaChon: lc || [], anh: String(c.Anh || '') };
     })
   };
 }
