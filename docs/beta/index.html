@@ -2731,6 +2731,8 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 .qua-chnhan .qua-cham{top:-6px;right:-4px}
 
 .qua-baogiu{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:#e6f4ff;border:1.5px solid #7cc0f5;color:#0b4a78;font-weight:600;line-height:1.45}
+.qua-dong.qua-bimat{opacity:.75}
+.qua-o.qua-bimat .qua-hopnho{filter:grayscale(1)}
 /* mod_zzzzthanh.css */
 /* Thủ thành */
 .gt-san{display:block;width:100%;height:auto;aspect-ratio:640/340;border-radius:16px;border:2px solid #1d2433}
@@ -13564,9 +13566,10 @@ var QUA = (function () {
     ve: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 14h104v18a8 8 0 0 0 0 16v18H8V48a8 8 0 0 0 0-16z" fill="#FDE68A" stroke="#B45309" stroke-width="4"/><path d="M80 18v44" stroke="#B45309" stroke-width="3" stroke-dasharray="5 5"/><text x="44" y="47" font-size="16" font-weight="900" text-anchor="middle" fill="#78350F" font-family="Nunito,sans-serif">PASS</text></svg>',
     dau: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#CCFBF1"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     nho: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 2 5 5 8 7M12 7c3-5 7-2 4 0"/></svg>',
+    khoa: '<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="52" width="84" height="56" rx="8" fill="#475569"/><rect x="12" y="38" width="96" height="22" rx="7" fill="#64748B"/><rect x="52" y="38" width="16" height="70" fill="#94A3B8"/><rect x="44" y="66" width="32" height="26" rx="5" fill="#FBBF24"/><path d="M50 66v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#FBBF24" stroke-width="5"/><text x="60" y="32" font-size="26" font-weight="900" text-anchor="middle" fill="#64748B" font-family="Nunito,sans-serif">?</text></svg>',
     i: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>'
   };
-  function hinh(m) { return m.ma === 'trasua' ? SVG.trasua : m.ma === 'sach' ? SVG.sach : m.ma === 've' ? SVG.ve : SVG.hop; }
+  function hinh(m) { if (m.khoa) return SVG.khoa; return m.ma === 'trasua' ? SVG.trasua : m.ma === 'sach' ? SVG.sach : m.ma === 've' ? SVG.ve : SVG.hop; }
   function gio(s) { var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(s || '')); return m ? m[4] + ':' + m[5] + ', ' + m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function ngay(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] : ''; }
   function so(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -13606,6 +13609,7 @@ var QUA = (function () {
   function hop(m) {
     if (m.nhan) return daNhan(m);
     var duoc = D.cap >= m.cap;
+    if (m.khoa) return the('<div class="qua-hinh">' + SVG.khoa + '</div><div class="qua-nho">QUÀ CẤP ' + m.cap + '</div><h3>🔒 Quà bí mật</h3><p>' + esc(m.mo) + '</p><div class="qua-day">' + nut('dong', 'Đóng', 1) + '</div>');
     the('<div class="qua-hinh">' + hinh(m) + '</div><div class="qua-nho">QUÀ CẤP ' + m.cap + '</div><h3>' + esc(m.ten) + '</h3>' +
       '<div class="qua-hopchu">' + moTa(m) + '</div><div class="qua-day">' +
       (duoc ? nut('nhan', 'Ấn vào đây để nhận quà') + nut('dong', 'Để sau', 1) : nut('x', 'Lên cấp ' + m.cap + ' để nhận', 0, 1) + nut('dong', 'Đóng', 1)) + '</div>', function (n) {
@@ -13666,7 +13670,7 @@ var QUA = (function () {
     var ds = D.moc.map(function (m) {
       var phai = m.nhan ? '<b class="qua-ok">' + (m.gui ? 'Đã gửi' : 'Đã nhận') + '</b>'
         : D.cap >= m.cap ? '<button type="button" class="qua-nut nho" data-nhan="' + m.cap + '">Nhận</button>' : '<span class="muted">' + so(100 * m.cap * m.cap) + '</span>';
-      return '<div class="qua-dong" data-xem="' + m.cap + '"><span><b>Cấp ' + m.cap + '</b> · ' + esc(m.ten) + (m.ma === 'sach' ? ' <button type="button" class="qua-i" data-sach="1" aria-label="Giới thiệu sách">' + SVG.i + '</button>' : '') + '</span>' + phai + '</div>';
+      return '<div class="qua-dong' + (m.khoa ? ' qua-bimat' : '') + '" data-xem="' + m.cap + '"><span><b>Cấp ' + m.cap + '</b> · ' + (m.khoa ? '🔒 ' : '') + esc(m.ten) + (m.ma === 'sach' ? ' <button type="button" class="qua-i" data-sach="1" aria-label="Giới thiệu sách">' + SVG.i + '</button>' : '') + '</span>' + phai + '</div>';
     }).join('');
     the('<h3 class="qua-tieude">🎁 Quà của em</h3>' + tren + ve + '<div class="qua-ds">' + ds + '</div><div class="qua-day">' + nut('dong', 'Đóng', 1) + '</div>', function (n) {
       Array.prototype.forEach.call(n.querySelectorAll('[data-nhan],[data-xem]'), function (b) {
@@ -13704,6 +13708,7 @@ var QUA = (function () {
       else if (m.nhan) t.insertAdjacentHTML('beforeend', '<i class="qua-da">Đã nhận</i>');
       else t.insertAdjacentHTML('beforeend', '<i class="qua-hopnho">' + SVG.nho + '</i>');
       t.setAttribute('role', 'button'); t.tabIndex = 0;
+      if (m.khoa) t.classList.add('qua-bimat');
       t.setAttribute('aria-label', 'Cấp ' + m.cap + ': ' + m.ten + (duoc && !m.nhan ? ', có quà, bấm để nhận' : ''));
       t.onclick = function () { hop(moc(j)); };
       t.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hop(moc(j)); } };

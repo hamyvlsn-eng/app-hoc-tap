@@ -10,7 +10,7 @@ const that = (c, m) => { if (c) ok++; else { fail++; console.log('SAI:', m); } }
 const gs = fs.readFileSync(new URL('../ban-giao/ma-nguon/ModQua.gs', import.meta.url), 'utf8');
 const mod = { exports: {} };
 new Function('module', 'lopBang_', gs)(mod, (a, b) => String(a).toLowerCase() === String(b).toLowerCase());
-const { quaLich_, QUA_MOC, quaCauKhoa_, quaKhongQua_ } = mod.exports;
+const { quaLich_, QUA_MOC, quaCauKhoa_, quaKhongQua_, quaMocCho_ } = mod.exports;
 const ht = [{ lop: 'Lý 6ONL1', thang: '2026-12', chiTiet: { dd: [{ ngay: '1' }, { ngay: '8' }, { ngay: '15' }, { ngay: '22' }, { ngay: '29' }] } },
   { lop: 'Lý 6ONL1', thang: '2026-11', chiTiet: { dd: [{ ngay: '24' }] } },
   { lop: 'Hoá Sinh 6ONL1', thang: '2026-12', chiTiet: { dd: [{ ngay: '5' }, { ngay: 'x' }, { ngay: '19' }] } }];
@@ -35,6 +35,7 @@ that(quaKhongQua_(['Hoá Sinh 9ONL4']) && quaKhongQua_(['Lý 9ONL1', 'Hoá Sinh 
 that(quaCauKhoa_({ khoa: '12:00' }) === 'Hôm nay em có buổi học: từ 12 giờ vé pass bị khoá, ngày mai mở lại.' && /cả ngày/.test(quaCauKhoa_({ khoa: '00:00' })), 'câu báo khoá');
 that(quaVeCon(QUA_MOC, {}, []) === 0 && quaVeCon(QUA_MOC, { 3: 'x' }, []) === 1 && quaVeCon(QUA_MOC, { 3: 'x' }, [{}]) === 0, 'đếm vé');
 that(QUA_MOC.map(m => m.cap).join() === '2,3,4,5,7,9', 'các mốc quà');
+that(quaMocCho_(3).find(m => m.cap === 9).khoa && !/Quà to/.test(JSON.stringify(quaMocCho_(7))) && !quaMocCho_(8).find(m => m.cap === 9).khoa && !quaMocCho_(3).find(m => m.cap === 7).khoa, 'quà cấp 9 bí mật tới cấp 8');
 
 const M = await duaMoiTruong(18794), { goi, qt, hsTk, hsMa, tk } = M;
 const v = async (fn, a) => { const r = await goi(fn, a); if (!r.ok) throw new Error(fn + ': ' + r.error); return r.v; };

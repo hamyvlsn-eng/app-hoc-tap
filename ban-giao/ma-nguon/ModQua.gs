@@ -10,8 +10,16 @@ var QUA_MOC = [
   { cap: 4, ma: 'hiem', ten: 'Đồ hiếm + hiệu ứng', mo: 'Vương miện và hiệu ứng Nốt nhạc cho linh vật của em. Chỉ có ở quà này, cửa hàng không bán.', do: ['vuongMien', 'notNhac'] },
   { cap: 5, ma: 'trasua', ten: '1 cốc trà sữa', mo: 'Cô/thầy gửi 35.000đ để em tự chọn quán em thích.', hienVat: true, tien: 35000 },
   { cap: 7, ma: 'sach', ten: 'Sách "Vào đời thông minh"', mo: 'Sách của trung tâm, thầy Trần Quang Quý viết. Gửi bưu điện về nhà em.', hienVat: true },
-  { cap: 9, ma: 'quato', ten: 'Quà to gửi về nhà', mo: 'Cô sẽ công bố sau.', hienVat: true }
+  { cap: 9, ma: 'quato', ten: 'Quà to gửi về nhà', mo: 'Cô sẽ công bố sau.', hienVat: true, biMat: 1 }
 ];
+
+/** Quà bí mật (cô chốt 30/12/2026): em còn cách mốc từ 2 cấp trở lên thì không xem được quà – chỉ thấy hộp khoá; lên tới cấp liền trước (vd cấp 8 với quà cấp 9) mới hé lộ. */
+function quaMocCho_(cap) {
+  return QUA_MOC.map(function (m) {
+    if (!m.biMat || cap >= m.cap - 1) return m;
+    return { cap: m.cap, ma: 'bimat', ten: 'Quà bí mật', mo: 'Lên cấp ' + (m.cap - 1) + ' để hé lộ món quà này nhé!', khoa: 1, hienVat: m.hienVat };
+  });
+}
 
 function quaThu_(ngay) { return new Date(ngay + 'T00:00:00Z').getUTCDay(); }
 
@@ -72,9 +80,9 @@ function quaKhongQua_(lops) { var l = (lops || []).filter(Boolean); return l.len
 function quaCauKhoa_(l) { return 'Hôm nay em có buổi học: ' + (l.khoa && l.khoa !== '00:00' ? 'từ ' + Number(l.khoa.slice(0, 2)) + ' giờ' + (l.khoa.slice(3) !== '00' ? ' ' + l.khoa.slice(3) : '') + ' vé pass bị khoá' : 'vé pass bị khoá cả ngày') + ', ngày mai mở lại.'; }
 
 function quaHs_(token) {
-  var hs = auth_(token), hn = homNay_(), e = expCuaHs_(hs.ma), lops = hs.lops && hs.lops.length ? hs.lops : [hs.lop];
-  return { ma: hs.ma, hoTen: hs.hoTen, lops: lops, tong: e.tong, cap: capTuExp_(e.tong).cap, homNay: hn, gio: gioNay_(),
-    lich: quaLich_(lops, hocTapCuaHs_(hs.ma), hn, gioNay_().slice(11, 16)).map(function (l) { l.cauKhoa = quaCauKhoa_(l); return l; }), moc: QUA_MOC,
+  var hs = auth_(token), hn = homNay_(), e = expCuaHs_(hs.ma), lops = hs.lops && hs.lops.length ? hs.lops : [hs.lop], cap = capTuExp_(e.tong).cap;
+  return { ma: hs.ma, hoTen: hs.hoTen, lops: lops, tong: e.tong, cap: cap, homNay: hn, gio: gioNay_(),
+    lich: quaLich_(lops, hocTapCuaHs_(hs.ma), hn, gioNay_().slice(11, 16)).map(function (l) { l.cauKhoa = quaCauKhoa_(l); return l; }), moc: quaMocCho_(cap),
     khongQua: quaKhongQua_(lops) };
 }
 
@@ -107,4 +115,4 @@ function quaDocVePass_() {
   return o;
 }
 
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { quaLich_: quaLich_, QUA_MOC: QUA_MOC, quaCauKhoa_: quaCauKhoa_, QUA_LICH_LOP: QUA_LICH_LOP, quaKhongQua_: quaKhongQua_ });
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { quaLich_: quaLich_, QUA_MOC: QUA_MOC, quaCauKhoa_: quaCauKhoa_, QUA_LICH_LOP: QUA_LICH_LOP, quaKhongQua_: quaKhongQua_, quaMocCho_: quaMocCho_ });
