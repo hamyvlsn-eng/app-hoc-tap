@@ -4,6 +4,9 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.21.4 – 30/12/2026 23:43
+- Đang làm đề mà lag, tắt app hay tải lại thì mở ra làm tiếp đúng đề đó (giữ tối đa 2 tiếng trên cùng máy).
+
 ## 1.21.3 – 30/12/2026 23:32
 - Màn kết quả hiện lại hình của câu hỏi; hình tải lỗi (mạng yếu) thì tự thử lại, chạm để tải.
 - Chạm vào hình để phóng to.

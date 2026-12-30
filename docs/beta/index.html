@@ -2915,7 +2915,7 @@ img.qimg{cursor:zoom-in}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.21.3';
+var APP_VER_WEB = '1.21.4';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -14973,7 +14973,7 @@ if (CHUDE_MO) { document.documentElement.classList.add('chude');
 })();
 /* ===== Giữ bài đang làm: lag, tắt app, tải lại thì mở ra làm tiếp đúng đề đó (cô My 30/12) =====
    Lưu trong máy (localStorage), theo mã học sinh, tối đa 2 giờ (bằng hạn đề ở máy chủ). Nộp xong hoặc bỏ đề thì xoá. */
-var GIU_DE = LA_BETA;   /* chưa up */
+var GIU_DE = true;   /* up 1.21.4 (30/12) */
 if (GIU_DE) (function () {
   var KHOA = 'de_dang', coDe = false, daXem = false;
   function doc() { try { return JSON.parse(localStorage.getItem(KHOA) || 'null'); } catch (e) { return null; } }
