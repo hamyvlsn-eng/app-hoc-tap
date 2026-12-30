@@ -2142,6 +2142,7 @@ html.gdm .card>h3>.ic.ic2{width:32px;height:32px;border-radius:10px}
 html.gdm .card>h3>.ic.ic2 svg{width:19px;height:19px}
 html.gdm .thang .kchip>.e.ic2{width:30px;height:30px;border-radius:9px;flex:none}
 html.gdm .thang .kchip>.e.ic2 svg{width:17px;height:17px}
+html.gdm .gdm-in{margin-left:auto;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 /* mod_zzzgvmoi.css */
 /* Màn giáo viên kiểu mới: chỉ khi <html class="gvm"> (bản beta) */
 html.gvm #app[data-v=gv] .gv-top{background:linear-gradient(135deg,#0f766e,#0d9488);border-radius:22px;padding:14px 16px;margin:6px 0 12px;align-items:center;color:#fff;box-shadow:0 8px 24px rgba(15,118,110,.16)}
@@ -8488,6 +8489,8 @@ function cpKhoa_(ds) { return !ds.length ? '' : ds.length === 1 ? ds[0] : '@nhie
     inDe.classList.add('inde-the');
     sec.parentNode.insertBefore(nhieu, sec.nextSibling);
     sec.parentNode.insertBefore(inDe, sec);
+    /* giao diện mới gộp in đề vào thẻ Luyện đề (mod_zzgdm); không gộp thì thẻ nằm dưới cùng (cô My 30/12); đợi các thẻ khác (trò chơi…) thêm xong rồi mới đặt */
+    setTimeout(function () { var app = document.getElementById('app'); if (app.dataset.v === 'luyen' && !inDe.closest('#gdmDeKho')) app.appendChild(inDe); }, 30);
     nhieu.onclick = function () { hop_(d, false); };
     inDe.onclick = function () { hop_(d, true); };
   };
@@ -12054,6 +12057,15 @@ function gdmGopDe_(app) {
   th.querySelector('.gdm-chon').onclick = function (e) { e.stopPropagation(); nh.click(); };
   var kho = $('gdmDeKho'); if (!kho) { kho = document.createElement('div'); kho.id = 'gdmDeKho'; kho.hidden = true; document.body.appendChild(kho); }
   kho.innerHTML = ''; kho.appendChild(nh);
+  /* "In đề" là chữ nhỏ cạnh tiêu đề "Chọn đề", thay dòng phụ, cho trang gọn (cô My 30/12) */
+  var inDe = app.querySelector('.inde-the');
+  var h3 = Array.prototype.filter.call(app.querySelectorAll('.sec h3'), function (h) { return h.textContent === 'Chọn đề'; })[0];
+  if (inDe && h3) {
+    Array.prototype.slice.call(h3.parentNode.children).forEach(function (c) { if (c !== h3) c.remove(); });
+    h3.parentNode.insertAdjacentHTML('beforeend', '<button type="button" class="gdm-in">🖨 In đề ra giấy</button>');
+    h3.parentNode.querySelector('.gdm-in').onclick = function () { inDe.click(); };
+    kho.appendChild(inDe);
+  }
   return true;
 }
 

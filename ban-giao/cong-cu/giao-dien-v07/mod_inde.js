@@ -108,6 +108,8 @@ function cpKhoa_(ds) { return !ds.length ? '' : ds.length === 1 ? ds[0] : '@nhie
     inDe.classList.add('inde-the');
     sec.parentNode.insertBefore(nhieu, sec.nextSibling);
     sec.parentNode.insertBefore(inDe, sec);
+    /* giao diện mới gộp in đề vào thẻ Luyện đề (mod_zzgdm); không gộp thì thẻ nằm dưới cùng (cô My 30/12); đợi các thẻ khác (trò chơi…) thêm xong rồi mới đặt */
+    setTimeout(function () { var app = document.getElementById('app'); if (app.dataset.v === 'luyen' && !inDe.closest('#gdmDeKho')) app.appendChild(inDe); }, 30);
     nhieu.onclick = function () { hop_(d, false); };
     inDe.onclick = function () { hop_(d, true); };
   };

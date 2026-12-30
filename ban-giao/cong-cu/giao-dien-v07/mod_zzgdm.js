@@ -304,6 +304,15 @@ function gdmGopDe_(app) {
   th.querySelector('.gdm-chon').onclick = function (e) { e.stopPropagation(); nh.click(); };
   var kho = $('gdmDeKho'); if (!kho) { kho = document.createElement('div'); kho.id = 'gdmDeKho'; kho.hidden = true; document.body.appendChild(kho); }
   kho.innerHTML = ''; kho.appendChild(nh);
+  /* "In đề" là chữ nhỏ cạnh tiêu đề "Chọn đề", thay dòng phụ, cho trang gọn (cô My 30/12) */
+  var inDe = app.querySelector('.inde-the');
+  var h3 = Array.prototype.filter.call(app.querySelectorAll('.sec h3'), function (h) { return h.textContent === 'Chọn đề'; })[0];
+  if (inDe && h3) {
+    Array.prototype.slice.call(h3.parentNode.children).forEach(function (c) { if (c !== h3) c.remove(); });
+    h3.parentNode.insertAdjacentHTML('beforeend', '<button type="button" class="gdm-in">🖨 In đề ra giấy</button>');
+    h3.parentNode.querySelector('.gdm-in').onclick = function () { inDe.click(); };
+    kho.appendChild(inDe);
+  }
   return true;
 }
 
