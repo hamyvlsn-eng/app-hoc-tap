@@ -958,7 +958,7 @@ function mdVeBoDe(el) {
         }).join('') + '</table>' +
         '<div class="muted small">Bấm tên học sinh để xem từng câu (lần điểm cao nhất). Số câu xếp theo bộ đề, có thể khác thứ tự em thấy nếu đề trộn câu.</div>' +
         '<div class="muted small">Rời bài = số lần em chuyển tab, thu nhỏ, sang app khác hoặc tắt màn hình khi đang làm (trình duyệt báo). Có thể đếm nhầm khi có cuộc gọi đến; app không biết em tra trên máy khác.</div>' +
-        '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
+        '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGXl">⬇ Tải Excel đúng / sai</button><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
       $('kdGDong').onclick = function () { $('kdGKq2').innerHTML = ''; };
       Array.prototype.forEach.call($('kdGKq2').querySelectorAll('[data-em]'), function (x) {
         x.onclick = function () {
@@ -973,6 +973,7 @@ function mdVeBoDe(el) {
           tr.parentNode.insertBefore(moi, sau);
         };
       });
+      $('kdGXl').onclick = function () { xlTaiDe_(k); };
       $('kdGChep').onclick = function () {
         mdChepChu(['Học sinh\tLớp\tĐiểm\tĐã làm\tĐúng\tSai\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { var b = e.bai; return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, b ? b.daTraLoi + ' trên ' + b.soCau : '', b ? b.dung : '', b ? b.sai : '', e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
           function (ok) { toast(ok ? '📋 Đã chép, dán vào Excel / Sheet được.' : 'Không chép được.'); });
