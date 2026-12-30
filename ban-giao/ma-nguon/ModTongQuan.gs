@@ -214,5 +214,6 @@ function gvCauCuaHs(token, ma) {
   cau.sort(function (x, y) { return x.mon.localeCompare(y.mon, 'vi') || so(x.bai) - so(y.bai) || (x.luc < y.luc ? 1 : -1); });
   var tong = { tong: 0, da: 0, dung: 0, sai: 0 };
   ds.forEach(function (b) { tong.tong += b.tong; tong.da += b.da; tong.dung += b.dung; tong.sai += b.sai; });
-  return { ma: ma, tong: tong, bai: ds, cau: cau };
+  var giao = typeof kdDeGiaoChiTiet_ === 'function' ? kdDeGiaoChiTiet_(h, docBang_(TAB.LUOT).filter(function (r) { return String(r[1]) === ma; })) : [];
+  return { ma: ma, tong: tong, bai: ds, cau: cau, deGiao: giao };
 }

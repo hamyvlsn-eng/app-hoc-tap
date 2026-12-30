@@ -951,15 +951,30 @@ function mdVeBoDe(el) {
       var lam = k.em.filter(function (e) { return e.soLanLam; }).length;
       $('kdGKq2').innerHTML = '<div class="card"><div class="row"><b class="sp">' + esc(k.ma + ' · ' + k.ten) + '</b><button type="button" class="btn ghost de-nho" id="kdGDong">✕</button></div>' +
         '<div class="muted small">' + lam + '/' + k.em.length + ' em đã làm · điểm cao nhất của mỗi em, thang 10</div>' +
-        '<table class="de-gkq"><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Lần</th><th>Rời bài</th><th>Lần cuối</th></tr>' + k.em.map(function (e) {
+        '<table class="de-gkq"><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Đã làm</th><th>Đúng</th><th>Sai</th><th>Lần</th><th>Rời bài</th><th>Lần cuối</th></tr>' + k.em.map(function (e, i) {
+          var bl = e.bai;
           var roi = e.roiLan ? '<span class="de-roi' + (e.tuNop ? ' nop' : '') + '" title="Tổng ' + e.roiGiay + ' giây ở ngoài bài' + (e.tuNop ? ', bị tự nộp' : '') + '">' + e.roiLan + ' lần · ' + e.roiGiay + 's' + (e.tuNop ? ' · tự nộp' : '') + '</span>' : '';
-          return '<tr' + (e.soLanLam ? '' : ' class="chua"') + '><td>' + esc(e.ten) + '</td><td>' + esc(e.lop) + '</td><td><b>' + (e.diemCao == null ? '—' : e.diemCao) + '</b></td><td>' + (e.soLanLam || '') + '</td><td>' + roi + '</td><td class="muted">' + esc(e.lanCuoi ? e.lanCuoi.slice(8, 10) + '/' + e.lanCuoi.slice(5, 7) + ' ' + e.lanCuoi.slice(11, 16) : 'chưa làm') + '</td></tr>';
+          return '<tr' + (e.soLanLam ? '' : ' class="chua"') + '><td>' + (bl ? '<button type="button" class="de-xem" data-em="' + i + '">▸ ' + esc(e.ten) + '</button>' : esc(e.ten)) + '</td><td>' + esc(e.lop) + '</td><td><b>' + (e.diemCao == null ? '—' : e.diemCao) + '</b></td><td>' + (bl ? bl.daTraLoi + '/' + bl.soCau : '') + '</td><td>' + (bl ? bl.dung : '') + '</td><td>' + (bl ? bl.sai : '') + '</td><td>' + (e.soLanLam || '') + '</td><td>' + roi + '</td><td class="muted">' + esc(e.lanCuoi ? e.lanCuoi.slice(8, 10) + '/' + e.lanCuoi.slice(5, 7) + ' ' + e.lanCuoi.slice(11, 16) : 'chưa làm') + '</td></tr>';
         }).join('') + '</table>' +
+        '<div class="muted small">Bấm tên học sinh để xem từng câu (lần điểm cao nhất). Số câu xếp theo bộ đề, có thể khác thứ tự em thấy nếu đề trộn câu.</div>' +
         '<div class="muted small">Rời bài = số lần em chuyển tab, thu nhỏ, sang app khác hoặc tắt màn hình khi đang làm (trình duyệt báo). Có thể đếm nhầm khi có cuộc gọi đến; app không biết em tra trên máy khác.</div>' +
         '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
       $('kdGDong').onclick = function () { $('kdGKq2').innerHTML = ''; };
+      Array.prototype.forEach.call($('kdGKq2').querySelectorAll('[data-em]'), function (x) {
+        x.onclick = function () {
+          var tr = x.closest('tr'), sau = tr.nextElementSibling, e = k.em[Number(x.dataset.em)];
+          if (sau && sau.classList.contains('de-ctr')) { sau.remove(); return; }
+          var moi = document.createElement('tr'); moi.className = 'de-ctr';
+          moi.innerHTML = '<td colspan="9">' + (k.cau || []).map(function (c, j) {
+            var v = e.bai.ct[c.maCau]; if (!v) return '';
+            var bo = !v[0], ic = bo ? '⬜' : v[1] >= 1 ? '✅' : v[1] > 0 ? '◐' : '❌';
+            return '<div class="de-ctc"><div>' + ic + ' <b>Câu ' + (j + 1) + '.</b> ' + deHtml(c.de) + '</div><small>' + (bo ? 'Chưa làm' : 'Em chọn: <b>' + esc(v[0]) + '</b>') + (v[1] >= 1 ? '' : ' · Đáp án đúng: <b>' + esc(c.dapAn) + '</b>') + '</small></div>';
+          }).join('') + '</td>';
+          tr.parentNode.insertBefore(moi, sau);
+        };
+      });
       $('kdGChep').onclick = function () {
-        mdChepChu(['Học sinh\tLớp\tĐiểm\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
+        mdChepChu(['Học sinh\tLớp\tĐiểm\tĐã làm\tĐúng\tSai\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { var b = e.bai; return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, b ? b.daTraLoi + ' trên ' + b.soCau : '', b ? b.dung : '', b ? b.sai : '', e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
           function (ok) { toast(ok ? '📋 Đã chép, dán vào Excel / Sheet được.' : 'Không chép được.'); });
       };
       $('kdGThu').onclick = function () {

@@ -5731,6 +5731,68 @@ function gvGiaoDeDs(token) {
   }).reverse() };
 }
 
+/** Câu trả lời của học sinh viết ra cho giáo viên đọc. */
+function kdChuTraLoi_(c, v) {
+  if (v && typeof v === 'object') v = JSON.stringify(v);
+  v = String(v == null ? '' : v);
+  if (!v) return '';
+  if (c.Loai === 'TN') {
+    var lc = []; try { lc = JSON.parse(c.LuaChon || '[]'); } catch (e) { }
+    var i = 'ABCD'.indexOf(v.toUpperCase());
+    return i >= 0 && lc[i] != null ? v.toUpperCase() + '. ' + lc[i] : v;
+  }
+  if (v.charAt(0) === '[') { try { return JSON.parse(v).join(' · '); } catch (e) { } }
+  return v;
+}
+
+/** Danh sách mã câu của 1 bộ đề và bảng tra câu. */
+function kdCauCuaBo_(maBoDe, boRows, theoMa) {
+  var r = boRows.filter(function (x) { return String(x[0]) === maBoDe; })[0];
+  return r ? String(r[4]).split(',').filter(function (m) { return theoMa[m]; }) : [];
+}
+
+/** Bài làm của 1 em trong 1 đề giao: lấy lần điểm cao nhất (bằng nhau thì lần sau). rows = các dòng LuotLuyen của em. */
+function kdBaiLam_(rows, maGiao, dsMa, theoMa) {
+  var chon = null, cao = -1;
+  rows.forEach(function (r) {
+    if (!kdLuotCuaGiao_([{ de: r[3] }], maGiao).length) return;
+    var d = Number(r[4]) ? Number(r[5]) / Number(r[4]) : 0;
+    if (d >= cao) { cao = d; chon = r; }
+  });
+  if (!chon) return null;
+  var ct = []; try { ct = JSON.parse(chon[8] || '[]'); } catch (e) { }
+  var tl = {}; (ct instanceof Array ? ct : []).forEach(function (x) { if (x instanceof Array && x[0]) tl[String(x[0])] = x; });
+  var o = { luc: String(chon[2] || ''), soCau: 0, daTraLoi: 0, dung: 0, sai: 0, trong: 0, ct: {} };
+  dsMa.forEach(function (m) {
+    var x = tl[m]; if (!x) return;
+    var chu = kdChuTraLoi_(theoMa[m], x[1]), d = Number(x[2]) || 0;
+    o.soCau++;
+    if (chu) { o.daTraLoi++; if (d >= 1) o.dung++; else o.sai++; } else o.trong++;
+    o.ct[m] = [chu, d];
+  });
+  return o;
+}
+
+/** Các đề đã giao cho 1 em kèm từng câu đúng / sai (dùng cho "In dữ liệu học tập"). */
+function kdDeGiaoChiTiet_(hs, rows) {
+  var theoMa = {}; nganHang_().forEach(function (c) { theoMa[String(c.MaCau)] = c; });
+  var boRows = kdDocBoDe_();
+  return kdDocGiao_().filter(function (g) { return g.bat && kdHsTrongGiao_(hs, g); }).map(function (g) {
+    var dsMa = kdCauCuaBo_(g.maBoDe, boRows, theoMa), b = kdBaiLam_(rows, g.ma, dsMa, theoMa);
+    var lan = rows.filter(function (r) { return kdLuotCuaGiao_([{ de: r[3] }], g.ma).length; }).length;
+    var o = { ma: g.ma, ten: g.ten, han: g.han, lan: lan, soCau: b ? b.soCau : dsMa.length };
+    if (!b) return o;
+    o.luc = b.luc; o.daTraLoi = b.daTraLoi; o.dung = b.dung; o.sai = b.sai; o.trong = b.trong;
+    o.cau = [];
+    dsMa.forEach(function (m, i) {
+      var x = b.ct[m]; if (!x) return;
+      var c = theoMa[m];
+      o.cau.push({ so: i + 1, de: String(c.De || ''), traLoi: x[0], dapAn: kdChuTraLoi_(c, c.DapAn), diem: x[1] });
+    });
+    return o;
+  }).reverse();
+}
+
 /** Kết quả từng em của 1 lần giao. */
 function gvGiaoDeKq(token, maGiao) {
   var a = gvAuth_(token), hn = homNay_();
@@ -5738,7 +5800,10 @@ function gvGiaoDeKq(token, maGiao) {
   if (!g) throw new Error('Không thấy lần giao ' + maGiao + '.');
   if (!kdXemMoiDe_(a) && !g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
   var luot = docBang_(TAB.LUOT);
+  var theoMa = {}; nganHang_().forEach(function (c) { theoMa[String(c.MaCau)] = c; });
+  var dsMa = kdCauCuaBo_(g.maBoDe, kdDocBoDe_(), theoMa);
   var em = hsConHoc_().filter(function (h) { return kdHsTrongGiao_(h, g); }).map(function (h) {
+    var bl = kdBaiLam_(luot.filter(function (r) { return String(r[1]) === h.ma; }), g.ma, dsMa, theoMa);
     var l = kdLuotCuaGiao_(luot.filter(function (r) { return String(r[1]) === h.ma; }).map(function (r) {
       var rb = null; try { rb = r[9] ? JSON.parse(r[9]) : null; } catch (e) { }
       return { de: r[3], soCau: Number(r[4]), soDung: Number(r[5]), thoiGian: String(r[2]), giay: Number(r[6]), roi: rb };
@@ -5747,10 +5812,11 @@ function gvGiaoDeKq(token, maGiao) {
     var roiLan = 0, roiGiay = 0, tuNop = false;
     l.forEach(function (x) { if (x.roi) { roiLan += Number(x.roi.lan) || 0; roiGiay += Number(x.roi.giay) || 0; if (x.roi.tuNop) tuNop = true; } });
     var lopEm = (h.lops && h.lops.length ? h.lops : [h.lop]).filter(function (x) { return g.lop.some(function (y) { return ddLopBang_(x, y); }); })[0] || h.lop;
-    return { ma: h.ma, ten: h.hoTen, lop: lopEm, soLanLam: tt.soLanLam, diemCao: tt.diemCao, lanCuoi: cuoi ? cuoi.thoiGian.slice(0, 16) : '', giay: cuoi ? cuoi.giay : 0, roiLan: roiLan, roiGiay: roiGiay, tuNop: tuNop };
+    return { ma: h.ma, ten: h.hoTen, lop: lopEm, soLanLam: tt.soLanLam, diemCao: tt.diemCao, lanCuoi: cuoi ? cuoi.thoiGian.slice(0, 16) : '', giay: cuoi ? cuoi.giay : 0, roiLan: roiLan, roiGiay: roiGiay, tuNop: tuNop, bai: bl };
   });
   em.sort(function (x, y) { return x.lop < y.lop ? -1 : x.lop > y.lop ? 1 : (x.diemCao === null) - (y.diemCao === null) || (y.diemCao || 0) - (x.diemCao || 0); });
-  return { ma: g.ma, ten: g.ten, lop: g.lop, han: g.han, soLan: g.soLan, em: em };
+  var cau = dsMa.map(function (m) { var c = theoMa[m]; return { maCau: m, de: String(c.De || ''), dapAn: kdChuTraLoi_(c, c.DapAn) }; });
+  return { ma: g.ma, ten: g.ten, lop: g.lop, han: g.han, soLan: g.soLan, em: em, cau: cau };
 }
 
 /** Thu hồi (ẩn với học sinh); lượt đã làm vẫn giữ. */
@@ -9201,7 +9267,8 @@ function gvCauCuaHs(token, ma) {
   cau.sort(function (x, y) { return x.mon.localeCompare(y.mon, 'vi') || so(x.bai) - so(y.bai) || (x.luc < y.luc ? 1 : -1); });
   var tong = { tong: 0, da: 0, dung: 0, sai: 0 };
   ds.forEach(function (b) { tong.tong += b.tong; tong.da += b.da; tong.dung += b.dung; tong.sai += b.sai; });
-  return { ma: ma, tong: tong, bai: ds, cau: cau };
+  var giao = typeof kdDeGiaoChiTiet_ === 'function' ? kdDeGiaoChiTiet_(h, docBang_(TAB.LUOT).filter(function (r) { return String(r[1]) === ma; })) : [];
+  return { ma: ma, tong: tong, bai: ds, cau: cau, deGiao: giao };
 }
 
 /* ===== ModTruyen.gs ===== */
