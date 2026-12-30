@@ -4,6 +4,14 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.21.0 – 30/12/2026 12:10
+- ⬇ Đề cô giao: cô bật "Cho học sinh tải đề" thì em có nút Tải đề để in (không kèm đáp án; làm xong nhập đáp án trên app).
+- Giáo viên: Việc cần làm nhắc buổi chưa có vở ghi (bấm xổ theo lớp, mở Sheet hoặc nhờ AI kiểm).
+- Giáo viên: đọc file Word nhận thêm nhiều kiểu bảng đáp án, giữ tên bài, câu cần hình chèn ảnh ngay trên thẻ câu; mọi giáo viên gắn bài được cho mọi câu.
+- Giáo viên: mục tiêu kho đề 100 câu mỗi chương; bấm Xem bộ đề thì tự kéo tới đề; Điểm lớp hiện linh vật hình mới; menu Công cụ khác hết bị che.
+- Sửa lỗi mất định dạng, bấm dồn số câu bị nháy.
+- (Chỉ ở beta) Avatar & Vàng; Quà theo cấp; Trò chơi; Nộp vở; chữ làm đề to hơn, chặn chép chữ, nút câu trước/sau nhỏ.
+
 ## 1.20.0 – 28/12/2026 17:20
 - 🔥 Nước rút cuối năm (28–31/12): mở app thấy poster; em bắt đầu luyện đề từ 14/12 được tối đa 60 EXP/ngày.
 - 📣 Có gì mới: tin cập nhật hiện khi mở app và trong hộp 🔔. Giáo viên soạn tin, chọn lớp, hẹn giờ ở Công cụ khác → Thông báo cập nhật.
