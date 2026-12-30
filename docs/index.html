@@ -2889,6 +2889,14 @@ html.chude input,html.chude textarea{-webkit-user-select:text;user-select:text}
 /* Nút câu trước / câu sau nhỏ, nằm hai góc cho đỡ bấm nhầm (cô My 30/12) */
 html.chude #app[data-v=de] .grid2:has(#bTruoc){display:flex;justify-content:space-between;align-items:center;gap:40px}
 html.chude #app[data-v=de] .grid2 :is(#bTruoc,#bSau,#bNop){width:auto;flex:none;min-width:104px;min-height:44px;margin:0;padding:8px 18px;border-radius:999px;font-size:15px}
+/* mod_zzzzzzz_anhcau.css */
+/* Ảnh câu hỏi: chạm để phóng to, vuốt ngang để xem hết */
+img.qimg{cursor:zoom-in}
+.qzoom-goiy{text-align:center;font-size:12px;color:var(--muted);margin:-2px 0 8px}
+.qzoom{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;flex-direction:column;justify-content:center}
+.qzoom-cuon{overflow:auto;max-height:85vh;-webkit-overflow-scrolling:touch}
+.qzoom-cuon img{display:block;margin:0 auto;max-width:none;height:auto;background:#fff}
+.qzoom button{align-self:center;margin-top:16px;padding:10px 24px;border-radius:999px;border:0;background:#fff;color:#111;font:inherit;font-weight:800}
 </style>
 </head>
 <body>
@@ -2904,7 +2912,7 @@ html.chude #app[data-v=de] .grid2 :is(#bTruoc,#bSau,#bNop){width:auto;flex:none;
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.21.2';
+var APP_VER_WEB = '1.21.3';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -14820,6 +14828,54 @@ if (CHUDE_MO) { document.documentElement.classList.add('chude');
   }, true);
 });
 }
+/* ===== Ảnh câu hỏi: màn kết quả hiện lại ảnh; ảnh tải lỗi (mạng yếu) thì tự thử lại, sau đó chạm để tải (30/12) ===== */
+(function () {
+  if (typeof veKetQua === 'function') {
+    var cu = veKetQua;
+    veKetQua = function () {
+      cu.apply(this, arguments);
+      var de = S.de && S.de.de, the = document.querySelectorAll('#app .kqc');
+      if (!de || !de.cau) return;
+      Array.prototype.forEach.call(the, function (el, i) {
+        var c = de.cau[i], sau = el.querySelector('.qde');
+        if (!c || !sau || !c.anh || !c.anh.length || el.querySelector('img.qimg')) return;
+        sau.insertAdjacentHTML('afterend', [].concat(c.anh).map(function (a) { return '<img class="qimg" src="' + esc(a) + '" alt="Hình câu ' + (i + 1) + '">'; }).join(''));
+      });
+      goiY();
+    };
+  }
+  function taiLai(im) { var u = im.getAttribute('src'); im.removeAttribute('src'); im.setAttribute('src', u); }
+  document.addEventListener('error', function (e) {
+    var im = e.target;
+    if (!im || !im.classList || !im.classList.contains('qimg')) return;
+    var lan = Number(im.dataset.lan || 0) + 1;
+    im.dataset.lan = lan;
+    if (lan <= 2) { setTimeout(function () { taiLai(im); }, lan * 1500); return; }
+    im.alt = '⚠️ Ảnh chưa tải được, chạm vào đây để thử lại';
+    im.style.cursor = 'pointer';
+    im.onclick = function () { im.dataset.lan = 0; taiLai(im); };
+  }, true);
+  /* chạm ảnh để phóng to (ảnh ngang dài lên điện thoại chữ quá bé) */
+  document.addEventListener('click', function (e) {
+    var im = e.target;
+    if (!im || !im.matches || !im.matches('img.qimg') || !im.naturalWidth) return;
+    var lop = document.createElement('div');
+    lop.className = 'qzoom';
+    lop.innerHTML = '<div class="qzoom-cuon"><img alt="Hình phóng to" src="' + esc(im.getAttribute('src')) + '"></div><button type="button">✕ Đóng</button>';
+    lop.onclick = function () { lop.remove(); };
+    document.body.appendChild(lop);
+    var cuon = lop.firstChild, to = cuon.firstChild;
+    to.style.width = Math.round(Math.max(window.innerWidth, Math.min(im.naturalWidth * 1.2, window.innerWidth * 2.2))) + 'px';
+  });
+  function goiY() {
+    Array.prototype.forEach.call(document.querySelectorAll('#app img.qimg'), function (im) {
+      var sau = im.nextElementSibling;
+      if (sau && (sau.className === 'qzoom-goiy' || sau.matches('img.qimg'))) return;
+      im.insertAdjacentHTML('afterend', '<div class="qzoom-goiy">🔍 Chạm vào hình để phóng to</div>');
+    });
+  }
+  if (typeof onHook === 'function') onHook('sau_ve', goiY);
+})();
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {

@@ -4,6 +4,10 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.21.3 – 30/12/2026 23:32
+- Màn kết quả hiện lại hình của câu hỏi; hình tải lỗi (mạng yếu) thì tự thử lại, chạm để tải.
+- Chạm vào hình để phóng to.
+
 ## 1.21.2 – 30/12/2026 12:15
 - Làm đề trên điện thoại: chữ to và đậm hơn (chế độ tối chữ trắng), nút Câu trước / Câu sau nhỏ ở hai góc.
 - Học sinh không bôi đen, chép chữ được.
