@@ -1,6 +1,6 @@
 /* ===== Giữ bài đang làm: lag, tắt app, tải lại thì mở ra làm tiếp đúng đề đó (cô My 30/12) =====
    Lưu trong máy (localStorage), theo mã học sinh, tối đa 2 giờ (bằng hạn đề ở máy chủ). Nộp xong hoặc bỏ đề thì xoá. */
-var GIU_DE = LA_BETA;   /* chưa up */
+var GIU_DE = true;   /* up 1.21.4 (30/12) */
 if (GIU_DE) (function () {
   var KHOA = 'de_dang', coDe = false, daXem = false;
   function doc() { try { return JSON.parse(localStorage.getItem(KHOA) || 'null'); } catch (e) { return null; } }
