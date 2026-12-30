@@ -958,7 +958,7 @@ function mdVeBoDe(el) {
         }).join('') + '</table>' +
         '<div class="muted small">Bấm tên học sinh để xem từng câu (lần điểm cao nhất). Số câu xếp theo bộ đề, có thể khác thứ tự em thấy nếu đề trộn câu.</div>' +
         '<div class="muted small">Rời bài = số lần em chuyển tab, thu nhỏ, sang app khác hoặc tắt màn hình khi đang làm (trình duyệt báo). Có thể đếm nhầm khi có cuộc gọi đến; app không biết em tra trên máy khác.</div>' +
-        '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGXl">⬇ Tải Excel đúng / sai</button><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
+        '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGXl">⬇ Tải Excel kết quả</button><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
       $('kdGDong').onclick = function () { $('kdGKq2').innerHTML = ''; };
       Array.prototype.forEach.call($('kdGKq2').querySelectorAll('[data-em]'), function (x) {
         x.onclick = function () {
