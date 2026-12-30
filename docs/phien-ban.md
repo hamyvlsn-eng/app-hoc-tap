@@ -4,6 +4,10 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.21.1 – 30/12/2026 12:12
+- Tab Luyện đề gọn hơn: "In đề ra giấy" là chữ nhỏ cạnh tiêu đề "Chọn đề".
+- Giáo viên: bộ đề đang xem hiện ngay trên đầu, trước danh sách.
+
 ## 1.21.0 – 30/12/2026 12:10
 - ⬇ Đề cô giao: cô bật "Cho học sinh tải đề" thì em có nút Tải đề để in (không kèm đáp án; làm xong nhập đáp án trên app).
 - Giáo viên: Việc cần làm nhắc buổi chưa có vở ghi (bấm xổ theo lớp, mở Sheet hoặc nhờ AI kiểm).

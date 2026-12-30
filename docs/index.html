@@ -2142,6 +2142,7 @@ html.gdm .card>h3>.ic.ic2{width:32px;height:32px;border-radius:10px}
 html.gdm .card>h3>.ic.ic2 svg{width:19px;height:19px}
 html.gdm .thang .kchip>.e.ic2{width:30px;height:30px;border-radius:9px;flex:none}
 html.gdm .thang .kchip>.e.ic2 svg{width:17px;height:17px}
+html.gdm .gdm-in{margin-left:auto;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 /* mod_zzzgvmoi.css */
 /* Màn giáo viên kiểu mới: chỉ khi <html class="gvm"> (bản beta) */
 html.gvm #app[data-v=gv] .gv-top{background:linear-gradient(135deg,#0f766e,#0d9488);border-radius:22px;padding:14px 16px;margin:6px 0 12px;align-items:center;color:#fff;box-shadow:0 8px 24px rgba(15,118,110,.16)}
@@ -2903,7 +2904,7 @@ html.chude #app[data-v=de] .grid2 :is(#bTruoc,#bSau,#bNop){width:auto;flex:none;
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.21.0';
+var APP_VER_WEB = '1.21.1';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -6066,7 +6067,7 @@ function mdVeTim(el, KD) {
 
 function mdVeBoDe(el) {
   el.innerHTML = '<div class="card"><div class="row"><h3 class="sp" style="margin:0">📤 Đề đã giao</h3></div><div id="kdGDs" class="muted small" style="margin-top:8px">Đang tải…</div></div><div id="kdGKq2"></div>' +
-    '<div class="card"><div class="row"><h3 class="sp" style="margin:0">📑 Bộ đề</h3><button type="button" class="btn ghost de-nho" id="kdBTai">↻</button></div><div id="kdBDs" class="muted small" style="margin-top:8px">Đang tải…</div></div><div id="kdBXem"></div>';
+    '<div id="kdBXem"></div><div class="card"><div class="row"><h3 class="sp" style="margin:0">📑 Bộ đề</h3><button type="button" class="btn ghost de-nho" id="kdBTai">↻</button></div><div id="kdBDs" class="muted small" style="margin-top:8px">Đang tải…</div></div>';
   var lopGv = [];
   function taiGiao() {
     call('gvGiaoDeDs', [mdToken()]).then(function (r) {
@@ -6162,7 +6163,7 @@ function mdVeBoDe(el) {
       Array.prototype.forEach.call($('kdBDs').querySelectorAll('[data-xem]'), function (b) { b.onclick = function () { xem(b.dataset.xem, true); }; });
     }).catch(function (e) { $('kdBDs').textContent = '⚠️ ' + mdLoi(e); });
   }
-  /* đề vẽ dưới cả danh sách bộ đề: bấm Xem thì phải kéo tới, không thì tưởng nút hỏng */
+  /* đề đang xem nằm TRÊN danh sách bộ đề (cô My 30/12): bấm Xem là thấy ngay ở đầu */
   function toiDe() { var o = $('kdBXem'); if (!o) return; o.style.scrollMarginTop = '90px'; o.scrollIntoView({ block: 'start' }); }
   function xem(ma, keo) {
     mdSauSua = function () { xem(ma); };
@@ -8488,6 +8489,8 @@ function cpKhoa_(ds) { return !ds.length ? '' : ds.length === 1 ? ds[0] : '@nhie
     inDe.classList.add('inde-the');
     sec.parentNode.insertBefore(nhieu, sec.nextSibling);
     sec.parentNode.insertBefore(inDe, sec);
+    /* giao diện mới gộp in đề vào thẻ Luyện đề (mod_zzgdm); không gộp thì thẻ nằm dưới cùng (cô My 30/12); đợi các thẻ khác (trò chơi…) thêm xong rồi mới đặt */
+    setTimeout(function () { var app = document.getElementById('app'); if (app.dataset.v === 'luyen' && !inDe.closest('#gdmDeKho')) app.appendChild(inDe); }, 30);
     nhieu.onclick = function () { hop_(d, false); };
     inDe.onclick = function () { hop_(d, true); };
   };
@@ -12054,6 +12057,15 @@ function gdmGopDe_(app) {
   th.querySelector('.gdm-chon').onclick = function (e) { e.stopPropagation(); nh.click(); };
   var kho = $('gdmDeKho'); if (!kho) { kho = document.createElement('div'); kho.id = 'gdmDeKho'; kho.hidden = true; document.body.appendChild(kho); }
   kho.innerHTML = ''; kho.appendChild(nh);
+  /* "In đề" là chữ nhỏ cạnh tiêu đề "Chọn đề", thay dòng phụ, cho trang gọn (cô My 30/12) */
+  var inDe = app.querySelector('.inde-the');
+  var h3 = Array.prototype.filter.call(app.querySelectorAll('.sec h3'), function (h) { return h.textContent === 'Chọn đề'; })[0];
+  if (inDe && h3) {
+    Array.prototype.slice.call(h3.parentNode.children).forEach(function (c) { if (c !== h3) c.remove(); });
+    h3.parentNode.insertAdjacentHTML('beforeend', '<button type="button" class="gdm-in">🖨 In đề ra giấy</button>');
+    h3.parentNode.querySelector('.gdm-in').onclick = function () { inDe.click(); };
+    kho.appendChild(inDe);
+  }
   return true;
 }
 
