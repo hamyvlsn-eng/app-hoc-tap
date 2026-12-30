@@ -160,3 +160,59 @@ function gvHoSoHs(token, ma) {
       ds: ls.slice(0, 15).map(function (x) { return { luc: x.luc, de: x.de, soCau: x.soCau, soDung: x.soDung, exp: x.exp, roi: x.roi, giay: x.giay }; }) },
     thachDau: { tong: tdTong, ds: td.slice(0, 10) }, taTu: taTu, canhBao: canhBao };
 }
+
+/** gvCauCuaHs(token, ma) → tiến độ từng bài và từng câu em đã làm (luyện đề + đề cô giao).
+ *  Mỗi câu lấy kết quả lần làm MỚI NHẤT; đúng = trọn điểm. Tổng = câu trong phần em được luyện + câu em đã làm. */
+function gvCauCuaHs(token, ma) {
+  var a = gvAuth_(token), lops = tqLopCuaGv_(a);
+  ma = String(ma || '');
+  var h = hsConHoc_().filter(function (x) { return x.ma === ma; })[0];
+  if (!h) throw new Error('Không thấy học sinh này.');
+  if (!a.tatCa && !lops.some(function (l) { return hsCoLop_(h, l); })) throw new Error('Em này không thuộc lớp thầy/cô phụ trách.');
+  var lam = {};
+  docBang_(TAB.LUOT).filter(function (r) { return String(r[1]) === ma; })
+    .sort(function (x, y) { return String(x[2]) < String(y[2]) ? -1 : 1; })
+    .forEach(function (r) {
+      var ct; try { ct = JSON.parse(r[8] || '[]'); } catch (e) { return; }
+      if (!(ct instanceof Array)) return;
+      ct.forEach(function (x) {
+        if (!(x instanceof Array) || !x[0]) return;
+        var m = String(x[0]), o = lam[m] || (lam[m] = { lan: 0, saiLan: 0 }), d = Number(x[2]) || 0;
+        o.lan++; if (d < 1) o.saiLan++;
+        o.traLoi = String(x[1] == null ? '' : x[1]); o.diem = d; o.luc = String(r[2]);
+      });
+    });
+  var trong = {}, bank = typeof nganHangHs_ === 'function' ? nganHangHs_(timHs_(ma) || h) : nganHang_();
+  bank.forEach(function (c) { if (String(c.Bat).toUpperCase() !== 'FALSE') trong[String(c.MaCau)] = 1; });
+  var chu = function (c, v) {
+    v = String(v == null ? '' : v);
+    if (!v) return '(bỏ trống)';
+    if (c.Loai === 'TN') {
+      var lc = []; try { lc = JSON.parse(c.LuaChon || '[]'); } catch (e) { }
+      var i = 'ABCD'.indexOf(v.toUpperCase());
+      return i >= 0 && lc[i] != null ? v.toUpperCase() + '. ' + lc[i] : v;
+    }
+    if (v.charAt(0) === '[') { try { return JSON.parse(v).join(' · '); } catch (e) { } }
+    return v;
+  };
+  var bai = {}, cau = [];
+  nganHang_().forEach(function (c) {
+    var m = String(c.MaCau), o = lam[m];
+    if (!trong[m] && !o) return;
+    var khoa = [c.Lop, c.Mon, c.Chuong, c.Bai].join('|');
+    var b = bai[khoa] || (bai[khoa] = { lop: String(c.Lop || ''), mon: String(c.Mon || ''), chuong: String(c.Chuong || ''), bai: String(c.Bai || ''), tong: 0, da: 0, dung: 0, sai: 0 });
+    b.tong++;
+    if (!o) return;
+    var ok = o.diem >= 1;
+    b.da++; if (ok) b.dung++; else b.sai++;
+    cau.push({ maCau: m, mon: b.mon, chuong: b.chuong, bai: b.bai, de: String(c.De || ''), anh: String(c.Anh || ''), dung: ok, diem: o.diem,
+      traLoi: chu(c, o.traLoi), dapAn: chu(c, c.DapAn), lan: o.lan, saiLan: o.saiLan, luc: o.luc });
+  });
+  var so = function (s) { var m = /\d+/.exec(s); return m ? Number(m[0]) : 999; };
+  var ds = Object.keys(bai).map(function (k) { return bai[k]; });
+  ds.sort(function (x, y) { return x.mon.localeCompare(y.mon, 'vi') || so(x.bai) - so(y.bai) || x.chuong.localeCompare(y.chuong, 'vi'); });
+  cau.sort(function (x, y) { return x.mon.localeCompare(y.mon, 'vi') || so(x.bai) - so(y.bai) || (x.luc < y.luc ? 1 : -1); });
+  var tong = { tong: 0, da: 0, dung: 0, sai: 0 };
+  ds.forEach(function (b) { tong.tong += b.tong; tong.da += b.da; tong.dung += b.dung; tong.sai += b.sai; });
+  return { ma: ma, tong: tong, bai: ds, cau: cau };
+}

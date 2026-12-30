@@ -2289,6 +2289,8 @@ html:not([data-theme=light]) .tq-ly span{background:rgba(251,191,36,.14);color:#
 .tq-hs-nd em.do{font-style:normal}
 .tq-mon{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .tq-nhac{margin-top:10px}
+
+.tq-cau{margin:8px 0;line-height:1.4}.tq-cau small{display:block;padding-left:22px;opacity:.8}.tq-bai summary{cursor:pointer}.tq-in{width:100%;margin:8px 0}
 /* mod_zzzhieuung.css */
 /* ===== Hiệu ứng mượt kiểu app (không đổi giao diện): bấm co nhẹ, hộp trượt lên, thông báo nảy, đổi tab trượt vào ===== */
 button,.btn,.chip,.gv-o{transition:transform .22s cubic-bezier(.3,1.5,.6,1),background-color .2s,box-shadow .2s}
@@ -12329,7 +12331,7 @@ function tqVeHoSo_(el, ma) {
     h += '<div class="tq-hs-phu">' + esc(r.lops.join(' · ')) + ' · ' + (r.vaoCuoi ? 'Vào app gần nhất <b>' + tqNgay_(r.vaoCuoi) + '</b>' : '<b>Chưa vào app</b>') + '</div>';
     h += '<div class="tq-hs-phu">EXP: học tập ' + tqSo_(e.hocTap) + ' · luyện đề ' + tqSo_(e.luyen) + ' · điểm lớp ' + tqSo_(e.diemLop) + (e.taTu ? ' · Tà tu ' + tqSo_(e.taTu) : '') + '</div>';
     if (r.canhBao.length) h += '<div class="tq-ly tq-cb">' + r.canhBao.map(function (c) { return '<span>⚠️ ' + esc(c) + '</span>'; }).join('') + '</div>';
-    h += '<div class="seg tq-hs-tab"><button class="on" data-t="hoc">📚 Học tập</button><button data-t="luyen">📝 Luyện đề</button><button data-t="td">⚔️ Thách đấu</button>' + (r.taTu ? '<button data-t="tt">🩸 Tà tu</button>' : '') + '</div>';
+    h += '<div class="seg tq-hs-tab"><button class="on" data-t="hoc">📚 Học tập</button><button data-t="luyen">📝 Luyện đề</button><button data-t="cau">🎯 Câu đã làm</button><button data-t="td">⚔️ Thách đấu</button>' + (r.taTu ? '<button data-t="tt">🩸 Tà tu</button>' : '') + '</div>';
     /* học tập */
     var hoc = '';
     if (!r.hoc.length) hoc += '<div class="card muted small">Tháng này chưa có dữ liệu từ Sheet lớp.</div>';
@@ -12373,10 +12375,17 @@ function tqVeHoSo_(el, ma) {
       } else tth += '<div class="card">Không còn Tà tu.' + (t2.cuoi ? ' Lần cuối dừng ' + tqNgay_(t2.cuoi.ngay) + ': ' + esc(t2.cuoi.ly || '') : '') + '</div>';
       tth += '<p class="foot">Đã Tà tu ' + t2.soLan + ' lần.</p>';
     }
-    h += '<div data-p="hoc">' + hoc + '</div><div data-p="luyen" class="hide">' + lu + '</div><div data-p="td" class="hide">' + tdh + '</div>' + (r.taTu ? '<div data-p="tt" class="hide">' + tth + '</div>' : '');
+    h += '<div data-p="hoc">' + hoc + '</div><div data-p="luyen" class="hide">' + lu + '</div><div data-p="cau" class="hide"></div><div data-p="td" class="hide">' + tdh + '</div>' + (r.taTu ? '<div data-p="tt" class="hide">' + tth + '</div>' : '');
     el.innerHTML = h;
+    var daNap = false;
     Array.prototype.forEach.call(el.querySelectorAll('.tq-hs-tab [data-t]'), function (b) {
       b.onclick = function () {
+        if (b.dataset.t === 'cau' && !daNap) {
+          daNap = true;
+          var o = el.querySelector('[data-p="cau"]');
+          o.innerHTML = '<div class="spin">Đang tải câu đã làm…</div>';
+          call('gvCauCuaHs', [tqTk_(), ma]).then(function (d) { tqVeCau_(o, r, d); }).catch(function (e) { daNap = false; o.innerHTML = '<div class="warn">' + esc(e.message || e) + '</div>'; });
+        }
         Array.prototype.forEach.call(el.querySelectorAll('.tq-hs-tab [data-t]'), function (x) { x.classList.toggle('on', x === b); });
         Array.prototype.forEach.call(el.querySelectorAll('[data-p]'), function (p) { p.classList.toggle('hide', p.dataset.p !== b.dataset.t); });
       };
@@ -12416,6 +12425,62 @@ if (GVTQ_BAT) {
     };
   }
   if (typeof gvMoBang_ === 'function') { var tqGocBang = gvMoBang_; gvMoBang_ = function (dsMa) { var r = tqGocBang.apply(this, arguments); tqGanTabBang_(dsMa); return r; }; }
+}
+/* ===== Giáo viên: trong Hồ sơ 1 em thêm tab "🎯 Câu đã làm" và nút in dữ liệu học tập.
+   Máy chủ: gvCauCuaHs (ModTongQuan.gs). CSS: mod_zzzgvtq.css */
+function tqCauDong_(c) {
+  return '<div class="tq-cau ' + (c.dung ? 'dung' : 'sai') + '"><div>' + (c.dung ? '✅ ' : '❌ ') + deHtml(c.de) + '</div><small>' +
+    (c.dung ? 'Đáp án: ' + esc(c.dapAn) : 'Em chọn: <b>' + esc(c.traLoi) + '</b><br>Đáp án đúng: <b>' + esc(c.dapAn) + '</b>') +
+    ' · làm ' + c.lan + ' lần' + (c.saiLan ? ', sai ' + c.saiLan : '') + '</small></div>';
+}
+function tqTenBai_(b) { return (b.mon ? b.mon + ' ' + b.lop + ' · ' : '') + (b.bai || b.chuong || 'Chưa gắn bài'); }
+function tqIn_(hs, d, w) {
+  var bang = '<table><tr><th>Bài</th><th>Đã làm</th><th>Đúng</th><th>Sai</th></tr>' + d.bai.map(function (b) {
+    return '<tr><td>' + esc(tqTenBai_(b)) + '</td><td>' + b.da + '/' + b.tong + (b.da >= b.tong ? ' ✔' : '') + '</td><td>' + b.dung + '</td><td>' + b.sai + '</td></tr>';
+  }).join('') + '</table>';
+  var khoi = function (ten, ds) {
+    var truoc = '';
+    return '<h2>' + ten + ' (' + ds.length + ')</h2>' + (ds.map(function (c) {
+      var k = c.mon + ' · ' + (c.bai || c.chuong), h = '';
+      if (k !== truoc) { truoc = k; h = '<h3>' + esc(k) + '</h3>'; }
+      return h + tqCauDong_(c);
+    }).join('') || '<p>Không có.</p>');
+  };
+  var t = d.tong;
+  w.document.write('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + esc('Dữ liệu học tập - ' + hs.hoTen) + '</title><style>' +
+    'body{font:12pt/1.4 "Times New Roman",serif;color:#111;max-width:780px;margin:16px auto;padding:0 12px}h1{font-size:17pt;color:#1d5e2d;margin:0}h2{font-size:14pt;color:#1d5e2d;margin:18px 0 6px}h3{font-size:12pt;margin:10px 0 4px}' +
+    'table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:2px 8px;text-align:left}.tq-cau{margin:0 0 7px;break-inside:avoid}.tq-cau small{display:block;padding-left:22px;color:#444}@page{size:A4;margin:14mm}' +
+    '</style></head><body><h1>Dữ liệu học tập: ' + esc(hs.hoTen) + '</h1><p>' + esc((hs.lops || []).join(' · ')) + ' · in ngày ' + new Date().toLocaleDateString('vi-VN') + '<br>' +
+    'Đã làm <b>' + t.da + '/' + t.tong + '</b> câu · đúng <b>' + t.dung + '</b> · sai <b>' + t.sai + '</b> (tính theo lần làm mới nhất; gồm luyện đề và đề cô giao)</p>' +
+    '<h2>Tiến độ từng bài</h2>' + bang +
+    khoi('Câu đang sai', d.cau.filter(function (c) { return !c.dung; })) +
+    khoi('Câu đã đúng', d.cau.filter(function (c) { return c.dung; })) + '</bo' + 'dy></ht' + 'ml>');
+  w.document.close();
+  setTimeout(function () { w.focus(); w.print(); }, 500);
+}
+function tqVeCau_(el, hs, d) {
+  var t = d.tong;
+  var h = '<div class="tq-so nho"><div><b>' + t.da + '/' + t.tong + '</b><span>câu đã làm</span></div><div><b class="tot">' + t.dung + '</b><span>đúng</span></div><div><b class="do">' + t.sai + '</b><span>sai</span></div></div>' +
+    '<button type="button" class="btn tq-in">🖨 In dữ liệu học tập</button><p class="muted small">Bấm vào từng bài để xem câu đúng, câu sai.</p>';
+  h += d.bai.map(function (b, i) {
+    var dau = '<span>' + esc(tqTenBai_(b)) + '</span><b class="' + (b.da >= b.tong ? 'tot' : '') + '">' + b.da + '/' + b.tong + (b.sai ? ' · <em class="do">sai ' + b.sai + '</em>' : '') + '</b>';
+    return b.da ? '<details class="card tq-bai" data-i="' + i + '"><summary class="tq-dong2">' + dau + '</summary><div></div></details>'
+      : '<div class="card tq-bai"><div class="tq-dong2 muted">' + dau + '</div></div>';
+  }).join('');
+  el.innerHTML = h;
+  Array.prototype.forEach.call(el.querySelectorAll('details.tq-bai'), function (x) {
+    x.addEventListener('toggle', function () {
+      var o = x.querySelector('div'); if (!x.open || o.innerHTML) return;
+      var b = d.bai[Number(x.dataset.i)];
+      o.innerHTML = d.cau.filter(function (c) { return c.mon === b.mon && c.chuong === b.chuong && c.bai === b.bai; })
+        .sort(function (p, q) { return (p.dung ? 1 : 0) - (q.dung ? 1 : 0); }).map(tqCauDong_).join('');
+    });
+  });
+  el.querySelector('.tq-in').onclick = function () {
+    var w = window.open('', '_blank');
+    if (!w) { toast('Trình duyệt chặn cửa sổ in.'); return; }
+    tqIn_(hs, d, w);
+  };
 }
 /* ===== Hiệu ứng mượt kiểu app: đổi tab thì nội dung trượt nhẹ vào; điểm của em vừa được cộng thì nảy lên ===== */
 var HU = { tab: '', diem: {} };
