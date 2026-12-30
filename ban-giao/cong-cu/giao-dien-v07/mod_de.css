@@ -277,3 +277,4 @@
 .de-thieu .btn{margin:0 6px 4px 0}
 .de-thieu .btn.on{background:var(--mint-soft)}
 .de-thieu-y b{margin-right:8px}
+.card.degiao{flex-wrap:wrap}.card.degiao .inde-tai{flex:1 0 100%;width:100%}
