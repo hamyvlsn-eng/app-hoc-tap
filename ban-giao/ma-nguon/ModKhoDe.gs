@@ -1085,6 +1085,18 @@ function gvGiaoDeKq(token, maGiao) {
   var g = kdDocGiao_().filter(function (x) { return x.ma === maGiao; })[0];
   if (!g) throw new Error('Không thấy lần giao ' + maGiao + '.');
   if (!kdXemMoiDe_(a) && !g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
+  return kdKetQua_(g);
+}
+
+/** Đề BTVN đã hết hạn (trong 7 ngày qua) chưa tự ghi vào Sheet lớp. Đề không có hạn thì không tự ghi. */
+function kdCanGhiSheet_() {
+  var hn = homNay_(), tu = new Date(Date.parse(hn + 'T00:00:00Z') - 7 * 86400000).toISOString().slice(0, 10), p = PropertiesService.getScriptProperties();
+  return kdDocGiao_().filter(function (g) { return g.bat && g.loai === 'btvn' && g.han && g.han < hn && g.han >= tu && !p.getProperty('GHI_SHEET_' + g.ma); }).map(kdKetQua_);
+}
+function kdDaGhiSheet_(ma) { PropertiesService.getScriptProperties().setProperty('GHI_SHEET_' + ma, homNay_()); }
+
+/** Kết quả 1 lần giao (không kiểm quyền – nơi gọi phải kiểm). */
+function kdKetQua_(g) {
   var luot = docBang_(TAB.LUOT);
   var theoMa = {}; nganHang_().forEach(function (c) { theoMa[String(c.MaCau)] = c; });
   var dsMa = kdCauCuaBo_(g.maBoDe, kdDocBoDe_(), theoMa);

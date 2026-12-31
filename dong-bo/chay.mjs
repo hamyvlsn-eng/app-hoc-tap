@@ -33,3 +33,10 @@ try { const g = await guiHangCho(may); if (g.gui || g.loi) tb = 'Thông báo: g�
 const tom = tin.concat(kq.tin, kq.log, tb ? [tb] : []).join(' | ');
 await kho.ghiNhatKy('GitHub Actions: ' + ham, tom || 'xong');
 console.log(tom || 'xong');
+
+/* Tự ghi điểm BTVN đã hết hạn vào Sheet lớp (khoá ghi Sheet nằm ở Supabase). Lỗi ở đây không làm hỏng việc đồng bộ. */
+try {
+  const k = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const r = await fetch(process.env.SUPABASE_URL.replace(/\/+$/, '') + '/functions/v1/api', { method: 'POST', headers: { 'Content-Type': 'text/plain', Authorization: 'Bearer ' + k, apikey: k }, body: JSON.stringify({ tuDong: 'ghi-sheet' }) });
+  console.log('Tự ghi Sheet:', await r.text());
+} catch (e) { console.log('Tự ghi Sheet lỗi: ' + e.message); }

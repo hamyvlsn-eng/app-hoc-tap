@@ -68,7 +68,7 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi
     await damBao();
     if (HAM_AV.test(fn)) { avatar = avatar || taoAvatar({ kho, may }); return avatar(fn, args); }   /* avatar & vàng (avatar.mjs) */
     if (HAM_QUA.test(fn)) { qua = qua || taoQua({ kho, may }); return qua(fn, args); }   /* quà theo cấp (qua.mjs) */
-    if (fn === 'gvGiaoDeGhiSheet') return taoGhiSheet({ may })(args);   /* ghi điểm vào Sheet lớp (ghisheet.mjs) */
+    if (fn === 'gvGiaoDeGhiSheet') return taoGhiSheet({ may }).tay(args);   /* ghi điểm vào Sheet lớp (ghisheet.mjs) */
     if (HAM_DUA.test(fn)) { dua = dua || taoDua({ kho, may }); return dua(fn, args); }   /* đua xe cả lớp (dua.mjs) */
     if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet' || fn === 'gvNopVoDocLai' || fn === 'gvNopVoChamLai') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
       nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : String((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || '').trim().replace(/^["']|["']$/g, ''), khoaClaude: khoaClaude !== undefined ? khoaClaude : String((globalThis.Deno && globalThis.Deno.env.get('ANTHROPIC_API_KEY')) || '').trim(), goiFetch: goiAi });
@@ -259,6 +259,14 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi
     async xuLy(chu) {
       let b;
       try { b = JSON.parse(chu || '{}'); } catch (e) { return { ok: false, error: 'Yêu cầu không hợp lệ.' }; }
+      if (b && b.tuDong === 'ghi-sheet') {   /* tự ghi BTVN vào Sheet lớp; chỉ trả số lượng, chi tiết vào nhật ký quản trị */
+        try {
+          await damBao();
+          const r = await taoGhiSheet({ may }).tuDong();
+          if (r.tin && r.tin.length) await kho.ghiNhatKy('Tự ghi điểm vào Sheet', r.tin.join(' | '));
+          return { ok: true, chuaCai: !!r.chuaCai, de: r.de || 0, xong: r.xong || 0 };
+        } catch (e) { return { ok: false, loi: e.message }; }
+      }
       if (b && b.quanTri) {
         try { return await quanTri(b); } catch (e) { return { ok: false, loi: e && e.message ? e.message : String(e) }; }
       }

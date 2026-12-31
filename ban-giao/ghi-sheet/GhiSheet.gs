@@ -72,6 +72,7 @@ function ghiDiem_(b) {
   if (!sh) throw new Error('Sheet không có tab ' + b.tab + '.');
   var vung = sh.getDataRange(), v = vung.getDisplayValues(), f = vung.getFormulas(), dd = vung.getNumberFormats();
   var chon = Number(b.n) ? { n: Number(b.n), cach: '' } : cotTheoTuan_(v, b.ngay);
+  if (b.canNgay && chon.cach.indexOf('buổi') !== 0) throw new Error('Sheet chưa ghi ngày học của tuần giao đề, chưa tự ghi.');
   var tim = timCot_(v, b.loai, chon.n);
   var dem = {}, dong = {};
   tim.hs.forEach(function (x) { dem[x.ten] = (dem[x.ten] || 0) + 1; dong[x.ten] = x.dong; });

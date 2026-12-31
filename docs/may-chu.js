@@ -1496,12 +1496,11 @@ function taoQua({ kho, may }) {
 function taoGhiSheet({ may, cauHinh, goiFetch }) {
   const moi = k => String((globalThis.Deno && globalThis.Deno.env.get(k)) || '').trim();
   const gonLop = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '').toLowerCase();
-  /* args: [token, maGiao, loai, thang "2026-12" (rỗng = tháng giao), soCot (0 = tự tính theo tuần giao), thu] */
-  return async function (args) {
-    const [token, maGiao, loai, thang, n, thu] = args;
-    const k = await may.goi('gvGiaoDeKq', [token, maGiao]);   /* kiểm tra đăng nhập và quyền lớp */
-    const url = cauHinh ? cauHinh.url : moi('GHI_SHEET_URL'), khoa = cauHinh ? cauHinh.khoa : moi('GHI_SHEET_KHOA');
-    if (!url || !khoa) throw new Error('Chưa cài quyền ghi Sheet (thiếu GHI_SHEET_URL, GHI_SHEET_KHOA trong Supabase). Tạm thời dùng nút Chép cột điểm.');
+  const caiDat = () => ({ url: cauHinh ? cauHinh.url : moi('GHI_SHEET_URL'), khoa: cauHinh ? cauHinh.khoa : moi('GHI_SHEET_KHOA') });
+
+  /* Ghi kết quả 1 lần giao k (từ kdKetQua_) vào Sheet từng lớp. canNgay: chỉ ghi khi Sheet có ngày học đúng tuần. */
+  async function ghi(k, { loai, thang, n, thu, canNgay }) {
+    const { url, khoa } = caiDat();
     const m = /^(\d{4})-(\d{2})$/.exec(String(thang || k.taoLuc || '').slice(0, 7));
     if (!m || !/^(btvn|kt15|kt50)$/.test(String(loai)) || !(Number(n) >= 0)) throw new Error('Chọn loại bài và tháng.');
     const tab = 'T' + Number(m[2]) + '_' + m[1];
@@ -1514,14 +1513,39 @@ function taoGhiSheet({ may, cauHinh, goiFetch }) {
       const file = r && /[-\w]{25,}/.exec(String(r[1] || ''));
       if (!file) { kq.push({ lop, loi: 'Lớp chưa có link Sheet.' }); continue; }
       try {
-        const res = await (goiFetch || fetch)(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ khoa, file: file[0], tab, loai, n: Number(n) || 0, ngay: String(k.taoLuc || '').slice(0, 10), diem, thu: thu === true }) });
+        const res = await (goiFetch || fetch)(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ khoa, file: file[0], tab, loai, n: Number(n) || 0, canNgay: canNgay === true, ngay: String(k.taoLuc || '').slice(0, 10), diem, thu: thu === true }) });
         const chu = await res.text();
         let d; try { d = JSON.parse(chu); } catch (e) { throw new Error('Apps Script không trả lời đúng (xem lại quyền triển khai "Bất kỳ ai").'); }
         kq.push(Object.assign({ lop }, d));
       } catch (e) { kq.push({ lop, loi: e.message }); }
     }
     return { tab, lop: kq };
-  };
+  }
+
+  /* args: [token, maGiao, loai, thang "2026-12" (rỗng = tháng giao), soCot (0 = tự tính theo tuần giao), thu] */
+  async function tay(args) {
+    const [token, maGiao, loai, thang, n, thu] = args;
+    const k = await may.goi('gvGiaoDeKq', [token, maGiao]);   /* kiểm tra đăng nhập và quyền lớp */
+    const c = caiDat();
+    if (!c.url || !c.khoa) throw new Error('Chưa cài quyền ghi Sheet (thiếu GHI_SHEET_URL, GHI_SHEET_KHOA trong Supabase). Tạm thời dùng nút Chép cột điểm.');
+    return ghi(k, { loai, thang, n, thu: thu === true });
+  }
+
+  /* Tự ghi BTVN đã hết hạn (GitHub Actions gọi mỗi giờ). Gọi thừa không sao: chỉ điền ô trống, xong rồi thì đánh dấu. Không trả tên học sinh. */
+  async function tuDong() {
+    const c = caiDat();
+    if (!c.url || !c.khoa) return { ok: true, chuaCai: true };
+    await may.dongBo();
+    const ds = (await may.chay(G => G.kdCanGhiSheet_())).kq;
+    let xong = 0; const tin = [];
+    for (const k of ds) {
+      const r = await ghi(k, { loai: 'btvn', n: 0, canNgay: true });
+      r.lop.forEach(l => tin.push(k.ma + ' ' + l.lop + ': ' + (l.loi ? l.loi : 'cột ' + l.n + ', ghi ' + l.ghi.length + (l.khongKhop.length ? ', không khớp: ' + l.khongKhop.join(', ') : ''))));
+      if (r.lop.every(l => !l.loi)) { await may.chay(G => G.kdDaGhiSheet_(k.ma)); xong++; }
+    }
+    return { ok: true, de: ds.length, xong, tin };
+  }
+  return { tay, tuDong };
 }
 
 /* ===== dich-vu.mjs ===== */
@@ -1587,7 +1611,7 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, khoaC
     await damBao();
     if (HAM_AV.test(fn)) { avatar = avatar || taoAvatar({ kho, may }); return avatar(fn, args); }   /* avatar & vàng (avatar.mjs) */
     if (HAM_QUA.test(fn)) { qua = qua || taoQua({ kho, may }); return qua(fn, args); }   /* quà theo cấp (qua.mjs) */
-    if (fn === 'gvGiaoDeGhiSheet') return taoGhiSheet({ may })(args);   /* ghi điểm vào Sheet lớp (ghisheet.mjs) */
+    if (fn === 'gvGiaoDeGhiSheet') return taoGhiSheet({ may }).tay(args);   /* ghi điểm vào Sheet lớp (ghisheet.mjs) */
     if (HAM_DUA.test(fn)) { dua = dua || taoDua({ kho, may }); return dua(fn, args); }   /* đua xe cả lớp (dua.mjs) */
     if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet' || fn === 'gvNopVoDocLai' || fn === 'gvNopVoChamLai') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
       nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : String((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || '').trim().replace(/^["']|["']$/g, ''), khoaClaude: khoaClaude !== undefined ? khoaClaude : String((globalThis.Deno && globalThis.Deno.env.get('ANTHROPIC_API_KEY')) || '').trim(), goiFetch: goiAi });
@@ -1778,6 +1802,14 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, khoaC
     async xuLy(chu) {
       let b;
       try { b = JSON.parse(chu || '{}'); } catch (e) { return { ok: false, error: 'Yêu cầu không hợp lệ.' }; }
+      if (b && b.tuDong === 'ghi-sheet') {   /* tự ghi BTVN vào Sheet lớp; chỉ trả số lượng, chi tiết vào nhật ký quản trị */
+        try {
+          await damBao();
+          const r = await taoGhiSheet({ may }).tuDong();
+          if (r.tin && r.tin.length) await kho.ghiNhatKy('Tự ghi điểm vào Sheet', r.tin.join(' | '));
+          return { ok: true, chuaCai: !!r.chuaCai, de: r.de || 0, xong: r.xong || 0 };
+        } catch (e) { return { ok: false, loi: e.message }; }
+      }
       if (b && b.quanTri) {
         try { return await quanTri(b); } catch (e) { return { ok: false, loi: e && e.message ? e.message : String(e) }; }
       }
