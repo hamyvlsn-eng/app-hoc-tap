@@ -30,10 +30,10 @@ export function taoGhiSheet({ may, cauHinh, goiFetch }) {
     return { tab, lop: kq };
   }
 
-  /* args: [token, maGiao, loai, thang "2026-12" (rỗng = tháng giao), soCot (0 = tự tính theo tuần giao), thu] */
+  /* args: [token, maGiao, loai, thang "2026-12" (rỗng = tháng giao), soCot (0 = tự tính theo tuần giao), thu, layDiem] */
   async function tay(args) {
-    const [token, maGiao, loai, thang, n, thu] = args;
-    const k = await may.goi('gvGiaoDeKq', [token, maGiao]);   /* kiểm tra đăng nhập và quyền lớp */
+    const [token, maGiao, loai, thang, n, thu, layDiem] = args;
+    const k = await may.goi('gvGiaoDeKq', [token, maGiao, layDiem]);   /* kiểm tra đăng nhập và quyền lớp */
     const c = caiDat();
     if (!c.url || !c.khoa) throw new Error('Chưa cài quyền ghi Sheet (thiếu GHI_SHEET_URL, GHI_SHEET_KHOA trong Supabase). Tạm thời dùng nút Chép cột điểm.');
     return ghi(k, { loai, thang, n, thu: thu === true });

@@ -1080,11 +1080,12 @@ function kdDeGiaoChiTiet_(hs, rows) {
 }
 
 /** Kết quả từng em của 1 lần giao. */
-function gvGiaoDeKq(token, maGiao) {
+function gvGiaoDeKq(token, maGiao, layDiem) {
   var a = gvAuth_(token), hn = homNay_();
   var g = kdDocGiao_().filter(function (x) { return x.ma === maGiao; })[0];
   if (!g) throw new Error('Không thấy lần giao ' + maGiao + '.');
   if (!kdXemMoiDe_(a) && !g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
+  if (layDiem === 'dau' || layDiem === 'cao') g.layDiem = layDiem;   /* xem/ghi theo cách lấy điểm khác lúc giao */
   return kdKetQua_(g);
 }
 

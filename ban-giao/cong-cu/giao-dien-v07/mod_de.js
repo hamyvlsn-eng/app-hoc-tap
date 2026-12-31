@@ -1868,6 +1868,7 @@ function kdGhiSheet_(the, k) {
   var thang = String(k.taoLuc || '').slice(0, 7);
   the.insertAdjacentHTML('beforeend', '<div style="margin-top:10px"><b>📤 Ghi thẳng vào Sheet lớp</b><div class="de-hang">' +
     '<label class="de-lb"><span>Loại bài</span><select class="inp" id="kdGSLoai">' + Object.keys(KD_LOAIBAI).map(function (x) { return '<option value="' + x + '"' + (x === k.loai ? ' selected' : '') + '>' + KD_LOAIBAI[x] + '</option>'; }).join('') + '</select></label>' +
+    '<label class="de-lb"><span>Lấy điểm</span><select class="inp" id="kdGSLay"><option value="dau">Lần làm đầu tiên</option><option value="cao"' + (k.layDiem === 'dau' ? '' : ' selected') + '>Lần điểm cao nhất</option></select></label>' +
     '<label class="de-lb"><span>Tháng</span><input type="month" class="inp" id="kdGSThang" value="' + thang + '"></label>' +
     '<label class="de-lb"><span>Cột số</span><input type="number" min="1" class="inp" id="kdGSSo" placeholder="Tự tính theo tuần"></label></div>' +
     '<button type="button" class="btn ghost de-nho" id="kdGSXem">👀 Xem trước</button> <button type="button" class="btn de-nho" id="kdGSGhi" hidden>📤 Ghi vào Sheet</button><div class="small" id="kdGSBao"></div></div>');
@@ -1875,7 +1876,7 @@ function kdGhiSheet_(the, k) {
     var so = Number($('kdGSSo').value) || 0;
     $('kdGSBao').textContent = thu ? 'Đang xem…' : 'Đang ghi…';
     $('kdGSGhi').disabled = true;
-    call('gvGiaoDeGhiSheet', [mdToken(), k.ma, $('kdGSLoai').value, $('kdGSThang').value, so, thu]).then(function (r) {
+    call('gvGiaoDeGhiSheet', [mdToken(), k.ma, $('kdGSLoai').value, $('kdGSThang').value, so, thu, $('kdGSLay').value]).then(function (r) {
       var coGhi = false;
       $('kdGSBao').innerHTML = r.lop.map(function (l) {
         if (l.loi) return '<div>⚠️ <b>' + esc(l.lop) + '</b>: ' + esc(l.loi) + '</div>';
@@ -1889,5 +1890,5 @@ function kdGhiSheet_(the, k) {
   }
   $('kdGSXem').onclick = function () { chay(true); };
   $('kdGSGhi').onclick = function () { chay(false); };
-  ['kdGSLoai', 'kdGSThang', 'kdGSSo'].forEach(function (id) { $(id).onchange = function () { $('kdGSGhi').hidden = true; }; });
+  ['kdGSLoai', 'kdGSLay', 'kdGSThang', 'kdGSSo'].forEach(function (id) { $(id).onchange = function () { $('kdGSGhi').hidden = true; }; });
 }
