@@ -5820,6 +5820,7 @@ function kdDaGhiSheet_(ma) { PropertiesService.getScriptProperties().setProperty
 
 /** Kết quả 1 lần giao (không kiểm quyền – nơi gọi phải kiểm). */
 function kdKetQua_(g) {
+  var hn = homNay_();
   var luot = docBang_(TAB.LUOT);
   var theoMa = {}; nganHang_().forEach(function (c) { theoMa[String(c.MaCau)] = c; });
   var dsMa = kdCauCuaBo_(g.maBoDe, kdDocBoDe_(), theoMa);
