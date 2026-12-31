@@ -7854,7 +7854,9 @@ function lnGanCau_(ds) {
   if (!can.length || typeof nganHang_ !== 'function') return;
   var theoMa = {}; nganHang_().forEach(function (c) { theoMa[String(c.MaCau)] = c; });
   can.forEach(function (x) {
-    var c = theoMa[x.nguon.slice(9)]; if (!c) return;
+    var c = theoMa[x.nguon.slice(9)];
+    x.nguon = 'khieunai';
+    if (!c) return;
     var lc = []; try { lc = JSON.parse(c.LuaChon || '[]'); } catch (e) { }
     if (!(lc instanceof Array)) lc = [];
     x.cau = { loai: String(c.Loai || ''), de: String(c.De || ''), luaChon: lc, dapAn: kdChuTraLoi_(c, c.DapAn), loiGiai: String(c.LoiGiai || ''), anh: String(c.Anh || '') };
