@@ -5619,7 +5619,7 @@ function kdDocGiao_() {
     var han = r[4] instanceof Date ? Utilities.formatDate(r[4], 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd') : String(r[4] || '').slice(0, 10);
     return { ma: String(r[0]), maBoDe: String(r[1]), ten: String(r[2]), lop: String(r[3]).split(',').map(function (x) { return x.trim(); }).filter(String),
       han: han, soLan: Number(r[5]) || 0, tron: String(r[6]).toUpperCase() !== 'FALSE', giaoVien: String(r[7]), taoLuc: String(r[8]),
-      bat: String(r[9]).toUpperCase() !== 'FALSE', phut: Math.max(0, Math.round(Number(r[10]) || 0)), roi: Math.max(0, Math.round(Number(r[11]) || 0)), tai: String(r[12]).toUpperCase() === 'TRUE', loai: String(r[13] || ''), layDiem: String(r[14] || '') === 'dau' ? 'dau' : 'cao', dong: i + 2 };
+      bat: String(r[9]).toUpperCase() !== 'FALSE', phut: Math.max(0, Math.round(Number(r[10]) || 0)), roi: Math.max(0, Math.round(Number(r[11]) || 0)), tai: String(r[12]).toUpperCase() === 'TRUE', loai: String(r[13] || ''), layDiem: /^(dau|tb)$/.test(String(r[14] || '')) ? String(r[14]) : 'cao', dong: i + 2 };
   }).filter(function (g) { return g.ma; });
 }
 
@@ -5629,11 +5629,11 @@ function kdLuotCuaGiao_(luot, maGiao) {
   return luot.filter(function (l) { var d = String(l.de || ''); return d.slice(-duoi.length) === duoi; });
 }
 
-/** Điểm thang 10 ghi sổ của 1 em: lần làm đầu tiên hoặc lần cao nhất (cô chọn khi giao). luotGiao xếp theo thứ tự làm. Hàm thuần. */
+/** Điểm thang 10 ghi sổ của 1 em: lần làm đầu tiên, lần cao nhất hoặc trung bình các lần (cô chọn khi giao). luotGiao xếp theo thứ tự làm. Hàm thuần. */
 function kdDiemLay_(g, luotGiao) {
   var ds = luotGiao.map(function (l) { return l.soCau ? l.soDung / l.soCau * 10 : 0; });
   if (!ds.length) return null;
-  return Math.round((g.layDiem === 'dau' ? ds[0] : Math.max.apply(null, ds)) * 10) / 10;
+  return Math.round((g.layDiem === 'dau' ? ds[0] : g.layDiem === 'tb' ? ds.reduce(function (a, b) { return a + b; }, 0) / ds.length : Math.max.apply(null, ds)) * 10) / 10;
 }
 
 /** Em có thuộc lần giao này không. */
@@ -5700,7 +5700,7 @@ function gvGiaoDe(token, maBoDe, dsLop, han, soLan, tron, phut, roiToiDa, choTai
   phut = Math.max(0, Math.min(180, Math.round(Number(phut) || 0)));
   roiToiDa = Math.max(0, Math.min(20, Math.round(Number(roiToiDa) || 0)));
   loai = /^(btvn|kt15|kt50)$/.test(String(loai)) ? String(loai) : '';
-  layDiem = String(layDiem) === 'dau' ? 'dau' : 'cao';
+  layDiem = /^(dau|tb)$/.test(String(layDiem)) ? String(layDiem) : 'cao';
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -5808,7 +5808,7 @@ function gvGiaoDeKq(token, maGiao, layDiem) {
   var g = kdDocGiao_().filter(function (x) { return x.ma === maGiao; })[0];
   if (!g) throw new Error('Không thấy lần giao ' + maGiao + '.');
   if (!kdXemMoiDe_(a) && !g.lop.some(function (l) { return a.lop.some(function (x) { return ddLopBang_(x, l); }); })) throw new Error('Thầy/cô không phụ trách lớp này.');
-  if (layDiem === 'dau' || layDiem === 'cao') g.layDiem = layDiem;   /* xem/ghi theo cách lấy điểm khác lúc giao */
+  if (/^(dau|cao|tb)$/.test(String(layDiem))) g.layDiem = layDiem;   /* xem/ghi theo cách lấy điểm khác lúc giao */
   return kdKetQua_(g);
 }
 

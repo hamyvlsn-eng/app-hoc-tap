@@ -950,13 +950,13 @@ function mdVeBoDe(el) {
     call('gvGiaoDeKq', [mdToken(), ma]).then(function (k) {
       var lam = k.em.filter(function (e) { return e.soLanLam; }).length;
       $('kdGKq2').innerHTML = '<div class="card"><div class="row"><b class="sp">' + esc(k.ma + ' · ' + k.ten) + '</b><button type="button" class="btn ghost de-nho" id="kdGDong">✕</button></div>' +
-        '<div class="muted small">' + lam + '/' + k.em.length + ' em đã làm · ' + (k.layDiem === 'dau' ? 'điểm lần làm đầu tiên' : 'điểm cao nhất') + ' của mỗi em, thang 10' + (KD_LOAIBAI[k.loai] ? ' · ' + KD_LOAIBAI[k.loai] : '') + '</div>' +
+        '<div class="muted small">' + lam + '/' + k.em.length + ' em đã làm · ' + (k.layDiem === 'dau' ? 'điểm lần làm đầu tiên' : k.layDiem === 'tb' ? 'điểm trung bình các lần' : 'điểm cao nhất') + ' của mỗi em, thang 10' + (KD_LOAIBAI[k.loai] ? ' · ' + KD_LOAIBAI[k.loai] : '') + '</div>' +
         '<table class="de-gkq"><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Đã làm</th><th>Đúng</th><th>Sai</th><th>Lần</th><th>Rời bài</th><th>Lần cuối</th></tr>' + k.em.map(function (e, i) {
           var bl = e.bai;
           var roi = e.roiLan ? '<span class="de-roi' + (e.tuNop ? ' nop' : '') + '" title="Tổng ' + e.roiGiay + ' giây ở ngoài bài' + (e.tuNop ? ', bị tự nộp' : '') + '">' + e.roiLan + ' lần · ' + e.roiGiay + 's' + (e.tuNop ? ' · tự nộp' : '') + '</span>' : '';
           return '<tr' + (e.soLanLam ? '' : ' class="chua"') + '><td>' + (bl ? '<button type="button" class="de-xem" data-em="' + i + '">▸ ' + esc(e.ten) + '</button>' : esc(e.ten)) + '</td><td>' + esc(e.lop) + '</td><td><b>' + (e.diemCao == null ? '—' : e.diemCao) + '</b></td><td>' + (bl ? bl.daTraLoi + '/' + bl.soCau : '') + '</td><td>' + (bl ? bl.dung : '') + '</td><td>' + (bl ? bl.sai : '') + '</td><td>' + (e.soLanLam || '') + '</td><td>' + roi + '</td><td class="muted">' + esc(e.lanCuoi ? e.lanCuoi.slice(8, 10) + '/' + e.lanCuoi.slice(5, 7) + ' ' + e.lanCuoi.slice(11, 16) : 'chưa làm') + '</td></tr>';
         }).join('') + '</table>' +
-        '<div class="muted small">Bấm tên học sinh để xem từng câu (' + (k.layDiem === 'dau' ? 'lần làm đầu tiên' : 'lần điểm cao nhất') + '). Số câu xếp theo bộ đề, có thể khác thứ tự em thấy nếu đề trộn câu.</div>' +
+        '<div class="muted small">Bấm tên học sinh để xem từng câu (' + (k.layDiem === 'dau' ? 'lần làm đầu tiên' : k.layDiem === 'tb' ? 'lần điểm cao nhất, còn điểm là trung bình các lần' : 'lần điểm cao nhất') + '). Số câu xếp theo bộ đề, có thể khác thứ tự em thấy nếu đề trộn câu.</div>' +
         '<div class="muted small">Rời bài = số lần em chuyển tab, thu nhỏ, sang app khác hoặc tắt màn hình khi đang làm (trình duyệt báo). Có thể đếm nhầm khi có cuộc gọi đến; app không biết em tra trên máy khác.</div>' +
         '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGXl">⬇ Tải Excel kết quả</button><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
       $('kdGDong').onclick = function () { $('kdGKq2').innerHTML = ''; };
@@ -994,7 +994,7 @@ function mdVeBoDe(el) {
     o.innerHTML = '<div class="de-giao"><b>📤 Giao "' + esc(bd.ten) + '" (' + bd.cau.length + ' câu)</b>' +
       '<div class="de-giao-lop">' + lopGv.map(function (l, i) { return '<label><input type="checkbox" data-glop="' + i + '"> ' + esc(l) + '</label>'; }).join('') + '</div>' +
       (LA_BETA ? '<div class="de-hang"><label class="de-lb"><span>📚 Loại bài</span><select class="inp" id="kdGLoai"><option value="btvn">Bài tập về nhà</option><option value="kt15">Kiểm tra 15 phút</option><option value="kt50">Kiểm tra 50 phút</option><option value="">Luyện thêm</option></select></label>' +
-      '<label class="de-lb"><span>🏅 Lấy điểm</span><select class="inp" id="kdGLay"><option value="dau">Lần làm đầu tiên</option><option value="cao">Lần điểm cao nhất</option></select></label></div>' : '') +
+      '<label class="de-lb"><span>🏅 Lấy điểm</span><select class="inp" id="kdGLay"><option value="dau">Lần làm đầu tiên</option><option value="cao">Lần điểm cao nhất</option><option value="tb">Trung bình các lần</option></select></label></div>' : '') +
       '<div class="de-hang"><label class="de-lb"><span>Hạn nộp</span><input type="date" class="inp" id="kdGHan" value="' + hanS + '"></label>' +
       '<label class="de-lb"><span>Số lần làm</span><select class="inp" id="kdGLan"><option value="1">1 lần</option><option value="2">2 lần</option><option value="3" selected>3 lần</option><option value="0">Không giới hạn</option></select></label>' +
       '<label class="de-lb"><span>⏱ Thời gian làm bài</span><select class="inp" id="kdGPhut"><option value="0">Không tính giờ</option>' +
@@ -1868,7 +1868,7 @@ function kdGhiSheet_(the, k) {
   var thang = String(k.taoLuc || '').slice(0, 7);
   the.insertAdjacentHTML('beforeend', '<div style="margin-top:10px"><b>📤 Ghi thẳng vào Sheet lớp</b><div class="de-hang">' +
     '<label class="de-lb"><span>Loại bài</span><select class="inp" id="kdGSLoai">' + Object.keys(KD_LOAIBAI).map(function (x) { return '<option value="' + x + '"' + (x === k.loai ? ' selected' : '') + '>' + KD_LOAIBAI[x] + '</option>'; }).join('') + '</select></label>' +
-    '<label class="de-lb"><span>Lấy điểm</span><select class="inp" id="kdGSLay"><option value="dau">Lần làm đầu tiên</option><option value="cao"' + (k.layDiem === 'dau' ? '' : ' selected') + '>Lần điểm cao nhất</option></select></label>' +
+    '<label class="de-lb"><span>Lấy điểm</span><select class="inp" id="kdGSLay"><option value="dau">Lần làm đầu tiên</option><option value="cao"' + (k.layDiem === 'cao' || !k.layDiem ? ' selected' : '') + '>Lần điểm cao nhất</option><option value="tb"' + (k.layDiem === 'tb' ? ' selected' : '') + '>Trung bình các lần</option></select></label>' +
     '<label class="de-lb"><span>Tháng</span><input type="month" class="inp" id="kdGSThang" value="' + thang + '"></label>' +
     '<label class="de-lb"><span>Cột số</span><input type="number" min="1" class="inp" id="kdGSSo" placeholder="Tự tính theo tuần"></label></div>' +
     '<button type="button" class="btn ghost de-nho" id="kdGSXem">👀 Xem trước</button> <button type="button" class="btn de-nho" id="kdGSGhi" hidden>📤 Ghi vào Sheet</button><div class="small" id="kdGSBao"></div></div>');
