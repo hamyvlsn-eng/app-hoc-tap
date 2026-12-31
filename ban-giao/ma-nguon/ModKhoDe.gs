@@ -1102,7 +1102,7 @@ function gvGiaoDeKq(token, maGiao) {
   });
   em.sort(function (x, y) { return x.lop < y.lop ? -1 : x.lop > y.lop ? 1 : (x.diemCao === null) - (y.diemCao === null) || (y.diemCao || 0) - (x.diemCao || 0); });
   var cau = dsMa.map(function (m) { var c = theoMa[m]; return { maCau: m, de: String(c.De || ''), bai: String(c.Bai || c.Chuong || ''), dapAn: kdChuTraLoi_(c, c.DapAn) }; });
-  return { ma: g.ma, ten: g.ten, lop: g.lop, han: g.han, soLan: g.soLan, loai: g.loai, layDiem: g.layDiem, em: em, cau: cau };
+  return { ma: g.ma, ten: g.ten, lop: g.lop, han: g.han, soLan: g.soLan, loai: g.loai, layDiem: g.layDiem, taoLuc: g.taoLuc, em: em, cau: cau };
 }
 
 /** Thu hồi (ẩn với học sinh); lượt đã làm vẫn giữ. */

@@ -7014,15 +7014,14 @@ function kdCotSheet_(the, k) {
   };
 }
 function kdGhiSheet_(the, k) {
-  var nay = new Date(), thang = nay.getFullYear() + '-' + ('0' + (nay.getMonth() + 1)).slice(-2);
+  var thang = String(k.taoLuc || '').slice(0, 7);
   the.insertAdjacentHTML('beforeend', '<div style="margin-top:10px"><b>📤 Ghi thẳng vào Sheet lớp</b><div class="de-hang">' +
     '<label class="de-lb"><span>Loại bài</span><select class="inp" id="kdGSLoai">' + Object.keys(KD_LOAIBAI).map(function (x) { return '<option value="' + x + '"' + (x === k.loai ? ' selected' : '') + '>' + KD_LOAIBAI[x] + '</option>'; }).join('') + '</select></label>' +
     '<label class="de-lb"><span>Tháng</span><input type="month" class="inp" id="kdGSThang" value="' + thang + '"></label>' +
-    '<label class="de-lb"><span>Cột số (buổi / bài)</span><input type="number" min="1" class="inp" id="kdGSSo"></label></div>' +
+    '<label class="de-lb"><span>Cột số</span><input type="number" min="1" class="inp" id="kdGSSo" placeholder="Tự tính theo tuần"></label></div>' +
     '<button type="button" class="btn ghost de-nho" id="kdGSXem">👀 Xem trước</button> <button type="button" class="btn de-nho" id="kdGSGhi" hidden>📤 Ghi vào Sheet</button><div class="small" id="kdGSBao"></div></div>');
   function chay(thu) {
-    var so = Number($('kdGSSo').value);
-    if (!so) { toast('Nhập số cột trước đã.'); return; }
+    var so = Number($('kdGSSo').value) || 0;
     $('kdGSBao').textContent = thu ? 'Đang xem…' : 'Đang ghi…';
     $('kdGSGhi').disabled = true;
     call('gvGiaoDeGhiSheet', [mdToken(), k.ma, $('kdGSLoai').value, $('kdGSThang').value, so, thu]).then(function (r) {
@@ -7030,7 +7029,7 @@ function kdGhiSheet_(the, k) {
       $('kdGSBao').innerHTML = r.lop.map(function (l) {
         if (l.loi) return '<div>⚠️ <b>' + esc(l.lop) + '</b>: ' + esc(l.loi) + '</div>';
         if (l.ghi.length) coGhi = true;
-        return '<div style="margin-top:6px"><b>' + esc(l.lop) + ' · ' + esc(r.tab) + ' · cột ' + so + (l.ghiChu ? ' (' + esc(l.ghiChu) + ')' : '') + '</b><div>' + (thu ? 'Sẽ ghi ' : '✅ Đã ghi ') + l.ghi.length + ' em' + (l.ghi.length ? ': ' + esc(l.ghi.join('; ')) : '') + '</div>' +
+        return '<div style="margin-top:6px"><b>' + esc(l.lop) + ' · ' + esc(r.tab) + ' · cột ' + l.n + (l.cach ? ' · ' + esc(l.cach) : '') + (l.ghiChu ? ' (' + esc(l.ghiChu) + ')' : '') + '</b><div>' + (thu ? 'Sẽ ghi ' : '✅ Đã ghi ') + l.ghi.length + ' em' + (l.ghi.length ? ': ' + esc(l.ghi.join('; ')) : '') + '</div>' +
           (l.coSan.length ? '<div>Ô đã có điểm, giữ nguyên: ' + esc(l.coSan.join('; ')) + '</div>' : '') +
           (l.khongKhop.length ? '<div>⚠️ Không khớp tên: ' + esc(l.khongKhop.join(', ')) + '</div>' : '') + '</div>';
       }).join('') || 'Chưa em nào làm bài.';

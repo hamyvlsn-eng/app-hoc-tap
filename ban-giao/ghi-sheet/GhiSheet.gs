@@ -18,6 +18,28 @@ function doPost(e) {
 function gon_(v) { return String(v == null ? '' : v).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase(); }
 function td_(v) { return gon_(v).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/Đ/g, 'D'); }
 
+/** Số thứ tự thứ Hai đầu tuần (để so 2 ngày có cùng tuần không). */
+function tuan_(nam, thang, ngay) { var t = Date.UTC(nam, thang - 1, ngay) / 86400000; return t - (t + 3) % 7; }
+
+/** Cột số mấy cho đề giao ngày "yyyy-mm-dd": buổi có ngày học (hàng ngày của mục Điểm danh) cùng tuần; không có thì tuần thứ mấy trong tháng. */
+function cotTheoTuan_(v, ngay) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ngay || ''));
+  if (!m) throw new Error('Không rõ ngày giao đề, hãy nhập số cột.');
+  for (var i = 1; i < Math.min(v.length, 10); i++) {
+    var r = v[i].map(td_);
+    if (r.indexOf('TEN') < 0 || r.indexOf('HO') < 0) continue;
+    var g = v[i - 1], s = v[i + 1] || [], trongDD = false, dich = tuan_(+m[1], +m[2], +m[3]);
+    for (var c = 0; c < v[i].length; c++) {
+      var gt = td_(g[c]);
+      if (gt) trongDD = gt.indexOf('DIEM DANH') >= 0;
+      var d = /^\s*(\d{1,2})\/(\d{1,2})/.exec(String(s[c] || ''));
+      if (trongDD && d && /^\d+$/.test(r[c]) && tuan_(+m[1], +d[2], +d[1]) === dich) return { n: Number(r[c]), cach: 'buổi ' + d[1] + '/' + d[2] };
+    }
+    break;
+  }
+  return { n: Math.ceil(+m[3] / 7), cach: 'tuần thứ ' + Math.ceil(+m[3] / 7) + ' của tháng, Sheet chưa ghi ngày học tuần này' };
+}
+
 /** Tìm cột điểm "số n" của nhóm (btvn | kt15 | kt50) và các dòng học sinh. v = mảng 2 chiều chữ hiển thị. */
 function timCot_(v, loai, n) {
   var hRow = -1, i, c;
@@ -43,16 +65,17 @@ function timCot_(v, loai, n) {
   return { cot: cot + 1, hs: hs, ghiChu: loai === 'btvn' && /^\d/.test(String(s[cot] || '').trim()) ? 'hạn ' + String(s[cot]).trim() : '' };
 }
 
-/** b = {file, tab, loai, n, diem:[{ten, diem (thang 10)}], thu}. thu = chỉ xem trước. */
+/** b = {file, tab, loai, n (0 = tự tính theo ngay), ngay, diem:[{ten, diem (thang 10)}], thu}. thu = chỉ xem trước. */
 function ghiDiem_(b) {
   if (!/^T\d{1,2}_\d{4}$/.test(b.tab) || !/^(btvn|kt15|kt50)$/.test(b.loai)) throw new Error('Yêu cầu không hợp lệ.');
   var sh = SpreadsheetApp.openById(b.file).getSheetByName(b.tab);
   if (!sh) throw new Error('Sheet không có tab ' + b.tab + '.');
   var vung = sh.getDataRange(), v = vung.getDisplayValues(), f = vung.getFormulas(), dd = vung.getNumberFormats();
-  var tim = timCot_(v, b.loai, Number(b.n));
+  var chon = Number(b.n) ? { n: Number(b.n), cach: '' } : cotTheoTuan_(v, b.ngay);
+  var tim = timCot_(v, b.loai, chon.n);
   var dem = {}, dong = {};
   tim.hs.forEach(function (x) { dem[x.ten] = (dem[x.ten] || 0) + 1; dong[x.ten] = x.dong; });
-  var kq = { ghi: [], coSan: [], khongKhop: [], ghiChu: tim.ghiChu };
+  var kq = { ghi: [], coSan: [], khongKhop: [], ghiChu: tim.ghiChu, n: chon.n, cach: chon.cach };
   b.diem.forEach(function (d) {
     var t = gon_(d.ten), r = dong[t];
     if (dem[t] !== 1) { kq.khongKhop.push(d.ten); return; }
