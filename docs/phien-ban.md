@@ -4,6 +4,14 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.23.0 – 31/12/2026 23:55
+- 🎨 Avatar & Vàng: mỗi câu luyện đề đúng được 1 vàng (tối đa 50/ngày), tặng sẵn 200 vàng; vào tab Tôi → Chỉnh sửa giao diện để mua mũ, kính, cánh, nền… và mặc cho linh vật.
+- 🐉 Chọn lại hình linh vật của mọi cấp đã đạt; lên cấp mới thì hỏi đổi hình mới hay giữ hình cũ.
+- 🎁 Quà theo cấp: cấp 2 nền Sân trường, cấp 3 vé nộp muộn BTVN, cấp 4 đồ hiếm, cấp 5 trà sữa, cấp 7 sách, cấp 9 quà bí mật.
+- 🔓 Hộp chúc mừng khi mở khoá linh vật độc quyền (Chú Thuật Sư) – trao sáng 1/1/2027.
+- 🐱 Trò chơi Biệt đội Mèo ở tab Luyện đề, có bảng xếp hạng; giáo viên xem ở Công cụ khác → Trò chơi.
+- (Chỉ ở beta) Đua xe, Rương vàng, Thủ thành, Nộp vở.
+
 ## 1.22.0 – 31/12/2026 19:40
 - 👀 Cô trả lời khiếu nại: lời nhắn có nút "Xem lại câu hỏi" (cả câu, hình, đáp án đúng, lời giải).
 - Giáo viên: Kết quả đề giao có nút "⬇ Tải Excel kết quả" (đúng / sai từng câu của mỗi em, giống tab Time Data).

@@ -623,7 +623,8 @@ function dcGvVe_(el) {
   $('dcVeTro').onclick = function () { tcVe_(el); };
   $('dcThu').onclick = function () { dcVao_(function () { return gvGoi_('gvThanhThu', [GVS.lop]); }, this); };
 }
-if (DX_BAT) {
+var DC_MO = true;   /* Biệt đội Mèo lên chính thức 1.23.0; Đua xe/Rương vàng/Thủ thành vẫn theo DX_BAT (beta) */
+if (DC_MO) {
   TC_TRO.push({ id: 'duong', icon: '🐱', ten: 'Biệt đội Mèo', mota: 'Một người: mua mèo chặn bóng trên đường', ve: dcGvVe_ });
   onHook('sau_ve', function () { setTimeout(dcThe_, 0); setTimeout(dcNutBxh_, 0); });
 }

@@ -2918,7 +2918,7 @@ img.qimg{cursor:zoom-in}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.22.0';
+var APP_VER_WEB = '1.23.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -5114,7 +5114,7 @@ function dqChucMung_() {
     if (!q.mo) return;
     var k = 'dq:mo:' + q.id + ':' + S.data.hs.ma;
     try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { return; }
-    if (LA_BETA) return dqHopMo_(q);
+    return dqHopMo_(q);   /* 1.23.0: chính thức cũng dùng hộp chúc mừng */
     fxHangVao({ e: q.ic || '🎁', ten: q.ten, nhan: '🔓 LINH VẬT ĐỘC QUYỀN',
       thoai: ['Chúc mừng em đã đạt ' + q.exp + ' EXP – vượt mốc ' + q.moc + '!', 'Vào màn Tôi → Linh vật để chọn ' + q.ten + ' nhé.'] });
   });
@@ -12817,7 +12817,7 @@ onHook('xep_hang', xhmVe_);
 /* ---------- Avatar & Vàng (tiền tố av-) — chỉ bản beta. Máy chủ: avatar.mjs + ModAvatar.gs. Ảnh: anh/av/*.webp ----------
    Một màn "Chỉnh sửa giao diện" (linh vật + tủ đồ + cửa hàng chung một chỗ, cô chốt 27/12) mở từ nút cạnh Đổi linh vật ở tab Tôi, linh vật ở đó mặc luôn đồ đang dùng; ảnh nhỏ thay linh vật ở Xếp hạng và ô lớp.
    Chạm món đồ = chỉ di chuyển; xoay + phóng to = nút xanh góc phải khung (cô chốt 27/12/2026). */
-var AV_MO = LA_BETA;
+var AV_MO = true;   /* lên chính thức 1.23.0 (31/12/2026) */
 var AV = (function () {
   var ANH = 'anh/av/', V = '.webp?v=1';
   /* [mã, tên, loại, rộng gợi ý % khung] */
@@ -13385,15 +13385,15 @@ function tcVe_(el) {
     b.onclick = function () { TC_TRO.filter(function (t) { return t.id === b.dataset.tro; })[0].ve(el); };
   });
 }
-if (LA_BETA && window.GV && GV.man) {
+if (window.GV && GV.man) {   /* 1.23.0: chính thức chỉ có Biệt đội Mèo */
   GV.man.push({ id: 'choi', icon: '🎮', ten: 'Trò chơi', ve: tcVe_ });
   if (typeof GVM_ICON_CU !== 'undefined') {
     GVM_ICON_CU.choi = '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>';
-    GVM_MOTA.choi = 'Đua xe, Rương vàng, Biệt đội Mèo';
+    GVM_MOTA.choi = LA_BETA ? 'Đua xe, Rương vàng, Biệt đội Mèo' : 'Biệt đội Mèo';
   }
 }
 /* rời màn Trò chơi thì các trò ngừng hỏi máy chủ */
-if (LA_BETA && typeof gvVao_ === 'function') { var tcGocVao = gvVao_; gvVao_ = function (tab) { if (tab !== 'man:choi') tcDung_(); return tcGocVao.apply(this, arguments); }; }
+if (typeof gvVao_ === 'function') { var tcGocVao = gvVao_; gvVao_ = function (tab) { if (tab !== 'man:choi') tcDung_(); return tcGocVao.apply(this, arguments); }; }
 /* ---------- Đua xe cả lớp (tiền tố dx-) — chỉ bản beta. Máy chủ: dua.mjs + ModDua.gs ----------
    Giáo viên: Công cụ khác → 🎮 Trò chơi → Đua xe (mở phòng, ▶ ⏸ ⏹, chiếu đường đua, thử tải 30 học sinh ảo).
    Học sinh: thẻ "Phòng đua xe đang mở" ở tab Tôi / Luyện đề. */
@@ -13844,7 +13844,7 @@ if (typeof onHook === 'function') onHook('sau_ve', function () { try { pstHien_(
    Học sinh: chấm đỏ ở góc phải trên ô linh vật (thang 10 con) khi tới mốc có quà → bấm xem quà → "Ấn vào đây để nhận quà".
    Màn Quà của em: các mốc, vé pass BTVN (khoá trong ngày học). Giáo viên: Công cụ khác → 🎁 Quà học sinh.
    Máy chủ: supabase/functions/api/qua.mjs + ma-nguon/ModQua.gs. CSS: mod_zzzzqua.css ---------- */
-var QUA_MO = LA_BETA;
+var QUA_MO = true;   /* lên chính thức 1.23.0 */
 
 var QUA = (function () {
   var D = null, luc = 0, dang = null;
@@ -15060,7 +15060,8 @@ function dcGvVe_(el) {
   $('dcVeTro').onclick = function () { tcVe_(el); };
   $('dcThu').onclick = function () { dcVao_(function () { return gvGoi_('gvThanhThu', [GVS.lop]); }, this); };
 }
-if (DX_BAT) {
+var DC_MO = true;   /* Biệt đội Mèo lên chính thức 1.23.0; Đua xe/Rương vàng/Thủ thành vẫn theo DX_BAT (beta) */
+if (DC_MO) {
   TC_TRO.push({ id: 'duong', icon: '🐱', ten: 'Biệt đội Mèo', mota: 'Một người: mua mèo chặn bóng trên đường', ve: dcGvVe_ });
   onHook('sau_ve', function () { setTimeout(dcThe_, 0); setTimeout(dcNutBxh_, 0); });
 }

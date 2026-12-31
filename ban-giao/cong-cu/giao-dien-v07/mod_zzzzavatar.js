@@ -1,7 +1,7 @@
 /* ---------- Avatar & Vàng (tiền tố av-) — chỉ bản beta. Máy chủ: avatar.mjs + ModAvatar.gs. Ảnh: anh/av/*.webp ----------
    Một màn "Chỉnh sửa giao diện" (linh vật + tủ đồ + cửa hàng chung một chỗ, cô chốt 27/12) mở từ nút cạnh Đổi linh vật ở tab Tôi, linh vật ở đó mặc luôn đồ đang dùng; ảnh nhỏ thay linh vật ở Xếp hạng và ô lớp.
    Chạm món đồ = chỉ di chuyển; xoay + phóng to = nút xanh góc phải khung (cô chốt 27/12/2026). */
-var AV_MO = LA_BETA;
+var AV_MO = true;   /* lên chính thức 1.23.0 (31/12/2026) */
 var AV = (function () {
   var ANH = 'anh/av/', V = '.webp?v=1';
   /* [mã, tên, loại, rộng gợi ý % khung] */

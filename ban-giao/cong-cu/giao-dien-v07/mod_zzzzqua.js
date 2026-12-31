@@ -2,7 +2,7 @@
    Học sinh: chấm đỏ ở góc phải trên ô linh vật (thang 10 con) khi tới mốc có quà → bấm xem quà → "Ấn vào đây để nhận quà".
    Màn Quà của em: các mốc, vé pass BTVN (khoá trong ngày học). Giáo viên: Công cụ khác → 🎁 Quà học sinh.
    Máy chủ: supabase/functions/api/qua.mjs + ma-nguon/ModQua.gs. CSS: mod_zzzzqua.css ---------- */
-var QUA_MO = LA_BETA;
+var QUA_MO = true;   /* lên chính thức 1.23.0 */
 
 var QUA = (function () {
   var D = null, luc = 0, dang = null;

@@ -18,7 +18,7 @@ function dqChucMung_() {
     if (!q.mo) return;
     var k = 'dq:mo:' + q.id + ':' + S.data.hs.ma;
     try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { return; }
-    if (LA_BETA) return dqHopMo_(q);
+    return dqHopMo_(q);   /* 1.23.0: chính thức cũng dùng hộp chúc mừng */
     fxHangVao({ e: q.ic || '🎁', ten: q.ten, nhan: '🔓 LINH VẬT ĐỘC QUYỀN',
       thoai: ['Chúc mừng em đã đạt ' + q.exp + ' EXP – vượt mốc ' + q.moc + '!', 'Vào màn Tôi → Linh vật để chọn ' + q.ten + ' nhé.'] });
   });
