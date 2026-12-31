@@ -930,7 +930,7 @@ function mdVeTim(el, KD) {
 
 function mdVeBoDe(el) {
   el.innerHTML = '<div class="card"><div class="row"><h3 class="sp" style="margin:0">📤 Đề đã giao</h3></div><div id="kdGDs" class="muted small" style="margin-top:8px">Đang tải…</div></div><div id="kdGKq2"></div>' +
-    '<div class="card"><div class="row"><h3 class="sp" style="margin:0">📑 Bộ đề</h3><button type="button" class="btn ghost de-nho" id="kdBTai">↻</button></div><div id="kdBDs" class="muted small" style="margin-top:8px">Đang tải…</div></div><div id="kdBXem"></div>';
+    '<div id="kdBXem"></div><div class="card"><div class="row"><h3 class="sp" style="margin:0">📑 Bộ đề</h3><button type="button" class="btn ghost de-nho" id="kdBTai">↻</button></div><div id="kdBDs" class="muted small" style="margin-top:8px">Đang tải…</div></div>';
   var lopGv = [];
   function taiGiao() {
     call('gvGiaoDeDs', [mdToken()]).then(function (r) {
@@ -938,7 +938,7 @@ function mdVeBoDe(el) {
       $('kdGDs').innerHTML = r.ds.length ? r.ds.map(function (g) {
         var pt = g.soEm ? Math.round(g.daLam / g.soEm * 100) : 0;
         return '<div class="de-gd"><span class="tag">' + esc(g.ma) + '</span><div class="sp"><div class="de-gdt"><b>' + esc(g.ten) + '</b></div><div class="muted small">' +
-          esc([g.giaoVien, g.lop.join(', '), g.han ? (g.hetHan ? 'đã hết hạn ' : 'hạn ') + mdNgayVN(g.han) : 'không hạn', g.soLan ? g.soLan + ' lần làm' : 'làm không giới hạn', g.phut ? '⏱ ' + g.phut + ' phút' : '', g.roiToiDa ? '🚪 tự nộp khi rời quá ' + g.roiToiDa + ' lần' : ''].filter(String).join(' · ')) + '</div>' +
+          esc([g.giaoVien, g.lop.join(', '), g.han ? (g.hetHan ? 'đã hết hạn ' : 'hạn ') + mdNgayVN(g.han) : 'không hạn', g.soLan ? g.soLan + ' lần làm' : 'làm không giới hạn', g.phut ? '⏱ ' + g.phut + ' phút' : '', g.roiToiDa ? '🚪 tự nộp khi rời quá ' + g.roiToiDa + ' lần' : '', g.tai ? '⬇ cho tải đề' : ''].filter(String).join(' · ')) + '</div>' +
           '<div class="de-gdtd"><i style="width:' + pt + '%"></i></div><div class="small"><b>' + g.daLam + '/' + g.soEm + '</b> em đã làm' + (g.tb != null ? ' · điểm TB <b>' + g.tb + '</b>/10' : '') + '</div></div>' +
           '<button type="button" class="btn ghost de-nho" data-gkq="' + esc(g.ma) + '">Kết quả</button></div>';
       }).join('') : 'Chưa giao đề nào. Mở 1 bộ đề bên dưới rồi bấm "📤 Giao cho lớp".';
@@ -950,16 +950,33 @@ function mdVeBoDe(el) {
     call('gvGiaoDeKq', [mdToken(), ma]).then(function (k) {
       var lam = k.em.filter(function (e) { return e.soLanLam; }).length;
       $('kdGKq2').innerHTML = '<div class="card"><div class="row"><b class="sp">' + esc(k.ma + ' · ' + k.ten) + '</b><button type="button" class="btn ghost de-nho" id="kdGDong">✕</button></div>' +
-        '<div class="muted small">' + lam + '/' + k.em.length + ' em đã làm · điểm cao nhất của mỗi em, thang 10</div>' +
-        '<table class="de-gkq"><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Lần</th><th>Rời bài</th><th>Lần cuối</th></tr>' + k.em.map(function (e) {
+        '<div class="muted small">' + lam + '/' + k.em.length + ' em đã làm · ' + (k.layDiem === 'dau' ? 'điểm lần làm đầu tiên' : k.layDiem === 'tb' ? 'điểm trung bình các lần' : 'điểm cao nhất') + ' của mỗi em, thang 10' + (KD_LOAIBAI[k.loai] ? ' · ' + KD_LOAIBAI[k.loai] : '') + '</div>' +
+        '<table class="de-gkq"><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Đã làm</th><th>Đúng</th><th>Sai</th><th>Lần</th><th>Rời bài</th><th>Lần cuối</th></tr>' + k.em.map(function (e, i) {
+          var bl = e.bai;
           var roi = e.roiLan ? '<span class="de-roi' + (e.tuNop ? ' nop' : '') + '" title="Tổng ' + e.roiGiay + ' giây ở ngoài bài' + (e.tuNop ? ', bị tự nộp' : '') + '">' + e.roiLan + ' lần · ' + e.roiGiay + 's' + (e.tuNop ? ' · tự nộp' : '') + '</span>' : '';
-          return '<tr' + (e.soLanLam ? '' : ' class="chua"') + '><td>' + esc(e.ten) + '</td><td>' + esc(e.lop) + '</td><td><b>' + (e.diemCao == null ? '—' : e.diemCao) + '</b></td><td>' + (e.soLanLam || '') + '</td><td>' + roi + '</td><td class="muted">' + esc(e.lanCuoi ? e.lanCuoi.slice(8, 10) + '/' + e.lanCuoi.slice(5, 7) + ' ' + e.lanCuoi.slice(11, 16) : 'chưa làm') + '</td></tr>';
+          return '<tr' + (e.soLanLam ? '' : ' class="chua"') + '><td>' + (bl ? '<button type="button" class="de-xem" data-em="' + i + '">▸ ' + esc(e.ten) + '</button>' : esc(e.ten)) + '</td><td>' + esc(e.lop) + '</td><td><b>' + (e.diemCao == null ? '—' : e.diemCao) + '</b></td><td>' + (bl ? bl.daTraLoi + '/' + bl.soCau : '') + '</td><td>' + (bl ? bl.dung : '') + '</td><td>' + (bl ? bl.sai : '') + '</td><td>' + (e.soLanLam || '') + '</td><td>' + roi + '</td><td class="muted">' + esc(e.lanCuoi ? e.lanCuoi.slice(8, 10) + '/' + e.lanCuoi.slice(5, 7) + ' ' + e.lanCuoi.slice(11, 16) : 'chưa làm') + '</td></tr>';
         }).join('') + '</table>' +
+        '<div class="muted small">Bấm tên học sinh để xem từng câu (' + (k.layDiem === 'dau' ? 'lần làm đầu tiên' : k.layDiem === 'tb' ? 'lần điểm cao nhất, còn điểm là trung bình các lần' : 'lần điểm cao nhất') + '). Số câu xếp theo bộ đề, có thể khác thứ tự em thấy nếu đề trộn câu.</div>' +
         '<div class="muted small">Rời bài = số lần em chuyển tab, thu nhỏ, sang app khác hoặc tắt màn hình khi đang làm (trình duyệt báo). Có thể đếm nhầm khi có cuộc gọi đến; app không biết em tra trên máy khác.</div>' +
-        '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
+        '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGXl">⬇ Tải Excel kết quả</button><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
       $('kdGDong').onclick = function () { $('kdGKq2').innerHTML = ''; };
+      Array.prototype.forEach.call($('kdGKq2').querySelectorAll('[data-em]'), function (x) {
+        x.onclick = function () {
+          var tr = x.closest('tr'), sau = tr.nextElementSibling, e = k.em[Number(x.dataset.em)];
+          if (sau && sau.classList.contains('de-ctr')) { sau.remove(); return; }
+          var moi = document.createElement('tr'); moi.className = 'de-ctr';
+          moi.innerHTML = '<td colspan="9">' + (k.cau || []).map(function (c, j) {
+            var v = e.bai.ct[c.maCau]; if (!v) return '';
+            var bo = !v[0], ic = bo ? '⬜' : v[1] >= 1 ? '✅' : v[1] > 0 ? '◐' : '❌';
+            return '<div class="de-ctc"><div>' + ic + ' <b>Câu ' + (j + 1) + '.</b> ' + deHtml(c.de) + '</div><small>' + (bo ? 'Chưa làm' : 'Em chọn: <b>' + esc(v[0]) + '</b>') + (v[1] >= 1 ? '' : ' · Đáp án đúng: <b>' + esc(c.dapAn) + '</b>') + '</small></div>';
+          }).join('') + '</td>';
+          tr.parentNode.insertBefore(moi, sau);
+        };
+      });
+      $('kdGXl').onclick = function () { xlTaiDe_(k); };
+      if (LA_BETA) { kdGhiSheet_($('kdGKq2').firstChild, k); kdCotSheet_($('kdGKq2').firstChild, k); }
       $('kdGChep').onclick = function () {
-        mdChepChu(['Học sinh\tLớp\tĐiểm\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
+        mdChepChu(['Học sinh\tLớp\tĐiểm\tĐã làm\tĐúng\tSai\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { var b = e.bai; return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, b ? b.daTraLoi + ' trên ' + b.soCau : '', b ? b.dung : '', b ? b.sai : '', e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
           function (ok) { toast(ok ? '📋 Đã chép, dán vào Excel / Sheet được.' : 'Không chép được.'); });
       };
       $('kdGThu').onclick = function () {
@@ -976,6 +993,8 @@ function mdVeBoDe(el) {
     if (!lopGv.length) { o.innerHTML = '<div class="muted small">Tài khoản chưa được giao lớp nào.</div>'; return; }
     o.innerHTML = '<div class="de-giao"><b>📤 Giao "' + esc(bd.ten) + '" (' + bd.cau.length + ' câu)</b>' +
       '<div class="de-giao-lop">' + lopGv.map(function (l, i) { return '<label><input type="checkbox" data-glop="' + i + '"> ' + esc(l) + '</label>'; }).join('') + '</div>' +
+      (LA_BETA ? '<div class="de-hang"><label class="de-lb"><span>📚 Loại bài</span><select class="inp" id="kdGLoai"><option value="btvn">Bài tập về nhà</option><option value="kt15">Kiểm tra 15 phút</option><option value="kt50">Kiểm tra 50 phút</option><option value="">Luyện thêm</option></select></label>' +
+      '<label class="de-lb"><span>🏅 Lấy điểm</span><select class="inp" id="kdGLay"><option value="dau">Lần làm đầu tiên</option><option value="cao">Lần điểm cao nhất</option><option value="tb">Trung bình các lần</option></select></label></div>' : '') +
       '<div class="de-hang"><label class="de-lb"><span>Hạn nộp</span><input type="date" class="inp" id="kdGHan" value="' + hanS + '"></label>' +
       '<label class="de-lb"><span>Số lần làm</span><select class="inp" id="kdGLan"><option value="1">1 lần</option><option value="2">2 lần</option><option value="3" selected>3 lần</option><option value="0">Không giới hạn</option></select></label>' +
       '<label class="de-lb"><span>⏱ Thời gian làm bài</span><select class="inp" id="kdGPhut"><option value="0">Không tính giờ</option>' +
@@ -983,14 +1002,16 @@ function mdVeBoDe(el) {
       '<label class="de-lb"><span>🚪 Rời bài (chuyển tab, thu nhỏ…)</span><select class="inp" id="kdGRoi"><option value="0">Chỉ ghi lại, không tự nộp</option>' +
       [1, 2, 3, 5].map(function (p) { return '<option value="' + p + '"' + (p === 3 ? ' selected' : '') + '>Tự nộp khi rời quá ' + p + ' lần</option>'; }).join('') + '</select></label></div>' +
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTron" checked> Trộn thứ tự câu cho mỗi em</label>' +
-      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". Điểm tính theo lần làm cao nhất. Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
+      '<label class="de-trung-bo"><input type="checkbox" id="kdGTai"> ⬇ Cho học sinh tải đề xuống (không kèm đáp án)</label>' +
+      '<div class="muted small">Bật tải đề thì thứ tự câu không trộn, để bản giấy khớp với bài trên app. Học sinh xem được câu hỏi trước khi bấm giờ, nên bài kiểm tra tính giờ cô đừng bật.</div>' +
+      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". ' + (LA_BETA ? '' : 'Điểm tính theo lần làm cao nhất. ') + 'Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
       '<div class="kd-nut"><button type="button" class="btn" id="kdGOk">📤 Giao đề</button><button type="button" class="btn ghost" id="kdGHuy">Huỷ</button></div></div>';
     $('kdGHuy').onclick = function () { o.innerHTML = ''; };
     $('kdGOk').onclick = function () {
       var lops = Array.prototype.filter.call(o.querySelectorAll('[data-glop]'), function (c) { return c.checked; }).map(function (c) { return lopGv[Number(c.dataset.glop)]; });
       if (!lops.length) { toast('Chọn ít nhất 1 lớp.'); return; }
       var b = this; b.disabled = true; b.textContent = 'Đang giao…';
-      call('gvGiaoDe', [mdToken(), bd.ma, lops, $('kdGHan').value, Number($('kdGLan').value), $('kdGTron').checked, Number($('kdGPhut').value), Number($('kdGRoi').value)]).then(function (k) {
+      call('gvGiaoDe', [mdToken(), bd.ma, lops, $('kdGHan').value, Number($('kdGLan').value), $('kdGTron').checked, Number($('kdGPhut').value), Number($('kdGRoi').value), $('kdGTai').checked].concat(LA_BETA ? [$('kdGLoai').value, $('kdGLay').value] : [])).then(function (k) {
         toast('✅ Đã giao ' + bd.ten + ' cho ' + k.lop.join(', ') + ' (' + k.ma + ').');
         o.innerHTML = ''; taiGiao(); window.scrollTo(0, 0);
       }).catch(function (e) { b.disabled = false; b.textContent = '📤 Giao đề'; toast('⚠️ ' + mdLoi(e)); });
@@ -1024,7 +1045,7 @@ function mdVeBoDe(el) {
       Array.prototype.forEach.call($('kdBDs').querySelectorAll('[data-xem]'), function (b) { b.onclick = function () { xem(b.dataset.xem, true); }; });
     }).catch(function (e) { $('kdBDs').textContent = '⚠️ ' + mdLoi(e); });
   }
-  /* đề vẽ dưới cả danh sách bộ đề: bấm Xem thì phải kéo tới, không thì tưởng nút hỏng */
+  /* đề đang xem nằm TRÊN danh sách bộ đề (cô My 30/12): bấm Xem là thấy ngay ở đầu */
   function toiDe() { var o = $('kdBXem'); if (!o) return; o.style.scrollMarginTop = '90px'; o.scrollIntoView({ block: 'start' }); }
   function xem(ma, keo) {
     mdSauSua = function () { xem(ma); };
@@ -1698,8 +1719,8 @@ function mdNgauNhien(v, loai, KD) {
 }
 
 /* ---------- In bộ đề: logo đầu trang, logo chìm, ô tên – lớp – thời gian ---------- */
-function mdInBoDe(bd) {
-  var w = window.open('', '_blank');
+function mdInBoDe(bd, cua) {
+  var w = cua || window.open('', '_blank');
   if (!w) { toast('Trình duyệt chặn cửa sổ in.'); return; }
   var url = function (u) { try { return new URL(u, document.baseURI).href; } catch (e) { return u; } };
   var dap = function (c) { return c.loai === 'DS1' ? (c.dapAn === 'Đ' ? 'Đúng' : 'Sai') : c.loai === 'DS' ? String(c.dapAn).split('').map(function (x, k) { return 'abcd'[k] + ')' + x; }).join(' ') : c.dapAn; };
@@ -1715,6 +1736,10 @@ function mdInBoDe(bd) {
       h += '<div class="ds1"><span><i class="hop"></i>Đúng</span><span><i class="hop"></i>Sai</span></div>';
     } else if (c.loai === 'TLN') {
       h += '<div class="tl">Trả lời: <span class="cham"></span></div>';
+    } else if (c.loai === 'GHEP' && c.luaChon && c.luaChon.trai) {
+      h += '<table class="ds"><tr><th>Cột 1</th><th>Cột 2</th></tr>' + c.luaChon.trai.map(function (o, k) { return '<tr><td><b>' + (k + 1) + '.</b> ' + deHtml(o) + '</td><td>' + (c.luaChon.phai[k] == null ? '' : '<b>' + 'abcdefghij'[k] + ')</b> ' + deHtml(c.luaChon.phai[k])) + '</td></tr>'; }).join('') + '</table><div class="tl">Ghép: <span class="cham"></span></div>';
+    } else if (c.loai === 'SAPXEP' && Array.isArray(c.luaChon)) {
+      h += '<div class="lc c1">' + c.luaChon.map(function (o, k) { return '<div><b>' + 'abcdefghij'[k] + ')</b> ' + deHtml(o) + '</div>'; }).join('') + '</div><div class="tl">Thứ tự đúng: <span class="cham"></span></div>';
     }
     return h + '</div>';
   };
@@ -1803,4 +1828,67 @@ function mdVeThieu(el, KD) {
       toast('Đã chọn ' + 'Lớp ' + b.dataset.lop + ' · ' + b.dataset.ch + ' ở ô thêm câu');
     };
   });
+}
+
+/* Giao đề: loại bài và cột điểm để dán vào Sheet lớp (beta, 31/12). Thầy cô dán cột họ tên của Sheet, app trả điểm đúng thứ tự đó. */
+var KD_LOAIBAI = { btvn: 'Bài tập về nhà', kt15: 'Kiểm tra 15 phút', kt50: 'Kiểm tra 50 phút' };
+function kdGonTen_(t) { return String(t || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(); }
+/** BTVN ra phần trăm; kiểm tra ra thang 10, số lẻ viết dạng =85/10 để Sheet không đổi thành ngày. Hàm thuần. */
+function kdOSheet_(diem, loai) {
+  if (diem == null) return '';
+  if (loai !== 'kt15' && loai !== 'kt50') return Math.round(diem * 10) + '%';
+  return diem % 1 ? '=' + Math.round(diem * 10) + '/10' : String(diem);
+}
+function kdCotDiem_(dsTen, em, loai) {
+  var theo = {}, trung = {}, thieu = [], dung = {};
+  em.forEach(function (e) { var t = kdGonTen_(e.ten); if (theo[t]) trung[t] = 1; theo[t] = e; });
+  var cot = dsTen.map(function (ten) {
+    var t = kdGonTen_(ten), e = theo[t];
+    if (!e || trung[t]) { if (t) thieu.push(ten.trim()); return ''; }
+    dung[t] = 1;
+    return kdOSheet_(e.diemCao, loai);
+  });
+  return { cot: cot, khongKhop: thieu, sot: em.filter(function (e) { return e.diemCao != null && !dung[kdGonTen_(e.ten)]; }).map(function (e) { return e.ten; }) };
+}
+function kdCotSheet_(the, k) {
+  the.insertAdjacentHTML('beforeend', '<div style="margin-top:10px"><b>🧾 Cột điểm để dán vào Sheet lớp</b>' +
+    '<div class="muted small">Chép cột họ tên trong Sheet (từ em đầu đến em cuối), dán vào ô dưới, rồi bấm nút. Dán kết quả vào ô đầu của cột điểm. Nhiều lớp thì làm từng lớp.</div>' +
+    '<textarea class="inp" id="kdCotTen" rows="4" placeholder="Dán cột họ tên ở đây"></textarea>' +
+    '<button type="button" class="btn ghost de-nho" id="kdCotChep">📋 Chép cột điểm</button><div class="small" id="kdCotBao"></div></div>');
+  $('kdCotChep').onclick = function () {
+    var ds = $('kdCotTen').value.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
+    if (!ds.join('').trim()) { toast('Dán cột họ tên trước đã.'); return; }
+    var r = kdCotDiem_(ds, k.em, k.loai);
+    mdChepChu(r.cot.join('\n'), function (ok) { toast(ok ? '📋 Đã chép ' + r.cot.filter(String).length + ' điểm.' : 'Không chép được.'); });
+    $('kdCotBao').innerHTML = (r.khongKhop.length ? '<div>⚠️ Để trống vì không khớp tên: ' + esc(r.khongKhop.join(', ')) + '</div>' : '') +
+      (r.sot.length ? '<div>⚠️ Có điểm nhưng không thấy trong cột đã dán: ' + esc(r.sot.join(', ')) + '</div>' : '') + '<div class="muted">Ô trống = em chưa làm. Ô Sheet đã có điểm thì cô xem lại trước khi dán đè.</div>';
+  };
+}
+function kdGhiSheet_(the, k) {
+  var thang = String(k.taoLuc || '').slice(0, 7);
+  the.insertAdjacentHTML('beforeend', '<div style="margin-top:10px"><b>📤 Ghi thẳng vào Sheet lớp</b><div class="de-hang">' +
+    '<label class="de-lb"><span>Loại bài</span><select class="inp" id="kdGSLoai">' + Object.keys(KD_LOAIBAI).map(function (x) { return '<option value="' + x + '"' + (x === k.loai ? ' selected' : '') + '>' + KD_LOAIBAI[x] + '</option>'; }).join('') + '</select></label>' +
+    '<label class="de-lb"><span>Lấy điểm</span><select class="inp" id="kdGSLay"><option value="dau">Lần làm đầu tiên</option><option value="cao"' + (k.layDiem === 'cao' || !k.layDiem ? ' selected' : '') + '>Lần điểm cao nhất</option><option value="tb"' + (k.layDiem === 'tb' ? ' selected' : '') + '>Trung bình các lần</option></select></label>' +
+    '<label class="de-lb"><span>Tháng</span><input type="month" class="inp" id="kdGSThang" value="' + thang + '"></label>' +
+    '<label class="de-lb"><span>Cột số</span><input type="number" min="1" class="inp" id="kdGSSo" placeholder="Tự tính theo tuần"></label></div>' +
+    '<button type="button" class="btn ghost de-nho" id="kdGSXem">👀 Xem trước</button> <button type="button" class="btn de-nho" id="kdGSGhi" hidden>📤 Ghi vào Sheet</button><div class="small" id="kdGSBao"></div></div>');
+  function chay(thu) {
+    var so = Number($('kdGSSo').value) || 0;
+    $('kdGSBao').textContent = thu ? 'Đang xem…' : 'Đang ghi…';
+    $('kdGSGhi').disabled = true;
+    call('gvGiaoDeGhiSheet', [mdToken(), k.ma, $('kdGSLoai').value, $('kdGSThang').value, so, thu, $('kdGSLay').value]).then(function (r) {
+      var coGhi = false;
+      $('kdGSBao').innerHTML = r.lop.map(function (l) {
+        if (l.loi) return '<div>⚠️ <b>' + esc(l.lop) + '</b>: ' + esc(l.loi) + '</div>';
+        if (l.ghi.length) coGhi = true;
+        return '<div style="margin-top:6px"><b>' + esc(l.lop) + ' · ' + esc(r.tab) + ' · cột ' + l.n + (l.cach ? ' · ' + esc(l.cach) : '') + (l.ghiChu ? ' (' + esc(l.ghiChu) + ')' : '') + '</b><div>' + (thu ? 'Sẽ ghi ' : '✅ Đã ghi ') + l.ghi.length + ' em' + (l.ghi.length ? ': ' + esc(l.ghi.join('; ')) : '') + '</div>' +
+          (l.coSan.length ? '<div>Ô đã có điểm, giữ nguyên: ' + esc(l.coSan.join('; ')) + '</div>' : '') +
+          (l.khongKhop.length ? '<div>⚠️ Không khớp tên: ' + esc(l.khongKhop.join(', ')) + '</div>' : '') + '</div>';
+      }).join('') || 'Chưa em nào làm bài.';
+      $('kdGSGhi').hidden = !(thu && coGhi); $('kdGSGhi').disabled = false;
+    }, function (e) { $('kdGSBao').textContent = '⚠️ ' + (e && e.message || e); $('kdGSGhi').hidden = true; });
+  }
+  $('kdGSXem').onclick = function () { chay(true); };
+  $('kdGSGhi').onclick = function () { chay(false); };
+  ['kdGSLoai', 'kdGSLay', 'kdGSThang', 'kdGSSo'].forEach(function (id) { $(id).onchange = function () { $('kdGSGhi').hidden = true; }; });
 }

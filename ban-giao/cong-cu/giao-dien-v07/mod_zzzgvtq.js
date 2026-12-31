@@ -132,7 +132,7 @@ function tqVeHoSo_(el, ma) {
     h += '<div class="tq-hs-phu">' + esc(r.lops.join(' · ')) + ' · ' + (r.vaoCuoi ? 'Vào app gần nhất <b>' + tqNgay_(r.vaoCuoi) + '</b>' : '<b>Chưa vào app</b>') + '</div>';
     h += '<div class="tq-hs-phu">EXP: học tập ' + tqSo_(e.hocTap) + ' · luyện đề ' + tqSo_(e.luyen) + ' · điểm lớp ' + tqSo_(e.diemLop) + (e.taTu ? ' · Tà tu ' + tqSo_(e.taTu) : '') + '</div>';
     if (r.canhBao.length) h += '<div class="tq-ly tq-cb">' + r.canhBao.map(function (c) { return '<span>⚠️ ' + esc(c) + '</span>'; }).join('') + '</div>';
-    h += '<div class="seg tq-hs-tab"><button class="on" data-t="hoc">📚 Học tập</button><button data-t="luyen">📝 Luyện đề</button><button data-t="td">⚔️ Thách đấu</button>' + (r.taTu ? '<button data-t="tt">🩸 Tà tu</button>' : '') + '</div>';
+    h += '<div class="seg tq-hs-tab"><button class="on" data-t="hoc">📚 Học tập</button><button data-t="luyen">📝 Luyện đề</button><button data-t="cau">🎯 Câu đã làm</button><button data-t="td">⚔️ Thách đấu</button>' + (r.taTu ? '<button data-t="tt">🩸 Tà tu</button>' : '') + '</div>';
     /* học tập */
     var hoc = '';
     if (!r.hoc.length) hoc += '<div class="card muted small">Tháng này chưa có dữ liệu từ Sheet lớp.</div>';
@@ -176,10 +176,17 @@ function tqVeHoSo_(el, ma) {
       } else tth += '<div class="card">Không còn Tà tu.' + (t2.cuoi ? ' Lần cuối dừng ' + tqNgay_(t2.cuoi.ngay) + ': ' + esc(t2.cuoi.ly || '') : '') + '</div>';
       tth += '<p class="foot">Đã Tà tu ' + t2.soLan + ' lần.</p>';
     }
-    h += '<div data-p="hoc">' + hoc + '</div><div data-p="luyen" class="hide">' + lu + '</div><div data-p="td" class="hide">' + tdh + '</div>' + (r.taTu ? '<div data-p="tt" class="hide">' + tth + '</div>' : '');
+    h += '<div data-p="hoc">' + hoc + '</div><div data-p="luyen" class="hide">' + lu + '</div><div data-p="cau" class="hide"></div><div data-p="td" class="hide">' + tdh + '</div>' + (r.taTu ? '<div data-p="tt" class="hide">' + tth + '</div>' : '');
     el.innerHTML = h;
+    var daNap = false;
     Array.prototype.forEach.call(el.querySelectorAll('.tq-hs-tab [data-t]'), function (b) {
       b.onclick = function () {
+        if (b.dataset.t === 'cau' && !daNap) {
+          daNap = true;
+          var o = el.querySelector('[data-p="cau"]');
+          o.innerHTML = '<div class="spin">Đang tải câu đã làm…</div>';
+          call('gvCauCuaHs', [tqTk_(), ma]).then(function (d) { tqVeCau_(o, r, d); }).catch(function (e) { daNap = false; o.innerHTML = '<div class="warn">' + esc(e.message || e) + '</div>'; });
+        }
         Array.prototype.forEach.call(el.querySelectorAll('.tq-hs-tab [data-t]'), function (x) { x.classList.toggle('on', x === b); });
         Array.prototype.forEach.call(el.querySelectorAll('[data-p]'), function (p) { p.classList.toggle('hide', p.dataset.p !== b.dataset.t); });
       };

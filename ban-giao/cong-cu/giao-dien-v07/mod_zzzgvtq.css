@@ -73,3 +73,4 @@ html:not([data-theme=light]) .tq-ly span{background:rgba(251,191,36,.14);color:#
 .tq-mon{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .tq-nhac{margin-top:10px}
 
+.tq-cau{margin:8px 0;line-height:1.4}.tq-cau small{display:block;padding-left:22px;opacity:.8}.tq-bai summary{cursor:pointer}.tq-in{width:100%;margin:8px 0}

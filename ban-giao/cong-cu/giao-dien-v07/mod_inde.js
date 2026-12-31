@@ -78,6 +78,24 @@ function cpKhoa_(ds) { return !ds.length ? '' : ds.length === 1 ? ds[0] : '@nhie
   veLuyen = function () {
     goc.apply(this, arguments);
     var d = S.data, sec = null;
+    Array.prototype.forEach.call(document.querySelectorAll('#app .card.degiao'), function (the, i) {
+      var g = ((d && d.deGiao) || [])[i];
+      if (!g || !g.tai || !g.conLuot || the.querySelector('.inde-tai')) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ghost inde-tai'; b.textContent = '⬇ Tải đề';
+      the.appendChild(b);
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var w = window.open('', '_blank');
+        if (!w) { toast('Trình duyệt chặn cửa sổ tải đề.'); return; }
+        b.disabled = true;
+        call('modTaiDe', [S.token, g.ma]).then(function (r) {
+          b.disabled = false;
+          mdInBoDe({ ten: r.ten, lop: r.lop, mon: '', cau: r.cau, khongDapAn: 'Làm xong em vào app nhập đáp án để được chấm điểm.' }, w);
+          toast('Chọn "Lưu dưới dạng PDF" để tải đề về máy.');
+        }).catch(function (er) { b.disabled = false; w.close(); toast('⚠️ ' + (er.message || er)); });
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('#app .sec h3'), function (h) { if (!sec && h.textContent === 'Chọn đề') sec = h.parentNode; });
     if (!sec || !d) return;
     var mk = function (ic, mau, ten, phu, go) {
@@ -90,6 +108,8 @@ function cpKhoa_(ds) { return !ds.length ? '' : ds.length === 1 ? ds[0] : '@nhie
     inDe.classList.add('inde-the');
     sec.parentNode.insertBefore(nhieu, sec.nextSibling);
     sec.parentNode.insertBefore(inDe, sec);
+    /* giao diện mới gộp in đề vào thẻ Luyện đề (mod_zzgdm); không gộp thì thẻ nằm dưới cùng (cô My 30/12); đợi các thẻ khác (trò chơi…) thêm xong rồi mới đặt */
+    setTimeout(function () { var app = document.getElementById('app'); if (app.dataset.v === 'luyen' && !inDe.closest('#gdmDeKho')) app.appendChild(inDe); }, 30);
     nhieu.onclick = function () { hop_(d, false); };
     inDe.onclick = function () { hop_(d, true); };
   };
