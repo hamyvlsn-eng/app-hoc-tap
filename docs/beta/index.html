@@ -6099,13 +6099,13 @@ function mdVeBoDe(el) {
     call('gvGiaoDeKq', [mdToken(), ma]).then(function (k) {
       var lam = k.em.filter(function (e) { return e.soLanLam; }).length;
       $('kdGKq2').innerHTML = '<div class="card"><div class="row"><b class="sp">' + esc(k.ma + ' · ' + k.ten) + '</b><button type="button" class="btn ghost de-nho" id="kdGDong">✕</button></div>' +
-        '<div class="muted small">' + lam + '/' + k.em.length + ' em đã làm · điểm cao nhất của mỗi em, thang 10</div>' +
+        '<div class="muted small">' + lam + '/' + k.em.length + ' em đã làm · ' + (k.layDiem === 'dau' ? 'điểm lần làm đầu tiên' : 'điểm cao nhất') + ' của mỗi em, thang 10' + (KD_LOAIBAI[k.loai] ? ' · ' + KD_LOAIBAI[k.loai] : '') + '</div>' +
         '<table class="de-gkq"><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Đã làm</th><th>Đúng</th><th>Sai</th><th>Lần</th><th>Rời bài</th><th>Lần cuối</th></tr>' + k.em.map(function (e, i) {
           var bl = e.bai;
           var roi = e.roiLan ? '<span class="de-roi' + (e.tuNop ? ' nop' : '') + '" title="Tổng ' + e.roiGiay + ' giây ở ngoài bài' + (e.tuNop ? ', bị tự nộp' : '') + '">' + e.roiLan + ' lần · ' + e.roiGiay + 's' + (e.tuNop ? ' · tự nộp' : '') + '</span>' : '';
           return '<tr' + (e.soLanLam ? '' : ' class="chua"') + '><td>' + (bl ? '<button type="button" class="de-xem" data-em="' + i + '">▸ ' + esc(e.ten) + '</button>' : esc(e.ten)) + '</td><td>' + esc(e.lop) + '</td><td><b>' + (e.diemCao == null ? '—' : e.diemCao) + '</b></td><td>' + (bl ? bl.daTraLoi + '/' + bl.soCau : '') + '</td><td>' + (bl ? bl.dung : '') + '</td><td>' + (bl ? bl.sai : '') + '</td><td>' + (e.soLanLam || '') + '</td><td>' + roi + '</td><td class="muted">' + esc(e.lanCuoi ? e.lanCuoi.slice(8, 10) + '/' + e.lanCuoi.slice(5, 7) + ' ' + e.lanCuoi.slice(11, 16) : 'chưa làm') + '</td></tr>';
         }).join('') + '</table>' +
-        '<div class="muted small">Bấm tên học sinh để xem từng câu (lần điểm cao nhất). Số câu xếp theo bộ đề, có thể khác thứ tự em thấy nếu đề trộn câu.</div>' +
+        '<div class="muted small">Bấm tên học sinh để xem từng câu (' + (k.layDiem === 'dau' ? 'lần làm đầu tiên' : 'lần điểm cao nhất') + '). Số câu xếp theo bộ đề, có thể khác thứ tự em thấy nếu đề trộn câu.</div>' +
         '<div class="muted small">Rời bài = số lần em chuyển tab, thu nhỏ, sang app khác hoặc tắt màn hình khi đang làm (trình duyệt báo). Có thể đếm nhầm khi có cuộc gọi đến; app không biết em tra trên máy khác.</div>' +
         '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGXl">⬇ Tải Excel kết quả</button><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
       $('kdGDong').onclick = function () { $('kdGKq2').innerHTML = ''; };
@@ -6123,6 +6123,7 @@ function mdVeBoDe(el) {
         };
       });
       $('kdGXl').onclick = function () { xlTaiDe_(k); };
+      if (LA_BETA) kdCotSheet_($('kdGKq2').firstChild, k);
       $('kdGChep').onclick = function () {
         mdChepChu(['Học sinh\tLớp\tĐiểm\tĐã làm\tĐúng\tSai\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { var b = e.bai; return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, b ? b.daTraLoi + ' trên ' + b.soCau : '', b ? b.dung : '', b ? b.sai : '', e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
           function (ok) { toast(ok ? '📋 Đã chép, dán vào Excel / Sheet được.' : 'Không chép được.'); });
@@ -6141,6 +6142,8 @@ function mdVeBoDe(el) {
     if (!lopGv.length) { o.innerHTML = '<div class="muted small">Tài khoản chưa được giao lớp nào.</div>'; return; }
     o.innerHTML = '<div class="de-giao"><b>📤 Giao "' + esc(bd.ten) + '" (' + bd.cau.length + ' câu)</b>' +
       '<div class="de-giao-lop">' + lopGv.map(function (l, i) { return '<label><input type="checkbox" data-glop="' + i + '"> ' + esc(l) + '</label>'; }).join('') + '</div>' +
+      (LA_BETA ? '<div class="de-hang"><label class="de-lb"><span>📚 Loại bài</span><select class="inp" id="kdGLoai"><option value="btvn">Bài tập về nhà</option><option value="kt15">Kiểm tra 15 phút</option><option value="kt50">Kiểm tra 50 phút</option><option value="">Luyện thêm</option></select></label>' +
+      '<label class="de-lb"><span>🏅 Lấy điểm</span><select class="inp" id="kdGLay"><option value="dau">Lần làm đầu tiên</option><option value="cao">Lần điểm cao nhất</option></select></label></div>' : '') +
       '<div class="de-hang"><label class="de-lb"><span>Hạn nộp</span><input type="date" class="inp" id="kdGHan" value="' + hanS + '"></label>' +
       '<label class="de-lb"><span>Số lần làm</span><select class="inp" id="kdGLan"><option value="1">1 lần</option><option value="2">2 lần</option><option value="3" selected>3 lần</option><option value="0">Không giới hạn</option></select></label>' +
       '<label class="de-lb"><span>⏱ Thời gian làm bài</span><select class="inp" id="kdGPhut"><option value="0">Không tính giờ</option>' +
@@ -6150,14 +6153,14 @@ function mdVeBoDe(el) {
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTron" checked> Trộn thứ tự câu cho mỗi em</label>' +
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTai"> ⬇ Cho học sinh tải đề xuống (không kèm đáp án)</label>' +
       '<div class="muted small">Bật tải đề thì thứ tự câu không trộn, để bản giấy khớp với bài trên app. Học sinh xem được câu hỏi trước khi bấm giờ, nên bài kiểm tra tính giờ cô đừng bật.</div>' +
-      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". Điểm tính theo lần làm cao nhất. Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
+      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". ' + (LA_BETA ? '' : 'Điểm tính theo lần làm cao nhất. ') + 'Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
       '<div class="kd-nut"><button type="button" class="btn" id="kdGOk">📤 Giao đề</button><button type="button" class="btn ghost" id="kdGHuy">Huỷ</button></div></div>';
     $('kdGHuy').onclick = function () { o.innerHTML = ''; };
     $('kdGOk').onclick = function () {
       var lops = Array.prototype.filter.call(o.querySelectorAll('[data-glop]'), function (c) { return c.checked; }).map(function (c) { return lopGv[Number(c.dataset.glop)]; });
       if (!lops.length) { toast('Chọn ít nhất 1 lớp.'); return; }
       var b = this; b.disabled = true; b.textContent = 'Đang giao…';
-      call('gvGiaoDe', [mdToken(), bd.ma, lops, $('kdGHan').value, Number($('kdGLan').value), $('kdGTron').checked, Number($('kdGPhut').value), Number($('kdGRoi').value), $('kdGTai').checked]).then(function (k) {
+      call('gvGiaoDe', [mdToken(), bd.ma, lops, $('kdGHan').value, Number($('kdGLan').value), $('kdGTron').checked, Number($('kdGPhut').value), Number($('kdGRoi').value), $('kdGTai').checked].concat(LA_BETA ? [$('kdGLoai').value, $('kdGLay').value] : [])).then(function (k) {
         toast('✅ Đã giao ' + bd.ten + ' cho ' + k.lop.join(', ') + ' (' + k.ma + ').');
         o.innerHTML = ''; taiGiao(); window.scrollTo(0, 0);
       }).catch(function (e) { b.disabled = false; b.textContent = '📤 Giao đề'; toast('⚠️ ' + mdLoi(e)); });
@@ -6974,6 +6977,41 @@ function mdVeThieu(el, KD) {
       toast('Đã chọn ' + 'Lớp ' + b.dataset.lop + ' · ' + b.dataset.ch + ' ở ô thêm câu');
     };
   });
+}
+
+/* Giao đề: loại bài và cột điểm để dán vào Sheet lớp (beta, 31/12). Thầy cô dán cột họ tên của Sheet, app trả điểm đúng thứ tự đó. */
+var KD_LOAIBAI = { btvn: 'Bài tập về nhà', kt15: 'Kiểm tra 15 phút', kt50: 'Kiểm tra 50 phút' };
+function kdGonTen_(t) { return String(t || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(); }
+/** BTVN ra phần trăm; kiểm tra ra thang 10, số lẻ viết dạng =85/10 để Sheet không đổi thành ngày. Hàm thuần. */
+function kdOSheet_(diem, loai) {
+  if (diem == null) return '';
+  if (loai !== 'kt15' && loai !== 'kt50') return Math.round(diem * 10) + '%';
+  return diem % 1 ? '=' + Math.round(diem * 10) + '/10' : String(diem);
+}
+function kdCotDiem_(dsTen, em, loai) {
+  var theo = {}, trung = {}, thieu = [], dung = {};
+  em.forEach(function (e) { var t = kdGonTen_(e.ten); if (theo[t]) trung[t] = 1; theo[t] = e; });
+  var cot = dsTen.map(function (ten) {
+    var t = kdGonTen_(ten), e = theo[t];
+    if (!e || trung[t]) { if (t) thieu.push(ten.trim()); return ''; }
+    dung[t] = 1;
+    return kdOSheet_(e.diemCao, loai);
+  });
+  return { cot: cot, khongKhop: thieu, sot: em.filter(function (e) { return e.diemCao != null && !dung[kdGonTen_(e.ten)]; }).map(function (e) { return e.ten; }) };
+}
+function kdCotSheet_(the, k) {
+  the.insertAdjacentHTML('beforeend', '<div style="margin-top:10px"><b>🧾 Cột điểm để dán vào Sheet lớp</b>' +
+    '<div class="muted small">Chép cột họ tên trong Sheet (từ em đầu đến em cuối), dán vào ô dưới, rồi bấm nút. Dán kết quả vào ô đầu của cột điểm. Nhiều lớp thì làm từng lớp.</div>' +
+    '<textarea class="inp" id="kdCotTen" rows="4" placeholder="Dán cột họ tên ở đây"></textarea>' +
+    '<button type="button" class="btn ghost de-nho" id="kdCotChep">📋 Chép cột điểm</button><div class="small" id="kdCotBao"></div></div>');
+  $('kdCotChep').onclick = function () {
+    var ds = $('kdCotTen').value.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
+    if (!ds.join('').trim()) { toast('Dán cột họ tên trước đã.'); return; }
+    var r = kdCotDiem_(ds, k.em, k.loai);
+    mdChepChu(r.cot.join('\n'), function (ok) { toast(ok ? '📋 Đã chép ' + r.cot.filter(String).length + ' điểm.' : 'Không chép được.'); });
+    $('kdCotBao').innerHTML = (r.khongKhop.length ? '<div>⚠️ Để trống vì không khớp tên: ' + esc(r.khongKhop.join(', ')) + '</div>' : '') +
+      (r.sot.length ? '<div>⚠️ Có điểm nhưng không thấy trong cột đã dán: ' + esc(r.sot.join(', ')) + '</div>' : '') + '<div class="muted">Ô trống = em chưa làm. Ô Sheet đã có điểm thì cô xem lại trước khi dán đè.</div>';
+  };
 }
 /* Màn giáo viên: EXP học sinh (gvExp). Đăng ký vào GV.man như mod_de. */
 var MX = { lop: '', sap: 'tong', tim: '', du: null };
