@@ -7615,7 +7615,7 @@ function gvKhieuNaiXuLy(token, maCau, ketQua, loiThem) {
   if (nhan.length && typeof lnDamBao_ === 'function') {
     lnDamBao_();
     var l2 = LockService.getScriptLock(); l2.waitLock(20000);
-    try { lnThem_(nhan, '', gv.ten, 'khieunai'); } finally { l2.releaseLock(); }
+    try { lnThem_(nhan, '', gv.ten, 'khieunai:' + maCau); } finally { l2.releaseLock(); }
   }
   return { so: so, nhan: nhan.length };
 }
@@ -7844,7 +7844,21 @@ function modDuLieuLoiNhan_(hs) {
   var ds = lnDoc_().filter(function (r) { return String(r[1]) === hs.ma && !String(r[7] || '') && String(r[5]).slice(0, 10) >= tu; })
     .sort(function (a, b) { return String(a[5]) < String(b[5]) ? 1 : -1; }).slice(0, 10)
     .map(function (r) { return { ma: String(r[0]), noiDung: String(r[3]), gv: String(r[4]), ngay: String(r[5]).slice(0, 10), nguon: String(r[6]) }; });
+  lnGanCau_(ds);
   return { ds: ds };
+}
+
+/** Lời nhắn trả lời khiếu nại (nguồn "khieunai:<mã câu>"): gửi kèm cả câu hỏi để em xem lại. */
+function lnGanCau_(ds) {
+  var can = ds.filter(function (x) { return x.nguon.indexOf('khieunai:') === 0; });
+  if (!can.length || typeof nganHang_ !== 'function') return;
+  var theoMa = {}; nganHang_().forEach(function (c) { theoMa[String(c.MaCau)] = c; });
+  can.forEach(function (x) {
+    var c = theoMa[x.nguon.slice(9)]; if (!c) return;
+    var lc = []; try { lc = JSON.parse(c.LuaChon || '[]'); } catch (e) { }
+    if (!(lc instanceof Array)) lc = [];
+    x.cau = { loai: String(c.Loai || ''), de: String(c.De || ''), luaChon: lc, dapAn: kdChuTraLoi_(c, c.DapAn), loiGiai: String(c.LoiGiai || ''), anh: String(c.Anh || '') };
+  });
 }
 
 function modLoiNhanDaXem(token, ma) {

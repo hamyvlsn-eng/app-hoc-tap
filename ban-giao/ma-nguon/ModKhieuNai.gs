@@ -135,7 +135,7 @@ function gvKhieuNaiXuLy(token, maCau, ketQua, loiThem) {
   if (nhan.length && typeof lnDamBao_ === 'function') {
     lnDamBao_();
     var l2 = LockService.getScriptLock(); l2.waitLock(20000);
-    try { lnThem_(nhan, '', gv.ten, 'khieunai'); } finally { l2.releaseLock(); }
+    try { lnThem_(nhan, '', gv.ten, 'khieunai:' + maCau); } finally { l2.releaseLock(); }
   }
   return { so: so, nhan: nhan.length };
 }
