@@ -974,7 +974,7 @@ function mdVeBoDe(el) {
         };
       });
       $('kdGXl').onclick = function () { xlTaiDe_(k); };
-      if (LA_BETA) kdCotSheet_($('kdGKq2').firstChild, k);
+      if (LA_BETA) { kdGhiSheet_($('kdGKq2').firstChild, k); kdCotSheet_($('kdGKq2').firstChild, k); }
       $('kdGChep').onclick = function () {
         mdChepChu(['Học sinh\tLớp\tĐiểm\tĐã làm\tĐúng\tSai\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { var b = e.bai; return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, b ? b.daTraLoi + ' trên ' + b.soCau : '', b ? b.dung : '', b ? b.sai : '', e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
           function (ok) { toast(ok ? '📋 Đã chép, dán vào Excel / Sheet được.' : 'Không chép được.'); });
@@ -1863,4 +1863,32 @@ function kdCotSheet_(the, k) {
     $('kdCotBao').innerHTML = (r.khongKhop.length ? '<div>⚠️ Để trống vì không khớp tên: ' + esc(r.khongKhop.join(', ')) + '</div>' : '') +
       (r.sot.length ? '<div>⚠️ Có điểm nhưng không thấy trong cột đã dán: ' + esc(r.sot.join(', ')) + '</div>' : '') + '<div class="muted">Ô trống = em chưa làm. Ô Sheet đã có điểm thì cô xem lại trước khi dán đè.</div>';
   };
+}
+function kdGhiSheet_(the, k) {
+  var nay = new Date(), thang = nay.getFullYear() + '-' + ('0' + (nay.getMonth() + 1)).slice(-2);
+  the.insertAdjacentHTML('beforeend', '<div style="margin-top:10px"><b>📤 Ghi thẳng vào Sheet lớp</b><div class="de-hang">' +
+    '<label class="de-lb"><span>Loại bài</span><select class="inp" id="kdGSLoai">' + Object.keys(KD_LOAIBAI).map(function (x) { return '<option value="' + x + '"' + (x === k.loai ? ' selected' : '') + '>' + KD_LOAIBAI[x] + '</option>'; }).join('') + '</select></label>' +
+    '<label class="de-lb"><span>Tháng</span><input type="month" class="inp" id="kdGSThang" value="' + thang + '"></label>' +
+    '<label class="de-lb"><span>Cột số (buổi / bài)</span><input type="number" min="1" class="inp" id="kdGSSo"></label></div>' +
+    '<button type="button" class="btn ghost de-nho" id="kdGSXem">👀 Xem trước</button> <button type="button" class="btn de-nho" id="kdGSGhi" hidden>📤 Ghi vào Sheet</button><div class="small" id="kdGSBao"></div></div>');
+  function chay(thu) {
+    var so = Number($('kdGSSo').value);
+    if (!so) { toast('Nhập số cột trước đã.'); return; }
+    $('kdGSBao').textContent = thu ? 'Đang xem…' : 'Đang ghi…';
+    $('kdGSGhi').disabled = true;
+    call('gvGiaoDeGhiSheet', [mdToken(), k.ma, $('kdGSLoai').value, $('kdGSThang').value, so, thu]).then(function (r) {
+      var coGhi = false;
+      $('kdGSBao').innerHTML = r.lop.map(function (l) {
+        if (l.loi) return '<div>⚠️ <b>' + esc(l.lop) + '</b>: ' + esc(l.loi) + '</div>';
+        if (l.ghi.length) coGhi = true;
+        return '<div style="margin-top:6px"><b>' + esc(l.lop) + ' · ' + esc(r.tab) + ' · cột ' + so + (l.ghiChu ? ' (' + esc(l.ghiChu) + ')' : '') + '</b><div>' + (thu ? 'Sẽ ghi ' : '✅ Đã ghi ') + l.ghi.length + ' em' + (l.ghi.length ? ': ' + esc(l.ghi.join('; ')) : '') + '</div>' +
+          (l.coSan.length ? '<div>Ô đã có điểm, giữ nguyên: ' + esc(l.coSan.join('; ')) + '</div>' : '') +
+          (l.khongKhop.length ? '<div>⚠️ Không khớp tên: ' + esc(l.khongKhop.join(', ')) + '</div>' : '') + '</div>';
+      }).join('') || 'Chưa em nào làm bài.';
+      $('kdGSGhi').hidden = !(thu && coGhi); $('kdGSGhi').disabled = false;
+    }, function (e) { $('kdGSBao').textContent = '⚠️ ' + (e && e.message || e); $('kdGSGhi').hidden = true; });
+  }
+  $('kdGSXem').onclick = function () { chay(true); };
+  $('kdGSGhi').onclick = function () { chay(false); };
+  ['kdGSLoai', 'kdGSThang', 'kdGSSo'].forEach(function (id) { $(id).onchange = function () { $('kdGSGhi').hidden = true; }; });
 }

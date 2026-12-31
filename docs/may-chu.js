@@ -1489,6 +1489,41 @@ function taoQua({ kho, may }) {
   };
 }
 
+/* ===== ghisheet.mjs ===== */
+/* Ghi điểm đề đã giao thẳng vào Sheet lớp, qua ứng dụng web Apps Script (ban-giao/ghi-sheet/GhiSheet.gs).
+   Cần 2 secret của Edge Function: GHI_SHEET_URL, GHI_SHEET_KHOA. */
+
+function taoGhiSheet({ may, cauHinh, goiFetch }) {
+  const moi = k => String((globalThis.Deno && globalThis.Deno.env.get(k)) || '').trim();
+  const gonLop = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '').toLowerCase();
+  /* args: [token, maGiao, loai, thang "2026-12", soCot, thu] */
+  return async function (args) {
+    const [token, maGiao, loai, thang, n, thu] = args;
+    const k = await may.goi('gvGiaoDeKq', [token, maGiao]);   /* kiểm tra đăng nhập và quyền lớp */
+    const url = cauHinh ? cauHinh.url : moi('GHI_SHEET_URL'), khoa = cauHinh ? cauHinh.khoa : moi('GHI_SHEET_KHOA');
+    if (!url || !khoa) throw new Error('Chưa cài quyền ghi Sheet (thiếu GHI_SHEET_URL, GHI_SHEET_KHOA trong Supabase). Tạm thời dùng nút Chép cột điểm.');
+    const m = /^(\d{4})-(\d{2})$/.exec(String(thang || ''));
+    if (!m || !/^(btvn|kt15|kt50)$/.test(String(loai)) || !(Number(n) >= 1)) throw new Error('Chọn loại bài, tháng và số cột.');
+    const tab = 'T' + Number(m[2]) + '_' + m[1];
+    const dsLop = may.book.getSheetByName('Lop').hang.slice(1);
+    const lops = [...new Set(k.em.map(e => e.lop))], kq = [];
+    for (const lop of lops) {
+      const diem = k.em.filter(e => e.lop === lop && e.diemCao != null).map(e => ({ ten: e.ten, diem: e.diemCao }));
+      if (!diem.length) continue;
+      const r = dsLop.find(x => x && gonLop(x[0]) === gonLop(lop));
+      const file = r && /[-\w]{25,}/.exec(String(r[1] || ''));
+      if (!file) { kq.push({ lop, loi: 'Lớp chưa có link Sheet.' }); continue; }
+      try {
+        const res = await (goiFetch || fetch)(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ khoa, file: file[0], tab, loai, n: Number(n), diem, thu: thu === true }) });
+        const chu = await res.text();
+        let d; try { d = JSON.parse(chu); } catch (e) { throw new Error('Apps Script không trả lời đúng (xem lại quyền triển khai "Bất kỳ ai").'); }
+        kq.push(Object.assign({ lop }, d));
+      } catch (e) { kq.push({ lop, loi: e.message }); }
+    }
+    return { tab, lop: kq };
+  };
+}
+
 /* ===== dich-vu.mjs ===== */
 /* Xử lý yêu cầu của trang học sinh/giáo viên và trang quản trị. Dùng chung cho Edge Function và kiểm thử.
    Yêu cầu: POST, thân là chữ JSON.
@@ -1552,6 +1587,7 @@ function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, khoaC
     await damBao();
     if (HAM_AV.test(fn)) { avatar = avatar || taoAvatar({ kho, may }); return avatar(fn, args); }   /* avatar & vàng (avatar.mjs) */
     if (HAM_QUA.test(fn)) { qua = qua || taoQua({ kho, may }); return qua(fn, args); }   /* quà theo cấp (qua.mjs) */
+    if (fn === 'gvGiaoDeGhiSheet') return taoGhiSheet({ may })(args);   /* ghi điểm vào Sheet lớp (ghisheet.mjs) */
     if (HAM_DUA.test(fn)) { dua = dua || taoDua({ kho, may }); return dua(fn, args); }   /* đua xe cả lớp (dua.mjs) */
     if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet' || fn === 'gvNopVoDocLai' || fn === 'gvNopVoChamLai') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
       nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : String((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || '').trim().replace(/^["']|["']$/g, ''), khoaClaude: khoaClaude !== undefined ? khoaClaude : String((globalThis.Deno && globalThis.Deno.env.get('ANTHROPIC_API_KEY')) || '').trim(), goiFetch: goiAi });

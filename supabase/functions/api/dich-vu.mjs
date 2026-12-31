@@ -9,6 +9,7 @@ import { taoNopVo } from './nopvo.mjs';
 import { taoDua, HAM_DUA } from './dua.mjs';
 import { taoAvatar, HAM_AV } from './avatar.mjs';
 import { taoQua, HAM_QUA } from './qua.mjs';
+import { taoGhiSheet } from './ghisheet.mjs';
 
 export const HAM_MENU = [
   ['caiDat', '1. Cài đặt các tab', 'Tạo tab còn thiếu, thêm dòng cấu hình mới. Không mất dữ liệu.'],
@@ -67,6 +68,7 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi
     await damBao();
     if (HAM_AV.test(fn)) { avatar = avatar || taoAvatar({ kho, may }); return avatar(fn, args); }   /* avatar & vàng (avatar.mjs) */
     if (HAM_QUA.test(fn)) { qua = qua || taoQua({ kho, may }); return qua(fn, args); }   /* quà theo cấp (qua.mjs) */
+    if (fn === 'gvGiaoDeGhiSheet') return taoGhiSheet({ may })(args);   /* ghi điểm vào Sheet lớp (ghisheet.mjs) */
     if (HAM_DUA.test(fn)) { dua = dua || taoDua({ kho, may }); return dua(fn, args); }   /* đua xe cả lớp (dua.mjs) */
     if (fn === 'modNopVoTai' || fn === 'gvNopVoBang' || fn === 'gvNopVoChiTiet' || fn === 'gvNopVoDocLai' || fn === 'gvNopVoChamLai') {   /* ảnh vở / BTVN + AI (nopvo.mjs) */
       nopVo = nopVo || taoNopVo({ kho, may, khoaAi: khoaAi !== undefined ? khoaAi : String((globalThis.Deno && globalThis.Deno.env.get('GEMINI_API_KEY')) || (globalThis.process && process.env && process.env.GEMINI_API_KEY) || '').trim().replace(/^["']|["']$/g, ''), khoaClaude: khoaClaude !== undefined ? khoaClaude : String((globalThis.Deno && globalThis.Deno.env.get('ANTHROPIC_API_KEY')) || '').trim(), goiFetch: goiAi });
