@@ -4,6 +4,10 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.22.0 – 31/12/2026 19:40
+- 👀 Cô trả lời khiếu nại: lời nhắn có nút "Xem lại câu hỏi" (cả câu, hình, đáp án đúng, lời giải).
+- Giáo viên: Kết quả đề giao có nút "⬇ Tải Excel kết quả" (đúng / sai từng câu của mỗi em, giống tab Time Data).
+
 ## 1.21.4 – 30/12/2026 23:43
 - Đang làm đề mà lag, tắt app hay tải lại thì mở ra làm tiếp đúng đề đó (giữ tối đa 2 tiếng trên cùng máy).
 

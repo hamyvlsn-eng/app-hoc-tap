@@ -1446,6 +1446,7 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 .ln-nd{font-size:15px;line-height:1.45}
 .ln-cuoi{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .ln-ok{padding:6px 12px;font-size:13px}
+.ln-cau{margin:6px 0;line-height:1.5}.ln-cau summary{cursor:pointer;font-weight:700}.ln-anh{display:block;max-width:100%;margin:6px 0}.ln-dung{font-weight:700}.ln-da{margin-top:6px}
 /* mod_lop.css */
 .dl-the{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:linear-gradient(120deg,var(--gold-soft),var(--card))}
 .dl-the:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -2915,7 +2916,7 @@ img.qimg{cursor:zoom-in}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.21.4';
+var APP_VER_WEB = '1.22.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -6106,7 +6107,7 @@ function mdVeBoDe(el) {
         }).join('') + '</table>' +
         '<div class="muted small">Bấm tên học sinh để xem từng câu (lần điểm cao nhất). Số câu xếp theo bộ đề, có thể khác thứ tự em thấy nếu đề trộn câu.</div>' +
         '<div class="muted small">Rời bài = số lần em chuyển tab, thu nhỏ, sang app khác hoặc tắt màn hình khi đang làm (trình duyệt báo). Có thể đếm nhầm khi có cuộc gọi đến; app không biết em tra trên máy khác.</div>' +
-        '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGXl">⬇ Tải Excel đúng / sai</button><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
+        '<div class="kd-nut"><button type="button" class="btn ghost de-nho" id="kdGXl">⬇ Tải Excel kết quả</button><button type="button" class="btn ghost de-nho" id="kdGChep">📋 Chép bảng điểm</button><button type="button" class="btn ghost de-nho" id="kdGThu">🚫 Thu hồi đề</button></div></div>';
       $('kdGDong').onclick = function () { $('kdGKq2').innerHTML = ''; };
       Array.prototype.forEach.call($('kdGKq2').querySelectorAll('[data-em]'), function (x) {
         x.onclick = function () {
@@ -8853,6 +8854,14 @@ onHook('sau_ve', function (man) { if (man === 'hang') ltLamTuoi_(30000); });
    Máy chủ: ModLoiNhan.gs (d.mod.LoiNhan.ds, modLoiNhanDaXem). */
 function lnDs_() { var m = S.data && S.data.mod && S.data.mod.LoiNhan; return m && !m.loi && m.ds ? m.ds : []; }
 
+function lnCau_(c) {
+  var lc = c.luaChon.map(function (o, i) {
+    var chu = c.loai === 'TN' ? 'ABCDEF'[i] : 'abcdefghij'[i], dung = c.loai === 'TN' && c.dapAn.indexOf(chu + '. ') === 0;
+    return '<div' + (dung ? ' class="ln-dung"' : '') + '>' + (dung ? '✅ ' : '') + '<b>' + chu + '.</b> ' + deHtml(o) + '</div>';
+  }).join('');
+  return '<div>' + deHtml(c.de) + '</div>' + (c.anh ? '<img class="ln-anh" src="' + esc(c.anh) + '" alt="Hình của câu hỏi">' : '') + lc +
+    '<div class="ln-da">Đáp án đúng: <b>' + esc(c.dapAn) + '</b></div>' + (c.loiGiai ? '<div class="muted small">' + deHtml(c.loiGiai) + '</div>' : '');
+}
 function lnVe_() {
   var cu = $('ln-the'); if (cu) cu.remove();
   if (S.tab !== 'toi') return;
@@ -8865,6 +8874,7 @@ function lnVe_() {
   d.innerHTML = '<div class="ln-dau">💬 Lời nhắn của thầy cô</div>' + ds.map(function (x) {
     var ng = x.ngay ? Number(x.ngay.slice(8, 10)) + '/' + Number(x.ngay.slice(5, 7)) : '';
     return '<div class="ln-dong" data-ln="' + esc(x.ma) + '"><div class="ln-nd">' + esc(x.noiDung) + '</div>' +
+      (x.cau ? '<details class="ln-cau"><summary>👀 Xem lại câu hỏi</summary>' + lnCau_(x.cau) + '</details>' : '') +
       '<div class="ln-cuoi"><span class="muted small">' + (x.gv ? 'Cô ' + esc(x.gv) : 'Thầy cô') + (ng ? ' · ' + ng : '') + '</span>' +
       '<button type="button" class="gv-nut ln-ok">Con hiểu rồi</button></div></div>';
   }).join('');
