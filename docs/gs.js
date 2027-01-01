@@ -1542,6 +1542,8 @@ var API = {
     };
     try { d.deGiao = typeof deGiaoCuaHs_ === 'function' ? deGiaoCuaHs_(hs, luot) : []; } catch (e) { d.deGiao = []; }
     d.mod = modDuLieu_(hs, d);
+    /* giờ khoá sắp tới hôm nay (mốc thời gian tuyệt đối) để app nhắc trước 10 phút */
+    try { var gk = gameKhoaNay_(hs.lops && hs.lops.length ? hs.lops : [hs.lop]); d.gioHocLuc = gk.sau >= 0 ? Date.now() + gk.sau * 1000 : 0; } catch (e) { d.gioHocLuc = 0; }
     return d;
   },
 
@@ -8433,7 +8435,7 @@ var QUA_LICH_LOP = [
   { lop: 'Hoá Sinh 7ONL3', thu: 0, gio: '14:00', khoa: '00:00' },
   { lop: 'Lý 8ONL1', thu: 2, gio: '20:00', khoa: '12:00' },
   { lop: 'Lý 8ONL2', thu: 0, gio: '18:00', khoa: '12:00' },
-  { lop: 'Lý 8ONL3', thu: 6, gio: '14:00', khoa: '00:00' },
+  { lop: 'Lý 8ONL3', thu: 6, gio: '16:00', khoa: '00:00' },
   { lop: 'Hoá Sinh 8ONL1', thu: 4, gio: '20:00', khoa: '12:00' },
   { lop: 'Hoá Sinh 8ONL2', thu: 1, gio: '20:00', khoa: '12:00' },
   { lop: 'Hoá Sinh 8ONL3', thu: 3, gio: '20:00', khoa: '12:00' },
@@ -8443,7 +8445,7 @@ var QUA_LICH_LOP = [
   { lop: 'Hoá Sinh 9ONL5', khong: true }
 ];
 /* Khoá game một người (Biệt đội Mèo, Thủ thành) trong giờ học: GAME_KHOA_PHUT phút kể từ giờ vào lớp (cô My yêu cầu 2/1/2027) */
-var GAME_KHOA_PHUT = 120;
+var GAME_KHOA_PHUT = 90;
 /** Hàm thuần. lops: các lớp của em; homNay 'yyyy-MM-dd', gio 'HH:mm' giờ Việt Nam → { cau: '' nếu đang được chơi, sau: còn bao nhiêu giây thì tới giờ khoá hôm nay (-1: hôm nay không khoá nữa) } */
 function gameKhoa_(lops, homNay, gio) {
   var phut = function (s) { return Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5)); };

@@ -508,6 +508,8 @@ var API = {
     };
     try { d.deGiao = typeof deGiaoCuaHs_ === 'function' ? deGiaoCuaHs_(hs, luot) : []; } catch (e) { d.deGiao = []; }
     d.mod = modDuLieu_(hs, d);
+    /* giờ khoá sắp tới hôm nay (mốc thời gian tuyệt đối) để app nhắc trước 10 phút */
+    try { var gk = gameKhoaNay_(hs.lops && hs.lops.length ? hs.lops : [hs.lop]); d.gioHocLuc = gk.sau >= 0 ? Date.now() + gk.sau * 1000 : 0; } catch (e) { d.gioHocLuc = 0; }
     return d;
   },
 
