@@ -14600,7 +14600,7 @@ function dcBuoc_(g, dt) {
   if (g.xong) return;
   g.t += dt;
   if (!g.cho.length && (g.choDot -= dt) <= 0) { g.dot++; g.cho = dcDot_(g.dot); g.choCon = 0; g.choDot = 18; g.bao.push('Đợt ' + g.dot); }
-  if (g.cho.length && (g.choCon -= dt) <= 0) { var ra = g.cho.shift(); if (ra > 200 && !g.coAn) { g.coAn = true; g.bao.push('👻 Tàng hình: cần 🔭 hoặc 🔍'); } if (ra === 101 && !g.coChi) { g.coChi = true; g.bao.push('🔩 Bóng chì: cần mèo 3 / 🔍'); } g.quai.push(dcBong_(g, ra)); g.choCon = Math.max(0.9, 3.6 - g.dot * 0.2); }
+  if (g.cho.length && (g.choCon -= dt) <= 0) { var ra = g.cho.shift(); if (ra > 200 && g.dotAn !== g.dot) { g.dotAn = g.dot; g.bao.push('👻 Bóng tàng hình xuất hiện!'); } if (ra === 101 && !g.coChi) { g.coChi = true; g.bao.push('🔩 Bóng chì!'); } g.quai.push(dcBong_(g, ra)); g.choCon = Math.max(0.9, 3.6 - g.dot * 0.2); }
   g.cung.forEach(function (c) {
     c.cho -= dt; c.vua = Math.max(0, c.vua - dt);
     if (c.cho > 0) return;
@@ -14686,7 +14686,7 @@ function dcKho_(c, x, y) { dcDan_(c, 'ruong_mo', x, y + 26); }
 /* quả bóng tự vẽ: (x, y) = chỗ trên đường, bóng lơ lửng phía trên */
 function dcVeBong_(c, q, p, lac) {
   var r = q.trum ? 27 : 12.5, x = p[0], y = p[1] - (q.trum ? 30 : 18) + lac;
-  c.save(); if (q.an) c.globalAlpha = 0.5;
+  c.save(); if (q.an) c.globalAlpha = 0.38;
   c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(x, p[1] + 9, r * 0.7, r * 0.22, 0, 0, 7); c.fill();
   c.strokeStyle = 'rgba(30,30,50,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y + r * 1.15); c.quadraticCurveTo(x + 5, y + r * 1.15 + 7, x - 1, y + r * 1.15 + 13); c.stroke();
   if (q.trum) c.fillStyle = '#f97316';
@@ -14696,8 +14696,6 @@ function dcVeBong_(c, q, p, lac) {
   c.lineWidth = q.trum ? 3 : 1.8; c.strokeStyle = q.rung ? '#fff' : 'rgba(30,30,50,.75)';
   c.beginPath(); c.moveTo(x, y + r * 1.02); c.lineTo(x - 3.5, y + r * 1.3); c.lineTo(x + 3.5, y + r * 1.3); c.closePath(); c.fill(); c.stroke();
   c.beginPath(); c.ellipse(x, y, r * 0.92, r * 1.12, 0, 0, 7); c.fill(); c.stroke();
-  /* tàng hình: thêm viền trắng đứt nét cho dễ phân biệt với bóng thường */
-  if (q.an) { c.globalAlpha = 1; c.setLineDash([4, 3]); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); c.setLineDash([]); c.globalAlpha = 0.5; }
   c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.45, r * 0.18, r * 0.3, 0.6, 0, 7); c.fill();
   if (q.trum) { c.fillStyle = '#fff'; c.fillRect(x - 24, y - r - 14, 48, 6); c.fillStyle = '#e8413c'; c.fillRect(x - 24, y - r - 14, 48 * q.mau / q.max, 6); }
   c.restore();
@@ -14915,7 +14913,7 @@ function dcKhung_(nay) {
   DC.luc = nay;
   if (!document.hidden && !DC.cho) { if (DC.dem > 0) DC.dem -= dt; else { var nua = dt * DC_TUA / 2; dcBuoc_(g, nua); dcBuoc_(g, nua); } }
   if ((g.no || 0) !== (DC.no || 0)) { DC.no = g.no; dcTiengNo_(g.noTo, nay); g.noTo = false; }
-  if (g.bao.length && nay >= DC.chopHet) { DC.chop = g.bao.shift(); DC.chopHet = nay + 1100; }
+  if (g.bao.length && nay >= DC.chopHet) { DC.chop = g.bao.shift(); DC.chopHet = nay + (DC.chop.indexOf('👻') === 0 ? 2200 : 1100); }
   var c = $('dcSan').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
   dcVe_(c, g, DC.cho ? '' : DC.dem > 0 ? dcDemChu_(DC.dem) : nay < DC.chopHet ? DC.chop : '');
   var so = '<span>❤️ ' + g.tim + '</span><span class="' + (g.diem >= DC_GIA ? 'du' : '') + '">🪙 ' + g.diem + '</span><span>⭐ ' + g.xp + ' XP</span>';
