@@ -102,11 +102,15 @@ function dcDot_(w) {
   if (w % 5 === 0) ds.push(-DC_TRUM * w / 5 * (1 + w / 5) / 2);
   return ds;
 }
+/* từ đợt DC_GAT: mỗi đợt bóng nhanh thêm 5%, vỏ bóng cứng và máu trùm dày thêm 10% (cộng dồn) để ván nào rồi cũng kết thúc (cô My chốt 2/1/2027) */
+var DC_GAT = 20;
+function dcGat_(w, buoc) { return w < DC_GAT ? 1 : Math.pow(1 + buoc, w - DC_GAT + 1); }
 function dcBong_(g, lv, s) {
   var vo = Object.keys(DC_VO).filter(function (k) { return DC_VO[k].ma === lv; })[0];
-  if (vo) return Object.assign(dcBong_(g, 1, s), { vo: vo, mau: DC_VO[vo].lop, max: DC_VO[vo].lop });
+  var lop = vo && Math.round(DC_VO[vo].lop * dcGat_(g.dot, 0.1));
+  if (vo) return Object.assign(dcBong_(g, 1, s), { vo: vo, mau: lop, max: lop });
   if (lv > 200) return Object.assign(dcBong_(g, lv - 200, s), { an: true });
-  var trum = lv < 0, cap = trum ? 0 : lv, mau = trum ? -lv : lv > 5 ? 1 : lv;
+  var trum = lv < 0, cap = trum ? 0 : lv, mau = trum ? Math.round(-lv * dcGat_(g.dot, 0.1)) : lv > 5 ? 1 : lv;
   return { id: ++g.so, trum: trum, lv: cap, mau: mau, max: mau, s: s === undefined ? (g.so > 1 ? 0 : 45) : s, rung: 0 };
 }
 function dcToc_(q) { return q.trum ? 0.55 : DC_NHANH[q.lv - 1]; }
@@ -187,7 +191,7 @@ function dcDung_(g) { g.dung++; g.diem += DC_DIEM; }
 function dcBuoc_(g, dt) {
   if (g.xong) return;
   g.t += dt;
-  if (!g.cho.length && (g.choDot -= dt) <= 0) { g.dot++; g.cho = dcDot_(g.dot); g.choCon = 0; g.choDot = 18; g.bao.push('Đợt ' + g.dot); }
+  if (!g.cho.length && (g.choDot -= dt) <= 0) { g.dot++; g.cho = dcDot_(g.dot); g.choCon = 0; g.choDot = 18; g.bao.push('Đợt ' + g.dot); if (g.dot === DC_GAT) g.bao.push('🔥 Từ giờ bóng nhanh và trâu dần!'); }
   if (g.cho.length && (g.choCon -= dt) <= 0) { var ra = g.cho.shift(); if (ra > 200 && !g.coAn) { g.coAn = true; g.bao.push('👻 Bóng tàng hình xuất hiện!'); } Object.keys(DC_VO).forEach(function (k) { g.coVo = g.coVo || {}; if (ra === DC_VO[k].ma && !g.coVo[k]) { g.coVo[k] = true; g.bao.push(DC_VO[k].bao); } }); g.quai.push(dcBong_(g, ra)); g.choCon = Math.max(0.9, 3.6 - g.dot * 0.2); }
   g.cung.forEach(function (c) {
     c.cho -= dt; c.vua = Math.max(0, c.vua - dt);
@@ -220,7 +224,7 @@ function dcBuoc_(g, dt) {
   });
   g.chet = g.chet.filter(function (q) { return (q.t -= dt) > 0; });
   g.quai = g.quai.filter(function (q) {
-    q.s += DC_TOC * dcToc_(q) * (1 + Math.max(0, g.dot - 16) * 0.03) * dt; q.rung = Math.max(0, q.rung - dt);
+    q.s += DC_TOC * dcToc_(q) * (1 + Math.max(0, g.dot - 16) * 0.03) * dcGat_(g.dot, 0.05) * dt; q.rung = Math.max(0, q.rung - dt);
     if (q.s < DC_DAI) return true;
     g.tim -= q.trum ? 3 : 1; return false;
   });

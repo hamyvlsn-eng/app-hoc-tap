@@ -4,6 +4,12 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.25.0 – 02/01/2027 00:15
+- 🐱 Biệt đội Mèo: thêm Mèo Nam Châm, Mèo Máy Bắn Đá, Mèo Hoá Học (mở khoá 100 Vàng mỗi con); Mèo Kính Lúp còn 80 Vàng.
+- 🎈 Thêm bóng bọc sắt, bóng đá, bóng hợp kim (20 lớp; mèo khắc chế bắn 5 phát là vỡ).
+- 🔥 Từ đợt 20, bóng nhanh và trâu dần. Bóng tàng hình chỉ báo một lần mỗi ván.
+- 👩‍🏫 Bảng điểm giáo viên có thêm đợt, thời gian chơi, thua hay thoát.
+
 ## 1.24.0 – 01/01/2027 09:50
 - 🐱 Biệt đội Mèo: sửa lỗi màn hình mờ dần khi có bóng tàng hình; có chữ báo khi bóng tàng hình xuất hiện.
 - 👻 Chỉ Mèo Kính Lúp thấy bóng tàng hình (mở khoá 250 Vàng); Mèo Xạ Thủ chuyên bắn xa.
