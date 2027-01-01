@@ -1437,6 +1437,22 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 .dl-luoi.kk-che .dl-o.kk-dabi{opacity:.45;outline:none;animation:none;cursor:not-allowed}
 .dl-luoi.kk-che .dl-o.kk-dabi::after{content:'🩹 Đã bị đánh';position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;background:var(--card);border-radius:8px;padding:1px 6px}
 .dl-luoi .dl-o{position:relative}
+/* mod_leothap.css */
+#ltThe .lt-the{display:flex;align-items:center;gap:12px}
+#ltThe .lt-the>span{font-size:28px}
+#ltThe .sp{flex:1}
+#ltMan{position:fixed;inset:0;z-index:70;overflow:auto;background:#f6f8fb;color:#111827}
+#ltMan .card{color:inherit;background:#fff}
+#ltMan .lt-trong{max-width:640px;margin:0 auto;padding:12px 14px 80px}
+#ltMan .lt-dau{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ltMan .lt-to{width:100%;margin-top:12px}
+#ltMan .lt-cau img{max-width:100%;max-height:220px;display:block;margin:8px 0}
+#ltMan .lt-pa{display:block;width:100%;text-align:left;margin-top:6px;padding:10px 12px;border:2px solid #e5e7eb;border-radius:10px;background:#fff;color:inherit;font:inherit}
+#ltMan .lt-pa.chon{border-color:#2563eb;background:#dbeafe}
+#ltMan .lt-bang{width:100%;border-collapse:collapse;background:#fff}
+#ltMan .lt-bang td,#ltMan .lt-bang th{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:left}
+#ltMan .lt-bang tr.toi{background:#fef9c3}
+#ltMan .lt-dau .btn{width:auto;flex:none;padding:6px 14px}
 /* mod_loinhan.css */
 .ln-the{border:2px solid #f2b66d;background:color-mix(in srgb,#f2b66d 12%,var(--card))}
 .ln-dau{font-weight:800;margin-bottom:8px}
@@ -8945,6 +8961,78 @@ function ltLamTuoi_(cho) {
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) ltLamTuoi_(120000); });
 onHook('sau_ve', function (man) { if (man === 'hang') ltLamTuoi_(30000); });
+/* ---------- Leo tháp kiến thức (tiền tố lt): thẻ ở tab Luyện đề, chỉ bản beta. Máy chủ: ModLeoThap.gs ---------- */
+var LTX = { d: null, chon: [], ban: false };
+function ltPhut_(g) { return Math.floor(g / 60) + ':' + ('0' + (g % 60)).slice(-2); }
+function ltDong_() { var k = $('ltMan'); if (k) k.remove(); LTX.d = null; }
+function ltMan_(h) {
+  var k = $('ltMan');
+  if (!k) { k = document.createElement('div'); k.id = 'ltMan'; document.body.appendChild(k); }
+  k.innerHTML = '<div class="lt-trong"><div class="lt-dau"><b>🗼 Leo tháp kiến thức</b><button type="button" class="btn" id="ltThoat">Đóng</button></div>' + h + '</div>';
+  k.scrollTop = 0;
+  $('ltThoat').onclick = ltDong_;
+  return k;
+}
+function ltBang_(ds) {
+  if (!ds.length) return '<p class="muted small">Chưa có ai leo tuần này. Em mở hàng nhé!</p>';
+  return '<table class="lt-bang"><tr><th>#</th><th>Bạn</th><th>Tầng</th><th>Đúng</th><th>Thời gian</th></tr>' + ds.map(function (x) {
+    return '<tr' + (x.toi ? ' class="toi"' : '') + '><td>' + x.hang + '</td><td>' + esc(x.ten) + '<div class="muted small">' + esc(x.lop) + '</div></td><td>' + x.qua + '</td><td>' + x.dung + '</td><td>' + ltPhut_(x.giay) + '</td></tr>';
+  }).join('') + '</table>';
+}
+function ltTrangChu_(d) {
+  var l = d.luot, h = '';
+  if (d.vua) h += '<div class="card lt-vua"><b>Tầng ' + d.vua.tang + ': đúng ' + d.vua.dung + '/' + d.soCau + '</b><div>' + (d.vua.len ? (d.vua.tang < 4 ? 'Em được leo lên tầng tiếp theo.' : 'Em đã lên đỉnh tháp!') : 'Cần đúng ' + d.dat + ' câu để leo tiếp. Hẹn em tuần sau nhé.') + '</div></div>';
+  h += '<p class="small">Cả trung tâm làm chung một bộ câu trong tuần. 4 tầng ứng với lớp 6, 7, 8, 9, mỗi tầng ' + d.soCau + ' câu. Đúng từ ' + d.dat + ' câu thì leo tiếp. Mỗi tuần 1 lượt.</p>';
+  if (l && l.ketQua.length) h += '<div class="card">' + l.ketQua.map(function (t) {
+    return '<div><b>Tầng ' + t.tang + ' (lớp ' + (t.tang + 5) + ')</b>: ' + t.dung + '/' + d.soCau + ' <span class="muted small">' + Object.keys(t.mon).map(function (m) { return esc(m) + ' ' + t.mon[m][0] + '/' + t.mon[m][1]; }).join(' · ') + '</span></div>';
+  }).join('') + '</div>';
+  if (!l || !l.xong) h += '<button type="button" class="btn lt-to" id="ltVao">' + (l ? 'Leo tiếp tầng ' + l.tang : 'Bắt đầu leo') + '</button><p class="muted small">Đồng hồ chạy từ lúc mở tầng. Bảng xếp hạng so tầng, rồi số câu đúng, rồi thời gian.</p>';
+  h += '<h3>🏆 Xếp hạng tuần này</h3>' + ltBang_(d.bxh);
+  ltMan_(h);
+  var b = $('ltVao');
+  if (b) b.onclick = function () {
+    b.disabled = true;
+    call('modLtVao', [S.token]).then(ltLam_).catch(function (e) { b.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
+  };
+}
+function ltLam_(d) {
+  var tang = d.luot.tang, khoa = 'lt_' + S.token.split('.')[0] + '_' + d.tuan + '_' + tang;
+  var chon = [];
+  try { chon = JSON.parse(localStorage.getItem(khoa)) || []; } catch (e) { }
+  var k = ltMan_('<p><b>Tầng ' + tang + ' · lớp ' + (tang + 5) + '</b></p>' + d.cau.map(function (c, i) {
+    return '<div class="card lt-cau"><div class="muted small">Câu ' + (i + 1) + ' · ' + esc(c.mon) + '</div><div>' + deHtml(c.de) + '</div>' +
+      c.anh.map(function (a) { return '<img src="' + esc(a) + '" alt="Hình của câu hỏi">'; }).join('') +
+      c.luaChon.map(function (o, j) { var chu = 'ABCDEF'[j]; return '<button type="button" class="lt-pa' + (chon[i] === chu ? ' chon' : '') + '" data-i="' + i + '" data-c="' + chu + '"><b>' + chu + '.</b> ' + deHtml(o) + '</button>'; }).join('') + '</div>';
+  }).join('') + '<button type="button" class="btn lt-to" id="ltNop">Nộp tầng ' + tang + '</button>');
+  Array.prototype.forEach.call(k.querySelectorAll('.lt-pa'), function (b) {
+    b.onclick = function () {
+      var i = Number(b.dataset.i);
+      chon[i] = b.dataset.c;
+      try { localStorage.setItem(khoa, JSON.stringify(chon)); } catch (e) { }
+      Array.prototype.forEach.call(b.parentNode.querySelectorAll('.lt-pa'), function (x) { x.classList.toggle('chon', x === b); });
+    };
+  });
+  $('ltNop').onclick = function () {
+    var du = d.cau.filter(function (c, i) { return chon[i]; }).length, nut = this;
+    if (!confirm(du < d.cau.length ? 'Em còn ' + (d.cau.length - du) + ' câu chưa chọn. Vẫn nộp?' : 'Em chắc chắn nộp tầng này?')) return;
+    nut.disabled = true;
+    call('modLtNop', [S.token, d.tuan, tang, d.cau.map(function (c, i) { return chon[i] || ''; })]).then(ltTrangChu_)
+      .catch(function (e) { nut.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
+  };
+}
+function ltThe_() {
+  var app = $('app');
+  if (!app || $('ltThe')) return;
+  var k = document.createElement('div'); k.id = 'ltThe';
+  k.innerHTML = '<div class="card lt-the"><span>🗼</span><div class="sp"><b>Leo tháp kiến thức</b><div class="small muted">Một bộ câu chung mỗi tuần, xem ai leo cao nhất</div></div><button type="button" class="btn" id="ltMo">Vào ›</button></div>';
+  var neo = $('slot-luyen-top');
+  if (neo && neo.parentNode) neo.parentNode.insertBefore(k, neo.nextSibling); else app.insertBefore(k, app.firstChild);
+  $('ltMo').onclick = function () {
+    var b = this; b.disabled = true;
+    call('modLt', [S.token]).then(function (d) { b.disabled = false; ltTrangChu_(d); }).catch(function (e) { b.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
+  };
+}
+if (typeof LA_BETA !== 'undefined' && LA_BETA) onHook('sau_ve', function (man) { if (man === 'luyen' && !S.de) setTimeout(ltThe_, 0); });
 /* ===== Lời nhắn riêng của thầy cô (vd sau quiz: em bỏ nhiều câu vì mạng yếu) — hiện đầu màn Tôi =====
    Máy chủ: ModLoiNhan.gs (d.mod.LoiNhan.ds, modLoiNhanDaXem). */
 function lnDs_() { var m = S.data && S.data.mod && S.data.mod.LoiNhan; return m && !m.loi && m.ds ? m.ds : []; }

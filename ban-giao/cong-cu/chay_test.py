@@ -7,7 +7,7 @@ import os, re, subprocess, sys, tempfile
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MN = os.path.join(GOC, 'ma-nguon')
 T = os.path.join(GOC, 'test')
-THU_TU = ['Code', 'Api', 'QuanLy', 'ModChuoi', 'ModDe', 'ModDiem', 'ModHuyHieuAn', 'ModLinhVat', 'ModThuThach', 'ModTuDong', 'ModKhoDe', 'ModTaTu', 'ModChuongMo', 'ModNhacViec', 'ModQuiz', 'ModLoiNhan', 'ModKhieuNai', 'ModVaoMoi', 'ModDacQuyen', 'ModKiemKhien', 'ModHopThu', 'ModTruyen', 'ModNopVo', 'ModTongQuan', 'ModAvatar', 'ModQua', 'ModCapNhat']
+THU_TU = ['Code', 'Api', 'QuanLy', 'ModChuoi', 'ModDe', 'ModDiem', 'ModHuyHieuAn', 'ModLinhVat', 'ModThuThach', 'ModTuDong', 'ModKhoDe', 'ModTaTu', 'ModChuongMo', 'ModNhacViec', 'ModQuiz', 'ModLoiNhan', 'ModKhieuNai', 'ModVaoMoi', 'ModDacQuyen', 'ModKiemKhien', 'ModHopThu', 'ModTruyen', 'ModNopVo', 'ModTongQuan', 'ModAvatar', 'ModQua', 'ModCapNhat', 'ModLeoThap']
 
 code = os.path.join(tempfile.gettempdir(), 'hoctap_Code.js')
 with open(code, 'w', encoding='utf-8', newline='\n') as o:
