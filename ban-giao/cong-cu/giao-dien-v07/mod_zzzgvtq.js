@@ -205,7 +205,7 @@ function tqGanTabBang_(dsMa) {
   var nap = false;
   b.onclick = function () {
     Array.prototype.forEach.call(seg.children, function (x) { x.classList.toggle('on', x === b); });
-    ['gvTbDiem', 'gvTbTen'].forEach(function (id) { var x = o.querySelector('#' + id); if (x) x.classList.add('hide'); });
+    ['gvTbDiem', 'gvTbTin', 'gvTbTen'].forEach(function (id) { var x = o.querySelector('#' + id); if (x) x.classList.add('hide'); });
     nd.classList.remove('hide');
     if (!nap) { nap = true; tqVeHoSo_(nd, dsMa[0]); }
   };

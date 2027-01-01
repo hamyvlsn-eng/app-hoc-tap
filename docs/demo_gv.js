@@ -55,6 +55,7 @@
       LOG.unshift({ maLan: ml2, lop: lop, ds: ds, dg: dg, xoa: false, thoiGian: '19/11 ' + new Date().toTimeString().slice(0, 5), giaoVien: 'Thầy Giáo', nguon: 'tay', ten: loai ? loai.ten : (a[5] || 'Điểm tuỳ ý'), icon: loai ? loai.icon : '⭐', soEm: ds.length, tenEm: en });
       return { maLan: ml2, so: ds.length };
     }
+    if (fn === 'gvGuiTin') return { so: a[2][0] === '*LOP*' ? HS[a[1]].length : a[2].length };
     if (fn === 'gvHoanTac') {
       var ok = false;
       LOG.forEach(function (x) { if (x.maLan === a[1] && !x.xoa) { x.xoa = true; cong(x.lop, x.ds, -x.dg); ok = true; } });
