@@ -7079,8 +7079,9 @@ var AV_TU = '2027-01-01';      /* tính vàng từ ngày ra mắt; tài khoản 
 var AV_TANG = 200, AV_MOI_CAU = 1, AV_TRAN_NGAY = 50, AV_LUOT_GIAY = 2;
 
 /** Vàng kiếm được từ các lượt luyện / trò chơi. Hàm thuần. rows: dòng LuotLuyen. → { tong, hom } */
-function avKiem_(rows, ma, homNay, tu) {
+function avKiem_(rows, ma, homNay, tu, them) {
   var ngay = {};
+  Object.keys(them || {}).forEach(function (d) { ngay[d] = them[d]; });   /* vàng từ game một người, chung trần mỗi ngày */
   rows.forEach(function (r) {
     if (String(r[1]) !== ma) return;
     var d = String(r[2]).slice(0, 10), so = Number(r[4]) || 0, giay = Number(r[6]) || 0, dung = 0;
@@ -7093,8 +7094,8 @@ function avKiem_(rows, ma, homNay, tu) {
   return { tong: tong, hom: Math.min(AV_TRAN_NGAY, ngay[homNay] || 0) };
 }
 
-function avHs_(token) {
-  var hs = auth_(token), hn = homNay_(), k = avKiem_(docBang_(TAB.LUOT), hs.ma, hn, /^TN\d/.test(hs.ma) ? '' : AV_TU);
+function avHs_(token, them) {
+  var hs = auth_(token), hn = homNay_(), k = avKiem_(docBang_(TAB.LUOT), hs.ma, hn, /^TN\d/.test(hs.ma) ? '' : AV_TU, them);
   return { ma: hs.ma, homNay: hn, kiem: k.tong, hom: k.hom, tang: AV_TANG, tran: AV_TRAN_NGAY };
 }
 function avMa_(token) { return auth_(token).ma; }

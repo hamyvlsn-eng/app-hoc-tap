@@ -60,7 +60,26 @@ export function taoAvatar({ kho, may }) {
     return r;
   };
   const sua = (duong, o) => kho.bang(duong, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: o });
-  const hsCua = async token => (await may.chay(G => G.avHs_(token))).kq;
+  /* game một người (Biệt đội Mèo, Thủ thành): mỗi câu đúng = 0,5 vàng so với luyện đề (cô My chốt 2/1/2027).
+     Đếm từ nhật ký trả lời tc_tra_loi; câu dưới 2 giây không tính; làm tròn xuống theo từng ngày (giờ Việt Nam) */
+  const GAME_TU = '2027-01-02', GAME_MOI_CAU = 0.5;
+  const vangGame = async ma => {
+    const dem = {}, o = {};
+    try {
+      for (let tu = 0; tu < 30000; tu += 1000) {
+        const r = await kho.bang('tc_tra_loi?select=luc,ms&ma=' + eq(ma) + '&kq=' + eq('dung') + '&order=id.desc&limit=1000&offset=' + tu);
+        let cu = false;
+        r.forEach(x => { const d = new Date(new Date(x.luc).getTime() + 7 * 3600e3).toISOString().slice(0, 10); if (d < GAME_TU) cu = true; else if (Number(x.ms) >= 2000) dem[d] = (dem[d] || 0) + 1; });
+        if (cu || r.length < 1000) break;
+      }
+    } catch (e) { }
+    Object.keys(dem).forEach(d => { o[d] = Math.floor(dem[d] * GAME_MOI_CAU); });
+    return o;
+  };
+  const hsCua = async token => {
+    const them = await vangGame((await may.chay(G => G.avMa_(token))).kq);
+    return (await may.chay(G => G.avHs_(token, them))).kq;
+  };
   /* vé đăng nhập đã kiểm: nhớ 10 phút cho lưu bộ đồ + xem bạn bè (không đụng vàng) */
   const ve = new Map(), veGv = new Map();
   const maCua = async token => {
