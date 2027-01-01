@@ -2928,7 +2928,7 @@ img.qimg{cursor:zoom-in}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.23.0';
+var APP_VER_WEB = '1.24.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -14876,7 +14876,7 @@ function dcXemKhoa_() {
   }).catch(function () { });
 }
 function dcMoKhoa_() {
-  var T = DC, gia = T.giaKhoa || 80, o = $('dcGoiY');
+  var T = DC, gia = T.giaKhoa || 250, o = $('dcGoiY');
   if (T.vang === undefined) { o.textContent = 'Đang xem ví vàng, em bấm lại sau vài giây.'; return dcXemKhoa_(); }
   if (T.vang < gia) { o.textContent = '🔒 Mèo kính lúp giá ' + gia + ' Vàng của app (mở 1 lần, dùng mãi). Em đang có ' + T.vang + ' vàng.'; return; }
   if (!T.hoiMo || Date.now() - T.hoiMo > 6000) { T.hoiMo = Date.now(); o.textContent = '🔒 Bấm lần nữa để mở mèo kính lúp bằng ' + gia + ' Vàng của app (em có ' + T.vang + ').'; return; }

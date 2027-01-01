@@ -2876,6 +2876,16 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
   #dcMan #dcNoi .dx-chon button{padding:8px 10px;font-size:14px;line-height:1.3;border-radius:10px}
   #dcMan .dc-boqua{margin-top:6px;padding:4px 12px;font-size:12px}
 }
+
+/* một nút ⓘ chung; bảng giới thiệu thay chỗ khung câu hỏi */
+#dcMan .dc-hoi{align-self:center;width:28px;height:28px;border-radius:50%;background:#2563eb;color:#fff;font:700 18px/28px sans-serif;text-align:center;cursor:pointer;user-select:none;flex:0 0 auto}
+#dcMan .dc-phai.dc-xem>*:not(.dc-gt){display:none}
+#dcMan .dc-gt{background:#fff;color:#222;border-radius:16px;padding:14px;text-align:left}
+#dcMan .dc-gt>b{display:block;text-align:center;margin-bottom:6px}
+#dcMan .dc-gt-dong{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #eee}
+#dcMan .dc-gt-dong img{width:44px;height:44px;object-fit:contain;flex:0 0 auto}
+#dcMan .dc-gt-dong p{margin:0;font-size:13px;line-height:1.4}
+#dcMan .dc-gt>button{display:block;margin:8px auto 0;border:0;border-radius:10px;padding:8px 28px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
 /* mod_zzzzzz_chude.css */
 /* Màn làm đề trên điện thoại: chữ to và đậm hơn; chế độ tối chữ sáng hơn (học sinh kêu chữ bé, mờ – 30/12) */
 html.chude #app[data-v=de] .qde{font-size:18px;font-weight:700;line-height:1.55}
@@ -2918,7 +2928,7 @@ img.qimg{cursor:zoom-in}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.23.0';
+var APP_VER_WEB = '1.24.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -14493,8 +14503,8 @@ var DC_XUYEN = 2, DC_XA_TOC = 600;
 var DC_XA = 4, DC_KINH = 5, DC_GIA_MEO = [0, 15, 30, 45, 20, 35];
 /* loại 5 = mèo kính lúp: mở khoá 1 lần bằng Vàng của app; thấy bóng tàng hình, đốt thủng bóng chì */
 function dcTen_(cap) { return cap === DC_XA ? 'mèo xạ thủ' : cap === DC_KINH ? 'mèo kính lúp' : 'mèo cấp ' + cap; }
-/* mèo loại cap có đánh được bóng q không: tàng hình chỉ xạ thủ + kính lúp thấy; chì chỉ mèo cấp 3 + kính lúp bắn thủng */
-function dcDanhDuoc_(cap, q) { return (!q.an || cap >= DC_XA) && (!q.chi || cap === 3 || cap === DC_KINH); }
+/* mèo loại cap có đánh được bóng q không: tàng hình chỉ kính lúp thấy; chì chỉ mèo cấp 3 + kính lúp bắn thủng */
+function dcDanhDuoc_(cap, q) { return (!q.an || cap === DC_KINH) && (!q.chi || cap === 3 || cap === DC_KINH); }
 function dcCho_(s) {
   for (var i = 1; i < DC_DUONG.length; i++) {
     var a = DC_DUONG[i - 1], b = DC_DUONG[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -14600,7 +14610,7 @@ function dcBuoc_(g, dt) {
   if (g.xong) return;
   g.t += dt;
   if (!g.cho.length && (g.choDot -= dt) <= 0) { g.dot++; g.cho = dcDot_(g.dot); g.choCon = 0; g.choDot = 18; g.bao.push('Đợt ' + g.dot); }
-  if (g.cho.length && (g.choCon -= dt) <= 0) { var ra = g.cho.shift(); if (ra > 200 && !g.coAn) { g.coAn = true; g.bao.push('👻 Bóng tàng hình!'); } if (ra === 101 && !g.coChi) { g.coChi = true; g.bao.push('🔩 Bóng chì!'); } g.quai.push(dcBong_(g, ra)); g.choCon = Math.max(0.9, 3.6 - g.dot * 0.2); }
+  if (g.cho.length && (g.choCon -= dt) <= 0) { var ra = g.cho.shift(); if (ra > 200 && g.dotAn !== g.dot) { g.dotAn = g.dot; g.bao.push('👻 Bóng tàng hình xuất hiện!'); } if (ra === 101 && !g.coChi) { g.coChi = true; g.bao.push('🔩 Bóng chì!'); } g.quai.push(dcBong_(g, ra)); g.choCon = Math.max(0.9, 3.6 - g.dot * 0.2); }
   g.cung.forEach(function (c) {
     c.cho -= dt; c.vua = Math.max(0, c.vua - dt);
     if (c.cho > 0) return;
@@ -14697,8 +14707,8 @@ function dcVeBong_(c, q, p, lac) {
   c.beginPath(); c.moveTo(x, y + r * 1.02); c.lineTo(x - 3.5, y + r * 1.3); c.lineTo(x + 3.5, y + r * 1.3); c.closePath(); c.fill(); c.stroke();
   c.beginPath(); c.ellipse(x, y, r * 0.92, r * 1.12, 0, 0, 7); c.fill(); c.stroke();
   c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.45, r * 0.18, r * 0.3, 0.6, 0, 7); c.fill();
-  if (!q.trum) return;
-  c.fillStyle = '#fff'; c.fillRect(x - 24, y - r - 14, 48, 6); c.fillStyle = '#e8413c'; c.fillRect(x - 24, y - r - 14, 48 * q.mau / q.max, 6);
+  if (q.trum) { c.fillStyle = '#fff'; c.fillRect(x - 24, y - r - 14, 48, 6); c.fillStyle = '#e8413c'; c.fillRect(x - 24, y - r - 14, 48 * q.mau / q.max, 6); }
+  c.restore();
 }
 /* bóng nổ: tia văng ra */
 function dcNo_(c, o) {
@@ -14784,6 +14794,26 @@ function dcTiengNo_(to, nay) {
 var DC_DEM = 2.4;
 function dcDemChu_(con) { return String(Math.max(1, Math.ceil(con / 0.8))); }
 
+/* ---- chức năng từng mèo: một nút ⓘ chung, bảng che khung câu hỏi, bóng tạm dừng (sau này tab "tất cả các con" dùng chung bảng này) ---- */
+var DC_GT = {
+  1: 'Ném máy bay giấy, tầm gần. Nâng cấp được.',
+  2: 'Ném nhanh hơn và xa hơn cấp 1 một chút. Nâng cấp được.',
+  3: 'Mỗi phát phá 2 lớp bóng, bắn thủng được bóng chì 🔩.',
+  4: 'Bắn rất xa nhưng chậm, viên giấy xuyên được 2 bóng. Không lên cấp.',
+  5: 'Thấy bóng tàng hình 👻 và đốt thủng bóng chì 🔩. Không lên cấp. Mở khoá 1 lần bằng Vàng của app.'
+};
+function dcGioiThieu_() {
+  var phai = $('dcMan').querySelector('.dc-phai'), cu = $('dcGt');
+  if (cu) { cu.remove(); phai.classList.remove('dc-xem'); DC.xem = false; return; }
+  phai.classList.add('dc-xem'); DC.xem = true;
+  phai.insertAdjacentHTML('afterbegin', '<div class="dc-gt" id="dcGt"><b>Các bạn mèo làm được gì?</b>' + [1, 2, 3, DC_XA, DC_KINH].map(function (cap) {
+    var ten = dcTen_(cap);
+    return '<div class="dc-gt-dong"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt=""><p><b>' + ten.charAt(0).toUpperCase() + ten.slice(1) + '</b><br>' + DC_GT[cap] + '</p></div>';
+  }).join('') + '<button type="button" id="dcGtDong">Đóng</button></div>');
+  $('dcGtDong').onclick = dcGioiThieu_;
+  phai.scrollTop = 0;
+}
+
 /* ---- kéo mèo từ thanh bên (chạm 1 lần rồi chạm bản đồ cũng được) ---- */
 function dcBoChon_() {
   if (!DC) return;
@@ -14846,7 +14876,7 @@ function dcXemKhoa_() {
   }).catch(function () { });
 }
 function dcMoKhoa_() {
-  var T = DC, gia = T.giaKhoa || 300, o = $('dcGoiY');
+  var T = DC, gia = T.giaKhoa || 250, o = $('dcGoiY');
   if (T.vang === undefined) { o.textContent = 'Đang xem ví vàng, em bấm lại sau vài giây.'; return dcXemKhoa_(); }
   if (T.vang < gia) { o.textContent = '🔒 Mèo kính lúp giá ' + gia + ' Vàng của app (mở 1 lần, dùng mãi). Em đang có ' + T.vang + ' vàng.'; return; }
   if (!T.hoiMo || Date.now() - T.hoiMo > 6000) { T.hoiMo = Date.now(); o.textContent = '🔒 Bấm lần nữa để mở mèo kính lúp bằng ' + gia + ' Vàng của app (em có ' + T.vang + ').'; return; }
@@ -14865,13 +14895,13 @@ function dcMo_(r) {
   dcBocBan_();
   m.style.setProperty('--dc', DC_BAN[DC_B].khung);
   m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🐱 Biệt đội Mèo</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat dc-tieng" id="dcTieng" title="Tiếng hiệu ứng">' + (typeof FX !== 'undefined' && !FX.on ? '🔇' : '🔊') + '</button><button type="button" class="dx-thoat dc-tieng' + (dcCoNhac_() ? '' : ' tat') + '" id="dcNhacNut" title="Nhạc nền">🎵</button><button type="button" class="dx-thoat dc-tieng' + (DC_TUA > 1 ? ' bat' : '') + '" id="dcNhanh" title="Tốc độ">×' + String(DC_TUA).replace('.', ',') + '</button><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
-    '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, DC_XA, DC_KINH, 2, 3].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo' + (cap === DC_KINH ? ' khoa' : '') + '"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="' + dcTen_(cap) + '" draggable="false"><b>' + (cap === DC_XA ? '🔭' : cap === DC_KINH ? '<i class="dc-o-khoa">🔒</i>' : '') + '🪙 ' + DC_GIA_MEO[cap] + '</b></button>'; }).join('') + '</div></div><div class="muted small dc-goiy" id="dcGoiY"></div>' +
+    '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, DC_XA, DC_KINH, 2, 3].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo' + (cap === DC_KINH ? ' khoa' : '') + '"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="' + dcTen_(cap) + '" draggable="false"><b>' + (cap === DC_XA ? '🔭' : cap === DC_KINH ? '<i class="dc-o-khoa">🔒</i>' : '') + '🪙 ' + DC_GIA_MEO[cap] + '</b></button>'; }).join('') + '<div class="dc-hoi" id="dcHoi" role="button" aria-label="Xem chức năng các bạn mèo">ⓘ</div></div></div><div class="muted small dc-goiy" id="dcGoiY"></div>' +
     '</div><div class="dc-phai"><div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div></div></div>';
   document.body.appendChild(m);
   DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0, dem: DC_DEM, cho: true };
   DC.g.choDot = 0;
   /* màn chuẩn bị: em bấm Sẵn sàng thì mới đếm 3, 2, 1 */
-  m.querySelector('.dx-trong').insertAdjacentHTML('beforeend', '<div class="dc-cho" id="dcCho"><div class="dc-cho-hop"><b>Em sẵn sàng chưa?</b><p>Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 🔭 Mèo xạ thủ bắn rất xa nhưng chậm, viên giấy bay thẳng xuyên được 2 bóng. 👻 Bóng tàng hình: chỉ xạ thủ và kính lúp thấy. 🔩 Bóng chì: chỉ mèo cấp 3 và kính lúp bắn thủng.</p><button type="button" id="dcSanSang">▶ Em sẵn sàng!</button></div></div>');
+  m.querySelector('.dx-trong').insertAdjacentHTML('beforeend', '<div class="dc-cho" id="dcCho"><div class="dc-cho-hop"><b>Em sẵn sàng chưa?</b><p>Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 👻 Bóng tàng hình: chỉ mèo kính lúp thấy. 🔩 Bóng chì: chỉ mèo cấp 3 và kính lúp bắn thủng. Bấm ⓘ dưới thanh mèo để xem chức năng.</p><button type="button" id="dcSanSang">▶ Em sẵn sàng!</button></div></div>');
   $('dcSanSang').onclick = function () {
     if (!DC) return;
     if (typeof FX !== 'undefined' && FX.on) fxAc();
@@ -14890,6 +14920,7 @@ function dcMo_(r) {
     if (!cu && DC.g.chon) dcBoChon_();
   };
   dcKeo_();
+  $('dcHoi').onclick = dcGioiThieu_;
   dcXemKhoa_();
   dcCau_(r.cau);
   DC.raf = requestAnimationFrame(dcKhung_);
@@ -14911,11 +14942,11 @@ function dcKhung_(nay) {
   if (!DC || !$('dcSan')) return;
   var g = DC.g, dt = DC.luc ? Math.min(0.1, (nay - DC.luc) / 1000) : 0;
   DC.luc = nay;
-  if (!document.hidden && !DC.cho) { if (DC.dem > 0) DC.dem -= dt; else { var nua = dt * DC_TUA / 2; dcBuoc_(g, nua); dcBuoc_(g, nua); } }
+  if (!document.hidden && !DC.cho && !DC.xem) { if (DC.dem > 0) DC.dem -= dt; else { var nua = dt * DC_TUA / 2; dcBuoc_(g, nua); dcBuoc_(g, nua); } }
   if ((g.no || 0) !== (DC.no || 0)) { DC.no = g.no; dcTiengNo_(g.noTo, nay); g.noTo = false; }
-  if (g.bao.length && nay >= DC.chopHet) { DC.chop = g.bao.shift(); DC.chopHet = nay + 1100; }
+  if (g.bao.length && nay >= DC.chopHet) { DC.chop = g.bao.shift(); DC.chopHet = nay + (DC.chop.indexOf('👻') === 0 ? 2200 : 1100); }
   var c = $('dcSan').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
-  dcVe_(c, g, DC.cho ? '' : DC.dem > 0 ? dcDemChu_(DC.dem) : nay < DC.chopHet ? DC.chop : '');
+  dcVe_(c, g, DC.cho ? '' : DC.xem ? '⏸ Tạm dừng' : DC.dem > 0 ? dcDemChu_(DC.dem) : nay < DC.chopHet ? DC.chop : '');
   var so = '<span>❤️ ' + g.tim + '</span><span class="' + (g.diem >= DC_GIA ? 'du' : '') + '">🪙 ' + g.diem + '</span><span>⭐ ' + g.xp + ' XP</span>';
   if (DC.so !== so) {
     $('dcSo').innerHTML = DC.so = so;

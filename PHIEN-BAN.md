@@ -4,6 +4,12 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.24.0 – 01/01/2027 09:50
+- 🐱 Biệt đội Mèo: sửa lỗi màn hình mờ dần khi có bóng tàng hình; có chữ báo khi bóng tàng hình xuất hiện.
+- 👻 Chỉ Mèo Kính Lúp thấy bóng tàng hình (mở khoá 250 Vàng); Mèo Xạ Thủ chuyên bắn xa.
+- ⓘ Nút xem chức năng các bạn mèo, mở ra thì bóng tạm dừng.
+- (Chỉ ở beta) Đua xe, Rương vàng, Thủ thành, Nộp vở.
+
 ## 1.23.0 – 31/12/2026 23:55
 - 🎨 Avatar & Vàng: mỗi câu luyện đề đúng được 1 vàng (tối đa 50/ngày), tặng sẵn 200 vàng; vào tab Tôi → Chỉnh sửa giao diện để mua mũ, kính, cánh, nền… và mặc cho linh vật.
 - 🐉 Chọn lại hình linh vật của mọi cấp đã đạt; lên cấp mới thì hỏi đổi hình mới hay giữ hình cũ.
