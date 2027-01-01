@@ -1,4 +1,4 @@
-/* ---------- Leo tháp kiến thức (tiền tố lt): thẻ ở tab Luyện đề, chỉ bản beta. Máy chủ: ModLeoThap.gs ---------- */
+/* ---------- Leo tháp kiến thức (tiền tố lt): thẻ ở tab Luyện đề. Máy chủ: ModLeoThap.gs ---------- */
 var LTX = { d: null, chon: [], ban: false };
 function ltPhut_(g) { return Math.floor(g / 60) + ':' + ('0' + (g % 60)).slice(-2); }
 function ltDong_() { var k = $('ltMan'); if (k) k.remove(); LTX.d = null; }
@@ -69,4 +69,4 @@ function ltThe_() {
     call('modLt', [S.token]).then(function (d) { b.disabled = false; ltTrangChu_(d); }).catch(function (e) { b.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
   };
 }
-if (typeof LA_BETA !== 'undefined' && LA_BETA) onHook('sau_ve', function (man) { if (man === 'luyen' && !S.de) setTimeout(ltThe_, 0); });
+onHook('sau_ve', function (man) { if (man === 'luyen' && !S.de) setTimeout(ltThe_, 0); });
