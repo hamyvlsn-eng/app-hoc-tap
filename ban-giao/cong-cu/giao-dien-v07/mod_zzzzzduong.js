@@ -54,11 +54,11 @@ var DC_TAM = [0, 100, 110, 135, 200, 120, 130], DC_NHIP = [0, 1.6, 1.1, 1, 2.2, 
 /* loại 4 = mèo xạ thủ: bắn xa nhưng yếu, không lên cấp; viên giấy bay thẳng, xuyên tối đa DC_XUYEN bóng, mỗi bóng 1 lớp */
 var DC_XUYEN = 2, DC_XA_TOC = 600;
 var DC_XA = 4, DC_KINH = 5, DC_CHIEN = 6, DC_GIA_MEO = [0, 15, 30, 45, 20, 35, 50];
-/* loại 6 = mèo chiến hạm: đạn nổ lan; bóng bọc sắt có DC_SAT lớp, pháo phá hết 1 phát, mèo cấp 3 và kính lúp mỗi phát 1 lớp */
+/* loại 6 = mèo xe tăng: đạn nổ lan; bóng bọc sắt có DC_SAT lớp, pháo phá hết 1 phát, mèo cấp 3 và kính lúp mỗi phát 1 lớp */
 var DC_SAT = 3, DC_LAN = 45, DC_LAN_TOI_DA = 5;
 /* loại 5 = mèo kính lúp: mở khoá 1 lần bằng Vàng của app; thấy bóng tàng hình, bắn được bóng bọc sắt (yếu) */
-function dcTen_(cap) { return cap === DC_XA ? 'mèo xạ thủ' : cap === DC_KINH ? 'mèo kính lúp' : cap === DC_CHIEN ? 'mèo chiến hạm' : 'mèo cấp ' + cap; }
-/* mèo loại cap có đánh được bóng q không: tàng hình chỉ kính lúp thấy; bóng sắt (chi) chỉ mèo cấp 3, kính lúp, chiến hạm bắn được */
+function dcTen_(cap) { return cap === DC_XA ? 'mèo xạ thủ' : cap === DC_KINH ? 'mèo kính lúp' : cap === DC_CHIEN ? 'mèo xe tăng' : 'mèo cấp ' + cap; }
+/* mèo loại cap có đánh được bóng q không: tàng hình chỉ kính lúp thấy; bóng sắt (chi) chỉ mèo cấp 3, kính lúp, xe tăng bắn được */
 function dcDanhDuoc_(cap, q) { return (!q.an || cap === DC_KINH) && (!q.chi || cap === 3 || cap === DC_KINH || cap === DC_CHIEN); }
 function dcCho_(s) {
   for (var i = 1; i < DC_DUONG.length; i++) {
@@ -305,7 +305,7 @@ function dcVe_(c, g, chop) {
       dcDan_(c, 'meo' + a.cap + '_' + (a.vua > 0.2 ? 'ban' : a.cho < 0.35 && g.quai.length ? 'keo' : 'cho'), a.x, a.y, a.trai);
       c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
       c.fillStyle = ['', '#64748b', '#2563eb', '#d97706', '#0f766e', '#b45309', '#334155'][a.cap]; c.beginPath(); c.arc(a.x + 14, a.y - 4, 8, 0, 7); c.fill();
-      c.fillStyle = '#fff'; c.fillText(a.cap === DC_XA ? '🔭' : a.cap === DC_KINH ? '🔍' : a.cap === DC_CHIEN ? '⚓' : a.cap, a.x + 14, a.y);
+      c.fillStyle = '#fff'; c.fillText(a.cap === DC_XA ? '🔭' : a.cap === DC_KINH ? '🔍' : a.cap === DC_CHIEN ? '💣' : a.cap, a.x + 14, a.y);
     } });
   });
   ds.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.ve(); });
@@ -448,7 +448,7 @@ function dcKeo_() {
 }
 
 /* ---- mèo phải mở khoá bằng Vàng của app (mở 1 lần, dùng mãi; trong ván vẫn mua bằng vàng như thường) ---- */
-var DC_KHOA_ID = { 5: 'meoKinhLup', 6: 'meoChienHam' }, DC_KHOA_IC = { 5: '🔍', 6: '⚓' };
+var DC_KHOA_ID = { 5: 'meoKinhLup', 6: 'meoChienHam' }, DC_KHOA_IC = { 5: '🔍', 6: '💣' };
 function dcDaMo_(cap) {
   if (!DC) return;
   DC.mo[cap] = true;
@@ -495,7 +495,7 @@ function dcMo_(r) {
   DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0, dem: DC_DEM, cho: true, mo: {} };
   DC.g.choDot = 0;
   /* màn chuẩn bị: em bấm Sẵn sàng thì mới đếm 3, 2, 1 */
-  m.querySelector('.dx-trong').insertAdjacentHTML('beforeend', '<div class="dc-cho" id="dcCho"><div class="dc-cho-hop"><b>Em sẵn sàng chưa?</b><p>Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 👻 Bóng tàng hình: chỉ mèo kính lúp thấy. 🔩 Bóng bọc sắt: mèo chiến hạm phá 1 phát; mèo cấp 3 và kính lúp phải bắn 3 phát. Bấm ⓘ dưới thanh mèo để xem chức năng.</p><button type="button" id="dcSanSang">▶ Em sẵn sàng!</button></div></div>');
+  m.querySelector('.dx-trong').insertAdjacentHTML('beforeend', '<div class="dc-cho" id="dcCho"><div class="dc-cho-hop"><b>Em sẵn sàng chưa?</b><p>Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 👻 Bóng tàng hình: chỉ mèo kính lúp thấy. 🔩 Bóng bọc sắt: mèo xe tăng phá 1 phát; mèo cấp 3 và kính lúp phải bắn 3 phát. Bấm ⓘ dưới thanh mèo để xem chức năng.</p><button type="button" id="dcSanSang">▶ Em sẵn sàng!</button></div></div>');
   $('dcSanSang').onclick = function () {
     if (!DC) return;
     if (typeof FX !== 'undefined' && FX.on) fxAc();
