@@ -10,7 +10,7 @@ import { taoDichVu } from '../supabase/functions/api/dich-vu.mjs';
 
 export async function duaMoiTruong(cong) {
   const T = path.dirname(fileURLToPath(import.meta.url)), SQL = f => path.join(T, '..', 'supabase/migrations', f);
-  const rest = await taoRestGia(SQL('001_khoi_tao.sql'), cong, [SQL('002_dua_xe.sql'), SQL('003_tro_choi.sql'), SQL('004_avatar.sql'), SQL('005_qua.sql'), SQL('006_tro_moi.sql'), SQL('007_bo_qua.sql')]);
+  const rest = await taoRestGia(SQL('001_khoi_tao.sql'), cong, [SQL('002_dua_xe.sql'), SQL('003_tro_choi.sql'), SQL('004_avatar.sql'), SQL('005_qua.sql'), SQL('006_tro_moi.sql'), SQL('007_bo_qua.sql'), SQL('008_thong_tin_van.sql')]);
   const kho = taoKho(rest.url, 'KHOA_DICH_VU');
   const lopData = JSON.parse(fs.readFileSync(path.join(T, 'du-lieu', 'test.json'), 'utf8'));
   const wb = XLSX.utils.book_new();
