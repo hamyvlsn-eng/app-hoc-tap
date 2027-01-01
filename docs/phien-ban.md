@@ -4,6 +4,10 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.27.0 – 02/01/2027 00:40
+- 🗼 Leo tháp kiến thức (tab Luyện đề): mỗi tuần một bộ câu chung, 4 tầng lớp 6 → 9, mỗi tầng 12 câu, đúng từ 8 câu thì leo tiếp; mỗi tuần 1 lượt.
+- 🏆 Bảng xếp hạng tuần: tầng leo được, rồi số câu đúng, rồi thời gian.
+
 ## 1.26.0 – 02/01/2027 00:30
 - ⏰ Trong giờ học của lớp (90 phút): tạm khoá game, luyện đề và thách đấu; đề cô giao vẫn làm được.
 - 🔔 Trước giờ học 10 phút có thanh nhắc em chuẩn bị vào lớp. Đang chơi game mà tới giờ thì ván tự đóng.
