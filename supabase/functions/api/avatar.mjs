@@ -11,7 +11,7 @@ export const AV_DO = {
   bongBay: ['tay', 't', 60], butChi: ['tay', 't', 80], traSua: ['tay', 't', 120], kiemGo: ['tay', 't', 150], dua: ['tay', 'h', 400], longDen: ['tay', 'w', 300],
   canhBuom: ['canh', 'h', 500], canhThien: ['canh', 'h', 700], canhDoi: ['canh', 'h', 600], aoChoang: ['canh', 't', 150],
   lapLanh: ['hu', 't', 150], timBay: ['hu', 't', 180], notNhac: ['hu', 'k', 0], lua: ['hu', 'h', 900], phaoHoa: ['hu', 'w', 500],
-  meoKinhLup: ['meo', 'h', 250], meoHoaHoc: ['meo', 'h', 250], meoBanDa: ['meo', 'h', 250], meoNamCham: ['meo', 'h', 250],   /* mở khoá mèo trong Biệt đội Mèo (không phải đồ mặc) */
+  meoKinhLup: ['meo', 'h', 80], meoHoaHoc: ['meo', 'h', 100], meoBanDa: ['meo', 'h', 100], meoNamCham: ['meo', 'h', 100],   /* mở khoá mèo trong Biệt đội Mèo (không phải đồ mặc) */
   nTron: ['nen', 't', 0], nSan: ['nen', 'k', 0], nLop: ['nen', 't', 100], nBien: ['nen', 't', 120], nDem: ['nen', 'h', 350], nVuTru: ['nen', 'h', 600], nTet: ['nen', 'w', 400]
 };
 const AV_MAX = { mu: 1, kinh: 1, co: 1, canh: 1, hu: 2, tay: 6 };

@@ -512,7 +512,7 @@ function dcXemKhoa_() {
 function dcMoKhoa_(cap) {
   var T = DC, o = $('dcGoiY'), ten = dcTen_(cap);
   if (T.vang === undefined) { o.textContent = 'Đang xem ví vàng, em bấm lại sau vài giây.'; return dcXemKhoa_(); }
-  var gia = (T.giaKhoa && T.giaKhoa[cap]) || 250;
+  var gia = (T.giaKhoa && T.giaKhoa[cap]) || (cap === DC_KINH ? 80 : 100);
   if (T.vang < gia) { o.textContent = '🔒 ' + ten.charAt(0).toUpperCase() + ten.slice(1) + ' giá ' + gia + ' Vàng của app (mở 1 lần, dùng mãi). Em đang có ' + T.vang + ' vàng.'; return; }
   if (!T.hoiMo || T.hoiCap !== cap || Date.now() - T.hoiMo > 6000) { T.hoiMo = Date.now(); T.hoiCap = cap; o.textContent = '🔒 Bấm lần nữa để mở ' + ten + ' bằng ' + gia + ' Vàng của app (em có ' + T.vang + ').'; return; }
   T.hoiMo = 0; o.textContent = 'Đang mở khoá…';
