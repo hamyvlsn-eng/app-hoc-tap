@@ -56,8 +56,8 @@ var DC_XUYEN = 2, DC_XA_TOC = 600;
 var DC_XA = 4, DC_KINH = 5, DC_GIA_MEO = [0, 15, 30, 45, 20, 35];
 /* loại 5 = mèo kính lúp: mở khoá 1 lần bằng Vàng của app; thấy bóng tàng hình, đốt thủng bóng chì */
 function dcTen_(cap) { return cap === DC_XA ? 'mèo xạ thủ' : cap === DC_KINH ? 'mèo kính lúp' : 'mèo cấp ' + cap; }
-/* mèo loại cap có đánh được bóng q không: tàng hình chỉ xạ thủ + kính lúp thấy; chì chỉ mèo cấp 3 + kính lúp bắn thủng */
-function dcDanhDuoc_(cap, q) { return (!q.an || cap >= DC_XA) && (!q.chi || cap === 3 || cap === DC_KINH); }
+/* mèo loại cap có đánh được bóng q không: tàng hình chỉ kính lúp thấy; chì chỉ mèo cấp 3 + kính lúp bắn thủng */
+function dcDanhDuoc_(cap, q) { return (!q.an || cap === DC_KINH) && (!q.chi || cap === 3 || cap === DC_KINH); }
 function dcCho_(s) {
   for (var i = 1; i < DC_DUONG.length; i++) {
     var a = DC_DUONG[i - 1], b = DC_DUONG[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -347,6 +347,21 @@ function dcTiengNo_(to, nay) {
 var DC_DEM = 2.4;
 function dcDemChu_(con) { return String(Math.max(1, Math.ceil(con / 0.8))); }
 
+/* ---- chức năng từng mèo: bấm ⓘ để xem (sau này tab "tất cả các con" dùng chung bảng này) ---- */
+var DC_GT = {
+  1: 'Ném máy bay giấy, tầm gần. Nâng cấp được.',
+  2: 'Ném nhanh hơn và xa hơn cấp 1 một chút. Nâng cấp được.',
+  3: 'Mỗi phát phá 2 lớp bóng, bắn thủng được bóng chì 🔩.',
+  4: 'Bắn rất xa nhưng chậm, viên giấy xuyên được 2 bóng. Không lên cấp.',
+  5: 'Thấy bóng tàng hình 👻 và đốt thủng bóng chì 🔩. Không lên cấp. Mở khoá 1 lần bằng Vàng của app.'
+};
+function dcGioiThieu_(cap) {
+  var cu = $('dcGt'); if (cu) cu.remove();
+  var ten = dcTen_(cap);
+  $('dcMan').insertAdjacentHTML('beforeend', '<div class="dc-gt" id="dcGt"><div class="dc-gt-hop"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt=""><b>' + ten.charAt(0).toUpperCase() + ten.slice(1) + '</b><p>' + DC_GT[cap] + '</p><button type="button">Đóng</button></div></div>');
+  $('dcGt').onclick = function () { this.remove(); };
+}
+
 /* ---- kéo mèo từ thanh bên (chạm 1 lần rồi chạm bản đồ cũng được) ---- */
 function dcBoChon_() {
   if (!DC) return;
@@ -428,13 +443,13 @@ function dcMo_(r) {
   dcBocBan_();
   m.style.setProperty('--dc', DC_BAN[DC_B].khung);
   m.innerHTML = '<div class="dx-trong"><div class="dc-dau"><div><b>🐱 Biệt đội Mèo</b><small>🗺️ ' + DC_BAN[DC_B].ten + '</small></div><button type="button" class="dx-thoat dc-tieng" id="dcTieng" title="Tiếng hiệu ứng">' + (typeof FX !== 'undefined' && !FX.on ? '🔇' : '🔊') + '</button><button type="button" class="dx-thoat dc-tieng' + (dcCoNhac_() ? '' : ' tat') + '" id="dcNhacNut" title="Nhạc nền">🎵</button><button type="button" class="dx-thoat dc-tieng' + (DC_TUA > 1 ? ' bat' : '') + '" id="dcNhanh" title="Tốc độ">×' + String(DC_TUA).replace('.', ',') + '</button><button type="button" class="dx-thoat" id="dcThoat">Thoát</button></div><div class="dc-so" id="dcSo"></div>' +
-    '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, DC_XA, DC_KINH, 2, 3].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo' + (cap === DC_KINH ? ' khoa' : '') + '"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="' + dcTen_(cap) + '" draggable="false"><b>' + (cap === DC_XA ? '🔭' : cap === DC_KINH ? '<i class="dc-o-khoa">🔒</i>' : '') + '🪙 ' + DC_GIA_MEO[cap] + '</b></button>'; }).join('') + '</div></div><div class="muted small dc-goiy" id="dcGoiY"></div>' +
+    '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, DC_XA, DC_KINH, 2, 3].map(function (cap) { return '<div class="dc-o"><button type="button" data-cap="' + cap + '" class="mo' + (cap === DC_KINH ? ' khoa' : '') + '"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="' + dcTen_(cap) + '" draggable="false"><b>' + (cap === DC_XA ? '🔭' : cap === DC_KINH ? '<i class="dc-o-khoa">🔒</i>' : '') + '🪙 ' + DC_GIA_MEO[cap] + '</b></button><span class="dc-i" role="button" data-i="' + cap + '" aria-label="Xem chức năng ' + dcTen_(cap) + '">i</span></div>'; }).join('') + '</div></div><div class="muted small dc-goiy" id="dcGoiY"></div>' +
     '</div><div class="dc-phai"><div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div></div></div>';
   document.body.appendChild(m);
   DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0, dem: DC_DEM, cho: true };
   DC.g.choDot = 0;
   /* màn chuẩn bị: em bấm Sẵn sàng thì mới đếm 3, 2, 1 */
-  m.querySelector('.dx-trong').insertAdjacentHTML('beforeend', '<div class="dc-cho" id="dcCho"><div class="dc-cho-hop"><b>Em sẵn sàng chưa?</b><p>Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 🔭 Mèo xạ thủ bắn rất xa nhưng chậm, viên giấy bay thẳng xuyên được 2 bóng. 👻 Bóng tàng hình: chỉ xạ thủ và kính lúp thấy. 🔩 Bóng chì: chỉ mèo cấp 3 và kính lúp bắn thủng.</p><button type="button" id="dcSanSang">▶ Em sẵn sàng!</button></div></div>');
+  m.querySelector('.dx-trong').insertAdjacentHTML('beforeend', '<div class="dc-cho" id="dcCho"><div class="dc-cho-hop"><b>Em sẵn sàng chưa?</b><p>Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 👻 Bóng tàng hình: chỉ mèo kính lúp thấy. 🔩 Bóng chì: chỉ mèo cấp 3 và kính lúp bắn thủng. Bấm ⓘ ở mỗi mèo để xem chức năng.</p><button type="button" id="dcSanSang">▶ Em sẵn sàng!</button></div></div>');
   $('dcSanSang').onclick = function () {
     if (!DC) return;
     if (typeof FX !== 'undefined' && FX.on) fxAc();
@@ -453,6 +468,7 @@ function dcMo_(r) {
     if (!cu && DC.g.chon) dcBoChon_();
   };
   dcKeo_();
+  Array.prototype.forEach.call(m.querySelectorAll('.dc-i'), function (i) { i.onclick = function () { dcGioiThieu_(+i.dataset.i); }; });
   dcXemKhoa_();
   dcCau_(r.cau);
   DC.raf = requestAnimationFrame(dcKhung_);
