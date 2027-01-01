@@ -14876,7 +14876,7 @@ function dcXemKhoa_() {
   }).catch(function () { });
 }
 function dcMoKhoa_() {
-  var T = DC, gia = T.giaKhoa || 300, o = $('dcGoiY');
+  var T = DC, gia = T.giaKhoa || 80, o = $('dcGoiY');
   if (T.vang === undefined) { o.textContent = 'Đang xem ví vàng, em bấm lại sau vài giây.'; return dcXemKhoa_(); }
   if (T.vang < gia) { o.textContent = '🔒 Mèo kính lúp giá ' + gia + ' Vàng của app (mở 1 lần, dùng mãi). Em đang có ' + T.vang + ' vàng.'; return; }
   if (!T.hoiMo || Date.now() - T.hoiMo > 6000) { T.hoiMo = Date.now(); o.textContent = '🔒 Bấm lần nữa để mở mèo kính lúp bằng ' + gia + ' Vàng của app (em có ' + T.vang + ').'; return; }
