@@ -25,7 +25,7 @@ function avKiem_(rows, ma, homNay, tu, them) {
 
 function avHs_(token, them) {
   var hs = auth_(token), hn = homNay_(), k = avKiem_(docBang_(TAB.LUOT), hs.ma, hn, /^TN\d/.test(hs.ma) ? '' : AV_TU, them);
-  return { ma: hs.ma, homNay: hn, kiem: k.tong, hom: k.hom, tang: AV_TANG, tran: AV_TRAN_NGAY };
+  return { ma: hs.ma, homNay: hn, kiem: k.tong, hom: k.hom, tang: AV_TANG + (typeof gyThuong_ === 'function' ? gyThuong_(hs.ma) : 0), tran: AV_TRAN_NGAY };
 }
 function avMa_(token) { return auth_(token).ma; }
 /** Ai được xem bộ đồ của các bạn: học sinh hoặc giáo viên đã đăng nhập (chỉ xem). */
