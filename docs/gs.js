@@ -7128,6 +7128,7 @@ var CN_TU_DONG = [
   , { id: '1.22.0', tieuDe: '✨ Mới: xem lại câu em đã khiếu nại!', noiDung: 'Khi cô trả lời khiếu nại, vào tab Tôi, bấm 👀 Xem lại câu hỏi để xem cả câu, đáp án đúng và lời giải nhé!', gui: '2026-12-31 19:40' }
   , { id: '1.23.0', tieuDe: '✨ Sự kiện mới: trang bị quần áo cho linh vật!', noiDung: 'Vào tab Tôi → 🎨 Chỉnh sửa giao diện, dùng vàng luyện đề để mua mũ, kính, cánh… Lên cấp còn có quà, và chơi thử Biệt đội Mèo nhé!', gui: '2027-01-01 07:00' }
   , { id: '1.27.0', tieuDe: '✨ Thử thách mới: Leo tháp kiến thức!', noiDung: 'Vào tab Luyện đề, bấm 🗼 Leo tháp kiến thức. Cả trung tâm chung một bộ câu mỗi tuần, xem ai leo cao nhất nhé!', gui: '2027-01-02 07:00' }
+  , { id: '1.29.0', tieuDe: '✨ Mới: gửi góp ý cho cô!', noiDung: 'Vào tab Tôi → 📮 Góp ý cho cô để báo lỗi, gợi ý trò mới hay khen app. Ý hay có thể được thưởng vàng đó em!', gui: '2027-01-02 07:00' }
 ];
 
 function cnDoc_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(CN_KEY) || '[]') || []; } catch (e) { return []; } }

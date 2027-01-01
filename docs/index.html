@@ -2671,6 +2671,34 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 @keyframes rvLac{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 #dxGv:fullscreen .rv-ds{font-size:20px}
 @media (prefers-reduced-motion:reduce){.rv-chon button img{animation:none}}
+/* mod_zzzzgopy.css */
+.gy-the{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.gy-the h3{margin:0 0 4px}
+.gy-the .btn{flex:none}
+.gy-nen{position:fixed;inset:0;z-index:9000;background:rgba(8,30,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.gy-hop{position:relative;width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card,#fff);color:inherit;border-radius:20px;padding:20px 18px;box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.gy-hop h2{margin:0 0 4px;font-size:20px}
+.gy-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:18px;cursor:pointer;color:inherit;opacity:.6}
+.gy-loai,.gy-loc,.gy-tra{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.gy-chip{border:1px solid var(--line,#cbd5e1);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.gy-chip.on{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.gy-nd{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:inherit;resize:vertical}
+.gy-duoi{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.gy-dong{border-top:1px solid var(--line,#e2e8f0);padding:10px 0}
+.gy-dong p,.gy-mot p{margin:4px 0;white-space:pre-wrap}
+.gy-dau{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.gy-dau small{opacity:.7}
+.gy-tl{font-size:14px;margin-top:4px}
+.gy-nhan{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#e2e8f0;color:#334155}
+.gy-nhan.n-lam{background:#dbeafe;color:#1e40af}
+.gy-nhan.n-xong{background:#dcfce7;color:#166534}
+.gy-nhan.n-khong{background:#fee2e2;color:#991b1b}
+.gy-vach{width:1px;align-self:stretch;background:var(--line,#cbd5e1);margin:0 4px}
+.gy-mot{margin-bottom:12px}
+.gy-tra{align-items:center}
+.gy-loi{flex:1;min-width:180px;font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:inherit}
+.gy-vang{font-size:14px;white-space:nowrap}
+.gy-th{width:64px;font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:inherit}
 /* mod_zzzzposter.css */
 .pst-hop{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(92vw,460px);margin:auto}
 .pst-hop img{display:block;width:100%;max-height:calc(100vh - 160px);object-fit:contain;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
@@ -2963,7 +2991,7 @@ img.qimg{cursor:zoom-in}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.28.0';
+var APP_VER_WEB = '1.29.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -13961,6 +13989,125 @@ DX_ANH.co2 = "anh/tach/81689584866e.webp";
 DX_ANH.nhua = "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQCQCdASqgAKAAPp1OoE2lpCKjIGj4sBOJaW6+c+AAPAUeszEq+\/BEKPWZiVfanUoLlkFDZSTxTi44Hly4JFcKGl1HrMuAZlwyrKavvwRCj1mCAAD+\/VZfzse4P0uKy8pMBPC5ZqWBHU6VSvZXRlSMxTg7NyAA";
 DX_ANH.hop = "anh/tach/df2bd0f7aef1.webp";
 DX_ANH.xu = "anh/tach/0fa9763332f9.webp";
+/* ===== Hòm thư góp ý (ModGopY.gs) =====
+   Học sinh: tab Tôi → thẻ "📮 Góp ý cho cô" → chọn loại, viết, gửi (2 góp ý/ngày); xem cô trả lời.
+   Giáo viên: Công cụ khác → 📮 Hòm thư góp ý. Người quản trị thấy cả hòm thư, gắn nhãn, trả lời, thưởng vàng;
+   giáo viên khác chỉ có ô gửi góp ý. */
+var GY_MO = true;
+
+var GY = (function () {
+  var LOAI = { loi: '🐞 Báo lỗi', y: '💡 Ý tưởng', khen: '😊 Khen / khác' };
+  var NHAN = { xem: 'Đã xem', lam: 'Sẽ làm', xong: 'Đã làm ✅', khong: 'Chưa phù hợp' };
+  var gioDep = function (s) { s = String(s || ''); return s ? s.slice(11, 16) + ' ' + s.slice(8, 10) + '/' + s.slice(5, 7) : ''; };
+
+  function oSoan(tenNut) {
+    return '<div class="gy-loai">' + Object.keys(LOAI).map(function (k, i) { return '<button type="button" class="gy-chip' + (i === 1 ? ' on' : '') + '" data-loai="' + k + '">' + LOAI[k] + '</button>'; }).join('') + '</div>' +
+      '<textarea class="gy-nd" maxlength="300" rows="4" placeholder="Em thấy app có lỗi gì, muốn thêm gì, hay muốn khen gì…"></textarea>' +
+      '<div class="gy-duoi"><small class="gy-dem">0/300</small><button type="button" class="btn gy-gui">' + tenNut + '</button></div>';
+  }
+  function ganSoan(o, gui) {
+    var loai = 'y';
+    Array.prototype.forEach.call(o.querySelectorAll('.gy-chip'), function (b) {
+      b.onclick = function () { loai = b.dataset.loai; Array.prototype.forEach.call(o.querySelectorAll('.gy-chip'), function (x) { x.classList.toggle('on', x === b); }); };
+    });
+    var nd = o.querySelector('.gy-nd'), dem = o.querySelector('.gy-dem');
+    nd.oninput = function () { dem.textContent = nd.value.length + '/300'; };
+    o.querySelector('.gy-gui').onclick = function () {
+      var b = this, v = nd.value.trim();
+      if (v.length < 5) return toast('Viết rõ hơn một chút nhé.');
+      b.disabled = true;
+      gui({ loai: loai, noiDung: v }).then(function () { nd.value = ''; dem.textContent = '0/300'; toast('📮 Đã gửi, cảm ơn nhé!'); })
+        .catch(function (e) { toast(e.message || e); }).then(function () { b.disabled = false; });
+    };
+  }
+
+  /* ---------- học sinh ---------- */
+  function veThe() {
+    var slot = document.getElementById('slot-toi-cuoi');
+    if (!slot || slot.querySelector('.gy-the')) return;
+    var d = document.createElement('div');
+    d.className = 'card gy-the';
+    d.innerHTML = '<div><h3>📮 Góp ý cho cô</h3><p class="muted small">Báo lỗi, gợi ý tính năng mới hay khen app. Cô đọc hết, ý hay có thể được thưởng vàng!</p></div><button type="button" class="btn">Viết góp ý</button>';
+    d.querySelector('button').onclick = moHs;
+    slot.appendChild(d);
+  }
+  function moHs() {
+    var n = document.createElement('div');
+    n.className = 'gy-nen';
+    n.innerHTML = '<div class="gy-hop"><button type="button" class="gy-x" aria-label="Đóng">✕</button><h2>📮 Góp ý cho cô</h2><p class="muted small gy-con"></p>' + oSoan('Gửi góp ý') + '<h3 style="margin-top:18px">Góp ý của em</h3><div class="gy-ds muted">Đang tải…</div></div>';
+    document.body.appendChild(n);
+    var dong = function () { n.remove(); };
+    n.querySelector('.gy-x').onclick = dong;
+    n.onclick = function (e) { if (e.target === n) dong(); };
+    var ve = function (r) {
+      n.querySelector('.gy-con').textContent = 'Hôm nay em còn gửi được ' + r.conLai + ' góp ý. Chỉ cô quản trị đọc được.';
+      var ds = n.querySelector('.gy-ds'); ds.classList.remove('muted');
+      ds.innerHTML = r.ds.length ? r.ds.map(function (g) {
+        return '<div class="gy-dong"><div class="gy-dau"><b>' + esc(LOAI[g.loai] || '') + '</b><small>' + gioDep(g.luc) + '</small></div><p>' + esc(g.noiDung) + '</p>' +
+          (g.trangThai ? '<div class="gy-tl"><span class="gy-nhan n-' + g.trangThai + '">' + esc(NHAN[g.trangThai]) + '</span>' + (g.traLoi ? ' ' + esc(g.traLoi) : '') + (g.thuong ? ' · 🪙 +' + g.thuong + ' vàng' : '') + '</div>' : '<div class="gy-tl muted small">Cô chưa đọc</div>') + '</div>';
+      }).join('') : '<p class="muted small">Em chưa gửi góp ý nào.</p>';
+    };
+    ganSoan(n, function (o) { return call('modGopYGui', [S.token, o]).then(ve); });
+    call('modGopYCuaEm', [S.token]).then(ve).catch(function (e) { n.querySelector('.gy-ds').textContent = e.message || String(e); });
+  }
+
+  /* ---------- giáo viên ---------- */
+  function veGv(el) {
+    var tk = (window.GVS && GVS.tk) || '';
+    el.innerHTML = '<div class="gv-top"><div class="gv-ten"><small>👩‍🏫 ' + esc(window.GVS ? GVS.ten : '') + '</small><h2>📮 Hòm thư góp ý</h2></div></div><div class="gy-gv muted">Đang tải…</div>';
+    var o = el.querySelector('.gy-gv');
+    var soanGv = '<div class="card"><h3>Gửi góp ý</h3><p class="muted small">Góp ý về app gửi tới người quản trị (tối đa 5 góp ý/ngày).</p>' + oSoan('Gửi') + '</div>';
+    call('gvGopYDem', [tk]).then(function (d) {
+      o.classList.remove('muted');
+      if (!d.quanTri) { o.innerHTML = soanGv; ganSoan(o, function (x) { return call('gvGopYGui', [tk, x]); }); return; }
+      var loc = { loai: '', tt: 'moi' };
+      var ve = function (r) {
+        var ds = r.ds.filter(function (g) { return (!loc.loai || g.loai === loc.loai) && (loc.tt === 'tat' || (loc.tt === 'moi' ? !g.trangThai : !!g.trangThai)); });
+        var moi = r.ds.filter(function (g) { return !g.trangThai; }).length;
+        o.innerHTML = '<div class="gy-loc">' +
+          [['moi', 'Chưa trả lời (' + moi + ')'], ['da', 'Đã trả lời'], ['tat', 'Tất cả']].map(function (x) { return '<button type="button" class="gy-chip' + (loc.tt === x[0] ? ' on' : '') + '" data-tt="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+          '<span class="gy-vach"></span>' + [['', 'Mọi loại']].concat(Object.keys(LOAI).map(function (k) { return [k, LOAI[k]]; })).map(function (x) { return '<button type="button" class="gy-chip' + (loc.loai === x[0] ? ' on' : '') + '" data-lo="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+          (ds.length ? ds.map(function (g) {
+            return '<div class="card gy-mot" data-ma="' + esc(g.ma) + '"><div class="gy-dau"><b>' + esc(LOAI[g.loai] || '') + '</b><small>' + (g.vai === 'gv' ? '👩‍🏫 ' : '🧒 ') + esc(g.ten) + (g.lop ? ' · ' + esc(g.lop) : '') + ' · ' + gioDep(g.luc) + '</small></div><p>' + esc(g.noiDung) + '</p>' +
+              '<div class="gy-tra">' + Object.keys(NHAN).map(function (k) { return '<button type="button" class="gy-chip' + (g.trangThai === k ? ' on' : '') + '" data-nhan="' + k + '">' + NHAN[k] + '</button>'; }).join('') +
+              '<input class="gy-loi" maxlength="200" placeholder="Trả lời 1 câu (không bắt buộc)" value="' + esc(g.traLoi) + '">' +
+              (g.vai === 'hs' ? '<label class="gy-vang">🪙 <input type="number" class="gy-th" min="0" max="' + r.thuongMax + '" step="10" value="' + (g.thuong || 0) + '"> vàng</label>' : '') +
+              '<button type="button" class="btn gy-luu">Lưu</button></div></div>';
+          }).join('') : '<p class="muted">Không có góp ý nào.</p>') + soanGv;
+        Array.prototype.forEach.call(o.querySelectorAll('[data-tt]'), function (b) { b.onclick = function () { loc.tt = b.dataset.tt; ve(r); }; });
+        Array.prototype.forEach.call(o.querySelectorAll('[data-lo]'), function (b) { b.onclick = function () { loc.loai = b.dataset.lo; ve(r); }; });
+        Array.prototype.forEach.call(o.querySelectorAll('.gy-mot'), function (c) {
+          var nhan = ((c.querySelector('[data-nhan].on') || {}).dataset || {}).nhan || '';
+          Array.prototype.forEach.call(c.querySelectorAll('[data-nhan]'), function (b) {
+            b.onclick = function () { nhan = b.dataset.nhan; Array.prototype.forEach.call(c.querySelectorAll('[data-nhan]'), function (x) { x.classList.toggle('on', x === b); }); };
+          });
+          c.querySelector('.gy-luu').onclick = function () {
+            var b = this; if (!nhan) return toast('Chọn nhãn trước nhé.');
+            var th = c.querySelector('.gy-th');
+            b.disabled = true;
+            call('gvGopYTraLoi', [tk, c.dataset.ma, { trangThai: nhan, traLoi: c.querySelector('.gy-loi').value, thuong: th ? th.value : 0 }])
+              .then(function (kq) { toast('Đã lưu'); ve(kq); }).catch(function (e) { b.disabled = false; toast(e.message || e); });
+          };
+        });
+        var khung = o.querySelector('.gy-loai') && o.querySelector('.gy-loai').parentNode;
+        if (khung) ganSoan(khung, function (x) { return call('gvGopYGui', [tk, x]); });
+      };
+      call('gvGopYDs', [tk]).then(ve).catch(function (e) { o.textContent = e.message || String(e); });
+    }).catch(function (e) { o.textContent = e.message || String(e); });
+  }
+  return { veThe: veThe, veGv: veGv };
+})();
+
+if (GY_MO) {
+  onHook('sau_ve', function (man) { if (man === 'toi') try { GY.veThe(); } catch (e) { } });
+  if (window.GV && GV.man) {
+    GV.man.push({ id: 'gopy', icon: '📮', ten: 'Hòm thư góp ý', ve: GY.veGv });
+    if (typeof GVM_ICON_CU !== 'undefined') {
+      GVM_ICON_CU.gopy = '<path d="M4 9h16v10H4zM4 9l8 5 8-5M8 9V5h8v4"/>';
+      GVM_MOTA.gopy = 'Góp ý của học sinh, giáo viên về app';
+    }
+  }
+}
 /* ===== Poster sự kiện: học sinh mở app thấy poster giữa màn hình (nền tối), mỗi máy 1 lần, trong khoảng ngày tu..den =====
    Thêm poster: đặt ảnh vào docs/anh/, thêm 1 dòng vào PST_DS (id mới để em đã xem poster cũ vẫn thấy poster mới). */
 var PST_DS = [

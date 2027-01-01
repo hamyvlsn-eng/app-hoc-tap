@@ -2,7 +2,7 @@
    Học sinh: tab Tôi → thẻ "📮 Góp ý cho cô" → chọn loại, viết, gửi (2 góp ý/ngày); xem cô trả lời.
    Giáo viên: Công cụ khác → 📮 Hòm thư góp ý. Người quản trị thấy cả hòm thư, gắn nhãn, trả lời, thưởng vàng;
    giáo viên khác chỉ có ô gửi góp ý. */
-var GY_MO = LA_BETA;
+var GY_MO = true;
 
 var GY = (function () {
   var LOAI = { loi: '🐞 Báo lỗi', y: '💡 Ý tưởng', khen: '😊 Khen / khác' };

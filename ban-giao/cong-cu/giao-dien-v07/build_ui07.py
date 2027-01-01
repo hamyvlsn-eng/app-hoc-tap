@@ -12,7 +12,7 @@ def thay(cu, moi, n=1):
     assert s.count(cu) == n, (cu[:70], s.count(cu))
     s = s.replace(cu, moi)
 
-thay("var APP_VER_WEB = '0.6.0';", "var APP_VER_WEB = '1.28.0';")
+thay("var APP_VER_WEB = '0.6.0';", "var APP_VER_WEB = '1.29.0';")
 
 # Bảng màu Biển lặng (giống Habit): màu thanh trình duyệt + pháo hoa; biến CSS ở mod_zmau.css
 thay('<meta name="theme-color" content="#0A120E">', '<meta name="theme-color" content="#F2F6F7">')
