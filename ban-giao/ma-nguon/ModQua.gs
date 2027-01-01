@@ -46,6 +46,29 @@ var QUA_LICH_LOP = [
   { lop: 'Hoá Sinh 9ONL4', khong: true },
   { lop: 'Hoá Sinh 9ONL5', khong: true }
 ];
+/* Khoá game một người (Biệt đội Mèo, Thủ thành) trong giờ học: GAME_KHOA_PHUT phút kể từ giờ vào lớp (cô My yêu cầu 2/1/2027) */
+var GAME_KHOA_PHUT = 120;
+/** Hàm thuần. lops: các lớp của em; homNay 'yyyy-MM-dd', gio 'HH:mm' giờ Việt Nam → { cau: '' nếu đang được chơi, sau: còn bao nhiêu giây thì tới giờ khoá hôm nay (-1: hôm nay không khoá nữa) } */
+function gameKhoa_(lops, homNay, gio) {
+  var phut = function (s) { return Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5)); };
+  var chu = function (p) { p = p % 1440; return Math.floor(p / 60) + ' giờ' + (p % 60 ? ' ' + ('0' + p % 60).slice(-2) : ''); };
+  var nay = phut(gio) * 60 + Number(gio.slice(6, 8) || 0), kq = { cau: '', sau: -1 };
+  (lops || []).forEach(function (lop) {
+    QUA_LICH_LOP.forEach(function (c) {
+      if (c.khong || !c.gio || !lopBang_(c.lop, lop) || quaThu_(homNay) !== c.thu) return;
+      var tu = phut(c.gio) * 60, den = tu + GAME_KHOA_PHUT * 60;
+      if (nay >= tu && nay < den) kq.cau = 'Đang giờ học lớp ' + c.lop + ', game mở lại lúc ' + chu(den / 60) + '.';
+      else if (nay < tu && (kq.sau < 0 || tu - nay < kq.sau)) kq.sau = tu - nay;
+    });
+  });
+  return kq;
+}
+function gameKhoaNay_(lops) { return gameKhoa_(lops, homNay_(), gioNay_().slice(11, 19)); }
+function gameKhoaHs_(ma) {
+  var lops = [];
+  hsConHoc_().forEach(function (h) { if (h.ma === ma) lops = lops.concat(h.lops && h.lops.length ? h.lops : [h.lop]); });
+  return gameKhoaNay_(lops);
+}
 function quaLuiNgay_(ngay, so) { var d = new Date(ngay + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - so); return d.toISOString().slice(0, 10); }
 
 /** Lịch học từng lớp của 1 em (mỗi lớp 1 buổi/tuần). Hàm thuần. gio 'HH:mm' (giờ Việt Nam).
@@ -115,4 +138,4 @@ function quaDocVePass_() {
   return o;
 }
 
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { quaLich_: quaLich_, QUA_MOC: QUA_MOC, quaCauKhoa_: quaCauKhoa_, QUA_LICH_LOP: QUA_LICH_LOP, quaKhongQua_: quaKhongQua_, quaMocCho_: quaMocCho_ });
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { quaLich_: quaLich_, QUA_MOC: QUA_MOC, quaCauKhoa_: quaCauKhoa_, QUA_LICH_LOP: QUA_LICH_LOP, quaKhongQua_: quaKhongQua_, quaMocCho_: quaMocCho_, gameKhoa_: gameKhoa_ });

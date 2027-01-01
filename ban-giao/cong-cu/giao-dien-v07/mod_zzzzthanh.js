@@ -217,7 +217,7 @@ function gtMo_(r) {
   m.innerHTML = '<div class="dx-trong"><div class="dx-dau"><span>🏰</span><span class="gt-so" id="gtSo"></span><button type="button" class="dx-thoat" id="gtThoat">Thoát</button></div>' +
     '<canvas class="gt-san" id="gtSan" width="1280" height="680"></canvas><div class="dx-bao" id="gtBao"></div><div id="gtNoi"></div></div>';
   document.body.appendChild(m);
-  GT = { g: gtMoi_(), r: r, id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0 };
+  GT = { g: gtMoi_(), r: r, id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0, khoaLuc: r.khoaSau >= 0 ? Date.now() + r.khoaSau * 1000 : 0 };
   $('gtThoat').onclick = gtThoat_;
   gtTaiAm_();
   gtCau_(r.cau);
@@ -239,6 +239,7 @@ function gtKhung_(nay) {
   if (!GT || !$('gtSan')) return;
   var g = GT.g, dt = GT.luc ? Math.min(0.1, (nay - GT.luc) / 1000) : 0;
   GT.luc = nay;
+  if (GT.khoaLuc && !g.xong && Date.now() >= GT.khoaLuc) { toast('⏰ Tới giờ học rồi, game tạm khoá. Điểm của em đã được lưu.'); return gtThoat_(); }
   if (!document.hidden) gtBuoc_(g, dt);
   if (g.am) { gtKeu_(); g.am = ''; }
   if (g.bao.length && nay >= GT.chopHet) { GT.chop = g.bao.shift(); GT.chopHet = nay + 900; }

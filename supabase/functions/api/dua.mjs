@@ -125,12 +125,18 @@ export function taoDua({ kho, may }) {
     return (await motHs(id, h.ma)).ve;
   }
 
+  const demKhoa = new Map();
   async function traLoi(id, ma, ve, stt, tl) {
     await veHs(id, ma, ve);
     let p = await canPhong(id);
     if (tt(p) !== 'chay') p = await canPhong(id, true);
     const h = await motHs(id, ma), nay = Date.now();
     if (!h) throw new Error(MOI_RA);
+    if (p.kieu === 'thanh' && String(ma).indexOf('GV') !== 0) {   /* đang chơi mà tới giờ học: không nhận câu trả lời nữa */
+      let k = demKhoa.get(ma);
+      if (!k || nay - k.luc > 30000) { k = { luc: nay, cau: (await may.chay(G => G.gameKhoaHs_(ma))).kq.cau }; demKhoa.set(ma, k); }
+      if (k.cau) throw new Error(k.cau);
+    }
     if (tt(p) !== 'chay' || h.xong != null || h.ruong >= 0 || h.so !== Number(stt)) return choHs(p, h);
     /* "Khó quá, bỏ qua" (game một người): bấm lúc nào cũng được, không tính đúng, chỉ chờ 1 giây */
     const bo = tl === '_BOQUA' && p.kieu === 'thanh' && String(ma).indexOf('GV') === 0;
@@ -375,8 +381,10 @@ export function taoDua({ kho, may }) {
     if (fn === 'modDuaRuong') return moRuong(a, b, c, d);
     if (fn === 'modThanhMo') {
       const h = await hsTuToken(a);
+      const khoa = (await may.chay(G => G.gameKhoaNay_(h.lops))).kq;
+      if (khoa.cau) throw new Error(khoa.cau);
       const de = (await may.chay(G => G.thanhDe_(a))).kq;
-      return moThanh(de, h.ma, h.ten, h.lops[0]);
+      return Object.assign(await moThanh(de, h.ma, h.ten, h.lops[0]), { khoaSau: khoa.sau });
     }
     if (fn === 'modThanhDiem') return ghiThanh(a, b, c, d, e);
     if (fn === 'gvThanhBang') return bangThanh((await may.chay(G => G.ddLopCuaGv_(G.gvAuth_(a), b))).kq);

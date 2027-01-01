@@ -537,7 +537,7 @@ function dcMo_(r) {
     '<div class="dc-chia"><div class="dc-trai"><div class="dc-hang"><canvas class="dc-san" id="dcSan" width="' + DC_W * 2 + '" height="' + DC_H * 2 + '"></canvas><div class="dc-kho" id="dcKhoMeo">' + [1, DC_XA, DC_NC, 2, DC_KINH, DC_DA, 3, DC_HOA].map(function (cap) { return '<button type="button" data-cap="' + cap + '" class="mo' + (DC_KHOA_ID[cap] ? ' khoa' : '') + '"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt="' + dcTen_(cap) + '" draggable="false"><b>' + (cap === DC_XA ? '🔭' : DC_KHOA_ID[cap] ? '<i class="dc-o-khoa">🔒</i>' : '') + '🪙 ' + DC_GIA_MEO[cap] + '</b></button>'; }).join('') + '<div class="dc-hoi" id="dcHoi" role="button" aria-label="Xem chức năng các bạn mèo">ⓘ</div></div></div><div class="muted small dc-goiy" id="dcGoiY"></div>' +
     '</div><div class="dc-phai"><div class="dx-bao" id="dcBao"></div><div id="dcNoi"></div></div></div></div>';
   document.body.appendChild(m);
-  DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0, dem: DC_DEM, cho: true, mo: {} };
+  DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0, dem: DC_DEM, cho: true, mo: {}, khoaLuc: r.khoaSau >= 0 ? Date.now() + r.khoaSau * 1000 : 0 };
   DC.g.choDot = 0;
   /* màn chuẩn bị: em bấm Sẵn sàng thì mới đếm 3, 2, 1 */
   m.querySelector('.dx-trong').insertAdjacentHTML('beforeend', '<div class="dc-cho" id="dcCho"><div class="dc-cho-hop"><b>Em sẵn sàng chưa?</b><p>Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 👻 Bóng tàng hình: chỉ mèo kính lúp thấy. Bóng cứng: 🔩 sắt (mèo nam châm), 🪨 đá (mèo máy bắn đá), ⚙️ hợp kim (mèo hoá học) chỉ cần 5 phát; mèo cấp 3 phải bắn 20 phát. Bấm ⓘ dưới thanh mèo để xem chức năng.</p><button type="button" id="dcSanSang">▶ Em sẵn sàng!</button></div></div>');
@@ -580,6 +580,7 @@ function dcThoat_() {
 function dcKhung_(nay) {
   if (!DC || !$('dcSan')) return;
   var g = DC.g, dt = DC.luc ? Math.min(0.1, (nay - DC.luc) / 1000) : 0;
+  if (DC.khoaLuc && !g.xong && Date.now() >= DC.khoaLuc) { g.xong = 'thoat'; toast('⏰ Tới giờ học rồi, game tạm khoá. Điểm của em đã được lưu.'); $('dcSan').hidden = true; $('dcGoiY').hidden = true; if ($('dcCho')) $('dcCho').remove(); return dcHet_(); }
   DC.luc = nay;
   if (!document.hidden && !DC.cho && !DC.xem) { if (DC.dem > 0) DC.dem -= dt; else { var nua = dt * DC_TUA / 2; dcBuoc_(g, nua); dcBuoc_(g, nua); } }
   if ((g.no || 0) !== (DC.no || 0)) { DC.no = g.no; dcTiengNo_(g.noTo, nay); g.noTo = false; }
