@@ -7996,6 +7996,26 @@ function lnThem_(ds, lop, gv, nguon) {
   return hang.length;
 }
 
+/** Giáo viên tự gõ tin nhắn ở bảng cộng/trừ điểm. dsMa: mã học sinh, hoặc ['*LOP*'] = cả lớp. → { so } */
+function gvGuiTin(token, lop, dsMa, noiDung) {
+  var a = gvAuth_(token);
+  lop = ddLopCuaGv_(a, lop);
+  noiDung = String(noiDung || '').replace(/\s+/g, ' ').trim();
+  if (!noiDung) throw new Error('Thầy cô gõ tin nhắn trước nhé.');
+  if (noiDung.length > 500) throw new Error('Tin nhắn tối đa 500 kí tự.');
+  dsMa = Array.isArray(dsMa) ? dsMa.map(String) : [];
+  if (!dsMa.length) throw new Error('Chưa chọn học sinh.');
+  var hsLop = ddHsLop_(lop), ma;
+  if (dsMa.indexOf(DD_LOP_CA) >= 0) ma = hsLop.map(function (h) { return h.ma; });
+  else ma = dsMa.map(function (m) {
+    if (!hsLop.some(function (h) { return h.ma === m; })) throw new Error('Mã ' + m + ' không thuộc lớp ' + lop + '.');
+    return m;
+  });
+  lnDamBao_();
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { return { so: lnThem_(ma.map(function (m) { return { ma: m, noiDung: noiDung }; }), lop, a.ten, 'gv') }; } finally { lock.releaseLock(); }
+}
+
 function lnDoc_() {
   if (!SpreadsheetApp.getActive().getSheetByName('LoiNhan')) return [];
   return docBang_('LoiNhan');

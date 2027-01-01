@@ -228,3 +228,5 @@
 .gv-vo-than p{margin:6px 0 10px;font-size:13px;color:var(--muted)}
 .gv-vo-het{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
 @media(max-width:560px){.gv-vo-lop > b{flex-basis:100%}}
+#gvTbTin textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit}
+#gvTbTin .gv-nut{width:100%;margin-top:10px}

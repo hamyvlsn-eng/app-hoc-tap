@@ -289,13 +289,18 @@ function gvMoBang_(dsMa, tieu) {
   if (dsMa.length === 1 && dsMa[0] !== '*LOP*') (d.ds || []).forEach(function (x) { if (x.ma === dsMa[0]) em = x; });
   var o = document.createElement('div'); o.className = 'gv-bk'; o.id = 'gvBang';
   o.innerHTML = '<div class="gv-sh"><div class="gv-sh-top"><h3>' + esc(tieu) + '</h3><button class="gv-x" id="gvX" aria-label="Đóng">✕</button></div>' +
-    (em ? '<div class="seg gv-sh-tab"><button class="on" data-tb="diem">➕ Cho điểm</button><button data-tb="ten">😊 Tùy chỉnh</button></div><div id="gvTbTen" class="hide"></div>' : '') +
+    '<div class="seg gv-sh-tab"><button class="on" data-tb="diem">➕ Cho điểm</button><button data-tb="tin">💬 Gửi tin nhắn</button>' + (em ? '<button data-tb="ten">😊 Tùy chỉnh</button>' : '') + '</div>' +
+    '<div id="gvTbTin" class="hide"><textarea class="inp" id="gvTin" rows="4" maxlength="500" placeholder="Gõ tin nhắn cho ' + (em ? esc(em.ten) : 'các em') + '…"></textarea>' +
+    '<div class="muted small">Em thấy tin ở mục Tôi (máy bật thông báo thì được báo ngay).</div><button type="button" class="gv-nut gv-chinh" id="gvTinGui">📨 Gửi</button></div>' +
+    (em ? '<div id="gvTbTen" class="hide"></div>' : '') +
     '<div id="gvTbDiem"><div class="gv-2c"><div><div class="gv-ct cong">➕ Cộng</div>' + cong.map(nut).join('') + '</div>' +
     '<div><div class="gv-ct tru">➖ Trừ</div>' + tru.map(nut).join('') + '</div></div>' +
     '<input class="inp" id="gvGc" placeholder="Ghi chú (không bắt buộc)" maxlength="80">' +
     '<div class="gv-tuy"><input class="inp" id="gvSo" type="number" min="1" max="20" value="1" inputmode="numeric"><button class="gv-nut gv-chinh" id="gvTC">➕ Cộng</button><button class="gv-nut gv-do" id="gvTT">➖ Trừ</button></div></div></div>';
   document.body.appendChild(o);
   if (em) gvGanTuyChinh_(o, em, function (tenMoi) { tieu = tenMoi; o.querySelector('h3').textContent = tenMoi; });
+  gvGanTab_(o);
+  gvGanTin_(o, dsMa);
   var dong = function () { if (o.parentNode) o.parentNode.removeChild(o); };
   o.onclick = function (ev) { if (ev.target === o) dong(); };
   $('gvX').onclick = dong;
@@ -344,13 +349,32 @@ function gvGanTuyChinh_(o, em, doiTieu) {
     if (o.querySelector('#gvTcMd')) o.querySelector('#gvTcMd').onclick = function () { luu(''); };
   };
   ve();
+}
+
+function gvGanTab_(o) {
   Array.prototype.forEach.call(o.querySelectorAll('[data-tb]'), function (b) {
     b.onclick = function () {
       Array.prototype.forEach.call(o.querySelectorAll('[data-tb]'), function (x) { x.classList.toggle('on', x === b); });
-      o.querySelector('#gvTbDiem').classList.toggle('hide', b.dataset.tb !== 'diem');
-      o.querySelector('#gvTbTen').classList.toggle('hide', b.dataset.tb !== 'ten');
+      [['gvTbDiem', 'diem'], ['gvTbTin', 'tin'], ['gvTbTen', 'ten']].forEach(function (p) {
+        var x = o.querySelector('#' + p[0]); if (x) x.classList.toggle('hide', b.dataset.tb !== p[1]);
+      });
     };
   });
+}
+
+/* Tab Gửi tin nhắn: 1 em, các em đã chọn hoặc cả lớp */
+function gvGanTin_(o, dsMa) {
+  var nut = o.querySelector('#gvTinGui'), lop = GVS.lop;
+  nut.onclick = function () {
+    var nd = o.querySelector('#gvTin').value.replace(/\s+/g, ' ').trim();
+    if (!nd) { toast('Thầy cô gõ tin nhắn trước nhé.'); return; }
+    if (dsMa[0] === '*LOP*' && !confirm('Gửi tin nhắn cho cả lớp ' + lop + '?')) return;
+    nut.disabled = true; nut.textContent = 'Đang gửi…';
+    gvGoi_('gvGuiTin', [lop, dsMa, nd]).then(function (r) {
+      toast('📨 Đã gửi tin nhắn cho ' + r.so + ' em.');
+      if (o.parentNode) o.parentNode.removeChild(o);
+    }, function (e) { nut.disabled = false; nut.textContent = '📨 Gửi'; gvLoi_(e); });
+  };
 }
 
 /* ---------- Chương đã học của lớp (học sinh chỉ luyện các chương này) ---------- */
