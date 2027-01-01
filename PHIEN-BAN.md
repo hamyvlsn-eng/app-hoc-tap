@@ -4,6 +4,11 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.26.0 – 02/01/2027 00:30
+- ⏰ Trong giờ học của lớp (90 phút): tạm khoá game, luyện đề và thách đấu; đề cô giao vẫn làm được.
+- 🔔 Trước giờ học 10 phút có thanh nhắc em chuẩn bị vào lớp. Đang chơi game mà tới giờ thì ván tự đóng.
+- 🪙 Game một người cộng Vàng: mỗi câu đúng 0,5 Vàng (chung mức tối đa mỗi ngày).
+
 ## 1.25.0 – 02/01/2027 00:15
 - 🐱 Biệt đội Mèo: thêm Mèo Nam Châm, Mèo Máy Bắn Đá, Mèo Hoá Học (mở khoá 100 Vàng mỗi con); Mèo Kính Lúp còn 80 Vàng.
 - 🎈 Thêm bóng bọc sắt, bóng đá, bóng hợp kim (20 lớp; mèo khắc chế bắn 5 phát là vỡ).
