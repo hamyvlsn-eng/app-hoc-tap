@@ -14518,20 +14518,20 @@ var DC_TAM = [0, 100, 110, 135, 200, 120, 130, 150, 125], DC_NHIP = [0, 1.6, 1.1
 /* loại 4 = mèo xạ thủ: bắn xa nhưng yếu, không lên cấp; viên giấy bay thẳng, xuyên tối đa DC_XUYEN bóng, mỗi bóng 1 lớp */
 var DC_XUYEN = 2, DC_XA_TOC = 600;
 var DC_XA = 4, DC_KINH = 5, DC_HOA = 6, DC_DA = 7, DC_NC = 8, DC_GIA_MEO = [0, 15, 30, 45, 20, 35, 50, 40, 25];
-/* bóng cứng: lop = số lớp vỏ, khac = loại mèo khắc chế (phá 1 phát). Mèo cấp 3 mỗi phát 1 lớp; kính lúp đốt thêm được vỏ sắt.
+/* bóng cứng: lop = số lớp vỏ, khac = loại mèo khắc chế (DC_KHAC_PHAT phát là vỡ). Mèo cấp 3 mỗi phát 1 lớp; kính lúp đốt thêm được vỏ sắt.
    loại 6 = mèo hoá học (axit nổ lan, ăn hợp kim), 7 = mèo máy bắn đá (đập đá, đánh trùm mạnh), 8 = mèo nam châm (hút vỏ sắt) */
 var DC_VO = {
-  sat: { lop: 3, khac: 8, ma: 101, tu: 11, bao: '🔩 Bóng bọc sắt!' },
-  da: { lop: 4, khac: 7, ma: 102, tu: 13, bao: '🪨 Bóng đá!' },
-  hk: { lop: 5, khac: 6, ma: 103, tu: 15, bao: '⚙️ Bóng hợp kim chắp vá!' }
+  sat: { lop: 20, khac: 8, ma: 101, tu: 11, bao: '🔩 Bóng bọc sắt!' },
+  da: { lop: 20, khac: 7, ma: 102, tu: 13, bao: '🪨 Bóng đá!' },
+  hk: { lop: 20, khac: 6, ma: 103, tu: 15, bao: '⚙️ Bóng hợp kim chắp vá!' }
 };
-var DC_LAN = 45, DC_LAN_TOI_DA = 5, DC_DA_TRUM = 4;
+var DC_LAN = 45, DC_LAN_TOI_DA = 5, DC_DA_TRUM = 4, DC_KHAC_PHAT = 5;
 /* loại 5 = mèo kính lúp: mở khoá 1 lần bằng Vàng của app; thấy bóng tàng hình, bắn được bóng bọc sắt (yếu) */
 function dcTen_(cap) { return cap === DC_XA ? 'mèo xạ thủ' : cap === DC_KINH ? 'mèo kính lúp' : cap === DC_HOA ? 'mèo hoá học' : cap === DC_DA ? 'mèo máy bắn đá' : cap === DC_NC ? 'mèo nam châm' : 'mèo cấp ' + cap; }
 /* mèo loại cap có đánh được bóng q không: tàng hình chỉ kính lúp thấy; bóng cứng chỉ mèo cấp 3 và mèo khắc chế (sắt thêm kính lúp) */
 function dcDanhDuoc_(cap, q) { return (!q.an || cap === DC_KINH) && (!q.vo || cap === 3 || cap === DC_VO[q.vo].khac || (cap === DC_KINH && q.vo === 'sat')); }
 function dcSatThuong_(cap, q) {
-  if (q.vo) return cap === DC_VO[q.vo].khac ? q.max : 1;
+  if (q.vo) return cap === DC_VO[q.vo].khac ? Math.ceil(q.max / DC_KHAC_PHAT) : 1;
   return q.trum && cap === DC_DA ? DC_DA_TRUM : DC_LUC[cap];
 }
 function dcCho_(s) {
@@ -14751,7 +14751,7 @@ function dcVeVo_(c, q, x, y, r) {
     [[-0.15, -0.6], [0.2, -0.05], [-0.15, 0.3], [0.25, 0.65], [-0.55, -0.3], [0.55, 0.1]].forEach(function (p) { cham('#f8fafc', p[0], p[1], 1.2); });
   }
   var mat = q.max - q.mau;
-  if (mat > 0) { c.strokeStyle = '#111827'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 2, y - r); c.lineTo(x + 3, y - r * 0.5); c.lineTo(x - 1, y - r * 0.2); if (mat > 1) { c.lineTo(x + 5, y + r * 0.3); c.lineTo(x + 1, y + r * 0.8); } if (mat > 2) { c.moveTo(x - 1, y - r * 0.2); c.lineTo(x - r * 0.7, y + r * 0.35); } c.stroke(); }
+  if (mat > 0) { c.strokeStyle = '#111827'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 2, y - r); c.lineTo(x + 3, y - r * 0.5); c.lineTo(x - 1, y - r * 0.2); if (mat > q.max / 3) { c.lineTo(x + 5, y + r * 0.3); c.lineTo(x + 1, y + r * 0.8); } if (mat > q.max * 2 / 3) { c.moveTo(x - 1, y - r * 0.2); c.lineTo(x - r * 0.7, y + r * 0.35); } c.stroke(); }
 }
 /* quả bóng tự vẽ: (x, y) = chỗ trên đường, bóng lơ lửng phía trên */
 function dcVeBong_(c, q, p, lac) {
@@ -14889,12 +14889,12 @@ function dcDemChu_(con) { return String(Math.max(1, Math.ceil(con / 0.8))); }
 var DC_GT = {
   1: 'Ném máy bay giấy, tầm gần. Nâng cấp được.',
   2: 'Ném nhanh hơn và xa hơn cấp 1 một chút. Nâng cấp được.',
-  3: 'Mỗi phát phá 2 lớp bóng. Bắn được mọi bóng cứng nhưng yếu (mỗi phát 1 lớp vỏ).',
+  3: 'Mỗi phát phá 2 lớp bóng. Bắn được mọi bóng cứng nhưng yếu (20 phát mới vỡ).',
   4: 'Bắn rất xa nhưng chậm, viên giấy xuyên được 2 bóng. Không lên cấp.',
-  5: 'Thấy bóng tàng hình 👻. Đốt được bóng bọc sắt 🔩 nhưng yếu (phải 3 phát). Không lên cấp. Mở khoá 1 lần bằng Vàng của app.',
-  6: 'Ném bình axit nổ lan nhiều bóng. Axit ăn thủng bóng hợp kim ⚙️ trong 1 phát. Không lên cấp. Mở khoá 1 lần bằng Vàng của app.',
-  7: 'Bắn cục tẩy to: đập vỡ bóng đá 🪨 trong 1 phát, đánh bóng trùm rất đau. Bắn chậm, không lên cấp. Mở khoá 1 lần bằng Vàng của app.',
-  8: 'Hút bật vỏ sắt: phá bóng bọc sắt 🔩 trong 1 phát. Không lên cấp. Mở khoá 1 lần bằng Vàng của app.'
+  5: 'Thấy bóng tàng hình 👻. Đốt được bóng bọc sắt 🔩 nhưng yếu (20 phát mới vỡ). Không lên cấp. Mở khoá 1 lần bằng Vàng của app.',
+  6: 'Ném bình axit nổ lan nhiều bóng. Axit ăn thủng bóng hợp kim ⚙️ trong 5 phát. Không lên cấp. Mở khoá 1 lần bằng Vàng của app.',
+  7: 'Bắn cục tẩy to: đập vỡ bóng đá 🪨 trong 5 phát, đánh bóng trùm rất đau. Bắn chậm, không lên cấp. Mở khoá 1 lần bằng Vàng của app.',
+  8: 'Hút bật vỏ sắt: phá bóng bọc sắt 🔩 trong 5 phát. Không lên cấp. Mở khoá 1 lần bằng Vàng của app.'
 };
 function dcGioiThieu_() {
   var phai = $('dcMan').querySelector('.dc-phai'), cu = $('dcGt');
@@ -15000,7 +15000,7 @@ function dcMo_(r) {
   DC = { g: dcMoi_(), id: r.phong.id, ma: r.ma, ve: r.ve, gui: false, luc: 0, chop: '', chopHet: 0, khoa: 0, raf: 0, dem: DC_DEM, cho: true, mo: {} };
   DC.g.choDot = 0;
   /* màn chuẩn bị: em bấm Sẵn sàng thì mới đếm 3, 2, 1 */
-  m.querySelector('.dx-trong').insertAdjacentHTML('beforeend', '<div class="dc-cho" id="dcCho"><div class="dc-cho-hop"><b>Em sẵn sàng chưa?</b><p>Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 👻 Bóng tàng hình: chỉ mèo kính lúp thấy. Bóng cứng: 🔩 sắt (mèo nam châm), 🪨 đá (mèo máy bắn đá), ⚙️ hợp kim (mèo hoá học) phá 1 phát; mèo cấp 3 bắn được nhưng lâu. Bấm ⓘ dưới thanh mèo để xem chức năng.</p><button type="button" id="dcSanSang">▶ Em sẵn sàng!</button></div></div>');
+  m.querySelector('.dx-trong').insertAdjacentHTML('beforeend', '<div class="dc-cho" id="dcCho"><div class="dc-cho-hop"><b>Em sẵn sàng chưa?</b><p>Đúng 1 câu được ' + DC_DIEM + ' điểm. Đủ ' + DC_GIA + ' điểm: kéo mèo ở thanh bên thả vào chỗ trống. Chạm mèo trên bản đồ để nâng cấp (' + DC_NANG[1] + ' vàng lên cấp 2, ' + DC_NANG[2] + ' vàng lên cấp 3). 👻 Bóng tàng hình: chỉ mèo kính lúp thấy. Bóng cứng: 🔩 sắt (mèo nam châm), 🪨 đá (mèo máy bắn đá), ⚙️ hợp kim (mèo hoá học) chỉ cần 5 phát; mèo cấp 3 phải bắn 20 phát. Bấm ⓘ dưới thanh mèo để xem chức năng.</p><button type="button" id="dcSanSang">▶ Em sẵn sàng!</button></div></div>');
   $('dcSanSang').onclick = function () {
     if (!DC) return;
     if (typeof FX !== 'undefined' && FX.on) fxAc();
