@@ -15103,7 +15103,15 @@ function dcTra_(stt, v) {
     T.gui = false; dcNutBat_(); toast('⚠️ Mạng chậm, em bấm lại nhé. ' + ((e && e.message) || ''));
   });
 }
-function dcGhi_(T) { return dxGoi_('modDuongDiem', [T.id, T.ma, T.ve, T.g.xp, T.g.ha]); }
+/* bảng điểm cho giáo viên: thêm đợt, thời gian chơi, thua hay thoát của ván điểm cao nhất */
+function dcBangGv_(ds) {
+  if (!ds.length) return gtBang_(ds);
+  var luc = function (s) { return s == null ? '—' : s < 60 ? s + ' giây' : Math.round(s / 60) + ' phút'; };
+  return '<div style="overflow-x:auto"><table class="tc-bang"><tr><th></th><th>Tên</th><th>XP</th><th>Bóng hạ</th><th>Tới đợt</th><th>Chơi</th><th>Kết thúc</th></tr>' + ds.map(function (x, i) {
+    return '<tr><td>' + (['🥇', '🥈', '🥉'][i] || i + 1) + '</td><td>' + esc(x.ten) + '</td><td>' + x.xp + '</td><td>' + x.ha + '</td><td>' + (x.dot || '—') + '</td><td>' + luc(x.giay) + '</td><td>' + (x.thoat == null ? '—' : x.thoat ? 'Thoát' : 'Thua') + '</td></tr>';
+  }).join('') + '</table></div>';
+}
+function dcGhi_(T) { return dxGoi_('modDuongDiem', [T.id, T.ma, T.ve, T.g.xp, T.g.ha, T.g.dot, T.g.xong !== 'thua']); }
 function dcHet_() {
   var T = DC, g = T.g, noi = $('dcNoi');
   dcNhac_(false);
@@ -15187,7 +15195,7 @@ function dcGvVe_(el) {
     '<div class="card"><b>❌ Trả lời sai</b><div id="dcSaiGv"><div class="spin">Đang tải…</div></div></div>' +
     '<div class="card"><b>🚩 Câu cô đã bỏ khỏi game</b><div id="dcKhoGv"><div class="spin">Đang tải…</div></div></div>';
   dcGvSo_();
-  gvGoi_('gvDuongBang', [GVS.lop]).then(function (r) { if ($('dcBangGv')) $('dcBangGv').innerHTML = gtBang_(r); }).catch(function (e) { if ($('dcBangGv')) $('dcBangGv').textContent = (e && e.message) || String(e); });
+  gvGoi_('gvDuongBang', [GVS.lop]).then(function (r) { if ($('dcBangGv')) $('dcBangGv').innerHTML = dcBangGv_(r); }).catch(function (e) { if ($('dcBangGv')) $('dcBangGv').textContent = (e && e.message) || String(e); });
   gvGanLop_('gvSelDc', function () { dcGvVe_(el); });
   $('dcVeTro').onclick = function () { tcVe_(el); };
   $('dcThu').onclick = function () { dcVao_(function () { return gvGoi_('gvThanhThu', [GVS.lop]); }, this); };
