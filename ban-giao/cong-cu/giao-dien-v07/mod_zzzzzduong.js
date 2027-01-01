@@ -347,7 +347,7 @@ function dcTiengNo_(to, nay) {
 var DC_DEM = 2.4;
 function dcDemChu_(con) { return String(Math.max(1, Math.ceil(con / 0.8))); }
 
-/* ---- chức năng từng mèo: một nút ⓘ chung, bảng che khung câu hỏi (bóng vẫn bay) (sau này tab "tất cả các con" dùng chung bảng này) ---- */
+/* ---- chức năng từng mèo: một nút ⓘ chung, bảng che khung câu hỏi, bóng tạm dừng (sau này tab "tất cả các con" dùng chung bảng này) ---- */
 var DC_GT = {
   1: 'Ném máy bay giấy, tầm gần. Nâng cấp được.',
   2: 'Ném nhanh hơn và xa hơn cấp 1 một chút. Nâng cấp được.',
@@ -357,8 +357,8 @@ var DC_GT = {
 };
 function dcGioiThieu_() {
   var phai = $('dcMan').querySelector('.dc-phai'), cu = $('dcGt');
-  if (cu) { cu.remove(); phai.classList.remove('dc-xem'); return; }
-  phai.classList.add('dc-xem');
+  if (cu) { cu.remove(); phai.classList.remove('dc-xem'); DC.xem = false; return; }
+  phai.classList.add('dc-xem'); DC.xem = true;
   phai.insertAdjacentHTML('afterbegin', '<div class="dc-gt" id="dcGt"><b>Các bạn mèo làm được gì?</b>' + [1, 2, 3, DC_XA, DC_KINH].map(function (cap) {
     var ten = dcTen_(cap);
     return '<div class="dc-gt-dong"><img src="' + DC_ANH['meo' + cap + '_cho'] + '" alt=""><p><b>' + ten.charAt(0).toUpperCase() + ten.slice(1) + '</b><br>' + DC_GT[cap] + '</p></div>';
@@ -495,11 +495,11 @@ function dcKhung_(nay) {
   if (!DC || !$('dcSan')) return;
   var g = DC.g, dt = DC.luc ? Math.min(0.1, (nay - DC.luc) / 1000) : 0;
   DC.luc = nay;
-  if (!document.hidden && !DC.cho) { if (DC.dem > 0) DC.dem -= dt; else { var nua = dt * DC_TUA / 2; dcBuoc_(g, nua); dcBuoc_(g, nua); } }
+  if (!document.hidden && !DC.cho && !DC.xem) { if (DC.dem > 0) DC.dem -= dt; else { var nua = dt * DC_TUA / 2; dcBuoc_(g, nua); dcBuoc_(g, nua); } }
   if ((g.no || 0) !== (DC.no || 0)) { DC.no = g.no; dcTiengNo_(g.noTo, nay); g.noTo = false; }
   if (g.bao.length && nay >= DC.chopHet) { DC.chop = g.bao.shift(); DC.chopHet = nay + (DC.chop.indexOf('👻') === 0 ? 2200 : 1100); }
   var c = $('dcSan').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
-  dcVe_(c, g, DC.cho ? '' : DC.dem > 0 ? dcDemChu_(DC.dem) : nay < DC.chopHet ? DC.chop : '');
+  dcVe_(c, g, DC.cho ? '' : DC.xem ? '⏸ Tạm dừng' : DC.dem > 0 ? dcDemChu_(DC.dem) : nay < DC.chopHet ? DC.chop : '');
   var so = '<span>❤️ ' + g.tim + '</span><span class="' + (g.diem >= DC_GIA ? 'du' : '') + '">🪙 ' + g.diem + '</span><span>⭐ ' + g.xp + ' XP</span>';
   if (DC.so !== so) {
     $('dcSo').innerHTML = DC.so = so;
