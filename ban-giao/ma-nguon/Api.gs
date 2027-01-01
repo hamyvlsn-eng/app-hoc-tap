@@ -513,6 +513,8 @@ var API = {
 
   layDe: function (token, chuong) {
     var hs = auth_(token);
+    /* giờ học: khoá tự luyện và thách đấu; đề cô giao (@giao:) vẫn làm được (cô My yêu cầu 2/1/2027) */
+    if (String(chuong || '').indexOf('@giao:') !== 0) chanGioHoc_(hs);
     var dkMax = Number(docCauHinh_()['LUYEN_DO_KHO_TOI_DA']) || 0, bank = typeof nganHangHs_ === 'function' ? nganHangHs_(hs) : nganHang_();
     if (dkMax) { var de_ = bank.filter(function (c) { return !(Number(c.DoKho) > dkMax); }); if (de_.length >= 10) bank = de_; }
     var giao = String(chuong || '').indexOf('@giao:') === 0 && typeof kdCauDeGiao_ === 'function' ? kdCauDeGiao_(hs, String(chuong).slice(6)) : null;

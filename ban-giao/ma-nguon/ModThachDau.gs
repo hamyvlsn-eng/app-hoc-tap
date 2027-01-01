@@ -91,6 +91,7 @@ function thdTen_(ma) { var h = timHs_(ma); return h ? modTtTenNgan_(h.hoTen) : m
 /** A tạo trận với bạn denMa → { ma } rồi làm đề '@td:<ma>'. */
 function modTdTao(token, denMa) {
   var hs = auth_(token), ch = thdCH_();
+  chanGioHoc_(hs);
   denMa = String(denMa || '').trim().toUpperCase();
   if (!denMa || denMa === hs.ma) throw new Error('Em không thể tự thách đấu mình.');
   var ban = timHs_(denMa);

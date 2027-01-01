@@ -16,7 +16,8 @@ export async function duaMoiTruong(cong) {
   const wb = XLSX.utils.book_new();
   Object.keys(lopData).forEach(n => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lopData[n].map(r => r.map(v => v == null ? '' : String(v)))), n));
   const xlsxLop = new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }));
-  const GS = fs.readFileSync(new URL('../docs/gs.js', import.meta.url), 'utf8');
+  /* tắt khoá giờ học khi kiểm thử, để kết quả không phụ thuộc lúc chạy */
+  const GS = fs.readFileSync(new URL('../docs/gs.js', import.meta.url), 'utf8') + '\nGAME_KHOA_PHUT = 0;';
   const dv = taoDichVu({ kho, gsCode: GS, excel: taoExcel(XLSX), matKhauQuanTri: 'mk', taiSheet: async () => xlsxLop });
   const goi = async (fn, args) => dv.xuLy(JSON.stringify({ fn, args }));
   const qt = async (viec, b) => dv.xuLy(JSON.stringify(Object.assign({ quanTri: viec, matKhau: 'mk' }, b || {})));

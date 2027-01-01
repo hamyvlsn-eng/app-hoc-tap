@@ -57,13 +57,17 @@ function gameKhoa_(lops, homNay, gio) {
     QUA_LICH_LOP.forEach(function (c) {
       if (c.khong || !c.gio || !lopBang_(c.lop, lop) || quaThu_(homNay) !== c.thu) return;
       var tu = phut(c.gio) * 60, den = tu + GAME_KHOA_PHUT * 60;
-      if (nay >= tu && nay < den) kq.cau = 'Đang giờ học lớp ' + c.lop + ', game mở lại lúc ' + chu(den / 60) + '.';
+      if (nay >= tu && nay < den) kq.cau = 'Đang giờ học lớp ' + c.lop + ': luyện đề, thách đấu và game mở lại lúc ' + chu(den / 60) + '.';
       else if (nay < tu && (kq.sau < 0 || tu - nay < kq.sau)) kq.sau = tu - nay;
     });
   });
   return kq;
 }
 function gameKhoaNay_(lops) { return gameKhoa_(lops, homNay_(), gioNay_().slice(11, 19)); }
+function chanGioHoc_(hs) {
+  var k = gameKhoaNay_(hs.lops && hs.lops.length ? hs.lops : [hs.lop]);
+  if (k.cau) throw new Error(k.cau);
+}
 function gameKhoaHs_(ma) {
   var lops = [];
   hsConHoc_().forEach(function (h) { if (h.ma === ma) lops = lops.concat(h.lops && h.lops.length ? h.lops : [h.lop]); });

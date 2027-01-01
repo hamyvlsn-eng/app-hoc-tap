@@ -1547,6 +1547,8 @@ var API = {
 
   layDe: function (token, chuong) {
     var hs = auth_(token);
+    /* giờ học: khoá tự luyện và thách đấu; đề cô giao (@giao:) vẫn làm được (cô My yêu cầu 2/1/2027) */
+    if (String(chuong || '').indexOf('@giao:') !== 0) chanGioHoc_(hs);
     var dkMax = Number(docCauHinh_()['LUYEN_DO_KHO_TOI_DA']) || 0, bank = typeof nganHangHs_ === 'function' ? nganHangHs_(hs) : nganHang_();
     if (dkMax) { var de_ = bank.filter(function (c) { return !(Number(c.DoKho) > dkMax); }); if (de_.length >= 10) bank = de_; }
     var giao = String(chuong || '').indexOf('@giao:') === 0 && typeof kdCauDeGiao_ === 'function' ? kdCauDeGiao_(hs, String(chuong).slice(6)) : null;
@@ -8319,13 +8321,17 @@ function gameKhoa_(lops, homNay, gio) {
     QUA_LICH_LOP.forEach(function (c) {
       if (c.khong || !c.gio || !lopBang_(c.lop, lop) || quaThu_(homNay) !== c.thu) return;
       var tu = phut(c.gio) * 60, den = tu + GAME_KHOA_PHUT * 60;
-      if (nay >= tu && nay < den) kq.cau = 'Đang giờ học lớp ' + c.lop + ', game mở lại lúc ' + chu(den / 60) + '.';
+      if (nay >= tu && nay < den) kq.cau = 'Đang giờ học lớp ' + c.lop + ': luyện đề, thách đấu và game mở lại lúc ' + chu(den / 60) + '.';
       else if (nay < tu && (kq.sau < 0 || tu - nay < kq.sau)) kq.sau = tu - nay;
     });
   });
   return kq;
 }
 function gameKhoaNay_(lops) { return gameKhoa_(lops, homNay_(), gioNay_().slice(11, 19)); }
+function chanGioHoc_(hs) {
+  var k = gameKhoaNay_(hs.lops && hs.lops.length ? hs.lops : [hs.lop]);
+  if (k.cau) throw new Error(k.cau);
+}
 function gameKhoaHs_(ma) {
   var lops = [];
   hsConHoc_().forEach(function (h) { if (h.ma === ma) lops = lops.concat(h.lops && h.lops.length ? h.lops : [h.lop]); });
@@ -8617,6 +8623,7 @@ function thdTen_(ma) { var h = timHs_(ma); return h ? modTtTenNgan_(h.hoTen) : m
 /** A tạo trận với bạn denMa → { ma } rồi làm đề '@td:<ma>'. */
 function modTdTao(token, denMa) {
   var hs = auth_(token), ch = thdCH_();
+  chanGioHoc_(hs);
   denMa = String(denMa || '').trim().toUpperCase();
   if (!denMa || denMa === hs.ma) throw new Error('Em không thể tự thách đấu mình.');
   var ban = timHs_(denMa);
