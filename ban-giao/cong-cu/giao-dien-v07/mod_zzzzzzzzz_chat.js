@@ -11,10 +11,19 @@ var CHAT = (function () {
     return d.toDateString() === nay.toDateString() ? h : h + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
   }
   function loi(e) { toast((e && e.message) || String(e)); }
+  function soChu(n) { return n > 9 ? '9+' : '+' + n; }
+  function ai(gv) { return gv ? 'GV_' + String(GVS.tk || '').split('.')[0] : String(S.data && S.data.hs && S.data.hs.ma || ''); }
+  function daDoc(gv) { return doc('ct_doc_' + ai(gv)) || {}; }
+  function ghiDoc(r) {
+    if (r.khoa || !r.tin.length) return;
+    var o = daDoc(P.gv), id = Math.max.apply(null, r.tin.map(function (t) { return t.id; }));
+    if (id > (o[r.lop] || 0)) { o[r.lop] = id; luu('ct_doc_' + ai(P.gv), o); }
+  }
   function dong() {
     if (!P) return;
     clearInterval(P.hen); P.nen.remove(); var sau = P.sau; P = null;
     if (sau) sau();
+    demLuc = 0; mepHs();
   }
   function mo(tuy) {
     dong();
@@ -49,6 +58,7 @@ var CHAT = (function () {
   function ve(r) {
     var p = P, ds = p.nen.querySelector('.ct-ds'), thanh = p.nen.querySelector('.ct-lop');
     p.du = r; p.lop = r.lop;
+    ghiDoc(r);
     p.nen.querySelector('.ct-dau b').textContent = '💬 Nhóm ' + r.lop;
     var lopChu = r.cacLop.length > 1 ? r.cacLop.map(function (l) { return '<button type="button" data-l="' + esc(l) + '" class="' + (l === r.lop ? 'on' : '') + '">' + esc(l) + '</button>'; }).join('') : '';
     if (thanh.dataset.chu !== lopChu) {
@@ -121,32 +131,46 @@ var CHAT = (function () {
     img.src = url;
   }
 
+  var demLuc = 0, demSo = 0, demAi = '';
+  function veSo() {
+    var b = document.getElementById('ctMep'); if (!b) return;
+    var s = b.querySelector('.ct-so');
+    s.textContent = demSo ? soChu(demSo) : ''; s.style.display = demSo ? '' : 'none';
+  }
+  function hoiMoi() {
+    if (P || document.hidden || !document.getElementById('ctMep')) return;
+    if (demAi === ai(false) && Date.now() - demLuc < 20000) return;
+    var ma = demAi = ai(false); demLuc = Date.now();
+    call('modChatMoi', [S.token, daDoc(false)]).then(function (r) { if (ma === ai(false) && !P) { demSo = r.so; veSo(); } }, function () { });
+  }
   function mepHs() {
     var cu = document.getElementById('ctMep');
     if (typeof S === 'undefined' || S.tab !== 'lop' || !S.token || !S.data) { if (cu) cu.remove(); return; }
-    if (cu) return;
+    if (cu) { hoiMoi(); return; }
     var b = document.createElement('button');
-    b.type = 'button'; b.id = 'ctMep'; b.className = 'ct-mep'; b.textContent = '💬 Vào trò chuyện nhóm';
+    b.type = 'button'; b.id = 'ctMep'; b.className = 'ct-mep'; b.innerHTML = '<span>💬 Vào trò chuyện nhóm</span><b class="ct-so"></b>';
     b.onclick = function () { mo({ tk: S.token, lop: DL.lop }); };
     document.body.appendChild(b);
+    if (demAi !== ai(false)) demSo = 0;
+    veSo(); hoiMoi();
   }
 
   function veGv(el) {
     var tk = GVS.tk;
     el.innerHTML = '<div class="ct-gvds"><div class="muted">Đang tải…</div></div>';
     var o = el.firstChild;
-    call('gvChatLop', [tk]).then(function (r) {
-      o.innerHTML = r.lop.map(function (x) { return '<button type="button" data-l="' + esc(x.lop) + '"><span>💬 ' + esc(x.lop) + '</span>' + (x.cho ? '<span class="ct-bao">🚩 ' + x.cho + ' tin bị báo cáo</span>' : '<span>›</span>') + '</button>'; }).join('') || '<div class="muted">Thầy cô chưa phụ trách lớp nào.</div>';
+    call('gvChatLop', [tk, daDoc(true)]).then(function (r) {
+      o.innerHTML = r.lop.map(function (x) { return '<button type="button" data-l="' + esc(x.lop) + '"><span>💬 ' + esc(x.lop) + (x.moi ? ' <i class="ct-so">' + soChu(x.moi) + '</i>' : '') + '</span>' + (x.cho ? '<span class="ct-bao">🚩 ' + x.cho + ' tin bị báo cáo</span>' : '<span>›</span>') + '</button>'; }).join('') || '<div class="muted">Thầy cô chưa phụ trách lớp nào.</div>';
       Array.prototype.forEach.call(o.querySelectorAll('[data-l]'), function (b) { b.onclick = function () { mo({ gv: true, tk: tk, lop: b.dataset.l, sau: function () { if (o.isConnected) veGv(el); } }); }; });
     }, function (e) { o.textContent = (e && e.message) || String(e); });
   }
 
-  return { mo: mo, dong: dong, mepHs: mepHs, veGv: veGv };
+  return { mo: mo, dong: dong, mepHs: mepHs, hoiMoi: hoiMoi, veGv: veGv };
 })();
 
 if (CHAT_MO) {
   onHook('sau_ve', function () { CHAT.mepHs(); });
-  setInterval(function () { var b = document.getElementById('ctMep'); if (b && (S.tab !== 'lop' || !S.token)) b.remove(); }, 700);
+  setInterval(function () { var b = document.getElementById('ctMep'); if (b && (S.tab !== 'lop' || !S.token)) b.remove(); else CHAT.hoiMoi(); }, 700);
   if (window.GV && GV.man) {
     GV.man.push({ id: 'chat', icon: '💬', ten: 'Trò chuyện lớp', ve: CHAT.veGv });
     if (typeof GVM_ICON_CU !== 'undefined') {

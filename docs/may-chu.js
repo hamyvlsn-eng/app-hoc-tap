@@ -1520,9 +1520,10 @@ function taoQua({ kho, may }) {
 
 /* ===== chat.mjs ===== */
 /* Trò chuyện nhóm lớp. Bảng riêng chat_tin / chat_bao, ảnh ở kho riêng tư anh-vo.
+   Số tin mới: modChatMoi [token, {lớp: id tin đã đọc}] · gvChatLop [token, {…}]
    Học sinh: modChatXem [token, lớp] · modChatGui [token, lớp, chữ, ảnh base64] · modChatBao [token, id]
    Giáo viên: gvChatLop [token] · gvChatXem [token, lớp] · gvChatGui [token, lớp, chữ, ảnh] · gvChatAn [token, id, ẩn] · gvChatTru [token, id, hoàn] · gvChatBo [token, id] */
-const HAM_CHAT = /^(modChat(Xem|Gui|Bao)|gvChat(Lop|Xem|Gui|An|Tru|Bo))$/;
+const HAM_CHAT = /^(modChat(Xem|Gui|Bao|Moi)|gvChat(Lop|Xem|Gui|An|Tru|Bo))$/;
 const CHAT_ANH_NGAY = 5, CHAT_DAI = 500, CHAT_SO_TIN = 60;
 
 /* chỉ chặn từ tục rõ ràng, khớp nguyên từ, giữ dấu; không chặn "vl" (Vật lý), "dm" (đề-xi-mét) */
@@ -1603,16 +1604,25 @@ function taoChat({ kho, may }) {
     return xem(a, lop);
   }
 
+  /* số tin của người khác mới hơn tin đã đọc; đếm tối đa 10 (giao diện ghi 9+) */
+  const demMoi = async (a, lop, doc) => {
+    const ds = await kho.bang('chat_tin?select=id&lop=' + eq(lop) + '&an=eq.false&ma=neq.' + encodeURIComponent(a.ma) + '&order=id.desc&limit=10');
+    const da = Number(doc && doc[lop]) || 0;
+    return ds.filter(t => Number(t.id) > da).length;
+  };
+
   return async function (fn, args) {
     const [token, x, y, z] = args;
     const laGv = fn.indexOf('gv') === 0;
-    const a = await ai(token, !/Xem$/.test(fn));
+    const a = await ai(token, !/(Xem|Moi|Lop)$/.test(fn));
     if (a.gv !== laGv) throw new Error('Không đúng loại tài khoản.');
     if (fn === 'modChatXem' || fn === 'gvChatXem') return xem(a, lopCua(a, x));
     if (fn === 'modChatGui' || fn === 'gvChatGui') return gui(a, lopCua(a, x), y, z);
+    if (fn === 'modChatMoi') return { so: a.khoa ? 0 : (await Promise.all(a.lops.map(l => demMoi(a, l, x)))).reduce((s, n) => s + n, 0) };
     if (fn === 'gvChatLop') {
       const bao = a.lops.length ? await kho.bang('chat_bao?select=tin,lop&xong=eq.false&lop=' + trong(a.lops)) : [];
-      return { lop: a.lops.map(l => ({ lop: l, cho: new Set(bao.filter(b => b.lop === l).map(b => String(b.tin))).size })) };
+      const moi = await Promise.all(a.lops.map(l => demMoi(a, l, x)));
+      return { lop: a.lops.map((l, i) => ({ lop: l, moi: moi[i], cho: new Set(bao.filter(b => b.lop === l).map(b => String(b.tin))).size })) };
     }
     const t = await motTin(a, x);
     if (fn === 'modChatBao') {

@@ -29,3 +29,5 @@
 .ct-gvds{display:flex;flex-direction:column;gap:8px}
 .ct-gvds button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--edge);border-radius:14px;padding:14px;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer;text-align:left}
 .toast{z-index:9100}
+.ct-so{display:inline-block;min-width:22px;padding:2px 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:900;font-style:normal;text-align:center;writing-mode:horizontal-tb}
+.ct-mep .ct-so{margin-top:8px}
