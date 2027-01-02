@@ -4,9 +4,12 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.30.1 – 02/01/2027 15:55
+- Tạm cất Thủ thành, Đua xe, Rương vàng (chưa mở chính thức).
+- (Chỉ ở beta) Thủ thành, Đua xe, Rương vàng.
+
 ## 1.30.0 – 02/01/2027 15:55
 - 💬 Trò chuyện nhóm từng lớp (tab Lớp); giáo viên xử lí tin bị báo cáo ở Công cụ khác.
-- 🎮 Thủ thành (tab Luyện đề); Đua xe, Rương vàng cả lớp khi giáo viên mở phòng.
 - 🗼 Leo tháp: từng câu một, mỗi tầng 5 phút, cộng EXP và vàng theo tầng, có mèo leo bục.
 - 🐱 Biệt đội Mèo: hết ván xem lại câu sai và khiếu nại.
 - 📮 Góp ý cho cô chuyển vào ⚙️ Cài đặt.

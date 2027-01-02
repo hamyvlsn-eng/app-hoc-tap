@@ -3066,7 +3066,7 @@ img.qimg{cursor:zoom-in}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.30.0';
+var APP_VER_WEB = '1.30.1';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -13775,7 +13775,7 @@ if (window.GV && GV.man) {   /* 1.23.0: chính thức chỉ có Biệt đội M�
   GV.man.push({ id: 'choi', icon: '🎮', ten: 'Trò chơi', ve: tcVe_ });
   if (typeof GVM_ICON_CU !== 'undefined') {
     GVM_ICON_CU.choi = '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>';
-    GVM_MOTA.choi = 'Đua xe, Rương vàng, Biệt đội Mèo';
+    GVM_MOTA.choi = LA_BETA ? 'Đua xe, Rương vàng, Biệt đội Mèo' : 'Biệt đội Mèo';
   }
 }
 /* rời màn Trò chơi thì các trò ngừng hỏi máy chủ */
@@ -13799,7 +13799,7 @@ TC_TRO.push({ id: 'leothap', icon: '🗼', ten: 'Leo tháp', mota: 'Xem bảng x
 /* ---------- Đua xe cả lớp (tiền tố dx-) — chỉ bản beta. Máy chủ: dua.mjs + ModDua.gs ----------
    Giáo viên: Công cụ khác → 🎮 Trò chơi → Đua xe (mở phòng, ▶ ⏸ ⏹, chiếu đường đua, thử tải 30 học sinh ảo).
    Học sinh: thẻ "Phòng đua xe đang mở" ở tab Tôi / Luyện đề. */
-var DX_BAT = true;   /* lên chính thức 1.30.0 */
+var DX_BAT = LA_BETA;   /* Đua xe, Rương vàng, Thủ thành: cô chưa up (2/1/2027) */
 var DX = { p: null, ve: '', ma: '', tm: 0, gui: false, nhan: 0, coLuc: 0, co: null, luot: 0, khoa: 0, veCau: '', bao: null };
 var DXG = { kieu: 'dua', p: null, tm: 0, tai: null, dangKt: false, lenh: false, luot: 0, loi: '' };
 
