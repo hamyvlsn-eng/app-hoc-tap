@@ -1,6 +1,7 @@
 #ltThe .lt-the{display:flex;align-items:center;gap:12px}
 #ltThe .lt-the>span{font-size:28px}
-#ltThe .sp{flex:1}
+#ltThe .sp{flex:1;min-width:0}
+#ltThe .btn{width:auto;flex:none;padding:10px 18px}
 #ltMan{position:fixed;inset:0;z-index:70;overflow:auto;background:#f6f8fb;color:#111827}
 #ltMan .card{color:inherit;background:#fff}
 #ltMan .lt-trong{max-width:640px;margin:0 auto;padding:12px 14px 80px}
