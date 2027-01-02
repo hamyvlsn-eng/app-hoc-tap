@@ -4,6 +4,10 @@ Mỗi lần "up" lên bản chính thức (my.vatlysieunham.edu.vn) là một ph
 Số phiên bản: tính năng mới → tăng số giữa (1.5 → 1.6); chỉ sửa lỗi → tăng số cuối (1.5.0 → 1.5.1).
 Số phiên bản hiện ở cuối màn Tôi của học sinh.
 
+## 1.30.2 – 02/01/2027 15:57
+- Tạm cất mục Vở & BTVN (nộp bằng ảnh) vì chưa làm xong; giao đề chọn loại bài và chép cột điểm vẫn giữ.
+- (Chỉ ở beta) Nộp vở, Thủ thành, Đua xe, Rương vàng.
+
 ## 1.30.1 – 02/01/2027 15:55
 - Tạm cất Thủ thành, Đua xe, Rương vàng (chưa mở chính thức).
 - (Chỉ ở beta) Thủ thành, Đua xe, Rương vàng.
@@ -13,7 +17,7 @@ Số phiên bản hiện ở cuối màn Tôi của học sinh.
 - 🗼 Leo tháp: từng câu một, mỗi tầng 5 phút, cộng EXP và vàng theo tầng, có mèo leo bục.
 - 🐱 Biệt đội Mèo: hết ván xem lại câu sai và khiếu nại.
 - 📮 Góp ý cho cô chuyển vào ⚙️ Cài đặt.
-- 👩‍🏫 Vở & BTVN (nộp ảnh, mới mở cho lớp thử); giao đề chọn loại bài, chép cột điểm, ghi Sheet (cần cài quyền).
+- 👩‍🏫 Giao đề chọn loại bài, chép cột điểm, ghi Sheet (cần cài quyền).
 
 ## 1.29.0 – 02/01/2027 01:15
 - 📮 Góp ý cho cô (tab Tôi): báo lỗi, gợi ý tính năng hoặc khen; ý hay có thể được thưởng vàng.
