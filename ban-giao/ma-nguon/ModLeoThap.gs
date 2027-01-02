@@ -1,9 +1,11 @@
 /** Leo tháp kiến thức (tiền tố lt) – chỉ có giao diện ở bản beta.
     Mỗi tuần 1 bộ câu CHUNG cho cả trung tâm: 4 tầng (lớp 6 → 9), mỗi tầng 12 câu trắc nghiệm, chia đều Lý / Hoá / Sinh.
-    Đúng từ 8/12 thì lên tầng trên. Mỗi em 1 lượt mỗi tuần. Không gửi đáp án về máy. Chưa cộng EXP.
+    Đúng từ 8/12 thì lên tầng trên. Mỗi em 1 lượt mỗi tuần. Không gửi đáp án về máy. 
+    Thưởng EXP theo số tầng đã qua trong tuần: 5 / 10 / 15 / 20 (không cộng dồn, không ăn vào trần ngày).
     Xếp hạng: tầng đã qua → tổng câu đúng → thời gian làm. */
 var LT_DE_TAB = 'LeoThapDe', LT_DE_HEAD = ['Tuan', 'De', 'TaoLuc'];
 var LT_TAB = 'LeoThap', LT_HEAD = ['Khoa', 'Tuan', 'Ma', 'Qua', 'Dung', 'Giay', 'Tang', 'MoLuc', 'Xong', 'KetQua'];
+var LT_EXP = [0, 5, 10, 15, 20];
 var LT_KHOI = ['6', '7', '8', '9'], LT_SO = 12, LT_DAT = 8, LT_MON = ['Vật lý', 'Hoá học', 'Sinh học'];
 
 function ltTuan_(ngay) {
@@ -115,7 +117,7 @@ function modLtNop(token, tuan, tang, traLoi, roi) {
       if (ok) { mon[k][0]++; dung++; }
     });
     var kq = JSON.parse(o.KetQua || '[]');
-    kq.push({ tang: Number(tang), dung: dung, mon: mon, roi: Math.max(0, Math.min(99, Number(roi) || 0)) });
+    kq.push({ tang: Number(tang), dung: dung, mon: mon, ngay: homNay_(), roi: Math.max(0, Math.min(99, Number(roi) || 0)) });
     var len = dung >= LT_DAT;
     o.KetQua = JSON.stringify(kq);
     o.Dung = String(Number(o.Dung) + dung);
@@ -124,7 +126,9 @@ function modLtNop(token, tuan, tang, traLoi, roi) {
     if (len && Number(tang) < LT_KHOI.length) { o.Tang = String(Number(tang) + 1); o.MoLuc = ''; } else o.Xong = '1';
     ltGhi_(LT_TAB, LT_HEAD, o);
     var r = ltTraVe_(hs, tuan, luot, null);
-    r.vua = { tang: Number(tang), dung: dung, len: len };
+    var them = len ? LT_EXP[Number(tang)] - LT_EXP[Number(tang) - 1] : 0;
+    if (them) try { thdCongExp_(hs.ma, them); } catch (e) { Logger.log('Leo tháp EXP: ' + e.message); }
+    r.vua = { tang: Number(tang), dung: dung, len: len, exp: them };
     return r;
   } finally { lock.releaseLock(); }
 }
@@ -146,4 +150,19 @@ function modLtGv(token, truoc) {
         roi: JSON.parse(o.KetQua || '[]').reduce(function (s, t) { return s + (t.roi || 0); }, 0) };
     })
   };
+}
+
+/** EXP Leo tháp cho bảng EXP (đồng bộ tính lại từ đầu từ các lượt, mỗi em mỗi tuần 1 dòng nên không cộng trùng). */
+function ltThuongTatCa_(homNay) {
+  var out = {}, th = String(homNay).slice(0, 7);
+  ltDoc_(LT_TAB, LT_HEAD).forEach(function (o) {
+    if (!o.Ma) return;
+    JSON.parse(o.KetQua || '[]').forEach(function (t) {
+      if (!(t.tang <= Number(o.Qua))) return;
+      var v = LT_EXP[t.tang] - LT_EXP[t.tang - 1], ngay = t.ngay || (o.Tuan > '2027-01-02' ? o.Tuan : '2027-01-02');
+      var x = out[o.Ma] = out[o.Ma] || { exp: 0, thang: 0 };
+      x.exp += v; if (ngay.slice(0, 7) === th) x.thang += v;
+    });
+  });
+  return out;
 }

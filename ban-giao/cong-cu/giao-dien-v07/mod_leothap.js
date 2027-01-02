@@ -20,7 +20,7 @@ function ltBang_(ds) {
 function ltTrangChu_(d) {
   var l = d.luot, h = '';
   if (d.vua) h += '<div class="card lt-vua"><b>Tầng ' + d.vua.tang + ': đúng ' + d.vua.dung + '/' + d.soCau + '</b><div>' + (d.vua.len ? (d.vua.tang < 4 ? 'Em được leo lên tầng tiếp theo.' : 'Em đã lên đỉnh tháp!') : 'Cần đúng ' + d.dat + ' câu để leo tiếp. Hẹn em tuần sau nhé.') + '</div></div>';
-  h += '<p class="small">Cả trung tâm làm chung một bộ câu trong tuần. 4 tầng ứng với lớp 6, 7, 8, 9, mỗi tầng ' + d.soCau + ' câu. Đúng từ ' + d.dat + ' câu thì leo tiếp. Mỗi tuần 1 lượt.</p>';
+  h += '<p class="small">Cả trung tâm làm chung một bộ câu trong tuần. 4 tầng ứng với lớp 6, 7, 8, 9, mỗi tầng ' + d.soCau + ' câu. Đúng từ ' + d.dat + ' câu thì leo tiếp. Mỗi tuần 1 lượt.</p><p class="small">🎁 Qua 1 tầng +5 EXP, 2 tầng +10, 3 tầng +15, đủ 4 tầng +20. Không tính vào mức tối đa mỗi ngày.</p>';
   if (l && l.ketQua.length) h += '<div class="card">' + l.ketQua.map(function (t) {
     return '<div><b>Tầng ' + t.tang + ' (lớp ' + (t.tang + 5) + ')</b>: ' + t.dung + '/' + d.soCau + ' <span class="muted small">' + Object.keys(t.mon).map(function (m) { return esc(m) + ' ' + t.mon[m][0] + '/' + t.mon[m][1]; }).join(' · ') + '</span></div>';
   }).join('') + '</div>';
@@ -117,7 +117,7 @@ function ltMung_(r) {
   var giay = '';
   if (qua) for (var i = 0; i < 24; i++) giay += '<i style="left:' + (i * 4.2) + '%;animation-delay:' + ((i % 8) * 0.18) + 's;background:' + ['#f59e0b', '#2563eb', '#ec4899', '#10b981'][i % 4] + '"></i>';
   o.innerHTML = giay + '<div class="lt-hop"><div class="lt-vat"><span>' + (qua ? '🐱' : '🐶') + '</span></div><h3>' +
-    (qua ? 'Chúc mừng em đã vượt qua tầng ' + r.vua.tang + '!' : 'Ôi buồn quá, em chưa qua tầng này rồi 🥺') + '</h3><p>Đúng ' + r.vua.dung + '/' + r.soCau + ' câu</p><button type="button" class="btn">' + (qua ? 'Tiếp tục' : 'Tuần sau em phục thù') + '</button></div>';
+    (qua ? 'Chúc mừng em đã vượt qua tầng ' + r.vua.tang + '!' : 'Ôi buồn quá, em chưa qua tầng này rồi 🥺') + '</h3><p>Đúng ' + r.vua.dung + '/' + r.soCau + ' câu' + (r.vua.exp ? ' · <b>+' + r.vua.exp + ' EXP</b>' : '') + '</p><button type="button" class="btn">' + (qua ? 'Tiếp tục' : 'Tuần sau em phục thù') + '</button></div>';
   document.body.appendChild(o);
   var anh = new Image();
   anh.onload = function () { var v = o.querySelector('.lt-vat'); v.innerHTML = ''; v.appendChild(anh); };

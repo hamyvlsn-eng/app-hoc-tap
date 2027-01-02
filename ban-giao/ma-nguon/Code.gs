@@ -956,6 +956,10 @@ function dongBo_(chiLop, tuy) {
       var kkT = kkThuongTatCa_(homNay);
       Object.keys(kkT).forEach(function (m) { var x = thuongTT[m] = thuongTT[m] || { exp: 0, thang: 0 }; x.exp = (Number(x.exp) || 0) + kkT[m].exp; x.thang = (Number(x.thang) || 0) + kkT[m].thang; });
     } catch (e) { loi.push('Kiếm khiên: ' + e.message); }
+    if (typeof ltThuongTatCa_ === 'function') try {
+      var ltT = ltThuongTatCa_(homNay);
+      Object.keys(ltT).forEach(function (m) { var x = thuongTT[m] = thuongTT[m] || { exp: 0, thang: 0 }; x.exp = (Number(x.exp) || 0) + ltT[m].exp; x.thang = (Number(x.thang) || 0) + ltT[m].thang; });
+    } catch (e) { loi.push('Leo tháp: ' + e.message); }
     var expRows = tongHopExp_(hocTap, docBang_(TAB.LUOT), homNay, soCH_(cfg, 'CAP_HE_SO'), gio, expDiemLopTatCa_(cfg, homNay), taTuExp, thuongTT);
     ghiBang_(TAB.EXP, expRows);
     if (typeof dqCapNhat_ === 'function') try { dqCapNhat_(expRows, homNay); } catch (e) { loi.push('Linh vật đặc quyền: ' + e.message); }
