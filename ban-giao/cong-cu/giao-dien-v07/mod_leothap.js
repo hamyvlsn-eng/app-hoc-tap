@@ -1,13 +1,14 @@
 /* ---------- Leo tháp kiến thức (tiền tố lt): thẻ ở tab Luyện đề. Máy chủ: ModLeoThap.gs ---------- */
 var LTX = { d: null, chon: [], ban: false };
 function ltPhut_(g) { return Math.floor(g / 60) + ':' + ('0' + (g % 60)).slice(-2); }
-function ltDong_() { var k = $('ltMan'); if (k) k.remove(); LTX.d = null; }
+function ltDong_() { var k = $('ltMan'); if (k) k.remove(); LTX.lam = null; }
 function ltMan_(h) {
   var k = $('ltMan');
   if (!k) { k = document.createElement('div'); k.id = 'ltMan'; document.body.appendChild(k); }
   k.innerHTML = '<div class="lt-trong"><div class="lt-dau"><b>🗼 Leo tháp kiến thức</b><button type="button" class="btn" id="ltThoat">Đóng</button></div>' + h + '</div>';
   k.scrollTop = 0;
   $('ltThoat').onclick = ltDong_;
+  if (!k.querySelector('.lt-so')) LTX.lam = null;
   return k;
 }
 function ltBang_(ds) {
@@ -33,29 +34,96 @@ function ltTrangChu_(d) {
   };
 }
 function ltLam_(d) {
-  var tang = d.luot.tang, khoa = 'lt_' + S.token.split('.')[0] + '_' + d.tuan + '_' + tang;
-  var chon = [];
-  try { chon = JSON.parse(localStorage.getItem(khoa)) || []; } catch (e) { }
-  var k = ltMan_('<p><b>Tầng ' + tang + ' · lớp ' + (tang + 5) + '</b></p>' + d.cau.map(function (c, i) {
-    return '<div class="card lt-cau"><div class="muted small">Câu ' + (i + 1) + ' · ' + esc(c.mon) + '</div><div>' + deHtml(c.de) + '</div>' +
-      c.anh.map(function (a) { return '<img src="' + esc(a) + '" alt="Hình của câu hỏi">'; }).join('') +
-      c.luaChon.map(function (o, j) { var chu = 'ABCDEF'[j]; return '<button type="button" class="lt-pa' + (chon[i] === chu ? ' chon' : '') + '" data-i="' + i + '" data-c="' + chu + '"><b>' + chu + '.</b> ' + deHtml(o) + '</button>'; }).join('') + '</div>';
-  }).join('') + '<button type="button" class="btn lt-to" id="ltNop">Nộp tầng ' + tang + '</button>');
+  var tang = d.luot.tang, khoa = 'lt_' + S.token.split('.')[0] + '_' + d.tuan + '_' + tang, luu = {};
+  try { luu = JSON.parse(localStorage.getItem(khoa)) || {}; } catch (e) { }
+  LTX.lam = { d: d, tang: tang, khoa: khoa, chon: luu.chon || [], roi: luu.roi || 0, i: 0, tu: 0, an: false };
+  ltTheoDoi_();
+  ltCau_();
+}
+function ltNho_() {
+  var l = LTX.lam;
+  try { localStorage.setItem(l.khoa, JSON.stringify({ chon: l.chon, roi: l.roi })); } catch (e) { }
+}
+function ltCau_() {
+  var l = LTX.lam, d = l.d, i = l.i, c = d.cau[i], n = d.cau.length;
+  var k = ltMan_('<p><b>Tầng ' + l.tang + ' · lớp ' + (l.tang + 5) + '</b> · Câu ' + (i + 1) + '/' + n + '</p><div class="lt-so">' + d.cau.map(function (x, j) {
+    return '<button type="button" data-so="' + j + '" class="' + (l.chon[j] ? 'da ' : '') + (j === i ? 'nay' : '') + '">' + (j + 1) + '</button>';
+  }).join('') + '</div><div class="card lt-cau"><div class="muted small">' + esc(c.mon) + '</div><div>' + deHtml(c.de) + '</div>' +
+    c.anh.map(function (a) { return '<img src="' + esc(a) + '" alt="Hình của câu hỏi">'; }).join('') +
+    c.luaChon.map(function (o, j) { var chu = 'ABCDEF'[j]; return '<button type="button" class="lt-pa' + (l.chon[i] === chu ? ' chon' : '') + '" data-c="' + chu + '"><b>' + chu + '.</b> ' + deHtml(o) + '</button>'; }).join('') +
+    '</div><div class="lt-nut">' + (i ? '<button type="button" class="btn" id="ltTruoc">‹ Câu trước</button>' : '<span></span>') +
+    (i < n - 1 ? '<button type="button" class="btn" id="ltSau">Câu sau ›</button>' : '<button type="button" class="btn" id="ltNop">Nộp tầng ' + l.tang + '</button>') + '</div>');
   Array.prototype.forEach.call(k.querySelectorAll('.lt-pa'), function (b) {
-    b.onclick = function () {
-      var i = Number(b.dataset.i);
-      chon[i] = b.dataset.c;
-      try { localStorage.setItem(khoa, JSON.stringify(chon)); } catch (e) { }
-      Array.prototype.forEach.call(b.parentNode.querySelectorAll('.lt-pa'), function (x) { x.classList.toggle('chon', x === b); });
-    };
+    b.onclick = function () { l.chon[i] = b.dataset.c; ltNho_(); ltCau_(); };
   });
-  $('ltNop').onclick = function () {
-    var du = d.cau.filter(function (c, i) { return chon[i]; }).length, nut = this;
-    if (!confirm(du < d.cau.length ? 'Em còn ' + (d.cau.length - du) + ' câu chưa chọn. Vẫn nộp?' : 'Em chắc chắn nộp tầng này?')) return;
-    nut.disabled = true;
-    call('modLtNop', [S.token, d.tuan, tang, d.cau.map(function (c, i) { return chon[i] || ''; })]).then(ltTrangChu_)
-      .catch(function (e) { nut.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
+  Array.prototype.forEach.call(k.querySelectorAll('[data-so]'), function (b) {
+    b.onclick = function () { l.i = Number(b.dataset.so); ltCau_(); };
+  });
+  if ($('ltTruoc')) $('ltTruoc').onclick = function () { l.i--; ltCau_(); };
+  if ($('ltSau')) $('ltSau').onclick = function () { l.i++; ltCau_(); };
+  if ($('ltNop')) $('ltNop').onclick = function () { ltNop_(this); };
+}
+function ltNop_(nut) {
+  var l = LTX.lam, d = l.d;
+  var thieu = d.cau.filter(function (c, i) { return !l.chon[i]; }).length;
+  l.hoi = true;
+  var ok = confirm(thieu ? 'Em còn ' + thieu + ' câu chưa chọn. Vẫn nộp?' : 'Em chắc chắn nộp tầng này?');
+  l.hoi = false;
+  if (!ok) return;
+  nut.disabled = true;
+  call('modLtNop', [S.token, d.tuan, l.tang, d.cau.map(function (c, i) { return l.chon[i] || ''; }), l.roi]).then(function (r) {
+    LTX.lam = null;
+    ltTrangChu_(r);
+    ltMung_(r);
+  }).catch(function (e) { nut.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
+}
+/* rời phòng thi: chuyển tab, sang app khác, tắt màn hình → nhắc khi quay lại và đếm cho thầy cô */
+function ltTheoDoi_() {
+  if (LTX.nghe) return;
+  LTX.nghe = true;
+  var dang = function () { return LTX.lam && $('ltMan') && !LTX.lam.hoi; };
+  var roi = function () {
+    if (!dang()) return;
+    if (!LTX.lam.tu) LTX.lam.tu = Date.now();
+    if (document.hidden) LTX.lam.an = true;
   };
+  var ve = function () {
+    if (!dang() || document.hidden || !LTX.lam.tu) return;
+    var l = LTX.lam, ms = Date.now() - l.tu, an = l.an;
+    l.tu = 0; l.an = false;
+    if (ms < 400 || (!an && ms < 2000)) return;
+    l.roi++;
+    ltNho_();
+    ltBaoRoi_(l.roi, Math.round(ms / 1000));
+  };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) roi(); else ve(); });
+  window.addEventListener('blur', function () { setTimeout(function () { if (!document.hasFocus() || document.hidden) roi(); }, 0); });
+  window.addEventListener('focus', ve);
+  window.addEventListener('pageshow', ve);
+}
+function ltBaoRoi_(lan, giay) {
+  var o = $('roiBai');
+  if (o) o.remove();
+  o = document.createElement('div'); o.id = 'roiBai'; o.className = 'roibai'; o.style.zIndex = 90;
+  o.innerHTML = '<div class="roibai-h"><b>🚪 Em đã rời phòng thi ' + lan + ' lần</b> (vừa rồi ' + giay + ' giây)</div><div>Thầy cô sẽ thấy số lần này trên bảng kết quả.</div><button class="btn" type="button">Em làm tiếp</button>';
+  document.body.appendChild(o);
+  o.querySelector('button').onclick = function () { o.remove(); };
+}
+/* chúc mừng / chưa qua: con vật là emoji; có ảnh anh/leothap-qua.png, anh/leothap-truot.png thì dùng ảnh */
+function ltMung_(r) {
+  if (!r.vua) return;
+  var qua = r.vua.len, o = document.createElement('div');
+  o.id = 'ltMung'; o.className = qua ? 'qua' : 'truot';
+  var giay = '';
+  if (qua) for (var i = 0; i < 24; i++) giay += '<i style="left:' + (i * 4.2) + '%;animation-delay:' + ((i % 8) * 0.18) + 's;background:' + ['#f59e0b', '#2563eb', '#ec4899', '#10b981'][i % 4] + '"></i>';
+  o.innerHTML = giay + '<div class="lt-hop"><div class="lt-vat"><span>' + (qua ? '🐱' : '🐶') + '</span></div><h3>' +
+    (qua ? 'Chúc mừng em đã vượt qua tầng ' + r.vua.tang + '!' : 'Ôi buồn quá, em chưa qua tầng này rồi 🥺') + '</h3><p>Đúng ' + r.vua.dung + '/' + r.soCau + ' câu</p><button type="button" class="btn">' + (qua ? 'Tiếp tục' : 'Tuần sau em phục thù') + '</button></div>';
+  document.body.appendChild(o);
+  var anh = new Image();
+  anh.onload = function () { var v = o.querySelector('.lt-vat'); v.innerHTML = ''; v.appendChild(anh); };
+  anh.alt = '';
+  anh.src = 'https:/' + '/my.vatlysieunham.edu.vn/anh/leothap-' + (qua ? 'qua' : 'truot') + '.png';
+  o.querySelector('button').onclick = function () { o.remove(); };
 }
 function ltThe_() {
   var app = $('app');

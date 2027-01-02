@@ -98,7 +98,7 @@ function modLtVao(token) {
   } finally { lock.releaseLock(); }
 }
 /** traLoi = ['A','C',…] theo đúng thứ tự câu của tầng. */
-function modLtNop(token, tuan, tang, traLoi) {
+function modLtNop(token, tuan, tang, traLoi, roi) {
   var hs = auth_(token);
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -115,7 +115,7 @@ function modLtNop(token, tuan, tang, traLoi) {
       if (ok) { mon[k][0]++; dung++; }
     });
     var kq = JSON.parse(o.KetQua || '[]');
-    kq.push({ tang: Number(tang), dung: dung, mon: mon });
+    kq.push({ tang: Number(tang), dung: dung, mon: mon, roi: Math.max(0, Math.min(99, Number(roi) || 0)) });
     var len = dung >= LT_DAT;
     o.KetQua = JSON.stringify(kq);
     o.Dung = String(Number(o.Dung) + dung);
@@ -142,7 +142,8 @@ function modLtGv(token, truoc) {
     ds: ds.map(function (o, i) {
       var h = timHs_(o.Ma);
       return { hang: i + 1, ten: h ? h.hoTen : o.Ma, lop: h ? h.lop : '', qua: Number(o.Qua), dung: Number(o.Dung), giay: Number(o.Giay), xong: o.Xong === '1',
-        tang: JSON.parse(o.KetQua || '[]').map(function (t) { return t.dung; }) };
+        tang: JSON.parse(o.KetQua || '[]').map(function (t) { return t.dung; }),
+        roi: JSON.parse(o.KetQua || '[]').reduce(function (s, t) { return s + (t.roi || 0); }, 0) };
     })
   };
 }

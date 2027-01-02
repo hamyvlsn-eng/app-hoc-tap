@@ -19,3 +19,21 @@
 .lt-cuon{overflow-x:auto}
 .lt-gvbang{width:100%;border-collapse:collapse}
 .lt-gvbang td,.lt-gvbang th{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:left;white-space:nowrap}
+#ltMan .lt-so{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#ltMan .lt-so button{width:34px;height:34px;border-radius:8px;border:2px solid #e5e7eb;background:#fff;color:inherit;font:inherit}
+#ltMan .lt-so button.da{background:#dbeafe}
+#ltMan .lt-so button.nay{border-color:#2563eb;font-weight:700}
+#ltMan .lt-nut{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+#ltMan .lt-nut .btn{width:auto;flex:none}
+#ltMung{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px}
+#ltMung .lt-hop{position:relative;background:#fff;color:#111827;border-radius:18px;padding:22px;text-align:center;max-width:340px;width:100%;animation:ltNay .5s ease-out}
+#ltMung .lt-vat{font-size:84px;line-height:1.2}
+#ltMung .lt-vat img{max-width:200px;max-height:200px}
+#ltMung.qua .lt-vat{animation:ltNhay .8s ease-in-out infinite}
+#ltMung.truot .lt-vat{animation:ltLac 1.6s ease-in-out infinite}
+#ltMung i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:ltRoi 2.4s linear infinite}
+@keyframes ltNay{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ltNhay{50%{transform:translateY(-16px)}}
+@keyframes ltLac{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes ltRoi{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){#ltMung i{display:none}#ltMung .lt-vat{animation:none}}
