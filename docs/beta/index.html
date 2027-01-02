@@ -13574,7 +13574,7 @@ function ltGvVe_(el, truoc) {
   el.querySelector('[data-lt="nay"]').onclick = function () { ltGvVe_(el, false); };
   el.querySelector('[data-lt="truoc"]').onclick = function () { ltGvVe_(el, true); };
   var o = el.querySelector('#ltGvDs');
-  call('modLtGv', [GVS.token, !!truoc]).then(function (d) {
+  call('modLtGv', [GVS.tk, !!truoc]).then(function (d) {
     var dau = '<p><b>Tuần từ ' + d.tuan.slice(8) + '/' + d.tuan.slice(5, 7) + '</b> · ' + d.ds.length + ' bạn đã vào leo</p>';
     o.innerHTML = dau + (d.ds.length ? '<div class="lt-cuon"><table class="lt-gvbang"><tr><th>#</th><th>Học sinh</th><th>Tầng</th><th>Đúng</th><th>L6</th><th>L7</th><th>L8</th><th>L9</th><th>Thời gian</th></tr>' + d.ds.map(function (x) {
       return '<tr><td>' + x.hang + '</td><td>' + esc(x.ten) + '<div class="muted small">' + esc(x.lop) + (x.xong ? '' : ' · đang leo') + '</div></td><td>' + x.qua + '</td><td>' + x.dung + '</td>' +
