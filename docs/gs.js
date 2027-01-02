@@ -8085,6 +8085,24 @@ function modLtNop(token, tuan, tang, traLoi) {
   } finally { lock.releaseLock(); }
 }
 
+/** Giáo viên: bảng đầy đủ của 1 tuần (truoc = true → tuần trước). */
+function modLtGv(token, truoc) {
+  gvAuth_(token);
+  var d = new Date(ltTuan_() + 'T00:00:00Z');
+  if (truoc) d.setUTCDate(d.getUTCDate() - 7);
+  var tuan = d.toISOString().slice(0, 10);
+  var ds = ltLuot_().filter(function (o) { return o.Tuan === tuan && !/^TN\d/.test(o.Ma); });
+  ds.sort(function (a, b) { return (b.Qua - a.Qua) || (b.Dung - a.Dung) || (a.Giay - b.Giay); });
+  return {
+    tuan: tuan, soCau: LT_SO,
+    ds: ds.map(function (o, i) {
+      var h = timHs_(o.Ma);
+      return { hang: i + 1, ten: h ? h.hoTen : o.Ma, lop: h ? h.lop : '', qua: Number(o.Qua), dung: Number(o.Dung), giay: Number(o.Giay), xong: o.Xong === '1',
+        tang: JSON.parse(o.KetQua || '[]').map(function (t) { return t.dung; }) };
+    })
+  };
+}
+
 /* ===== ModLoiNhan.gs ===== */
 /* ================= Lời nhắn của thầy cô gửi riêng từng em =================
    Tab LoiNhan: Ma, MaHS, Lop, NoiDung, GiaoVien, ThoiGian, Nguon, DaXem

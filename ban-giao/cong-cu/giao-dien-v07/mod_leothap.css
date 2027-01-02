@@ -13,3 +13,8 @@
 #ltMan .lt-bang td,#ltMan .lt-bang th{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:left}
 #ltMan .lt-bang tr.toi{background:#fef9c3}
 #ltMan .lt-dau .btn{width:auto;flex:none;padding:6px 14px}
+.lt-gvnut{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.lt-gvnut .btn{width:auto;flex:none}
+.lt-cuon{overflow-x:auto}
+.lt-gvbang{width:100%;border-collapse:collapse}
+.lt-gvbang td,.lt-gvbang th{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:left;white-space:nowrap}
