@@ -2672,9 +2672,7 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 #dxGv:fullscreen .rv-ds{font-size:20px}
 @media (prefers-reduced-motion:reduce){.rv-chon button img{animation:none}}
 /* mod_zzzzgopy.css */
-.gy-the{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.gy-the h3{margin:0 0 4px}
-.gy-the .btn{flex:none}
+.gy-cai{width:100%;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .gy-nen{position:fixed;inset:0;z-index:9000;background:rgba(8,30,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .gy-hop{position:relative;width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card,#fff);color:inherit;border-radius:20px;padding:20px 18px;box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .gy-hop h2{margin:0 0 4px;font-size:20px}
@@ -13990,7 +13988,7 @@ DX_ANH.nhua = "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQCQCdASqgAKAAPp
 DX_ANH.hop = "anh/tach/df2bd0f7aef1.webp";
 DX_ANH.xu = "anh/tach/0fa9763332f9.webp";
 /* ===== Hòm thư góp ý (ModGopY.gs) =====
-   Học sinh: tab Tôi → thẻ "📮 Góp ý cho cô" → chọn loại, viết, gửi (2 góp ý/ngày); xem cô trả lời.
+   Học sinh: nút ⚙️ Cài đặt → "📮 Góp ý cho cô" → chọn loại, viết, gửi (2 góp ý/ngày); xem cô trả lời.
    Giáo viên: Công cụ khác → 📮 Hòm thư góp ý. Người quản trị thấy cả hòm thư, gắn nhãn, trả lời, thưởng vàng;
    giáo viên khác chỉ có ô gửi góp ý. */
 var GY_MO = true;
@@ -14022,15 +14020,6 @@ var GY = (function () {
   }
 
   /* ---------- học sinh ---------- */
-  function veThe() {
-    var slot = document.getElementById('slot-toi-cuoi');
-    if (!slot || slot.querySelector('.gy-the')) return;
-    var d = document.createElement('div');
-    d.className = 'card gy-the';
-    d.innerHTML = '<div><h3>📮 Góp ý cho cô</h3><p class="muted small">Báo lỗi, gợi ý tính năng mới hay khen app. Cô đọc hết, ý hay có thể được thưởng vàng!</p></div><button type="button" class="btn">Viết góp ý</button>';
-    d.querySelector('button').onclick = moHs;
-    slot.appendChild(d);
-  }
   function moHs() {
     var n = document.createElement('div');
     n.className = 'gy-nen';
@@ -14095,11 +14084,24 @@ var GY = (function () {
       call('gvGopYDs', [tk]).then(ve).catch(function (e) { o.textContent = e.message || String(e); });
     }).catch(function (e) { o.textContent = e.message || String(e); });
   }
-  return { veThe: veThe, veGv: veGv };
+  return { moHs: moHs, veGv: veGv };
 })();
 
 if (GY_MO) {
-  onHook('sau_ve', function (man) { if (man === 'toi') try { GY.veThe(); } catch (e) { } });
+  /* BỌC gdmVeCaiDat_ (mod_zzgdm.js): thêm dòng góp ý vào cuối hộp ⚙️ Cài đặt của học sinh */
+  if (typeof gdmVeCaiDat_ === 'function') {
+    var gyGocCaiDat_ = gdmVeCaiDat_;
+    gdmVeCaiDat_ = function () {
+      gyGocCaiDat_.apply(this, arguments);
+      var ds = document.querySelector('#gdmHop .gdm-ds');
+      if (!ds || !S.token || !S.data || S.gv) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'gdm-dong gy-cai';
+      b.innerHTML = '<span class="sp"><b>📮 Góp ý cho cô</b><small>Báo lỗi, gợi ý, khen app – ý hay được thưởng vàng</small></span><span aria-hidden="true">›</span>';
+      b.onclick = function () { gdmDongCaiDat_(); GY.moHs(); };
+      ds.appendChild(b);
+    };
+  }
   if (window.GV && GV.man) {
     GV.man.push({ id: 'gopy', icon: '📮', ten: 'Hòm thư góp ý', ve: GY.veGv });
     if (typeof GVM_ICON_CU !== 'undefined') {

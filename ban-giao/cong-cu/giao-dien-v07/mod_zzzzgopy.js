@@ -1,5 +1,5 @@
 /* ===== Hòm thư góp ý (ModGopY.gs) =====
-   Học sinh: tab Tôi → thẻ "📮 Góp ý cho cô" → chọn loại, viết, gửi (2 góp ý/ngày); xem cô trả lời.
+   Học sinh: nút ⚙️ Cài đặt → "📮 Góp ý cho cô" → chọn loại, viết, gửi (2 góp ý/ngày); xem cô trả lời.
    Giáo viên: Công cụ khác → 📮 Hòm thư góp ý. Người quản trị thấy cả hòm thư, gắn nhãn, trả lời, thưởng vàng;
    giáo viên khác chỉ có ô gửi góp ý. */
 var GY_MO = true;
@@ -31,15 +31,6 @@ var GY = (function () {
   }
 
   /* ---------- học sinh ---------- */
-  function veThe() {
-    var slot = document.getElementById('slot-toi-cuoi');
-    if (!slot || slot.querySelector('.gy-the')) return;
-    var d = document.createElement('div');
-    d.className = 'card gy-the';
-    d.innerHTML = '<div><h3>📮 Góp ý cho cô</h3><p class="muted small">Báo lỗi, gợi ý tính năng mới hay khen app. Cô đọc hết, ý hay có thể được thưởng vàng!</p></div><button type="button" class="btn">Viết góp ý</button>';
-    d.querySelector('button').onclick = moHs;
-    slot.appendChild(d);
-  }
   function moHs() {
     var n = document.createElement('div');
     n.className = 'gy-nen';
@@ -104,11 +95,24 @@ var GY = (function () {
       call('gvGopYDs', [tk]).then(ve).catch(function (e) { o.textContent = e.message || String(e); });
     }).catch(function (e) { o.textContent = e.message || String(e); });
   }
-  return { veThe: veThe, veGv: veGv };
+  return { moHs: moHs, veGv: veGv };
 })();
 
 if (GY_MO) {
-  onHook('sau_ve', function (man) { if (man === 'toi') try { GY.veThe(); } catch (e) { } });
+  /* BỌC gdmVeCaiDat_ (mod_zzgdm.js): thêm dòng góp ý vào cuối hộp ⚙️ Cài đặt của học sinh */
+  if (typeof gdmVeCaiDat_ === 'function') {
+    var gyGocCaiDat_ = gdmVeCaiDat_;
+    gdmVeCaiDat_ = function () {
+      gyGocCaiDat_.apply(this, arguments);
+      var ds = document.querySelector('#gdmHop .gdm-ds');
+      if (!ds || !S.token || !S.data || S.gv) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'gdm-dong gy-cai';
+      b.innerHTML = '<span class="sp"><b>📮 Góp ý cho cô</b><small>Báo lỗi, gợi ý, khen app – ý hay được thưởng vàng</small></span><span aria-hidden="true">›</span>';
+      b.onclick = function () { gdmDongCaiDat_(); GY.moHs(); };
+      ds.appendChild(b);
+    };
+  }
   if (window.GV && GV.man) {
     GV.man.push({ id: 'gopy', icon: '📮', ten: 'Hòm thư góp ý', ve: GY.veGv });
     if (typeof GVM_ICON_CU !== 'undefined') {

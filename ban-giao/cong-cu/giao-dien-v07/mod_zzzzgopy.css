@@ -1,6 +1,4 @@
-.gy-the{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.gy-the h3{margin:0 0 4px}
-.gy-the .btn{flex:none}
+.gy-cai{width:100%;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .gy-nen{position:fixed;inset:0;z-index:9000;background:rgba(8,30,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .gy-hop{position:relative;width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card,#fff);color:inherit;border-radius:20px;padding:20px 18px;box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .gy-hop h2{margin:0 0 4px;font-size:20px}
