@@ -3045,6 +3045,12 @@ img.qimg{cursor:zoom-in}
 .toast{z-index:9100}
 .ct-so{display:inline-block;min-width:22px;padding:2px 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:900;font-style:normal;text-align:center;writing-mode:horizontal-tb}
 .ct-mep .ct-so{margin-top:8px}
+.ct-nen.ct-giua{justify-content:center;align-items:center;padding:20px}
+.ct-luat{width:min(380px,100%);background:var(--bg);border-radius:20px;padding:22px 20px;text-align:center}
+.ct-luat-ic{font-size:40px}
+.ct-luat h3{margin:6px 0 10px;font-size:21px}
+.ct-luat p{margin:0 0 12px;line-height:1.5}
+.ct-luat button{width:100%;border:0;border-radius:12px;padding:13px;background:#0F766E;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -15880,7 +15886,19 @@ var CHAT = (function () {
     if (sau) sau();
     demLuc = 0; mepHs();
   }
+  /* lần đầu học sinh vào nhóm: đọc quy định rồi mới vào */
+  function hoiLuat(tiep) {
+    var n = document.createElement('div');
+    n.className = 'ct-nen ct-giua';
+    n.innerHTML = '<div class="ct-luat" role="dialog" aria-modal="true"><div class="ct-luat-ic">🤝</div><h3>Khu vực cộng đồng</h3>' +
+      '<p>Các em không nhắn tin không phù hợp, không dùng nội dung, ngôn ngữ không phù hợp với lớp nhé.</p>' +
+      '<p class="ct-bao">Bạn nào vi phạm sẽ bị trừ 100 EXP.</p><button type="button">Em đã hiểu</button></div>';
+    n.onclick = function (e) { if (e.target === n) n.remove(); };
+    n.querySelector('button').onclick = function () { luu('ct_luat_' + ai(false), 1); n.remove(); tiep(); };
+    document.body.appendChild(n);
+  }
   function mo(tuy) {
+    if (!tuy.gv && !doc('ct_luat_' + ai(false))) { hoiLuat(function () { mo(tuy); }); return; }
     dong();
     var n = document.createElement('div');
     n.className = 'ct-nen';

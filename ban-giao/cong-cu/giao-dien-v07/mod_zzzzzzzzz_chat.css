@@ -31,3 +31,9 @@
 .toast{z-index:9100}
 .ct-so{display:inline-block;min-width:22px;padding:2px 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:900;font-style:normal;text-align:center;writing-mode:horizontal-tb}
 .ct-mep .ct-so{margin-top:8px}
+.ct-nen.ct-giua{justify-content:center;align-items:center;padding:20px}
+.ct-luat{width:min(380px,100%);background:var(--bg);border-radius:20px;padding:22px 20px;text-align:center}
+.ct-luat-ic{font-size:40px}
+.ct-luat h3{margin:6px 0 10px;font-size:21px}
+.ct-luat p{margin:0 0 12px;line-height:1.5}
+.ct-luat button{width:100%;border:0;border-radius:12px;padding:13px;background:#0F766E;color:#fff;font:inherit;font-weight:800;cursor:pointer}
