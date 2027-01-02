@@ -602,6 +602,7 @@ function dcNutBat_() { Array.prototype.forEach.call(document.querySelectorAll('#
 function dcCau_(c) {
   var noi = $('dcNoi'); if (!noi) return;
   if (!c) { noi.innerHTML = '<div class="dx-to">Hết giờ của ván này. Em bấm Thoát rồi mở ván mới nhé.</div>'; return; }
+  DC.cau = c;
   dxVeCau_(noi, c, dcTra_);
   var chon = noi.querySelector('.dx-chon');   /* đáp án ngắn: xếp 2 cột cho vừa màn điện thoại */
   if (chon && c.luaChon && c.luaChon.every(function (o) { return String(o).length <= 16; })) chon.classList.add('dc-2cot');
@@ -626,6 +627,7 @@ function dcTra_(stt, v) {
   if (!DC || DC.gui || DC.khoa || DC.g.xong) return;
   if (typeof FX !== 'undefined' && FX.on) fxAc();
   var T = DC; T.gui = true; dcNutBat_();
+  var vua = T.cau;
   dxGoi_('modDuaTraLoi', [T.id, T.ma, T.ve, stt, v]).then(function (r) {
     if (DC !== T || T.g.xong) return;
     T.gui = false;
@@ -633,6 +635,7 @@ function dcTra_(stt, v) {
     if (r.ketQua) {
       var bao = $('dcBao');
       if (r.ketQua.dung) dcDung_(T.g);
+      if (!r.ketQua.boQua && vua && vua.stt === stt) (T.lich = T.lich || []).push({ cau: vua, chon: v, dung: r.ketQua.dung, dapAn: r.ketQua.dapAn, maCau: r.ketQua.maCau });
       bao.className = 'dx-bao ' + (r.ketQua.dung ? 'dung' : 'sai');
       bao.textContent = r.ketQua.dung ? '✅ Chính xác! +' + DC_DIEM + ' điểm' : '❌ Sai rồi.' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : '');
     }
@@ -657,8 +660,9 @@ function dcHet_() {
   var T = DC, g = T.g, noi = $('dcNoi');
   dcNhac_(false);
   $('dcBao').textContent = ''; $('dcThoat').textContent = 'Đóng'; $('dcSo').textContent = '🏁 Kết thúc ván';
-  noi.innerHTML = '<div class="dx-to"><b>' + (g.xong === 'thoat' ? '🏁</b>Điểm ván này' : '💥</b>Kho báu đã bị cướp!') + '<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' quả bóng · tới đợt ' + g.dot + '</div><button type="button" class="btn" id="dcLai">🔁 Chơi ván mới, phá kỉ lục</button></div><div class="card" id="dcBang"><div class="spin">Đang tải bảng xếp hạng…</div></div>';
+  noi.innerHTML = '<div class="dx-to"><b>' + (g.xong === 'thoat' ? '🏁</b>Điểm ván này' : '💥</b>Kho báu đã bị cướp!') + '<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' quả bóng · tới đợt ' + g.dot + '</div><button type="button" class="btn" id="dcLai">🔁 Chơi ván mới, phá kỉ lục</button></div>' + dcTomTat_(T.lich) + '<div class="card" id="dcBang"><div class="spin">Đang tải bảng xếp hạng…</div></div>';
   $('dcLai').onclick = function () { this.disabled = true; DC.mo(); };
+  if ($('dcXemSai')) $('dcXemSai').onclick = function () { dcXemLai_(T, true); };
   var hien = function (ds, ten) { if (DC === T && $('dcBang')) $('dcBang').innerHTML = '<b>🏆 Bảng xếp hạng của lớp</b>' + gtBang_(ds, ten); };
   var loi = function () { if (DC === T && $('dcBang')) $('dcBang').innerHTML = '<div class="muted small">Chưa tải được bảng xếp hạng (mạng chậm).</div>'; };
   dcGhi_(T).then(function (r) {
@@ -666,6 +670,35 @@ function dcHet_() {
     if (String(T.ma).indexOf('GV') === 0) return gvGoi_('gvDuongBang', [GVS.lop]).then(function (ds) { hien(ds); }, loi);
     loi();
   }).catch(loi);
+}
+/* hết ván: số câu em làm / sai, bấm xem lại câu sai kèm nút khiếu nại (cô My yêu cầu 2/1/2027) */
+function dcTomTat_(lich) {
+  var ds = lich || [], sai = ds.filter(function (x) { return !x.dung; }).length;
+  if (!ds.length) return '';
+  return '<div class="card dc-tom"><div class="dc-tom-so"><span><b>' + ds.length + '</b>câu em làm</span><span class="sai"><b>' + sai + '</b>câu sai</span></div>' +
+    (sai ? '<button type="button" class="btn" id="dcXemSai">📝 Xem lại câu sai</button>' : '<div class="muted small">Em không sai câu nào 🎉</div>') + '</div>';
+}
+function dcXemLai_(T, mo) {
+  var noi = $('dcNoi'), cu = $('dcLaiSai');
+  if (!noi) return;
+  if (cu) cu.remove();
+  Array.prototype.forEach.call(noi.children, function (e) { e.hidden = mo; });
+  if (!mo) return;
+  var sai = (T.lich || []).filter(function (x) { return !x.dung; });
+  var hs = String(T.ma).indexOf('GV') !== 0 && typeof knMo_ === 'function', da = hs ? knDaGui_() : [];
+  var khung = document.createElement('div'); khung.id = 'dcLaiSai';
+  khung.innerHTML = '<button type="button" class="btn ghost" id="dcVe">‹ Quay lại</button>' + sai.map(function (x, i) {
+    var c = x.cau, pa = c.loai === 'DS1' ? [['Đ', 'Đúng'], ['S', 'Sai']] : c.loai === 'TN' ? c.luaChon.map(function (o, j) { return ['ABCD'[j], o]; }) : [];
+    return '<div class="card dc-sai"><div class="muted small">Câu sai ' + (i + 1) + '/' + sai.length + '</div><div>' + deHtml(c.de) + '</div>' +
+      (c.anh || []).map(function (u) { return '<img src="' + esc(u) + '" alt="">'; }).join('') +
+      pa.map(function (o) { var k = o[0] === x.dapAn ? ' dung' : o[0] === x.chon ? ' chon' : ''; return '<div class="dc-pa' + k + '">' + (c.loai === 'TN' ? o[0] + '. ' : '') + deHtml(o[1]) + (o[0] === x.chon ? ' <b>← em chọn</b>' : '') + '</div>'; }).join('') +
+      (pa.length ? '' : '<div class="dc-pa chon">Em trả lời: ' + esc(x.chon) + '</div>' + (x.dapAn ? '<div class="dc-pa dung">Đáp án: ' + esc(x.dapAn) + '</div>' : '')) +
+      (hs && x.maCau ? '<button type="button" class="kn-link' + (da.indexOf(x.maCau) >= 0 ? ' da' : '') + '" data-ma="' + esc(x.maCau) + '">' + (da.indexOf(x.maCau) >= 0 ? '✓ Đã gửi khiếu nại' : 'Khiếu nại câu này') + '</button>' : '') + '</div>';
+  }).join('');
+  noi.appendChild(khung);
+  noi.scrollTop = 0;
+  $('dcVe').onclick = function () { dcXemLai_(T, false); };
+  Array.prototype.forEach.call(khung.querySelectorAll('[data-ma]'), function (b) { b.onclick = function () { knMo_(b.dataset.ma, b); }; });
 }
 function dcVao_(mo, nut) {
   if (typeof FX !== 'undefined' && FX.on) fxAc();

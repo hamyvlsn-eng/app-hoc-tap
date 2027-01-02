@@ -154,3 +154,7 @@
   #dcMan .dc-hoi{width:24px;height:24px;font-size:15px;line-height:24px}
   #dcMan .dc-kho b{font-size:9.5px}
 }
+
+.dc-tom{text-align:center;margin-bottom:10px}.dc-tom-so{display:flex;justify-content:center;gap:28px;margin-bottom:10px;font-size:13px}.dc-tom-so b{display:block;font-size:30px}.dc-tom-so .sai b{color:#e03131}
+.dc-sai{margin-top:10px;text-align:left}.dc-sai img{max-width:100%;display:block;margin:6px auto}.dc-pa{border:1px solid var(--line,#ddd);border-radius:10px;padding:7px 10px;margin-top:6px}.dc-pa.dung{border-color:#2f9e44;background:rgba(47,158,68,.14)}.dc-pa.chon{border-color:#e03131;background:rgba(224,49,49,.12)}
+.kn-ov{z-index:10001}

@@ -159,7 +159,7 @@ export function taoDua({ kho, may }) {
       try { await them('tc_tra_loi', [{ lop: p.gv, ma, ma_cau: String(c.MaCau), kq: bo ? 'boqua' : dung ? 'dung' : 'sai', ms: h.moc ? Math.max(0, Math.min(3600e3, Math.round(nay - Number(h.moc)))) : 0 }]); } catch (e) { }
     }
     demHs.delete(id);
-    return Object.assign(await choHs(p, ghi[0]), { ketQua: { dung, tang, boQua: bo, dapAn: bo || dung || p.hien_da === false ? '' : c.DapAn } });
+    return Object.assign(await choHs(p, ghi[0]), { ketQua: { dung, tang, boQua: bo, dapAn: bo || dung || p.hien_da === false ? '' : c.DapAn, maCau: String(c.MaCau) } });
   }
 
   /* đổi vàng của 1 bạn mà không đè lên lần đổi khác đang chạy cùng lúc; trả [cũ, mới] */
