@@ -25,7 +25,19 @@ var CHAT = (function () {
     if (sau) sau();
     demLuc = 0; mepHs();
   }
+  /* lần đầu học sinh vào nhóm: đọc quy định rồi mới vào */
+  function hoiLuat(tiep) {
+    var n = document.createElement('div');
+    n.className = 'ct-nen ct-giua';
+    n.innerHTML = '<div class="ct-luat" role="dialog" aria-modal="true"><div class="ct-luat-ic">🤝</div><h3>Khu vực cộng đồng</h3>' +
+      '<p>Các em không nhắn tin không phù hợp, không dùng nội dung, ngôn ngữ không phù hợp với lớp nhé.</p>' +
+      '<p class="ct-bao">Bạn nào vi phạm sẽ bị trừ 100 EXP.</p><button type="button">Em đã hiểu</button></div>';
+    n.onclick = function (e) { if (e.target === n) n.remove(); };
+    n.querySelector('button').onclick = function () { luu('ct_luat_' + ai(false), 1); n.remove(); tiep(); };
+    document.body.appendChild(n);
+  }
   function mo(tuy) {
+    if (!tuy.gv && !doc('ct_luat_' + ai(false))) { hoiLuat(function () { mo(tuy); }); return; }
     dong();
     var n = document.createElement('div');
     n.className = 'ct-nen';
