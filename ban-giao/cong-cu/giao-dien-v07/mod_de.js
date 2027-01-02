@@ -974,7 +974,7 @@ function mdVeBoDe(el) {
         };
       });
       $('kdGXl').onclick = function () { xlTaiDe_(k); };
-      if (LA_BETA) { kdGhiSheet_($('kdGKq2').firstChild, k); kdCotSheet_($('kdGKq2').firstChild, k); }
+      if (true) { kdGhiSheet_($('kdGKq2').firstChild, k); kdCotSheet_($('kdGKq2').firstChild, k); }
       $('kdGChep').onclick = function () {
         mdChepChu(['Học sinh\tLớp\tĐiểm\tĐã làm\tĐúng\tSai\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { var b = e.bai; return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, b ? b.daTraLoi + ' trên ' + b.soCau : '', b ? b.dung : '', b ? b.sai : '', e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
           function (ok) { toast(ok ? '📋 Đã chép, dán vào Excel / Sheet được.' : 'Không chép được.'); });
@@ -993,7 +993,7 @@ function mdVeBoDe(el) {
     if (!lopGv.length) { o.innerHTML = '<div class="muted small">Tài khoản chưa được giao lớp nào.</div>'; return; }
     o.innerHTML = '<div class="de-giao"><b>📤 Giao "' + esc(bd.ten) + '" (' + bd.cau.length + ' câu)</b>' +
       '<div class="de-giao-lop">' + lopGv.map(function (l, i) { return '<label><input type="checkbox" data-glop="' + i + '"> ' + esc(l) + '</label>'; }).join('') + '</div>' +
-      (LA_BETA ? '<div class="de-hang"><label class="de-lb"><span>📚 Loại bài</span><select class="inp" id="kdGLoai"><option value="btvn">Bài tập về nhà</option><option value="kt15">Kiểm tra 15 phút</option><option value="kt50">Kiểm tra 50 phút</option><option value="">Luyện thêm</option></select></label>' +
+      (true ? '<div class="de-hang"><label class="de-lb"><span>📚 Loại bài</span><select class="inp" id="kdGLoai"><option value="btvn">Bài tập về nhà</option><option value="kt15">Kiểm tra 15 phút</option><option value="kt50">Kiểm tra 50 phút</option><option value="">Luyện thêm</option></select></label>' +
       '<label class="de-lb"><span>🏅 Lấy điểm</span><select class="inp" id="kdGLay"><option value="dau">Lần làm đầu tiên</option><option value="cao">Lần điểm cao nhất</option><option value="tb">Trung bình các lần</option></select></label></div>' : '') +
       '<div class="de-hang"><label class="de-lb"><span>Hạn nộp</span><input type="date" class="inp" id="kdGHan" value="' + hanS + '"></label>' +
       '<label class="de-lb"><span>Số lần làm</span><select class="inp" id="kdGLan"><option value="1">1 lần</option><option value="2">2 lần</option><option value="3" selected>3 lần</option><option value="0">Không giới hạn</option></select></label>' +
@@ -1004,7 +1004,7 @@ function mdVeBoDe(el) {
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTron" checked> Trộn thứ tự câu cho mỗi em</label>' +
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTai"> ⬇ Cho học sinh tải đề xuống (không kèm đáp án)</label>' +
       '<div class="muted small">Bật tải đề thì thứ tự câu không trộn, để bản giấy khớp với bài trên app. Học sinh xem được câu hỏi trước khi bấm giờ, nên bài kiểm tra tính giờ cô đừng bật.</div>' +
-      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". ' + (LA_BETA ? '' : 'Điểm tính theo lần làm cao nhất. ') + 'Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
+      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". ' + (true ? '' : 'Điểm tính theo lần làm cao nhất. ') + 'Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
       '<div class="kd-nut"><button type="button" class="btn" id="kdGOk">📤 Giao đề</button><button type="button" class="btn ghost" id="kdGHuy">Huỷ</button></div></div>';
     $('kdGHuy').onclick = function () { o.innerHTML = ''; };
     $('kdGOk').onclick = function () {

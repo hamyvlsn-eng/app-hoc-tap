@@ -2,7 +2,7 @@
    Học sinh: thẻ "Nộp vở & BTVN" ở tab Học tập → chụp ảnh → máy kiểm mờ / tối / quá nhỏ ngay trên điện thoại → gửi,
    máy chủ nhờ AI so với ảnh bảng (nopvo.mjs). Giáo viên: công cụ "Vở & BTVN" (mở buổi, tải ảnh bảng, lưới duyệt, danh sách thiếu).
    Máy chủ: ModNopVo.gs, chỉ bật cho lớp trong CauHinh NOP_VO_LOP. */
-var NV_MO = LA_BETA;
+var NV_MO = true;   /* lên chính thức 1.30.0; lớp nào được nộp do CauHinh NOP_VO_LOP */
 var NV = { anh: [], dang: false, buoi: null, gv: { lop: '', ct: null, buoi: null } };
 var NV_TT = { dat: ['✅', 'Đạt', 'nv-dat'], chuaDat: ['↻', 'Chụp lại', 'nv-lai'], cho: ['⏳', 'Chờ cô xem', 'nv-cho'], khongDat: ['↻', 'Cô trả lại', 'nv-lai'] };
 var NV_TEN = { vo: 'Vở ghi', btvn: 'BTVN' };

@@ -1442,7 +1442,8 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 /* mod_leothap.css */
 #ltThe .lt-the{display:flex;align-items:center;gap:12px}
 #ltThe .lt-the>span{font-size:28px}
-#ltThe .sp{flex:1}
+#ltThe .sp{flex:1;min-width:0}
+#ltThe .btn{width:auto;flex:none;padding:10px 18px}
 #ltMan{position:fixed;inset:0;z-index:70;overflow:auto;background:#f6f8fb;color:#111827}
 #ltMan .card{color:inherit;background:#fff}
 #ltMan .lt-trong{max-width:640px;margin:0 auto;padding:12px 14px 80px}
@@ -1455,6 +1456,38 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 #ltMan .lt-bang td,#ltMan .lt-bang th{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:left}
 #ltMan .lt-bang tr.toi{background:#fef9c3}
 #ltMan .lt-dau .btn{width:auto;flex:none;padding:6px 14px}
+.lt-gvnut{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.lt-gvnut .btn{width:auto;flex:none}
+.lt-cuon{overflow-x:auto}
+.lt-gvbang{width:100%;border-collapse:collapse}
+.lt-gvbang td,.lt-gvbang th{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:left;white-space:nowrap}
+#ltMan .lt-so{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#ltMan .lt-so button{width:34px;height:34px;border-radius:8px;border:2px solid #e5e7eb;background:#fff;color:inherit;font:inherit}
+#ltMan .lt-so button.da{background:#dbeafe}
+#ltMan .lt-so button.nay{border-color:#2563eb;font-weight:700}
+#ltMan .lt-nut{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+#ltMan .lt-nut .btn{width:auto;flex:none}
+#ltMung{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px}
+#ltMung .lt-hop{position:relative;background:#fff;color:#111827;border-radius:18px;padding:22px;text-align:center;max-width:340px;width:100%;animation:ltNay .5s ease-out}
+#ltMung .lt-vat{font-size:84px;line-height:1.2}
+#ltMung .lt-vat img{max-width:220px;max-height:220px}
+#ltMung.qua .lt-vat{animation:ltNhay .8s ease-in-out infinite}
+#ltMung .lt-buc{position:relative;display:flex;align-items:flex-end;height:230px;margin-bottom:6px}
+#ltMung .lt-bac{width:20%;border-radius:6px 6px 0 0;background:#e5e7eb;color:#6b7280;display:flex;justify-content:center;align-items:flex-start;font-size:16px;height:18px}
+#ltMung .lt-bac.b1{height:42px}#ltMung .lt-bac.b2{height:66px}#ltMung .lt-bac.b3{height:90px}#ltMung .lt-bac.b4{height:114px}
+#ltMung .lt-bac.da{background:#93c5fd;color:#1e3a8a}
+#ltMung .lt-bac.toi{background:#fbbf24;color:#78350f}
+#ltMung .lt-leo{position:absolute;width:20%;display:flex;justify-content:center;font-size:44px}
+#ltMung .lt-leo img{width:92px;max-width:none;display:block}
+#ltMung.truot .lt-vat{animation:ltLac 1.6s ease-in-out infinite}
+#ltMung i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:ltRoi 2.4s linear infinite}
+@keyframes ltNay{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ltNhay{50%{transform:translateY(-16px)}}
+@keyframes ltLac{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes ltRoi{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){#ltMung i{display:none}#ltMung .lt-vat{animation:none}}
+#ltMung .lt-leo img{margin-bottom:-12px}
+#ltMan .lt-canh{color:#b91c1c;font-weight:600}
 /* mod_loinhan.css */
 .ln-the{border:2px solid #f2b66d;background:color-mix(in srgb,#f2b66d 12%,var(--card))}
 .ln-dau{font-weight:800;margin-bottom:8px}
@@ -2672,9 +2705,7 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
 #dxGv:fullscreen .rv-ds{font-size:20px}
 @media (prefers-reduced-motion:reduce){.rv-chon button img{animation:none}}
 /* mod_zzzzgopy.css */
-.gy-the{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.gy-the h3{margin:0 0 4px}
-.gy-the .btn{flex:none}
+.gy-cai{width:100%;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .gy-nen{position:fixed;inset:0;z-index:9000;background:rgba(8,30,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .gy-hop{position:relative;width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card,#fff);color:inherit;border-radius:20px;padding:20px 18px;box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .gy-hop h2{margin:0 0 4px;font-size:20px}
@@ -2949,6 +2980,10 @@ html.gdm .gdm-av.av-co{padding:0}.gdm-av img.av-tron{display:block;width:100%;he
   #dcMan .dc-hoi{width:24px;height:24px;font-size:15px;line-height:24px}
   #dcMan .dc-kho b{font-size:9.5px}
 }
+
+.dc-tom{text-align:center;margin-bottom:10px}.dc-tom-so{display:flex;justify-content:center;gap:28px;margin-bottom:10px;font-size:13px}.dc-tom-so b{display:block;font-size:30px}.dc-tom-so .sai b{color:#e03131}
+.dc-sai{margin-top:10px;text-align:left}.dc-sai img{max-width:100%;display:block;margin:6px auto}.dc-pa{border:1px solid var(--line,#ddd);border-radius:10px;padding:7px 10px;margin-top:6px}.dc-pa.dung{border-color:#2f9e44;background:rgba(47,158,68,.14)}.dc-pa.chon{border-color:#e03131;background:rgba(224,49,49,.12)}
+.kn-ov{z-index:10001}
 /* mod_zzzzzz_chude.css */
 /* Màn làm đề trên điện thoại: chữ to và đậm hơn; chế độ tối chữ sáng hơn (học sinh kêu chữ bé, mờ – 30/12) */
 html.chude #app[data-v=de] .qde{font-size:18px;font-weight:700;line-height:1.55}
@@ -2976,6 +3011,46 @@ img.qimg{cursor:zoom-in}
 .qzoom-cuon{overflow:auto;max-height:85vh;-webkit-overflow-scrolling:touch}
 .qzoom-cuon img{display:block;margin:0 auto;max-width:none;height:auto;background:#fff}
 .qzoom button{align-self:center;margin-top:16px;padding:10px 24px;border-radius:999px;border:0;background:#fff;color:#111;font:inherit;font-weight:800}
+/* mod_zzzzzzzzz_chat.css */
+.ct-mep{position:fixed;right:0;top:46%;z-index:60;border:0;border-radius:14px 0 0 14px;padding:12px 8px;background:#0F766E;color:#fff;font:inherit;font-weight:800;font-size:13px;writing-mode:vertical-rl;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}
+.ct-nen{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end}
+.ct-bang{width:min(520px,100%);height:100%;display:flex;flex-direction:column;background:var(--bg);animation:ctVao .22s ease-out}
+@keyframes ctVao{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.ct-dau{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--edge)}
+.ct-dau b{flex:1;font-size:17px}
+.ct-x{border:0;background:transparent;font:inherit;font-size:22px;color:inherit;cursor:pointer;padding:2px 8px}
+.ct-lop{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0}
+.ct-lop button{flex:0 0 auto;border:1px solid var(--edge);border-radius:999px;padding:6px 12px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.ct-lop button.on{background:#0F766E;border-color:#0F766E;color:#fff}
+.ct-ds{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.ct-tin{max-width:86%;align-self:flex-start}
+.ct-tin.minh{align-self:flex-end;text-align:right}
+.ct-ten{font-size:12px;opacity:.7;margin:0 4px 2px}
+.ct-bong{display:inline-block;text-align:left;padding:8px 12px;border-radius:14px;border:1px solid var(--edge);white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.4}
+.ct-tin.minh .ct-bong{background:#0F766E;border-color:#0F766E;color:#fff}
+.ct-tin.gv .ct-bong{border:2px solid #f59e0b}
+.ct-tin.an .ct-bong{opacity:.5}
+.ct-bong img{display:block;max-width:220px;max-height:260px;border-radius:10px;margin-top:4px}
+.ct-viec{display:flex;gap:6px;flex-wrap:wrap;margin:3px 4px 0;font-size:12px}
+.ct-tin.minh .ct-viec{justify-content:flex-end}
+.ct-viec button{border:1px solid var(--edge);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;padding:3px 8px;cursor:pointer}
+.ct-bao{color:#dc2626;font-weight:800}
+.ct-go{display:flex;align-items:flex-end;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--edge)}
+.ct-go textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--edge);background:transparent;color:inherit}
+.ct-go button{border:0;border-radius:12px;padding:10px 12px;background:#0F766E;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.ct-go button:disabled{opacity:.5}
+.ct-trong{margin:auto;text-align:center;opacity:.7;padding:20px}
+.ct-gvds{display:flex;flex-direction:column;gap:8px}
+.ct-gvds button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--edge);border-radius:14px;padding:14px;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer;text-align:left}
+.toast{z-index:9100}
+.ct-so{display:inline-block;min-width:22px;padding:2px 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:900;font-style:normal;text-align:center;writing-mode:horizontal-tb}
+.ct-mep .ct-so{margin-top:8px}
+.ct-nen.ct-giua{justify-content:center;align-items:center;padding:20px}
+.ct-luat{width:min(380px,100%);background:var(--bg);border-radius:20px;padding:22px 20px;text-align:center}
+.ct-luat-ic{font-size:40px}
+.ct-luat h3{margin:6px 0 10px;font-size:21px}
+.ct-luat p{margin:0 0 12px;line-height:1.5}
+.ct-luat button{width:100%;border:0;border-radius:12px;padding:13px;background:#0F766E;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2991,7 +3066,7 @@ img.qimg{cursor:zoom-in}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.29.0';
+var APP_VER_WEB = '1.30.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -6198,7 +6273,7 @@ function mdVeBoDe(el) {
         };
       });
       $('kdGXl').onclick = function () { xlTaiDe_(k); };
-      if (LA_BETA) { kdGhiSheet_($('kdGKq2').firstChild, k); kdCotSheet_($('kdGKq2').firstChild, k); }
+      if (true) { kdGhiSheet_($('kdGKq2').firstChild, k); kdCotSheet_($('kdGKq2').firstChild, k); }
       $('kdGChep').onclick = function () {
         mdChepChu(['Học sinh\tLớp\tĐiểm\tĐã làm\tĐúng\tSai\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { var b = e.bai; return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, b ? b.daTraLoi + ' trên ' + b.soCau : '', b ? b.dung : '', b ? b.sai : '', e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
           function (ok) { toast(ok ? '📋 Đã chép, dán vào Excel / Sheet được.' : 'Không chép được.'); });
@@ -6217,7 +6292,7 @@ function mdVeBoDe(el) {
     if (!lopGv.length) { o.innerHTML = '<div class="muted small">Tài khoản chưa được giao lớp nào.</div>'; return; }
     o.innerHTML = '<div class="de-giao"><b>📤 Giao "' + esc(bd.ten) + '" (' + bd.cau.length + ' câu)</b>' +
       '<div class="de-giao-lop">' + lopGv.map(function (l, i) { return '<label><input type="checkbox" data-glop="' + i + '"> ' + esc(l) + '</label>'; }).join('') + '</div>' +
-      (LA_BETA ? '<div class="de-hang"><label class="de-lb"><span>📚 Loại bài</span><select class="inp" id="kdGLoai"><option value="btvn">Bài tập về nhà</option><option value="kt15">Kiểm tra 15 phút</option><option value="kt50">Kiểm tra 50 phút</option><option value="">Luyện thêm</option></select></label>' +
+      (true ? '<div class="de-hang"><label class="de-lb"><span>📚 Loại bài</span><select class="inp" id="kdGLoai"><option value="btvn">Bài tập về nhà</option><option value="kt15">Kiểm tra 15 phút</option><option value="kt50">Kiểm tra 50 phút</option><option value="">Luyện thêm</option></select></label>' +
       '<label class="de-lb"><span>🏅 Lấy điểm</span><select class="inp" id="kdGLay"><option value="dau">Lần làm đầu tiên</option><option value="cao">Lần điểm cao nhất</option><option value="tb">Trung bình các lần</option></select></label></div>' : '') +
       '<div class="de-hang"><label class="de-lb"><span>Hạn nộp</span><input type="date" class="inp" id="kdGHan" value="' + hanS + '"></label>' +
       '<label class="de-lb"><span>Số lần làm</span><select class="inp" id="kdGLan"><option value="1">1 lần</option><option value="2">2 lần</option><option value="3" selected>3 lần</option><option value="0">Không giới hạn</option></select></label>' +
@@ -6228,7 +6303,7 @@ function mdVeBoDe(el) {
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTron" checked> Trộn thứ tự câu cho mỗi em</label>' +
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTai"> ⬇ Cho học sinh tải đề xuống (không kèm đáp án)</label>' +
       '<div class="muted small">Bật tải đề thì thứ tự câu không trộn, để bản giấy khớp với bài trên app. Học sinh xem được câu hỏi trước khi bấm giờ, nên bài kiểm tra tính giờ cô đừng bật.</div>' +
-      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". ' + (LA_BETA ? '' : 'Điểm tính theo lần làm cao nhất. ') + 'Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
+      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". ' + (true ? '' : 'Điểm tính theo lần làm cao nhất. ') + 'Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
       '<div class="kd-nut"><button type="button" class="btn" id="kdGOk">📤 Giao đề</button><button type="button" class="btn ghost" id="kdGHuy">Huỷ</button></div></div>';
     $('kdGHuy').onclick = function () { o.innerHTML = ''; };
     $('kdGOk').onclick = function () {
@@ -9018,13 +9093,15 @@ onHook('sau_ve', function (man) { if (man === 'hang') ltLamTuoi_(30000); });
 /* ---------- Leo tháp kiến thức (tiền tố lt): thẻ ở tab Luyện đề. Máy chủ: ModLeoThap.gs ---------- */
 var LTX = { d: null, chon: [], ban: false };
 function ltPhut_(g) { return Math.floor(g / 60) + ':' + ('0' + (g % 60)).slice(-2); }
-function ltDong_() { var k = $('ltMan'); if (k) k.remove(); LTX.d = null; }
+function ltDong_() { var k = $('ltMan'); if (k) k.remove(); LTX.lam = null; }
 function ltMan_(h) {
   var k = $('ltMan');
   if (!k) { k = document.createElement('div'); k.id = 'ltMan'; document.body.appendChild(k); }
   k.innerHTML = '<div class="lt-trong"><div class="lt-dau"><b>🗼 Leo tháp kiến thức</b><button type="button" class="btn" id="ltThoat">Đóng</button></div>' + h + '</div>';
   k.scrollTop = 0;
   $('ltThoat').onclick = ltDong_;
+  if (!k.querySelector('.lt-so')) LTX.lam = null;
+  else $('ltThoat').style.display = 'none';   /* đang làm đề: không tự thoát được */
   return k;
 }
 function ltBang_(ds) {
@@ -9036,7 +9113,7 @@ function ltBang_(ds) {
 function ltTrangChu_(d) {
   var l = d.luot, h = '';
   if (d.vua) h += '<div class="card lt-vua"><b>Tầng ' + d.vua.tang + ': đúng ' + d.vua.dung + '/' + d.soCau + '</b><div>' + (d.vua.len ? (d.vua.tang < 4 ? 'Em được leo lên tầng tiếp theo.' : 'Em đã lên đỉnh tháp!') : 'Cần đúng ' + d.dat + ' câu để leo tiếp. Hẹn em tuần sau nhé.') + '</div></div>';
-  h += '<p class="small">Cả trung tâm làm chung một bộ câu trong tuần. 4 tầng ứng với lớp 6, 7, 8, 9, mỗi tầng ' + d.soCau + ' câu. Đúng từ ' + d.dat + ' câu thì leo tiếp. Mỗi tuần 1 lượt.</p>';
+  h += '<p class="small">Cả trung tâm làm chung một bộ câu trong tuần. 4 tầng ứng với lớp 6, 7, 8, 9, mỗi tầng ' + d.soCau + ' câu. Đúng từ ' + d.dat + ' câu thì leo tiếp. Mỗi tuần 1 lượt. Đã vào làm thì phải nộp tầng mới thoát được.</p><p class="small lt-canh">⚠️ Rời phòng thi quá <b>5 phút</b> thì máy tự nộp bài, kể cả khi em chưa làm xong.</p><p class="small">🎁 Qua mỗi tầng +5 EXP. Vàng tăng dần: tầng 1 +5, tầng 2 +10, tầng 3 +15, tầng 4 +20 (đủ 4 tầng được 50 🪙). Không tính vào mức tối đa mỗi ngày.</p>';
   if (l && l.ketQua.length) h += '<div class="card">' + l.ketQua.map(function (t) {
     return '<div><b>Tầng ' + t.tang + ' (lớp ' + (t.tang + 5) + ')</b>: ' + t.dung + '/' + d.soCau + ' <span class="muted small">' + Object.keys(t.mon).map(function (m) { return esc(m) + ' ' + t.mon[m][0] + '/' + t.mon[m][1]; }).join(' · ') + '</span></div>';
   }).join('') + '</div>';
@@ -9045,34 +9122,174 @@ function ltTrangChu_(d) {
   ltMan_(h);
   var b = $('ltVao');
   if (b) b.onclick = function () {
+    if (!confirm('⚠️ Rời phòng thi quá 5 phút thì máy tự nộp bài. Đã vào thì không tự thoát được. Em sẵn sàng chưa?')) return;
     b.disabled = true;
     call('modLtVao', [S.token]).then(ltLam_).catch(function (e) { b.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
   };
 }
 function ltLam_(d) {
-  var tang = d.luot.tang, khoa = 'lt_' + S.token.split('.')[0] + '_' + d.tuan + '_' + tang;
-  var chon = [];
-  try { chon = JSON.parse(localStorage.getItem(khoa)) || []; } catch (e) { }
-  var k = ltMan_('<p><b>Tầng ' + tang + ' · lớp ' + (tang + 5) + '</b></p>' + d.cau.map(function (c, i) {
-    return '<div class="card lt-cau"><div class="muted small">Câu ' + (i + 1) + ' · ' + esc(c.mon) + '</div><div>' + deHtml(c.de) + '</div>' +
-      c.anh.map(function (a) { return '<img src="' + esc(a) + '" alt="Hình của câu hỏi">'; }).join('') +
-      c.luaChon.map(function (o, j) { var chu = 'ABCDEF'[j]; return '<button type="button" class="lt-pa' + (chon[i] === chu ? ' chon' : '') + '" data-i="' + i + '" data-c="' + chu + '"><b>' + chu + '.</b> ' + deHtml(o) + '</button>'; }).join('') + '</div>';
-  }).join('') + '<button type="button" class="btn lt-to" id="ltNop">Nộp tầng ' + tang + '</button>');
-  Array.prototype.forEach.call(k.querySelectorAll('.lt-pa'), function (b) {
-    b.onclick = function () {
-      var i = Number(b.dataset.i);
-      chon[i] = b.dataset.c;
-      try { localStorage.setItem(khoa, JSON.stringify(chon)); } catch (e) { }
-      Array.prototype.forEach.call(b.parentNode.querySelectorAll('.lt-pa'), function (x) { x.classList.toggle('chon', x === b); });
-    };
+  var tang = d.luot.tang, khoa = 'lt_' + S.token.split('.')[0] + '_' + d.tuan + '_' + tang, luu = {};
+  try { luu = JSON.parse(localStorage.getItem(khoa)) || {}; } catch (e) { }
+  LTX.lam = { d: d, goc: Date.now() - (d.daQua || 0) * 1000, bo: !!luu.thay && Date.now() - luu.thay >= LT_ROI_MS, tang: tang, khoa: khoa, chon: luu.chon || [], roi: luu.roi || 0, i: 0, tu: 0, an: false };
+  ltTheoDoi_();
+  ltGiu_();
+  ltCau_();
+  ltGio_(LTX.lam);
+}
+/* đồng hồ đếm xuôi. Rời phòng thi quá 5 phút thì tự nộp (kể cả thoát hẳn rồi mới mở lại); lỗi mạng thì 5 giây sau nộp lại */
+var LT_ROI_MS = 5 * 60 * 1000;
+function ltGiay_(l) { return Math.max(0, Math.floor((Date.now() - l.goc) / 1000)); }
+function ltGio_(l) {
+  if (LTX.lam !== l || !$('ltMan')) return;
+  var o = $('ltGio');
+  if (o) o.textContent = '⏱ ' + ltPhut_(ltGiay_(l));
+  if (l.tu && Date.now() - l.tu >= LT_ROI_MS) l.bo = true;
+  if (!l.tu && !l.bo) ltNho_();
+  if (l.bo && !l.dang && Date.now() >= (l.thuLai || 0)) { toast('⚠️ Em đã rời phòng thi quá 5 phút, máy đang nộp bài cho em.'); ltGui_(); }
+  setTimeout(function () { ltGio_(l); }, 500);
+}
+/* đang làm đề: chặn nút Back, hỏi lại khi tải lại hoặc đóng trang. Lỗi mạng, sập máy thì mở lại vẫn "Leo tiếp" được. */
+function ltGiu_() {
+  history.pushState({ lt: 1 }, '');
+  if (LTX.giu) return;
+  LTX.giu = true;
+  window.addEventListener('popstate', function () {
+    if (!LTX.lam || !$('ltMan')) return;
+    history.pushState({ lt: 1 }, '');
+    toast('Em đang leo tháp, nộp tầng xong mới thoát được nhé!');
   });
-  $('ltNop').onclick = function () {
-    var du = d.cau.filter(function (c, i) { return chon[i]; }).length, nut = this;
-    if (!confirm(du < d.cau.length ? 'Em còn ' + (d.cau.length - du) + ' câu chưa chọn. Vẫn nộp?' : 'Em chắc chắn nộp tầng này?')) return;
-    nut.disabled = true;
-    call('modLtNop', [S.token, d.tuan, tang, d.cau.map(function (c, i) { return chon[i] || ''; })]).then(ltTrangChu_)
-      .catch(function (e) { nut.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
+  window.addEventListener('beforeunload', function (e) {
+    if (!LTX.lam || !$('ltMan')) return;
+    e.preventDefault(); e.returnValue = '';
+  });
+}
+function ltNho_() {
+  var l = LTX.lam;
+  try { localStorage.setItem(l.khoa, JSON.stringify({ chon: l.chon, roi: l.roi, thay: l.tu || Date.now() })); } catch (e) { }
+}
+function ltCau_() {
+  var l = LTX.lam, d = l.d, i = l.i, c = d.cau[i], n = d.cau.length;
+  var k = ltMan_('<p><b>Tầng ' + l.tang + ' · lớp ' + (l.tang + 5) + '</b> · Câu ' + (i + 1) + '/' + n + ' · <b id="ltGio">⏱ ' + ltPhut_(ltGiay_(l)) + '</b></p><div class="lt-so">' + d.cau.map(function (x, j) {
+    return '<button type="button" data-so="' + j + '" class="' + (l.chon[j] ? 'da ' : '') + (j === i ? 'nay' : '') + '">' + (j + 1) + '</button>';
+  }).join('') + '</div><div class="card lt-cau"><div class="muted small">' + esc(c.mon) + '</div><div>' + deHtml(c.de) + '</div>' +
+    c.anh.map(function (a) { return '<img src="' + esc(a) + '" alt="Hình của câu hỏi">'; }).join('') +
+    c.luaChon.map(function (o, j) { var chu = 'ABCDEF'[j]; return '<button type="button" class="lt-pa' + (l.chon[i] === chu ? ' chon' : '') + '" data-c="' + chu + '"><b>' + chu + '.</b> ' + deHtml(o) + '</button>'; }).join('') +
+    '</div><div class="lt-nut">' + (i ? '<button type="button" class="btn" id="ltTruoc">‹ Câu trước</button>' : '<span></span>') +
+    (i < n - 1 ? '<button type="button" class="btn" id="ltSau">Câu sau ›</button>' : '<button type="button" class="btn" id="ltNop">Nộp tầng ' + l.tang + '</button>') + '</div>');
+  Array.prototype.forEach.call(k.querySelectorAll('.lt-pa'), function (b) {
+    b.onclick = function () { l.chon[i] = b.dataset.c; ltNho_(); ltCau_(); };
+  });
+  Array.prototype.forEach.call(k.querySelectorAll('[data-so]'), function (b) {
+    b.onclick = function () { l.i = Number(b.dataset.so); ltCau_(); };
+  });
+  if ($('ltTruoc')) $('ltTruoc').onclick = function () { l.i--; ltCau_(); };
+  if ($('ltSau')) $('ltSau').onclick = function () { l.i++; ltCau_(); };
+  if ($('ltNop')) $('ltNop').onclick = ltNop_;
+}
+function ltNop_() {
+  var l = LTX.lam, d = l.d;
+  var thieu = d.cau.filter(function (c, i) { return !l.chon[i]; }).length;
+  l.hoi = true;
+  var ok = confirm(thieu ? 'Em còn ' + thieu + ' câu chưa chọn. Vẫn nộp?' : 'Em chắc chắn nộp tầng này?');
+  l.hoi = false;
+  if (ok) ltGui_();
+}
+function ltGui_() {
+  var l = LTX.lam;
+  if (!l || l.dang) return;
+  var d = l.d;
+  l.dang = true;
+  if ($('ltNop')) $('ltNop').disabled = true;
+  call('modLtNop', [S.token, d.tuan, l.tang, d.cau.map(function (c, i) { return l.chon[i] || ''; }), l.roi]).then(function (r) {
+    LTX.lam = null;
+    ltTrangChu_(r);
+    ltMung_(r);
+  }).catch(function (e) {
+    l.dang = false; l.thuLai = Date.now() + 5000;
+    if ($('ltNop')) $('ltNop').disabled = false;
+    toast('⚠️ ' + ((e && e.message) || e));
+    if ($('ltThoat')) $('ltThoat').style.display = '';   /* nộp bị lỗi: cho thoát để vào lại, bài chọn vẫn còn trong máy */
+  });
+}
+/* rời phòng thi: chuyển tab, sang app khác, tắt màn hình → nhắc khi quay lại và đếm cho thầy cô */
+function ltTheoDoi_() {
+  if (LTX.nghe) return;
+  LTX.nghe = true;
+  var dang = function () { return LTX.lam && $('ltMan') && !LTX.lam.hoi; };
+  var roi = function () {
+    if (!dang()) return;
+    if (!LTX.lam.tu) LTX.lam.tu = Date.now();
+    if (document.hidden) LTX.lam.an = true;
   };
+  var ve = function () {
+    if (!dang() || document.hidden || !LTX.lam.tu) return;
+    var l = LTX.lam, ms = Date.now() - l.tu, an = l.an;
+    l.tu = 0; l.an = false;
+    if (ms >= LT_ROI_MS) l.bo = true;
+    if (ms < 400 || (!an && ms < 2000)) return;
+    l.roi++;
+    ltNho_();
+    ltBaoRoi_(l.roi, Math.round(ms / 1000));
+  };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) roi(); else ve(); });
+  window.addEventListener('blur', function () { setTimeout(function () { if (!document.hasFocus() || document.hidden) roi(); }, 0); });
+  window.addEventListener('focus', ve);
+  window.addEventListener('pageshow', ve);
+}
+function ltBaoRoi_(lan, giay) {
+  var o = $('roiBai');
+  if (o) o.remove();
+  o = document.createElement('div'); o.id = 'roiBai'; o.className = 'roibai'; o.style.zIndex = 90;
+  o.innerHTML = '<div class="roibai-h"><b>🚪 Em đã rời phòng thi ' + lan + ' lần</b> (vừa rồi ' + giay + ' giây)</div><div>Thầy cô sẽ thấy số lần này trên bảng kết quả. Rời quá 5 phút máy sẽ tự nộp bài.</div><button class="btn" type="button">Em làm tiếp</button>';
+  document.body.appendChild(o);
+  o.querySelector('button').onclick = function () { o.remove(); };
+}
+/* chúc mừng / chưa qua. Ảnh: leothap-qua (qua 1 tầng), leothap-dinh (đỉnh tháp), leothap-truot. Ảnh lỗi thì hiện emoji. */
+function ltAnh_(ten, emoji) {
+  return '<img src="https:/' + '/my.vatlysieunham.edu.vn/anh/leothap-' + ten + '.png" alt="" data-emoji="' + emoji + '">';
+}
+function ltAnhLoi_(o) {
+  Array.prototype.forEach.call(o.querySelectorAll('img[data-emoji]'), function (a) {
+    a.onerror = function () { var s = document.createElement('span'); s.textContent = a.dataset.emoji; if (a.parentNode) a.parentNode.replaceChild(s, a); };
+  });
+}
+/* bục kiểu trao giải: 5 bậc 0 → 4, mèo nhảy từ bậc tang-1 lên bậc tang */
+function ltBuc_(tang) {
+  var bac = '';
+  for (var i = 0; i <= 4; i++) bac += '<div class="lt-bac b' + i + (i <= tang ? ' da' : '') + (i === tang ? ' toi' : '') + '"><b>' + i + '</b></div>';
+  return '<div class="lt-buc">' + bac + '<div class="lt-leo" style="left:' + ((tang - 1) * 20) + '%;bottom:' + ltCao_(tang - 1) + 'px">' + ltAnh_('qua', '🐱') + '</div></div>';
+}
+function ltCao_(i) { return 18 + i * 24; }
+function ltTreo_(o, tang, xong) {
+  var m = o.querySelector('.lt-leo');
+  if (!m) return;
+  var tu = { left: ((tang - 1) * 20) + '%', bottom: ltCao_(tang - 1) + 'px' }, den = { left: (tang * 20) + '%', bottom: ltCao_(tang) + 'px' };
+  var dat = function () { m.style.left = den.left; m.style.bottom = den.bottom; if (xong) xong(); };
+  if (!m.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) { dat(); return; }
+  var giua = { left: (tang * 20 - 10) + '%', bottom: (ltCao_(tang) + 34) + 'px' };
+  setTimeout(function () {
+    m.animate([tu, giua, den], { duration: 1500, easing: 'ease-in-out', fill: 'forwards' }).onfinish = dat;
+  }, 600);
+}
+function ltMung_(r) {
+  if (!r.vua) return;
+  var qua = r.vua.len, tang = r.vua.tang, dinh = qua && tang >= 4, o = document.createElement('div');
+  o.id = 'ltMung'; o.className = qua ? 'qua' : 'truot';
+  var giay = '';
+  if (qua) for (var i = 0; i < 24; i++) giay += '<i style="left:' + (i * 4.2) + '%;animation-delay:' + ((i % 8) * 0.18) + 's;background:' + ['#f59e0b', '#2563eb', '#ec4899', '#10b981'][i % 4] + '"></i>';
+  o.innerHTML = giay + '<div class="lt-hop">' + (qua ? ltBuc_(tang) : '<div class="lt-vat">' + ltAnh_('truot', '😿') + '</div>') + '<h3>' +
+    (dinh ? 'Tuyệt đỉnh! Em đã chinh phục cả 4 tầng!' : qua ? 'Chúc mừng em đã vượt qua tầng ' + tang + '!' : 'Ôi buồn quá, em chưa qua tầng này rồi 🥺') + '</h3><p>Đúng ' + r.vua.dung + '/' + r.soCau + ' câu' + (r.vua.exp ? ' · <b>+' + r.vua.exp + ' EXP</b>' : '') + (r.vua.vang ? ' · <b>🪙 +' + r.vua.vang + ' vàng</b>' : '') + '</p><button type="button" class="btn">' + (dinh ? 'Xem bảng xếp hạng' : qua ? 'Tiếp tục' : 'Tuần sau em phục thù') + '</button></div>';
+  document.body.appendChild(o);
+  ltAnhLoi_(o);
+  if (qua) ltTreo_(o, tang, dinh ? function () {
+    setTimeout(function () {
+      var bc = o.querySelector('.lt-buc');
+      if (!bc) return;
+      var v = document.createElement('div'); v.className = 'lt-vat'; v.innerHTML = ltAnh_('dinh', '🏆');
+      bc.parentNode.replaceChild(v, bc); ltAnhLoi_(v);
+    }, 900);
+  } : null);
+  o.querySelector('button').onclick = function () { o.remove(); };
 }
 function ltThe_() {
   var app = $('app');
@@ -9776,7 +9993,7 @@ function lvaDangKy_() {
    Học sinh: thẻ "Nộp vở & BTVN" ở tab Học tập → chụp ảnh → máy kiểm mờ / tối / quá nhỏ ngay trên điện thoại → gửi,
    máy chủ nhờ AI so với ảnh bảng (nopvo.mjs). Giáo viên: công cụ "Vở & BTVN" (mở buổi, tải ảnh bảng, lưới duyệt, danh sách thiếu).
    Máy chủ: ModNopVo.gs, chỉ bật cho lớp trong CauHinh NOP_VO_LOP. */
-var NV_MO = LA_BETA;
+var NV_MO = true;   /* lên chính thức 1.30.0; lớp nào được nộp do CauHinh NOP_VO_LOP */
 var NV = { anh: [], dang: false, buoi: null, gv: { lop: '', ct: null, buoi: null } };
 var NV_TT = { dat: ['✅', 'Đạt', 'nv-dat'], chuaDat: ['↻', 'Chụp lại', 'nv-lai'], cho: ['⏳', 'Chờ cô xem', 'nv-cho'], khongDat: ['↻', 'Cô trả lại', 'nv-lai'] };
 var NV_TEN = { vo: 'Vở ghi', btvn: 'BTVN' };
@@ -13558,15 +13775,31 @@ if (window.GV && GV.man) {   /* 1.23.0: chính thức chỉ có Biệt đội M�
   GV.man.push({ id: 'choi', icon: '🎮', ten: 'Trò chơi', ve: tcVe_ });
   if (typeof GVM_ICON_CU !== 'undefined') {
     GVM_ICON_CU.choi = '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>';
-    GVM_MOTA.choi = LA_BETA ? 'Đua xe, Rương vàng, Biệt đội Mèo' : 'Biệt đội Mèo';
+    GVM_MOTA.choi = 'Đua xe, Rương vàng, Biệt đội Mèo';
   }
 }
 /* rời màn Trò chơi thì các trò ngừng hỏi máy chủ */
 if (typeof gvVao_ === 'function') { var tcGocVao = gvVao_; gvVao_ = function (tab) { if (tab !== 'man:choi') tcDung_(); return tcGocVao.apply(this, arguments); }; }
+/* ---------- Giáo viên xem bảng Leo tháp: Công cụ khác → Trò chơi → Leo tháp ---------- */
+function ltGvVe_(el, truoc) {
+  el.innerHTML = '<div class="gv-top"><div class="gv-ten"><small>🎮 Trò chơi</small><h2>🗼 Leo tháp</h2></div></div><div class="lt-gvnut"><button type="button" class="btn" data-lt="ve">‹ Trò chơi</button><button type="button" class="btn" data-lt="nay">Tuần này</button><button type="button" class="btn" data-lt="truoc">Tuần trước</button></div><div id="ltGvDs" class="card">Đang tải…</div>';
+  el.querySelector('[data-lt="ve"]').onclick = function () { tcVe_(el); };
+  el.querySelector('[data-lt="nay"]').onclick = function () { ltGvVe_(el, false); };
+  el.querySelector('[data-lt="truoc"]').onclick = function () { ltGvVe_(el, true); };
+  var o = el.querySelector('#ltGvDs');
+  call('modLtGv', [GVS.tk, !!truoc]).then(function (d) {
+    var dau = '<p><b>Tuần từ ' + d.tuan.slice(8) + '/' + d.tuan.slice(5, 7) + '</b> · ' + d.ds.length + ' bạn đã vào leo</p>';
+    o.innerHTML = dau + (d.ds.length ? '<div class="lt-cuon"><table class="lt-gvbang"><tr><th>#</th><th>Học sinh</th><th>Tầng</th><th>Đúng</th><th>L6</th><th>L7</th><th>L8</th><th>L9</th><th>Thời gian</th><th>Rời bài</th></tr>' + d.ds.map(function (x) {
+      return '<tr><td>' + x.hang + '</td><td>' + esc(x.ten) + '<div class="muted small">' + esc(x.lop) + (x.xong ? '' : ' · đang leo') + '</div></td><td>' + x.qua + '</td><td>' + x.dung + '</td>' +
+        [0, 1, 2, 3].map(function (i) { return '<td>' + (x.tang[i] === undefined ? '–' : x.tang[i] + '/' + d.soCau) + '</td>'; }).join('') + '<td>' + ltPhut_(x.giay) + '</td><td>' + (x.roi || 0) + '</td></tr>';
+    }).join('') + '</table></div>' : '<p class="muted small">Chưa có bạn nào leo.</p>');
+  }).catch(function (e) { o.textContent = '⚠️ ' + ((e && e.message) || e); });
+}
+TC_TRO.push({ id: 'leothap', icon: '🗼', ten: 'Leo tháp', mota: 'Xem bảng xếp hạng tuần', ve: function (el) { ltGvVe_(el, false); } });
 /* ---------- Đua xe cả lớp (tiền tố dx-) — chỉ bản beta. Máy chủ: dua.mjs + ModDua.gs ----------
    Giáo viên: Công cụ khác → 🎮 Trò chơi → Đua xe (mở phòng, ▶ ⏸ ⏹, chiếu đường đua, thử tải 30 học sinh ảo).
    Học sinh: thẻ "Phòng đua xe đang mở" ở tab Tôi / Luyện đề. */
-var DX_BAT = LA_BETA;
+var DX_BAT = true;   /* lên chính thức 1.30.0 */
 var DX = { p: null, ve: '', ma: '', tm: 0, gui: false, nhan: 0, coLuc: 0, co: null, luot: 0, khoa: 0, veCau: '', bao: null };
 var DXG = { kieu: 'dua', p: null, tm: 0, tai: null, dangKt: false, lenh: false, luot: 0, loi: '' };
 
@@ -13990,7 +14223,7 @@ DX_ANH.nhua = "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQCQCdASqgAKAAPp
 DX_ANH.hop = "anh/tach/df2bd0f7aef1.webp";
 DX_ANH.xu = "anh/tach/0fa9763332f9.webp";
 /* ===== Hòm thư góp ý (ModGopY.gs) =====
-   Học sinh: tab Tôi → thẻ "📮 Góp ý cho cô" → chọn loại, viết, gửi (2 góp ý/ngày); xem cô trả lời.
+   Học sinh: nút ⚙️ Cài đặt → "📮 Góp ý cho cô" → chọn loại, viết, gửi (2 góp ý/ngày); xem cô trả lời.
    Giáo viên: Công cụ khác → 📮 Hòm thư góp ý. Người quản trị thấy cả hòm thư, gắn nhãn, trả lời, thưởng vàng;
    giáo viên khác chỉ có ô gửi góp ý. */
 var GY_MO = true;
@@ -14022,15 +14255,6 @@ var GY = (function () {
   }
 
   /* ---------- học sinh ---------- */
-  function veThe() {
-    var slot = document.getElementById('slot-toi-cuoi');
-    if (!slot || slot.querySelector('.gy-the')) return;
-    var d = document.createElement('div');
-    d.className = 'card gy-the';
-    d.innerHTML = '<div><h3>📮 Góp ý cho cô</h3><p class="muted small">Báo lỗi, gợi ý tính năng mới hay khen app. Cô đọc hết, ý hay có thể được thưởng vàng!</p></div><button type="button" class="btn">Viết góp ý</button>';
-    d.querySelector('button').onclick = moHs;
-    slot.appendChild(d);
-  }
   function moHs() {
     var n = document.createElement('div');
     n.className = 'gy-nen';
@@ -14095,11 +14319,24 @@ var GY = (function () {
       call('gvGopYDs', [tk]).then(ve).catch(function (e) { o.textContent = e.message || String(e); });
     }).catch(function (e) { o.textContent = e.message || String(e); });
   }
-  return { veThe: veThe, veGv: veGv };
+  return { moHs: moHs, veGv: veGv };
 })();
 
 if (GY_MO) {
-  onHook('sau_ve', function (man) { if (man === 'toi') try { GY.veThe(); } catch (e) { } });
+  /* BỌC gdmVeCaiDat_ (mod_zzgdm.js): thêm dòng góp ý vào cuối hộp ⚙️ Cài đặt của học sinh */
+  if (typeof gdmVeCaiDat_ === 'function') {
+    var gyGocCaiDat_ = gdmVeCaiDat_;
+    gdmVeCaiDat_ = function () {
+      gyGocCaiDat_.apply(this, arguments);
+      var ds = document.querySelector('#gdmHop .gdm-ds');
+      if (!ds || !S.token || !S.data || S.gv) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'gdm-dong gy-cai';
+      b.innerHTML = '<span class="sp"><b>📮 Góp ý cho cô</b><small>Báo lỗi, gợi ý, khen app – ý hay được thưởng vàng</small></span><span aria-hidden="true">›</span>';
+      b.onclick = function () { gdmDongCaiDat_(); GY.moHs(); };
+      ds.appendChild(b);
+    };
+  }
   if (window.GV && GV.man) {
     GV.man.push({ id: 'gopy', icon: '📮', ten: 'Hòm thư góp ý', ve: GY.veGv });
     if (typeof GVM_ICON_CU !== 'undefined') {
@@ -15328,6 +15565,7 @@ function dcNutBat_() { Array.prototype.forEach.call(document.querySelectorAll('#
 function dcCau_(c) {
   var noi = $('dcNoi'); if (!noi) return;
   if (!c) { noi.innerHTML = '<div class="dx-to">Hết giờ của ván này. Em bấm Thoát rồi mở ván mới nhé.</div>'; return; }
+  DC.cau = c;
   dxVeCau_(noi, c, dcTra_);
   var chon = noi.querySelector('.dx-chon');   /* đáp án ngắn: xếp 2 cột cho vừa màn điện thoại */
   if (chon && c.luaChon && c.luaChon.every(function (o) { return String(o).length <= 16; })) chon.classList.add('dc-2cot');
@@ -15352,6 +15590,7 @@ function dcTra_(stt, v) {
   if (!DC || DC.gui || DC.khoa || DC.g.xong) return;
   if (typeof FX !== 'undefined' && FX.on) fxAc();
   var T = DC; T.gui = true; dcNutBat_();
+  var vua = T.cau;
   dxGoi_('modDuaTraLoi', [T.id, T.ma, T.ve, stt, v]).then(function (r) {
     if (DC !== T || T.g.xong) return;
     T.gui = false;
@@ -15359,6 +15598,7 @@ function dcTra_(stt, v) {
     if (r.ketQua) {
       var bao = $('dcBao');
       if (r.ketQua.dung) dcDung_(T.g);
+      if (!r.ketQua.boQua && vua && vua.stt === stt) (T.lich = T.lich || []).push({ cau: vua, chon: v, dung: r.ketQua.dung, dapAn: r.ketQua.dapAn, maCau: r.ketQua.maCau });
       bao.className = 'dx-bao ' + (r.ketQua.dung ? 'dung' : 'sai');
       bao.textContent = r.ketQua.dung ? '✅ Chính xác! +' + DC_DIEM + ' điểm' : '❌ Sai rồi.' + (r.ketQua.dapAn ? ' Đáp án: ' + r.ketQua.dapAn : '');
     }
@@ -15383,8 +15623,9 @@ function dcHet_() {
   var T = DC, g = T.g, noi = $('dcNoi');
   dcNhac_(false);
   $('dcBao').textContent = ''; $('dcThoat').textContent = 'Đóng'; $('dcSo').textContent = '🏁 Kết thúc ván';
-  noi.innerHTML = '<div class="dx-to"><b>' + (g.xong === 'thoat' ? '🏁</b>Điểm ván này' : '💥</b>Kho báu đã bị cướp!') + '<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' quả bóng · tới đợt ' + g.dot + '</div><button type="button" class="btn" id="dcLai">🔁 Chơi ván mới, phá kỉ lục</button></div><div class="card" id="dcBang"><div class="spin">Đang tải bảng xếp hạng…</div></div>';
+  noi.innerHTML = '<div class="dx-to"><b>' + (g.xong === 'thoat' ? '🏁</b>Điểm ván này' : '💥</b>Kho báu đã bị cướp!') + '<div class="gt-diem">⭐ ' + g.xp + ' XP</div><div class="muted small">Hạ ' + g.ha + ' quả bóng · tới đợt ' + g.dot + '</div><button type="button" class="btn" id="dcLai">🔁 Chơi ván mới, phá kỉ lục</button></div>' + dcTomTat_(T.lich) + '<div class="card" id="dcBang"><div class="spin">Đang tải bảng xếp hạng…</div></div>';
   $('dcLai').onclick = function () { this.disabled = true; DC.mo(); };
+  if ($('dcXemSai')) $('dcXemSai').onclick = function () { dcXemLai_(T, true); };
   var hien = function (ds, ten) { if (DC === T && $('dcBang')) $('dcBang').innerHTML = '<b>🏆 Bảng xếp hạng của lớp</b>' + gtBang_(ds, ten); };
   var loi = function () { if (DC === T && $('dcBang')) $('dcBang').innerHTML = '<div class="muted small">Chưa tải được bảng xếp hạng (mạng chậm).</div>'; };
   dcGhi_(T).then(function (r) {
@@ -15392,6 +15633,35 @@ function dcHet_() {
     if (String(T.ma).indexOf('GV') === 0) return gvGoi_('gvDuongBang', [GVS.lop]).then(function (ds) { hien(ds); }, loi);
     loi();
   }).catch(loi);
+}
+/* hết ván: số câu em làm / sai, bấm xem lại câu sai kèm nút khiếu nại (cô My yêu cầu 2/1/2027) */
+function dcTomTat_(lich) {
+  var ds = lich || [], sai = ds.filter(function (x) { return !x.dung; }).length;
+  if (!ds.length) return '';
+  return '<div class="card dc-tom"><div class="dc-tom-so"><span><b>' + ds.length + '</b>câu em làm</span><span class="sai"><b>' + sai + '</b>câu sai</span></div>' +
+    (sai ? '<button type="button" class="btn" id="dcXemSai">📝 Xem lại câu sai</button>' : '<div class="muted small">Em không sai câu nào 🎉</div>') + '</div>';
+}
+function dcXemLai_(T, mo) {
+  var noi = $('dcNoi'), cu = $('dcLaiSai');
+  if (!noi) return;
+  if (cu) cu.remove();
+  Array.prototype.forEach.call(noi.children, function (e) { e.hidden = mo; });
+  if (!mo) return;
+  var sai = (T.lich || []).filter(function (x) { return !x.dung; });
+  var hs = String(T.ma).indexOf('GV') !== 0 && typeof knMo_ === 'function', da = hs ? knDaGui_() : [];
+  var khung = document.createElement('div'); khung.id = 'dcLaiSai';
+  khung.innerHTML = '<button type="button" class="btn ghost" id="dcVe">‹ Quay lại</button>' + sai.map(function (x, i) {
+    var c = x.cau, pa = c.loai === 'DS1' ? [['Đ', 'Đúng'], ['S', 'Sai']] : c.loai === 'TN' ? c.luaChon.map(function (o, j) { return ['ABCD'[j], o]; }) : [];
+    return '<div class="card dc-sai"><div class="muted small">Câu sai ' + (i + 1) + '/' + sai.length + '</div><div>' + deHtml(c.de) + '</div>' +
+      (c.anh || []).map(function (u) { return '<img src="' + esc(u) + '" alt="">'; }).join('') +
+      pa.map(function (o) { var k = o[0] === x.dapAn ? ' dung' : o[0] === x.chon ? ' chon' : ''; return '<div class="dc-pa' + k + '">' + (c.loai === 'TN' ? o[0] + '. ' : '') + deHtml(o[1]) + (o[0] === x.chon ? ' <b>← em chọn</b>' : '') + '</div>'; }).join('') +
+      (pa.length ? '' : '<div class="dc-pa chon">Em trả lời: ' + esc(x.chon) + '</div>' + (x.dapAn ? '<div class="dc-pa dung">Đáp án: ' + esc(x.dapAn) + '</div>' : '')) +
+      (hs && x.maCau ? '<button type="button" class="kn-link' + (da.indexOf(x.maCau) >= 0 ? ' da' : '') + '" data-ma="' + esc(x.maCau) + '">' + (da.indexOf(x.maCau) >= 0 ? '✓ Đã gửi khiếu nại' : 'Khiếu nại câu này') + '</button>' : '') + '</div>';
+  }).join('');
+  noi.appendChild(khung);
+  noi.scrollTop = 0;
+  $('dcVe').onclick = function () { dcXemLai_(T, false); };
+  Array.prototype.forEach.call(khung.querySelectorAll('[data-ma]'), function (b) { b.onclick = function () { knMo_(b.dataset.ma, b); }; });
 }
 function dcVao_(mo, nut) {
   if (typeof FX !== 'undefined' && FX.on) fxAc();
@@ -15589,6 +15859,199 @@ if (GIU_DE) (function () {
   window.addEventListener('pagehide', luu);
   setInterval(function () { if (daXem) luu(); }, 2000);
 })();
+/* ---------- Trò chuyện nhóm lớp (tiền tố ct-), cô My yêu cầu 2/1/2027. Chỉ bản beta.
+   Học sinh: màn Lớp → thanh bên phải "Vào trò chuyện nhóm". Giáo viên: Công cụ khác → Trò chuyện lớp.
+   Máy chủ: supabase/functions/api/chat.mjs + ma-nguon/ModChat.gs ---------- */
+var CHAT_MO = true;   /* lên chính thức 1.30.0 */
+
+var CHAT = (function () {
+  var P = null;
+
+  function gioChu(ms) {
+    var d = new Date(ms), nay = new Date(), h = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    return d.toDateString() === nay.toDateString() ? h : h + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
+  }
+  function loi(e) { toast((e && e.message) || String(e)); }
+  function soChu(n) { return n > 9 ? '9+' : '+' + n; }
+  function ai(gv) { return gv ? 'GV_' + String(GVS.tk || '').split('.')[0] : String(S.data && S.data.hs && S.data.hs.ma || ''); }
+  function daDoc(gv) { return doc('ct_doc_' + ai(gv)) || {}; }
+  function ghiDoc(r) {
+    if (r.khoa || !r.tin.length) return;
+    var o = daDoc(P.gv), id = Math.max.apply(null, r.tin.map(function (t) { return t.id; }));
+    if (id > (o[r.lop] || 0)) { o[r.lop] = id; luu('ct_doc_' + ai(P.gv), o); }
+  }
+  function dong() {
+    if (!P) return;
+    clearInterval(P.hen); P.nen.remove(); var sau = P.sau; P = null;
+    if (sau) sau();
+    demLuc = 0; mepHs();
+  }
+  /* lần đầu học sinh vào nhóm: đọc quy định rồi mới vào */
+  function hoiLuat(tiep) {
+    var n = document.createElement('div');
+    n.className = 'ct-nen ct-giua';
+    n.innerHTML = '<div class="ct-luat" role="dialog" aria-modal="true"><div class="ct-luat-ic">🤝</div><h3>Khu vực cộng đồng</h3>' +
+      '<p>Các em không nhắn tin không phù hợp, không dùng nội dung, ngôn ngữ không phù hợp với lớp nhé.</p>' +
+      '<p class="ct-bao">Bạn nào vi phạm sẽ bị trừ 100 EXP.</p><button type="button">Em đã hiểu</button></div>';
+    n.onclick = function (e) { if (e.target === n) n.remove(); };
+    n.querySelector('button').onclick = function () { luu('ct_luat_' + ai(false), 1); n.remove(); tiep(); };
+    document.body.appendChild(n);
+  }
+  function mo(tuy) {
+    if (!tuy.gv && !doc('ct_luat_' + ai(false))) { hoiLuat(function () { mo(tuy); }); return; }
+    dong();
+    var n = document.createElement('div');
+    n.className = 'ct-nen';
+    n.innerHTML = '<div class="ct-bang" role="dialog" aria-modal="true"><div class="ct-dau"><b>💬 Trò chuyện nhóm</b><button type="button" class="ct-x" aria-label="Đóng">✕</button></div>' +
+      '<div class="ct-lop"></div><div class="ct-ds"><div class="ct-trong">Đang tải…</div></div>' +
+      '<div class="ct-go"><button type="button" class="ct-anh" aria-label="Gửi ảnh">📷</button><input type="file" accept="image/*" class="ct-tep" hidden>' +
+      '<textarea rows="2" maxlength="500" placeholder="Hỏi bài hoặc trả lời bạn…"></textarea><button type="button" class="ct-gui">Gửi</button></div></div>';
+    document.body.appendChild(n);
+    P = { nen: n, gv: !!tuy.gv, tk: tuy.tk, lop: tuy.lop || '', sau: tuy.sau, chu: '', anhChu: '', ban: false, du: null };
+    n.onclick = function (e) { if (e.target === n) dong(); };
+    n.querySelector('.ct-x').onclick = dong;
+    var tep = n.querySelector('.ct-tep'), o = n.querySelector('textarea');
+    n.querySelector('.ct-anh').onclick = function () { tep.click(); };
+    tep.onchange = function () { var f = tep.files && tep.files[0]; tep.value = ''; if (f) guiAnh(f); };
+    n.querySelector('.ct-gui').onclick = function () { gui(o.value, ''); };
+    n.querySelector('.ct-ds').onclick = bam;
+    tai();
+    P.hen = setInterval(function () { if (!document.hidden) tai(); }, 5000);
+  }
+  function fn(ten) { return (P.gv ? 'gvChat' : 'modChat') + ten; }
+  function tai() {
+    if (!P || P.ban) return;
+    var p = P, lop = p.lop;
+    p.ban = true;
+    call(fn('Xem'), [p.tk, lop]).then(function (r) { p.ban = false; if (P === p && lop === p.lop) ve(r); }, function (e) {
+      p.ban = false;
+      if (P === p && !p.du) p.nen.querySelector('.ct-ds').innerHTML = '<div class="ct-trong">' + esc((e && e.message) || 'Không tải được, đang thử lại…') + '</div>';
+    });
+  }
+  function ve(r) {
+    var p = P, ds = p.nen.querySelector('.ct-ds'), thanh = p.nen.querySelector('.ct-lop');
+    p.du = r; p.lop = r.lop;
+    ghiDoc(r);
+    p.nen.querySelector('.ct-dau b').textContent = '💬 Nhóm ' + r.lop;
+    var lopChu = r.cacLop.length > 1 ? r.cacLop.map(function (l) { return '<button type="button" data-l="' + esc(l) + '" class="' + (l === r.lop ? 'on' : '') + '">' + esc(l) + '</button>'; }).join('') : '';
+    if (thanh.dataset.chu !== lopChu) {
+      thanh.dataset.chu = lopChu; thanh.innerHTML = lopChu; thanh.style.display = lopChu ? '' : 'none';
+      Array.prototype.forEach.call(thanh.children, function (b) { b.onclick = function () { p.lop = b.dataset.l; p.du = null; p.chu = ''; p.ban = false; ds.innerHTML = '<div class="ct-trong">Đang tải…</div>'; tai(); }; });
+    }
+    p.nen.querySelector('.ct-go').style.display = r.khoa ? 'none' : '';
+    var h = r.khoa ? '<div class="ct-trong">🔒 ' + esc(r.khoa) + '</div>' : !r.tin.length ? '<div class="ct-trong">Nhóm chưa có tin nào. Em hỏi bài đầu tiên nhé!</div>' : r.tin.map(motTin).join('');
+    var so = h.replace(/ src="[^"]*"/g, '');
+    if (so === p.chu) return;
+    var oDay = !p.chu || ds.scrollHeight - ds.scrollTop - ds.clientHeight < 80;
+    p.chu = so; ds.innerHTML = h;
+    if (oDay) {
+      ds.scrollTop = ds.scrollHeight;
+      Array.prototype.forEach.call(ds.querySelectorAll('img'), function (i) { i.onload = function () { ds.scrollTop = ds.scrollHeight; }; });
+    }
+  }
+  function motTin(t) {
+    var viec = '';
+    if (P.gv) {
+      if (t.bao.length) viec += '<span class="ct-bao">🚩 ' + esc(t.bao.join(', ')) + ' báo cáo</span><button type="button" data-v="bo">Bỏ qua</button>';
+      if (!t.gv) viec += t.tru ? '<span class="ct-bao">Đã trừ ' + t.tru + ' EXP</span><button type="button" data-v="hoan">Hoàn EXP</button>' : '<button type="button" data-v="tru">Ẩn + trừ 100 EXP</button>';
+      if (!t.tru) viec += t.an ? '<button type="button" data-v="hien">Hiện lại</button>' : '<button type="button" data-v="an">Ẩn</button>';
+    } else if (!t.gv && !t.minh) {
+      viec = t.daBao ? '<span>Đã báo cô</span>' : '<button type="button" data-v="bao">🚩 Báo cáo</button>';
+    }
+    return '<div class="ct-tin' + (t.minh ? ' minh' : '') + (t.gv ? ' gv' : '') + (t.an ? ' an' : '') + '" data-id="' + t.id + '">' +
+      '<div class="ct-ten">' + (t.gv ? '👩‍🏫 ' : '') + esc(t.ten) + ' · ' + gioChu(t.luc) + (t.an ? ' · đã ẩn' : '') + '</div>' +
+      '<div class="ct-bong">' + esc(t.noi) + (t.anh ? '<a href="' + esc(t.anh) + '" target="_blank" rel="noopener"><img src="' + esc(t.anh) + '" alt="Ảnh bạn gửi"></a>' : '') + '</div>' +
+      (viec ? '<div class="ct-viec">' + viec + '</div>' : '') + '</div>';
+  }
+  function bam(e) {
+    var b = e.target.closest && e.target.closest('button[data-v]'); if (!b || !P) return;
+    var p = P, v = b.dataset.v, id = Number(b.closest('.ct-tin').dataset.id), t = p.du.tin.filter(function (x) { return x.id === id; })[0];
+    var hoi = v === 'bao' ? 'Báo cô tin này có từ ngữ chưa phù hợp?' : v === 'tru' ? 'Ẩn tin và trừ 100 EXP của ' + t.ten + '?' : v === 'hoan' ? 'Hoàn lại EXP cho ' + t.ten + '?' : '';
+    if (hoi && !confirm(hoi)) return;
+    var ten = { bao: 'Bao', bo: 'Bo', an: 'An', hien: 'An', tru: 'Tru', hoan: 'Tru' }[v];
+    var them = v === 'an' ? [true] : v === 'hien' ? [false] : v === 'tru' ? [false] : v === 'hoan' ? [true] : [];
+    b.disabled = true;
+    call(fn(ten), [p.tk, id].concat(them)).then(function (r) {
+      if (P !== p) return;
+      if (v === 'bao') { toast('Đã báo cô. Cảm ơn em.'); tai(); return; }
+      if (v === 'tru') toast('Đã trừ ' + r.so + ' EXP.');
+      if (v === 'hoan') toast('Đã hoàn ' + r.so + ' EXP. Tin vẫn ẩn, cần thì bấm Hiện lại.');
+      if (r.lop === p.lop) { p.chu = ''; ve(r); }
+    }, function (x) { b.disabled = false; loi(x); });
+  }
+  function gui(chu, anh) {
+    var p = P; if (!p) return;
+    var o = p.nen.querySelector('textarea'), nut = p.nen.querySelector('.ct-gui');
+    chu = String(chu || '').trim();
+    if (!chu && !anh) return;
+    nut.disabled = true;
+    call(fn('Gui'), [p.tk, p.lop, chu, anh]).then(function (r) {
+      nut.disabled = false; if (P !== p) return;
+      if (o.value.trim() === chu) o.value = '';
+      if (r.lop === p.lop) { p.chu = ''; ve(r); }
+    }, function (e) { nut.disabled = false; loi(e); });
+  }
+  function guiAnh(f) {
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      if (confirm('Gửi ảnh này vào nhóm lớp?')) gui(P ? P.nen.querySelector('textarea').value : '', c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast('Không đọc được ảnh này.'); };
+    img.src = url;
+  }
+
+  var demLuc = 0, demSo = 0, demAi = '';
+  function veSo() {
+    var b = document.getElementById('ctMep'); if (!b) return;
+    var s = b.querySelector('.ct-so');
+    s.textContent = demSo ? soChu(demSo) : ''; s.style.display = demSo ? '' : 'none';
+  }
+  function hoiMoi() {
+    if (P || document.hidden || !document.getElementById('ctMep')) return;
+    if (demAi === ai(false) && Date.now() - demLuc < 20000) return;
+    var ma = demAi = ai(false); demLuc = Date.now();
+    call('modChatMoi', [S.token, daDoc(false)]).then(function (r) { if (ma === ai(false) && !P) { demSo = r.so; veSo(); } }, function () { });
+  }
+  function mepHs() {
+    var cu = document.getElementById('ctMep');
+    if (typeof S === 'undefined' || S.tab !== 'lop' || !S.token || !S.data) { if (cu) cu.remove(); return; }
+    if (cu) { hoiMoi(); return; }
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'ctMep'; b.className = 'ct-mep'; b.innerHTML = '<span>💬 Vào trò chuyện nhóm</span><b class="ct-so"></b>';
+    b.onclick = function () { mo({ tk: S.token, lop: DL.lop }); };
+    document.body.appendChild(b);
+    if (demAi !== ai(false)) demSo = 0;
+    veSo(); hoiMoi();
+  }
+
+  function veGv(el) {
+    var tk = GVS.tk;
+    el.innerHTML = '<div class="ct-gvds"><div class="muted">Đang tải…</div></div>';
+    var o = el.firstChild;
+    call('gvChatLop', [tk, daDoc(true)]).then(function (r) {
+      o.innerHTML = r.lop.map(function (x) { return '<button type="button" data-l="' + esc(x.lop) + '"><span>💬 ' + esc(x.lop) + (x.moi ? ' <i class="ct-so">' + soChu(x.moi) + '</i>' : '') + '</span>' + (x.cho ? '<span class="ct-bao">🚩 ' + x.cho + ' tin bị báo cáo</span>' : '<span>›</span>') + '</button>'; }).join('') || '<div class="muted">Thầy cô chưa phụ trách lớp nào.</div>';
+      Array.prototype.forEach.call(o.querySelectorAll('[data-l]'), function (b) { b.onclick = function () { mo({ gv: true, tk: tk, lop: b.dataset.l, sau: function () { if (o.isConnected) veGv(el); } }); }; });
+    }, function (e) { o.textContent = (e && e.message) || String(e); });
+  }
+
+  return { mo: mo, dong: dong, mepHs: mepHs, hoiMoi: hoiMoi, veGv: veGv };
+})();
+
+if (CHAT_MO) {
+  onHook('sau_ve', function () { CHAT.mepHs(); });
+  setInterval(function () { var b = document.getElementById('ctMep'); if (b && (S.tab !== 'lop' || !S.token)) b.remove(); else CHAT.hoiMoi(); }, 700);
+  if (window.GV && GV.man) {
+    GV.man.push({ id: 'chat', icon: '💬', ten: 'Trò chuyện lớp', ve: CHAT.veGv });
+    if (typeof GVM_ICON_CU !== 'undefined') {
+      GVM_ICON_CU.chat = '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>';
+      GVM_MOTA.chat = 'Nhóm chat từng lớp, xử lí tin bị báo cáo';
+    }
+  }
+}
 
 function khoiDong() {
   if (/[?&]demo=1/.test(location.search) && !window.DEMO_CALL) {

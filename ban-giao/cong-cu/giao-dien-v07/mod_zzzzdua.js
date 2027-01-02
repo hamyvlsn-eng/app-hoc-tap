@@ -1,7 +1,7 @@
 /* ---------- Đua xe cả lớp (tiền tố dx-) — chỉ bản beta. Máy chủ: dua.mjs + ModDua.gs ----------
    Giáo viên: Công cụ khác → 🎮 Trò chơi → Đua xe (mở phòng, ▶ ⏸ ⏹, chiếu đường đua, thử tải 30 học sinh ảo).
    Học sinh: thẻ "Phòng đua xe đang mở" ở tab Tôi / Luyện đề. */
-var DX_BAT = LA_BETA;
+var DX_BAT = true;   /* lên chính thức 1.30.0 */
 var DX = { p: null, ve: '', ma: '', tm: 0, gui: false, nhan: 0, coLuc: 0, co: null, luot: 0, khoa: 0, veCau: '', bao: null };
 var DXG = { kieu: 'dua', p: null, tm: 0, tai: null, dangKt: false, lenh: false, luot: 0, loi: '' };
 

@@ -1,7 +1,7 @@
 /* ---------- Trò chuyện nhóm lớp (tiền tố ct-), cô My yêu cầu 2/1/2027. Chỉ bản beta.
    Học sinh: màn Lớp → thanh bên phải "Vào trò chuyện nhóm". Giáo viên: Công cụ khác → Trò chuyện lớp.
    Máy chủ: supabase/functions/api/chat.mjs + ma-nguon/ModChat.gs ---------- */
-var CHAT_MO = LA_BETA;
+var CHAT_MO = true;   /* lên chính thức 1.30.0 */
 
 var CHAT = (function () {
   var P = null;

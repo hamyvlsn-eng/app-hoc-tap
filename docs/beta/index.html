@@ -3066,7 +3066,7 @@ img.qimg{cursor:zoom-in}
 <div id="over"></div>
 
 <script>
-var APP_VER_WEB = '1.29.0';
+var APP_VER_WEB = '1.30.0';
 /* Bản beta (đường dẫn /beta/ hoặc mở tệp trên máy): các mô-đun đang thử chỉ bật ở đây */
 var LA_BETA = /[/]beta[/]/.test(location.pathname) || location.protocol === 'file:';
 var S = { token: '', data: null, tab: 'toi', thang: '', xh: { loai: 'tuan', pham: 'lop' }, de: null };
@@ -6273,7 +6273,7 @@ function mdVeBoDe(el) {
         };
       });
       $('kdGXl').onclick = function () { xlTaiDe_(k); };
-      if (LA_BETA) { kdGhiSheet_($('kdGKq2').firstChild, k); kdCotSheet_($('kdGKq2').firstChild, k); }
+      if (true) { kdGhiSheet_($('kdGKq2').firstChild, k); kdCotSheet_($('kdGKq2').firstChild, k); }
       $('kdGChep').onclick = function () {
         mdChepChu(['Học sinh\tLớp\tĐiểm\tĐã làm\tĐúng\tSai\tSố lần\tRời bài (lần)\tRời bài (giây)'].concat(k.em.map(function (e) { var b = e.bai; return [e.ten, e.lop, e.diemCao == null ? '' : e.diemCao, b ? b.daTraLoi + ' trên ' + b.soCau : '', b ? b.dung : '', b ? b.sai : '', e.soLanLam, e.roiLan || 0, e.roiGiay || 0].join('\t'); })).join('\n'),
           function (ok) { toast(ok ? '📋 Đã chép, dán vào Excel / Sheet được.' : 'Không chép được.'); });
@@ -6292,7 +6292,7 @@ function mdVeBoDe(el) {
     if (!lopGv.length) { o.innerHTML = '<div class="muted small">Tài khoản chưa được giao lớp nào.</div>'; return; }
     o.innerHTML = '<div class="de-giao"><b>📤 Giao "' + esc(bd.ten) + '" (' + bd.cau.length + ' câu)</b>' +
       '<div class="de-giao-lop">' + lopGv.map(function (l, i) { return '<label><input type="checkbox" data-glop="' + i + '"> ' + esc(l) + '</label>'; }).join('') + '</div>' +
-      (LA_BETA ? '<div class="de-hang"><label class="de-lb"><span>📚 Loại bài</span><select class="inp" id="kdGLoai"><option value="btvn">Bài tập về nhà</option><option value="kt15">Kiểm tra 15 phút</option><option value="kt50">Kiểm tra 50 phút</option><option value="">Luyện thêm</option></select></label>' +
+      (true ? '<div class="de-hang"><label class="de-lb"><span>📚 Loại bài</span><select class="inp" id="kdGLoai"><option value="btvn">Bài tập về nhà</option><option value="kt15">Kiểm tra 15 phút</option><option value="kt50">Kiểm tra 50 phút</option><option value="">Luyện thêm</option></select></label>' +
       '<label class="de-lb"><span>🏅 Lấy điểm</span><select class="inp" id="kdGLay"><option value="dau">Lần làm đầu tiên</option><option value="cao">Lần điểm cao nhất</option><option value="tb">Trung bình các lần</option></select></label></div>' : '') +
       '<div class="de-hang"><label class="de-lb"><span>Hạn nộp</span><input type="date" class="inp" id="kdGHan" value="' + hanS + '"></label>' +
       '<label class="de-lb"><span>Số lần làm</span><select class="inp" id="kdGLan"><option value="1">1 lần</option><option value="2">2 lần</option><option value="3" selected>3 lần</option><option value="0">Không giới hạn</option></select></label>' +
@@ -6303,7 +6303,7 @@ function mdVeBoDe(el) {
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTron" checked> Trộn thứ tự câu cho mỗi em</label>' +
       '<label class="de-trung-bo"><input type="checkbox" id="kdGTai"> ⬇ Cho học sinh tải đề xuống (không kèm đáp án)</label>' +
       '<div class="muted small">Bật tải đề thì thứ tự câu không trộn, để bản giấy khớp với bài trên app. Học sinh xem được câu hỏi trước khi bấm giờ, nên bài kiểm tra tính giờ cô đừng bật.</div>' +
-      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". ' + (LA_BETA ? '' : 'Điểm tính theo lần làm cao nhất. ') + 'Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
+      '<div class="muted small">Học sinh thấy đề ở mục "Luyện đề" → "📌 Đề cô giao". ' + (true ? '' : 'Điểm tính theo lần làm cao nhất. ') + 'Có tính giờ thì màn làm bài hiện đồng hồ đếm ngược, hết giờ app tự nộp bài. Mỗi lần học sinh rời bài (chuyển tab, thu nhỏ, sang app khác, tắt màn hình) app ghi lại và nhắc em; rời quá số lần cô đặt thì tự nộp.</div>' +
       '<div class="kd-nut"><button type="button" class="btn" id="kdGOk">📤 Giao đề</button><button type="button" class="btn ghost" id="kdGHuy">Huỷ</button></div></div>';
     $('kdGHuy').onclick = function () { o.innerHTML = ''; };
     $('kdGOk').onclick = function () {
@@ -9993,7 +9993,7 @@ function lvaDangKy_() {
    Học sinh: thẻ "Nộp vở & BTVN" ở tab Học tập → chụp ảnh → máy kiểm mờ / tối / quá nhỏ ngay trên điện thoại → gửi,
    máy chủ nhờ AI so với ảnh bảng (nopvo.mjs). Giáo viên: công cụ "Vở & BTVN" (mở buổi, tải ảnh bảng, lưới duyệt, danh sách thiếu).
    Máy chủ: ModNopVo.gs, chỉ bật cho lớp trong CauHinh NOP_VO_LOP. */
-var NV_MO = LA_BETA;
+var NV_MO = true;   /* lên chính thức 1.30.0; lớp nào được nộp do CauHinh NOP_VO_LOP */
 var NV = { anh: [], dang: false, buoi: null, gv: { lop: '', ct: null, buoi: null } };
 var NV_TT = { dat: ['✅', 'Đạt', 'nv-dat'], chuaDat: ['↻', 'Chụp lại', 'nv-lai'], cho: ['⏳', 'Chờ cô xem', 'nv-cho'], khongDat: ['↻', 'Cô trả lại', 'nv-lai'] };
 var NV_TEN = { vo: 'Vở ghi', btvn: 'BTVN' };
@@ -13775,7 +13775,7 @@ if (window.GV && GV.man) {   /* 1.23.0: chính thức chỉ có Biệt đội M�
   GV.man.push({ id: 'choi', icon: '🎮', ten: 'Trò chơi', ve: tcVe_ });
   if (typeof GVM_ICON_CU !== 'undefined') {
     GVM_ICON_CU.choi = '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>';
-    GVM_MOTA.choi = LA_BETA ? 'Đua xe, Rương vàng, Biệt đội Mèo' : 'Biệt đội Mèo';
+    GVM_MOTA.choi = 'Đua xe, Rương vàng, Biệt đội Mèo';
   }
 }
 /* rời màn Trò chơi thì các trò ngừng hỏi máy chủ */
@@ -13799,7 +13799,7 @@ TC_TRO.push({ id: 'leothap', icon: '🗼', ten: 'Leo tháp', mota: 'Xem bảng x
 /* ---------- Đua xe cả lớp (tiền tố dx-) — chỉ bản beta. Máy chủ: dua.mjs + ModDua.gs ----------
    Giáo viên: Công cụ khác → 🎮 Trò chơi → Đua xe (mở phòng, ▶ ⏸ ⏹, chiếu đường đua, thử tải 30 học sinh ảo).
    Học sinh: thẻ "Phòng đua xe đang mở" ở tab Tôi / Luyện đề. */
-var DX_BAT = LA_BETA;
+var DX_BAT = true;   /* lên chính thức 1.30.0 */
 var DX = { p: null, ve: '', ma: '', tm: 0, gui: false, nhan: 0, coLuc: 0, co: null, luot: 0, khoa: 0, veCau: '', bao: null };
 var DXG = { kieu: 'dua', p: null, tm: 0, tai: null, dangKt: false, lenh: false, luot: 0, loi: '' };
 
@@ -15862,7 +15862,7 @@ if (GIU_DE) (function () {
 /* ---------- Trò chuyện nhóm lớp (tiền tố ct-), cô My yêu cầu 2/1/2027. Chỉ bản beta.
    Học sinh: màn Lớp → thanh bên phải "Vào trò chuyện nhóm". Giáo viên: Công cụ khác → Trò chuyện lớp.
    Máy chủ: supabase/functions/api/chat.mjs + ma-nguon/ModChat.gs ---------- */
-var CHAT_MO = LA_BETA;
+var CHAT_MO = true;   /* lên chính thức 1.30.0 */
 
 var CHAT = (function () {
   var P = null;
