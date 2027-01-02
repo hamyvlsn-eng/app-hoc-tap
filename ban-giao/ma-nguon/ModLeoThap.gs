@@ -6,6 +6,7 @@
 var LT_DE_TAB = 'LeoThapDe', LT_DE_HEAD = ['Tuan', 'De', 'TaoLuc'];
 var LT_TAB = 'LeoThap', LT_HEAD = ['Khoa', 'Tuan', 'Ma', 'Qua', 'Dung', 'Giay', 'Tang', 'MoLuc', 'Xong', 'KetQua'];
 var LT_EXP = [0, 5, 10, 15, 20];
+var LT_GIOI_HAN = 300;   /* mỗi tầng 5 phút, hết giờ máy tự nộp */
 var LT_VANG = [0, 5, 15, 30, 50];   /* tổng vàng theo số tầng đã qua: tầng sau thêm 10, 15, 20 */
 var LT_KHOI = ['6', '7', '8', '9'], LT_SO = 12, LT_DAT = 8, LT_MON = ['Vật lý', 'Hoá học', 'Sinh học'];
 
@@ -97,7 +98,9 @@ function modLtVao(token) {
     if (o && o.Xong === '1') throw new Error('Tuần này em đã leo xong rồi, thứ Hai tuần sau có tháp mới.');
     if (!o) { o = { Khoa: tuan + '|' + hs.ma, Tuan: tuan, Ma: hs.ma, Qua: '0', Dung: '0', Giay: '0', Tang: '1', MoLuc: '', Xong: '', KetQua: '[]' }; luot.push(o); }
     if (!o.MoLuc) { o.MoLuc = String(Date.now()); ltGhi_(LT_TAB, LT_HEAD, o); }
-    return ltTraVe_(hs, tuan, luot, ltCauTang_(de[Number(o.Tang) - 1]));
+    var ra = ltTraVe_(hs, tuan, luot, ltCauTang_(de[Number(o.Tang) - 1]));
+    ra.conLai = Math.max(0, LT_GIOI_HAN - Math.floor((Date.now() - Number(o.MoLuc)) / 1000));   /* giây còn lại của tầng */
+    return ra;
   } finally { lock.releaseLock(); }
 }
 /** traLoi = ['A','C',…] theo đúng thứ tự câu của tầng. */
