@@ -28,8 +28,15 @@
 #ltMung{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px}
 #ltMung .lt-hop{position:relative;background:#fff;color:#111827;border-radius:18px;padding:22px;text-align:center;max-width:340px;width:100%;animation:ltNay .5s ease-out}
 #ltMung .lt-vat{font-size:84px;line-height:1.2}
-#ltMung .lt-vat img{max-width:200px;max-height:200px}
+#ltMung .lt-vat img{max-width:220px;max-height:220px}
 #ltMung.qua .lt-vat{animation:ltNhay .8s ease-in-out infinite}
+#ltMung .lt-buc{position:relative;display:flex;align-items:flex-end;height:230px;margin-bottom:6px}
+#ltMung .lt-bac{width:20%;border-radius:6px 6px 0 0;background:#e5e7eb;color:#6b7280;display:flex;justify-content:center;align-items:flex-start;font-size:16px;height:18px}
+#ltMung .lt-bac.b1{height:42px}#ltMung .lt-bac.b2{height:66px}#ltMung .lt-bac.b3{height:90px}#ltMung .lt-bac.b4{height:114px}
+#ltMung .lt-bac.da{background:#93c5fd;color:#1e3a8a}
+#ltMung .lt-bac.toi{background:#fbbf24;color:#78350f}
+#ltMung .lt-leo{position:absolute;width:20%;display:flex;justify-content:center;font-size:44px}
+#ltMung .lt-leo img{width:92px;max-width:none;display:block}
 #ltMung.truot .lt-vat{animation:ltLac 1.6s ease-in-out infinite}
 #ltMung i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:ltRoi 2.4s linear infinite}
 @keyframes ltNay{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
@@ -37,3 +44,4 @@
 @keyframes ltLac{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 @keyframes ltRoi{to{transform:translateY(105vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){#ltMung i{display:none}#ltMung .lt-vat{animation:none}}
+#ltMung .lt-leo img{margin-bottom:-12px}

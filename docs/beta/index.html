@@ -1470,8 +1470,15 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 #ltMung{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px}
 #ltMung .lt-hop{position:relative;background:#fff;color:#111827;border-radius:18px;padding:22px;text-align:center;max-width:340px;width:100%;animation:ltNay .5s ease-out}
 #ltMung .lt-vat{font-size:84px;line-height:1.2}
-#ltMung .lt-vat img{max-width:200px;max-height:200px}
+#ltMung .lt-vat img{max-width:220px;max-height:220px}
 #ltMung.qua .lt-vat{animation:ltNhay .8s ease-in-out infinite}
+#ltMung .lt-buc{position:relative;display:flex;align-items:flex-end;height:230px;margin-bottom:6px}
+#ltMung .lt-bac{width:20%;border-radius:6px 6px 0 0;background:#e5e7eb;color:#6b7280;display:flex;justify-content:center;align-items:flex-start;font-size:16px;height:18px}
+#ltMung .lt-bac.b1{height:42px}#ltMung .lt-bac.b2{height:66px}#ltMung .lt-bac.b3{height:90px}#ltMung .lt-bac.b4{height:114px}
+#ltMung .lt-bac.da{background:#93c5fd;color:#1e3a8a}
+#ltMung .lt-bac.toi{background:#fbbf24;color:#78350f}
+#ltMung .lt-leo{position:absolute;width:20%;display:flex;justify-content:center;font-size:44px}
+#ltMung .lt-leo img{width:92px;max-width:none;display:block}
 #ltMung.truot .lt-vat{animation:ltLac 1.6s ease-in-out infinite}
 #ltMung i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:ltRoi 2.4s linear infinite}
 @keyframes ltNay{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
@@ -1479,6 +1486,7 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 @keyframes ltLac{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 @keyframes ltRoi{to{transform:translateY(105vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){#ltMung i{display:none}#ltMung .lt-vat{animation:none}}
+#ltMung .lt-leo img{margin-bottom:-12px}
 /* mod_loinhan.css */
 .ln-the{border:2px solid #f2b66d;background:color-mix(in srgb,#f2b66d 12%,var(--card))}
 .ln-dau{font-weight:800;margin-bottom:8px}
@@ -9148,20 +9156,51 @@ function ltBaoRoi_(lan, giay) {
   document.body.appendChild(o);
   o.querySelector('button').onclick = function () { o.remove(); };
 }
-/* chúc mừng / chưa qua: con vật là emoji; có ảnh anh/leothap-qua.png, anh/leothap-truot.png thì dùng ảnh */
+/* chúc mừng / chưa qua. Ảnh: leothap-qua (qua 1 tầng), leothap-dinh (đỉnh tháp), leothap-truot. Ảnh lỗi thì hiện emoji. */
+function ltAnh_(ten, emoji) {
+  return '<img src="https:/' + '/my.vatlysieunham.edu.vn/anh/leothap-' + ten + '.png" alt="" data-emoji="' + emoji + '">';
+}
+function ltAnhLoi_(o) {
+  Array.prototype.forEach.call(o.querySelectorAll('img[data-emoji]'), function (a) {
+    a.onerror = function () { var s = document.createElement('span'); s.textContent = a.dataset.emoji; if (a.parentNode) a.parentNode.replaceChild(s, a); };
+  });
+}
+/* bục kiểu trao giải: 5 bậc 0 → 4, mèo nhảy từ bậc tang-1 lên bậc tang */
+function ltBuc_(tang) {
+  var bac = '';
+  for (var i = 0; i <= 4; i++) bac += '<div class="lt-bac b' + i + (i <= tang ? ' da' : '') + (i === tang ? ' toi' : '') + '"><b>' + i + '</b></div>';
+  return '<div class="lt-buc">' + bac + '<div class="lt-leo" style="left:' + ((tang - 1) * 20) + '%;bottom:' + ltCao_(tang - 1) + 'px">' + ltAnh_('qua', '🐱') + '</div></div>';
+}
+function ltCao_(i) { return 18 + i * 24; }
+function ltTreo_(o, tang, xong) {
+  var m = o.querySelector('.lt-leo');
+  if (!m) return;
+  var tu = { left: ((tang - 1) * 20) + '%', bottom: ltCao_(tang - 1) + 'px' }, den = { left: (tang * 20) + '%', bottom: ltCao_(tang) + 'px' };
+  var dat = function () { m.style.left = den.left; m.style.bottom = den.bottom; if (xong) xong(); };
+  if (!m.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) { dat(); return; }
+  var giua = { left: (tang * 20 - 10) + '%', bottom: (ltCao_(tang) + 34) + 'px' };
+  setTimeout(function () {
+    m.animate([tu, giua, den], { duration: 1500, easing: 'ease-in-out', fill: 'forwards' }).onfinish = dat;
+  }, 600);
+}
 function ltMung_(r) {
   if (!r.vua) return;
-  var qua = r.vua.len, o = document.createElement('div');
+  var qua = r.vua.len, tang = r.vua.tang, dinh = qua && tang >= 4, o = document.createElement('div');
   o.id = 'ltMung'; o.className = qua ? 'qua' : 'truot';
   var giay = '';
   if (qua) for (var i = 0; i < 24; i++) giay += '<i style="left:' + (i * 4.2) + '%;animation-delay:' + ((i % 8) * 0.18) + 's;background:' + ['#f59e0b', '#2563eb', '#ec4899', '#10b981'][i % 4] + '"></i>';
-  o.innerHTML = giay + '<div class="lt-hop"><div class="lt-vat"><span>' + (qua ? '🐱' : '🐶') + '</span></div><h3>' +
-    (qua ? 'Chúc mừng em đã vượt qua tầng ' + r.vua.tang + '!' : 'Ôi buồn quá, em chưa qua tầng này rồi 🥺') + '</h3><p>Đúng ' + r.vua.dung + '/' + r.soCau + ' câu' + (r.vua.exp ? ' · <b>+' + r.vua.exp + ' EXP</b>' : '') + '</p><button type="button" class="btn">' + (qua ? 'Tiếp tục' : 'Tuần sau em phục thù') + '</button></div>';
+  o.innerHTML = giay + '<div class="lt-hop">' + (qua ? ltBuc_(tang) : '<div class="lt-vat">' + ltAnh_('truot', '😿') + '</div>') + '<h3>' +
+    (dinh ? 'Tuyệt đỉnh! Em đã chinh phục cả 4 tầng!' : qua ? 'Chúc mừng em đã vượt qua tầng ' + tang + '!' : 'Ôi buồn quá, em chưa qua tầng này rồi 🥺') + '</h3><p>Đúng ' + r.vua.dung + '/' + r.soCau + ' câu' + (r.vua.exp ? ' · <b>+' + r.vua.exp + ' EXP</b>' : '') + '</p><button type="button" class="btn">' + (dinh ? 'Xem bảng xếp hạng' : qua ? 'Tiếp tục' : 'Tuần sau em phục thù') + '</button></div>';
   document.body.appendChild(o);
-  var anh = new Image();
-  anh.onload = function () { var v = o.querySelector('.lt-vat'); v.innerHTML = ''; v.appendChild(anh); };
-  anh.alt = '';
-  anh.src = 'https:/' + '/my.vatlysieunham.edu.vn/anh/leothap-' + (qua ? 'qua' : 'truot') + '.png';
+  ltAnhLoi_(o);
+  if (qua) ltTreo_(o, tang, dinh ? function () {
+    setTimeout(function () {
+      var bc = o.querySelector('.lt-buc');
+      if (!bc) return;
+      var v = document.createElement('div'); v.className = 'lt-vat'; v.innerHTML = ltAnh_('dinh', '🏆');
+      bc.parentNode.replaceChild(v, bc); ltAnhLoi_(v);
+    }, 900);
+  } : null);
   o.querySelector('button').onclick = function () { o.remove(); };
 }
 function ltThe_() {

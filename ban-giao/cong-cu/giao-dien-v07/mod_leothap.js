@@ -109,20 +109,51 @@ function ltBaoRoi_(lan, giay) {
   document.body.appendChild(o);
   o.querySelector('button').onclick = function () { o.remove(); };
 }
-/* chúc mừng / chưa qua: con vật là emoji; có ảnh anh/leothap-qua.png, anh/leothap-truot.png thì dùng ảnh */
+/* chúc mừng / chưa qua. Ảnh: leothap-qua (qua 1 tầng), leothap-dinh (đỉnh tháp), leothap-truot. Ảnh lỗi thì hiện emoji. */
+function ltAnh_(ten, emoji) {
+  return '<img src="https:/' + '/my.vatlysieunham.edu.vn/anh/leothap-' + ten + '.png" alt="" data-emoji="' + emoji + '">';
+}
+function ltAnhLoi_(o) {
+  Array.prototype.forEach.call(o.querySelectorAll('img[data-emoji]'), function (a) {
+    a.onerror = function () { var s = document.createElement('span'); s.textContent = a.dataset.emoji; if (a.parentNode) a.parentNode.replaceChild(s, a); };
+  });
+}
+/* bục kiểu trao giải: 5 bậc 0 → 4, mèo nhảy từ bậc tang-1 lên bậc tang */
+function ltBuc_(tang) {
+  var bac = '';
+  for (var i = 0; i <= 4; i++) bac += '<div class="lt-bac b' + i + (i <= tang ? ' da' : '') + (i === tang ? ' toi' : '') + '"><b>' + i + '</b></div>';
+  return '<div class="lt-buc">' + bac + '<div class="lt-leo" style="left:' + ((tang - 1) * 20) + '%;bottom:' + ltCao_(tang - 1) + 'px">' + ltAnh_('qua', '🐱') + '</div></div>';
+}
+function ltCao_(i) { return 18 + i * 24; }
+function ltTreo_(o, tang, xong) {
+  var m = o.querySelector('.lt-leo');
+  if (!m) return;
+  var tu = { left: ((tang - 1) * 20) + '%', bottom: ltCao_(tang - 1) + 'px' }, den = { left: (tang * 20) + '%', bottom: ltCao_(tang) + 'px' };
+  var dat = function () { m.style.left = den.left; m.style.bottom = den.bottom; if (xong) xong(); };
+  if (!m.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) { dat(); return; }
+  var giua = { left: (tang * 20 - 10) + '%', bottom: (ltCao_(tang) + 34) + 'px' };
+  setTimeout(function () {
+    m.animate([tu, giua, den], { duration: 1500, easing: 'ease-in-out', fill: 'forwards' }).onfinish = dat;
+  }, 600);
+}
 function ltMung_(r) {
   if (!r.vua) return;
-  var qua = r.vua.len, o = document.createElement('div');
+  var qua = r.vua.len, tang = r.vua.tang, dinh = qua && tang >= 4, o = document.createElement('div');
   o.id = 'ltMung'; o.className = qua ? 'qua' : 'truot';
   var giay = '';
   if (qua) for (var i = 0; i < 24; i++) giay += '<i style="left:' + (i * 4.2) + '%;animation-delay:' + ((i % 8) * 0.18) + 's;background:' + ['#f59e0b', '#2563eb', '#ec4899', '#10b981'][i % 4] + '"></i>';
-  o.innerHTML = giay + '<div class="lt-hop"><div class="lt-vat"><span>' + (qua ? '🐱' : '🐶') + '</span></div><h3>' +
-    (qua ? 'Chúc mừng em đã vượt qua tầng ' + r.vua.tang + '!' : 'Ôi buồn quá, em chưa qua tầng này rồi 🥺') + '</h3><p>Đúng ' + r.vua.dung + '/' + r.soCau + ' câu' + (r.vua.exp ? ' · <b>+' + r.vua.exp + ' EXP</b>' : '') + '</p><button type="button" class="btn">' + (qua ? 'Tiếp tục' : 'Tuần sau em phục thù') + '</button></div>';
+  o.innerHTML = giay + '<div class="lt-hop">' + (qua ? ltBuc_(tang) : '<div class="lt-vat">' + ltAnh_('truot', '😿') + '</div>') + '<h3>' +
+    (dinh ? 'Tuyệt đỉnh! Em đã chinh phục cả 4 tầng!' : qua ? 'Chúc mừng em đã vượt qua tầng ' + tang + '!' : 'Ôi buồn quá, em chưa qua tầng này rồi 🥺') + '</h3><p>Đúng ' + r.vua.dung + '/' + r.soCau + ' câu' + (r.vua.exp ? ' · <b>+' + r.vua.exp + ' EXP</b>' : '') + '</p><button type="button" class="btn">' + (dinh ? 'Xem bảng xếp hạng' : qua ? 'Tiếp tục' : 'Tuần sau em phục thù') + '</button></div>';
   document.body.appendChild(o);
-  var anh = new Image();
-  anh.onload = function () { var v = o.querySelector('.lt-vat'); v.innerHTML = ''; v.appendChild(anh); };
-  anh.alt = '';
-  anh.src = 'https:/' + '/my.vatlysieunham.edu.vn/anh/leothap-' + (qua ? 'qua' : 'truot') + '.png';
+  ltAnhLoi_(o);
+  if (qua) ltTreo_(o, tang, dinh ? function () {
+    setTimeout(function () {
+      var bc = o.querySelector('.lt-buc');
+      if (!bc) return;
+      var v = document.createElement('div'); v.className = 'lt-vat'; v.innerHTML = ltAnh_('dinh', '🏆');
+      bc.parentNode.replaceChild(v, bc); ltAnhLoi_(v);
+    }, 900);
+  } : null);
   o.querySelector('button').onclick = function () { o.remove(); };
 }
 function ltThe_() {
