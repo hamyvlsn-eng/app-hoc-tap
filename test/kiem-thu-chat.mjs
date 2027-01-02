@@ -27,6 +27,8 @@ let g = await v('gvChatGui', [tk, lop, 'Em xem lại công thức nhé', '']);
 that(g.tin.length === 2 && g.tin[1].gv, 'giáo viên nhắn được');
 await M.db.query("insert into chat_bao(tin,ma,ten,lop) values ($1,'HSKHAC','Bạn Khác',$2)", [id, lop]);
 that((await v('gvChatLop', [tk])).lop.find(l => l.lop === lop).cho === 1, 'đếm tin bị báo cáo');
+that((await v('modChatMoi', [hsTk, {}])).so === 1 && (await v('modChatMoi', [hsTk, { [lop]: g.tin[1].id }])).so === 0, 'học sinh đếm tin mới của người khác');
+that((await v('gvChatLop', [tk, {}])).lop.find(l => l.lop === lop).moi === 1, 'giáo viên đếm tin mới');
 that((await v('gvChatXem', [tk, lop])).tin[0].bao[0] === 'Bạn Khác', 'giáo viên thấy ai báo');
 that(!(await goi('gvChatTru', [hsTk, id])).ok, 'học sinh không trừ được');
 
