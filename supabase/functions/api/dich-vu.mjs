@@ -9,6 +9,7 @@ import { taoNopVo } from './nopvo.mjs';
 import { taoDua, HAM_DUA } from './dua.mjs';
 import { taoAvatar, HAM_AV } from './avatar.mjs';
 import { taoQua, HAM_QUA } from './qua.mjs';
+import { taoChat, HAM_CHAT } from './chat.mjs';
 import { taoGhiSheet } from './ghisheet.mjs';
 
 export const HAM_MENU = [
@@ -35,7 +36,7 @@ const b64 = u8 => { let s = ''; const b = new Uint8Array(u8); for (let i = 0; i 
 const tuB64 = s => Uint8Array.from(atob(String(s).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0));
 
 export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi, khoaClaude, goiAi }) {
-  let nopVo = null, dua = null, avatar = null, qua = null;
+  let nopVo = null, dua = null, avatar = null, qua = null, chat = null;
   const may = new May(kho, gsCode);
   const tai = taiSheet || taiGoogle;
   let khoaSai = 0;
@@ -67,6 +68,7 @@ export function taoDichVu({ kho, gsCode, excel, matKhauQuanTri, taiSheet, khoaAi
   async function app(fn, args) {
     await damBao();
     if (HAM_AV.test(fn)) { avatar = avatar || taoAvatar({ kho, may }); return avatar(fn, args); }   /* avatar & vàng (avatar.mjs) */
+    if (HAM_CHAT.test(fn)) { chat = chat || taoChat({ kho, may }); return chat(fn, args); }   /* trò chuyện nhóm lớp (chat.mjs) */
     if (HAM_QUA.test(fn)) { qua = qua || taoQua({ kho, may }); return qua(fn, args); }   /* quà theo cấp (qua.mjs) */
     if (fn === 'gvGiaoDeGhiSheet') return taoGhiSheet({ may }).tay(args);   /* ghi điểm vào Sheet lớp (ghisheet.mjs) */
     if (HAM_DUA.test(fn)) { dua = dua || taoDua({ kho, may }); return dua(fn, args); }   /* đua xe cả lớp (dua.mjs) */
