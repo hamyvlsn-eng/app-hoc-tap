@@ -7104,7 +7104,7 @@ function avKiem_(rows, ma, homNay, tu, them) {
 
 function avHs_(token, them) {
   var hs = auth_(token), hn = homNay_(), k = avKiem_(docBang_(TAB.LUOT), hs.ma, hn, /^TN\d/.test(hs.ma) ? '' : AV_TU, them);
-  return { ma: hs.ma, homNay: hn, kiem: k.tong, hom: k.hom, tang: AV_TANG + (typeof gyThuong_ === 'function' ? gyThuong_(hs.ma) : 0), tran: AV_TRAN_NGAY };
+  return { ma: hs.ma, homNay: hn, kiem: k.tong, hom: k.hom, tang: AV_TANG + (typeof gyThuong_ === 'function' ? gyThuong_(hs.ma) : 0) + (typeof ltVang_ === 'function' ? ltVang_(hs.ma) : 0), tran: AV_TRAN_NGAY };
 }
 function avMa_(token) { return auth_(token).ma; }
 /** Ai được xem bộ đồ của các bạn: học sinh hoặc giáo viên đã đăng nhập (chỉ xem). */
@@ -7966,6 +7966,7 @@ function kkThuongTatCa_(homNay) {
 var LT_DE_TAB = 'LeoThapDe', LT_DE_HEAD = ['Tuan', 'De', 'TaoLuc'];
 var LT_TAB = 'LeoThap', LT_HEAD = ['Khoa', 'Tuan', 'Ma', 'Qua', 'Dung', 'Giay', 'Tang', 'MoLuc', 'Xong', 'KetQua'];
 var LT_EXP = [0, 5, 10, 15, 20];
+var LT_VANG = [0, 5, 15, 30, 50];   /* tổng vàng theo số tầng đã qua: tầng sau thêm 10, 15, 20 */
 var LT_KHOI = ['6', '7', '8', '9'], LT_SO = 12, LT_DAT = 8, LT_MON = ['Vật lý', 'Hoá học', 'Sinh học'];
 
 function ltTuan_(ngay) {
@@ -8088,7 +8089,7 @@ function modLtNop(token, tuan, tang, traLoi, roi) {
     var r = ltTraVe_(hs, tuan, luot, null);
     var them = len ? LT_EXP[Number(tang)] - LT_EXP[Number(tang) - 1] : 0;
     if (them) try { thdCongExp_(hs.ma, them); } catch (e) { Logger.log('Leo tháp EXP: ' + e.message); }
-    r.vua = { tang: Number(tang), dung: dung, len: len, exp: them };
+    r.vua = { tang: Number(tang), dung: dung, len: len, exp: them, vang: len ? LT_VANG[Number(tang)] - LT_VANG[Number(tang) - 1] : 0 };
     return r;
   } finally { lock.releaseLock(); }
 }
@@ -8110,6 +8111,11 @@ function modLtGv(token, truoc) {
         roi: JSON.parse(o.KetQua || '[]').reduce(function (s, t) { return s + (t.roi || 0); }, 0) };
     })
   };
+}
+
+/** Vàng Leo tháp của 1 em (tính lại từ các lượt, không lưu riêng; cộng vào vàng tặng ở avHs_, không tính trần ngày). */
+function ltVang_(ma) {
+  return ltDoc_(LT_TAB, LT_HEAD).reduce(function (s, o) { return o.Ma === ma ? s + (LT_VANG[Number(o.Qua) || 0] || 0) : s; }, 0);
 }
 
 /** EXP Leo tháp cho bảng EXP (đồng bộ tính lại từ đầu từ các lượt, mỗi em mỗi tuần 1 dòng nên không cộng trùng). */
