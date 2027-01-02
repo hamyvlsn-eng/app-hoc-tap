@@ -1487,6 +1487,8 @@ animation:hqHat 3.6s ease-in-out infinite;opacity:.7}
 @keyframes ltRoi{to{transform:translateY(105vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){#ltMung i{display:none}#ltMung .lt-vat{animation:none}}
 #ltMung .lt-leo img{margin-bottom:-12px}
+#ltMan .lt-canh{color:#b91c1c;font-weight:600}
+#ltGio.gap{color:#b91c1c}
 /* mod_loinhan.css */
 .ln-the{border:2px solid #f2b66d;background:color-mix(in srgb,#f2b66d 12%,var(--card))}
 .ln-dau{font-weight:800;margin-bottom:8px}
@@ -9104,7 +9106,7 @@ function ltBang_(ds) {
 function ltTrangChu_(d) {
   var l = d.luot, h = '';
   if (d.vua) h += '<div class="card lt-vua"><b>Tầng ' + d.vua.tang + ': đúng ' + d.vua.dung + '/' + d.soCau + '</b><div>' + (d.vua.len ? (d.vua.tang < 4 ? 'Em được leo lên tầng tiếp theo.' : 'Em đã lên đỉnh tháp!') : 'Cần đúng ' + d.dat + ' câu để leo tiếp. Hẹn em tuần sau nhé.') + '</div></div>';
-  h += '<p class="small">Cả trung tâm làm chung một bộ câu trong tuần. 4 tầng ứng với lớp 6, 7, 8, 9, mỗi tầng ' + d.soCau + ' câu. Đúng từ ' + d.dat + ' câu thì leo tiếp. Mỗi tuần 1 lượt. Đã vào làm thì phải nộp tầng mới thoát được.</p><p class="small">🎁 Qua mỗi tầng +5 EXP. Vàng tăng dần: tầng 1 +5, tầng 2 +10, tầng 3 +15, tầng 4 +20 (đủ 4 tầng được 50 🪙). Không tính vào mức tối đa mỗi ngày.</p>';
+  h += '<p class="small">Cả trung tâm làm chung một bộ câu trong tuần. 4 tầng ứng với lớp 6, 7, 8, 9, mỗi tầng ' + d.soCau + ' câu. Đúng từ ' + d.dat + ' câu thì leo tiếp. Mỗi tuần 1 lượt. Đã vào làm thì phải nộp tầng mới thoát được.</p><p class="small lt-canh">⚠️ Mỗi tầng chỉ có <b>5 phút</b>. Quá 5 phút máy tự nộp bài, kể cả khi em chưa làm xong.</p><p class="small">🎁 Qua mỗi tầng +5 EXP. Vàng tăng dần: tầng 1 +5, tầng 2 +10, tầng 3 +15, tầng 4 +20 (đủ 4 tầng được 50 🪙). Không tính vào mức tối đa mỗi ngày.</p>';
   if (l && l.ketQua.length) h += '<div class="card">' + l.ketQua.map(function (t) {
     return '<div><b>Tầng ' + t.tang + ' (lớp ' + (t.tang + 5) + ')</b>: ' + t.dung + '/' + d.soCau + ' <span class="muted small">' + Object.keys(t.mon).map(function (m) { return esc(m) + ' ' + t.mon[m][0] + '/' + t.mon[m][1]; }).join(' · ') + '</span></div>';
   }).join('') + '</div>';
@@ -9113,6 +9115,7 @@ function ltTrangChu_(d) {
   ltMan_(h);
   var b = $('ltVao');
   if (b) b.onclick = function () {
+    if (!confirm('⚠️ Mỗi tầng chỉ có 5 phút, quá giờ máy tự nộp. Đã vào thì không tự thoát được. Em sẵn sàng chưa?')) return;
     b.disabled = true;
     call('modLtVao', [S.token]).then(ltLam_).catch(function (e) { b.disabled = false; toast('⚠️ ' + ((e && e.message) || e)); });
   };
@@ -9120,10 +9123,21 @@ function ltTrangChu_(d) {
 function ltLam_(d) {
   var tang = d.luot.tang, khoa = 'lt_' + S.token.split('.')[0] + '_' + d.tuan + '_' + tang, luu = {};
   try { luu = JSON.parse(localStorage.getItem(khoa)) || {}; } catch (e) { }
-  LTX.lam = { d: d, tang: tang, khoa: khoa, chon: luu.chon || [], roi: luu.roi || 0, i: 0, tu: 0, an: false };
+  LTX.lam = { d: d, han: Date.now() + (d.conLai == null ? 300 : d.conLai) * 1000, tang: tang, khoa: khoa, chon: luu.chon || [], roi: luu.roi || 0, i: 0, tu: 0, an: false };
   ltTheoDoi_();
   ltGiu_();
   ltCau_();
+  ltGio_(LTX.lam);
+}
+/* đồng hồ 5 phút: còn 1 phút thì cảnh báo, hết giờ tự nộp (lỗi mạng thì 5 giây sau nộp lại) */
+function ltConGiay_(l) { return Math.max(0, Math.ceil((l.han - Date.now()) / 1000)); }
+function ltGio_(l) {
+  if (LTX.lam !== l || !$('ltMan')) return;
+  var s = ltConGiay_(l), o = $('ltGio');
+  if (o) { o.textContent = '⏱ ' + ltPhut_(s); o.className = s <= 60 ? 'gap' : ''; }
+  if (s <= 60 && s > 0 && !l.bao) { l.bao = true; toast('⚠️ Còn chưa đầy 1 phút! Hết giờ máy sẽ tự nộp bài.'); }
+  if (!s && !l.dang && Date.now() >= (l.thuLai || 0)) { toast('⏰ Hết 5 phút, máy đang nộp bài cho em.'); ltGui_(); }
+  setTimeout(function () { ltGio_(l); }, 500);
 }
 /* đang làm đề: chặn nút Back, hỏi lại khi tải lại hoặc đóng trang. Lỗi mạng, sập máy thì mở lại vẫn "Leo tiếp" được. */
 function ltGiu_() {
@@ -9146,7 +9160,7 @@ function ltNho_() {
 }
 function ltCau_() {
   var l = LTX.lam, d = l.d, i = l.i, c = d.cau[i], n = d.cau.length;
-  var k = ltMan_('<p><b>Tầng ' + l.tang + ' · lớp ' + (l.tang + 5) + '</b> · Câu ' + (i + 1) + '/' + n + '</p><div class="lt-so">' + d.cau.map(function (x, j) {
+  var k = ltMan_('<p><b>Tầng ' + l.tang + ' · lớp ' + (l.tang + 5) + '</b> · Câu ' + (i + 1) + '/' + n + ' · <b id="ltGio" class="' + (ltConGiay_(l) <= 60 ? 'gap' : '') + '">⏱ ' + ltPhut_(ltConGiay_(l)) + '</b></p><div class="lt-so">' + d.cau.map(function (x, j) {
     return '<button type="button" data-so="' + j + '" class="' + (l.chon[j] ? 'da ' : '') + (j === i ? 'nay' : '') + '">' + (j + 1) + '</button>';
   }).join('') + '</div><div class="card lt-cau"><div class="muted small">' + esc(c.mon) + '</div><div>' + deHtml(c.de) + '</div>' +
     c.anh.map(function (a) { return '<img src="' + esc(a) + '" alt="Hình của câu hỏi">'; }).join('') +
@@ -9161,22 +9175,30 @@ function ltCau_() {
   });
   if ($('ltTruoc')) $('ltTruoc').onclick = function () { l.i--; ltCau_(); };
   if ($('ltSau')) $('ltSau').onclick = function () { l.i++; ltCau_(); };
-  if ($('ltNop')) $('ltNop').onclick = function () { ltNop_(this); };
+  if ($('ltNop')) $('ltNop').onclick = ltNop_;
 }
-function ltNop_(nut) {
+function ltNop_() {
   var l = LTX.lam, d = l.d;
   var thieu = d.cau.filter(function (c, i) { return !l.chon[i]; }).length;
   l.hoi = true;
   var ok = confirm(thieu ? 'Em còn ' + thieu + ' câu chưa chọn. Vẫn nộp?' : 'Em chắc chắn nộp tầng này?');
   l.hoi = false;
-  if (!ok) return;
-  nut.disabled = true;
+  if (ok) ltGui_();
+}
+function ltGui_() {
+  var l = LTX.lam;
+  if (!l || l.dang) return;
+  var d = l.d;
+  l.dang = true;
+  if ($('ltNop')) $('ltNop').disabled = true;
   call('modLtNop', [S.token, d.tuan, l.tang, d.cau.map(function (c, i) { return l.chon[i] || ''; }), l.roi]).then(function (r) {
     LTX.lam = null;
     ltTrangChu_(r);
     ltMung_(r);
   }).catch(function (e) {
-    nut.disabled = false; toast('⚠️ ' + ((e && e.message) || e));
+    l.dang = false; l.thuLai = Date.now() + 5000;
+    if ($('ltNop')) $('ltNop').disabled = false;
+    toast('⚠️ ' + ((e && e.message) || e));
     if ($('ltThoat')) $('ltThoat').style.display = '';   /* nộp bị lỗi: cho thoát để vào lại, bài chọn vẫn còn trong máy */
   });
 }
